@@ -13,6 +13,8 @@ const NEXT_IN_LINE_MS = 3500;
 const LOST_ALONE_MS = 20000;
 const HANDOVER_EVERY_MS = 5000;
 const FAULTS_MAX = 3;
+const NOBODY_HERE_MS = 8000;
+const ARRIVES_WITHIN_MS = 15000;
 const UP_TOTAL = 600000;
 const UP_LIMIT = 200000;
 const FAR_OFF_MS = 400;
@@ -25,8 +27,8 @@ const decoder = new TextDecoder();
 const better = (a, b) => (a.term !== b.term ? a.term > b.term : a.since !== b.since ? a.since < b.since : a.number < b.number);
 
 export class Session {
-  constructor({ replica, players, transport, build, term, since, world, maxPlayers = 0, events }) {
-    Object.assign(this, { replica, players, transport, build, term, since, world, maxPlayers, events });
+  constructor({ replica, players, transport, build, term, since, world, maxPlayers = 0, arriving = false, events }) {
+    Object.assign(this, { replica, players, transport, build, term, since, world, maxPlayers, arriving, events });
     this.number = replica.number;
     this.peers = new Map();
     this.hosting = true;
@@ -45,6 +47,8 @@ export class Session {
     this.removed = new Set();
     this.whoDue = false;
     this.spectating = false;
+    this.beganAt = this.openAt = null;
+    this.joins = null;
     replica.onNote = (link, kind, bytes) => this.hearNote(link, kind, bytes);
   }
 
@@ -74,6 +78,20 @@ export class Session {
     if (this.hosting) this.tend(now);
     else this.follow(now);
     if (this.whoDue) this.tellWho();
+    if (this.arriving) this.arrive(now);
+  }
+
+  arrive(now) {
+    this.beganAt ??= now;
+    if (this.transport.wire) this.openAt ??= now;
+    const nobody = this.hosting && this.wanted === null && this.openAt !== null && now - this.openAt > NOBODY_HERE_MS;
+    if (nobody || this.transport.failure || this.trouble !== null || now - this.beganAt > ARRIVES_WITHIN_MS) this.arrived();
+  }
+
+  arrived() {
+    this.arriving = false;
+    this.joins?.();
+    this.joins = null;
   }
 
   meet(peer) {
@@ -141,6 +159,7 @@ export class Session {
     else if (message.t === 'full' && peer === this.wanted) this.events.full(message.room);
     else if (message.t === 'removed') this.events.removed();
     else if (message.t === 'who' && peer === this.host) this.hearWho(message);
+    else if (message.t === 'told' && peer === this.host && message.epoch === this.replica.up?.epoch) this.arrived();
     else if (message.t === 'card') this.hearCard(its, message);
     else if (message.t === 'bye') this.hearBye(its, message, now);
     else if (message.t === 'take' && peer === this.host) this.takeOver(now, false);
@@ -235,6 +254,7 @@ export class Session {
     if (resume) link.known.set(replica.alive.map((alive) => (alive ? 2 : 0)));
     else replica.tellAll(link);
     link.ready = !resume;
+    its.telling = resume ? null : { seq: link.seq + 1, tick: replica.tick };
     this.control(its.peer, { t: 'welcome', at: its.askedAt, epoch, resume, world: this.world, time: now + replica.shift, now: replica.memory.now(), shared: [...this.shared], maxPlayers: this.maxPlayers });
     this.tellWho();
   }
@@ -270,7 +290,8 @@ export class Session {
     this.shared = new Map(message.shared);
     for (const [name, value] of this.shared) this.events.shared(name, value);
     replica.judgeAll();
-    replica.join(link, message.resume ? old : null, message.resume);
+    this.joins = () => replica.join(link, message.resume ? old : null, message.resume);
+    if (!this.arriving || message.resume) this.arrived();
     if (message.resume) replica.sendDigest(link);
     this.everyone(this.hello());
     this.events.joined();
@@ -377,6 +398,8 @@ export class Session {
     for (const number of replica.here) if (number !== this.number) this.leaving.set(number, now + ADOPT_AFTER_MS);
     for (let row = 0; row < replica.size; row += 1) if (replica.holder[row] === this.number || !replica.here.has(replica.holder[row])) replica.holder[row] = 0;
     replica.judgeAll();
+    this.joins = null;
+    this.arriving = false;
     this.everyone(this.hello());
     this.choose(now);
     this.events.hosting();
@@ -396,6 +419,10 @@ export class Session {
     }
     for (const its of this.peers.values()) {
       if (its.link && now - its.link.heardAt > SILENT_GUEST_MS) this.unlink(its, now, 0);
+      if (its.link && its.telling && its.link.streams.length === 0 && its.link.isPast(its.telling.seq, its.telling.tick)) {
+        its.telling = null;
+        this.control(its.peer, { t: 'told', epoch: its.link.epoch });
+      }
     }
     if (this.wanted !== null) this.askAgain(now);
     if (this.hidden) this.handOver(now);

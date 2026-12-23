@@ -124,6 +124,7 @@ export async function createNet(source, config) {
     term: saved?.term ?? (invited ? 0 : 1),
     since: saved?.since ?? Date.now(),
     world: saved?.world ?? randomId(),
+    arriving: invited,
     events: {
       full: (next) => go.to(next),
       removed: () => go.to(`${randomId().toString(36)}`),
@@ -151,6 +152,7 @@ export async function createNet(source, config) {
     get mine() { return replica.mine; },
     get isHost() { return replica.isHost; },
     hasAuthority, runs,
+    waits: () => session.arriving && !solo,
     grow: (rows) => replica.grow(rows),
     made: (row, origin) => replica.made(row, origin),
     claim: (row) => replica.claim(row),

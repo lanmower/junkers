@@ -19,6 +19,7 @@ let stepsAt = -1;
 let debt = 0;
 let lastMs = 0;
 let begun = false;
+let isHeld = false;
 
 const say = (error, where) => {
   const key = `${where}\n${error?.message ?? error}`;
@@ -86,14 +87,18 @@ export function tick() {
   state.now += dt;
   world.world.ticking = true;
   run.dt = dt;
+  const wasHeld = isHeld || net.waits?.() === true;
   net.before();
   memory.look();
-  for (const its of steps) stepOne(its, dt);
-  rest();
-  world.emit('tick', state.tick, dt);
-  world.emit('flush', state.tick, dt);
-  world.tellWatchers();
-  rest();
+  isHeld = net.waits?.() === true;
+  if (!wasHeld && !isHeld) {
+    for (const its of steps) stepOne(its, dt);
+    rest();
+    world.emit('tick', state.tick, dt);
+    world.emit('flush', state.tick, dt);
+    world.tellWatchers();
+    rest();
+  }
   world.world.ticking = false;
   memory.hearEngine();
   net.after();
@@ -107,16 +112,28 @@ export function frame(ms) {
   device?.beat(seconds);
   memory.look();
   debt = Math.min(debt + since, MOST_TICKS * TICK);
+  let isFirst = false;
   while (debt >= TICK - 1e-6) {
     debt -= TICK;
+    const wasHeld = isHeld;
     tick();
+    if (wasHeld && !isHeld) {
+      isFirst = true;
+      debt = 0;
+    }
+  }
+  if (isHeld || net.waits?.()) {
+    device?.settle();
+    return;
   }
   const dt = since * state.scale;
-  world.zone.ours = true;
-  world.emit('frame', seconds, dt);
-  world.zone.ours = false;
-  world.emit('draw', seconds, dt);
-  world.tellWatchers();
+  if (!isFirst) {
+    world.zone.ours = true;
+    world.emit('frame', seconds, dt);
+    world.zone.ours = false;
+    world.emit('draw', seconds, dt);
+    world.tellWatchers();
+  }
   rest();
   memory.settleLists();
   try {
@@ -139,6 +156,7 @@ function playerChanged(number) {
 export async function lay(given, parts) {
   ({ device = null, net, draw = null } = parts);
   told.clear();
+  isHeld = false;
   world.forget();
   world.world.fault = say;
   world.world.given = given;
