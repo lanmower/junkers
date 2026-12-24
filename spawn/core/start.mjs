@@ -1,3 +1,4 @@
+import * as jobs from './jobs.mjs';
 import * as memory from './memory.mjs';
 import { raw } from './raw.mjs';
 import { run } from './run.mjs';
@@ -98,10 +99,11 @@ export function tick() {
     world.emit('flush', state.tick, dt);
     world.tellWatchers();
     rest();
+    jobs.tick();
   }
   world.world.ticking = false;
   memory.hearEngine();
-  net.after();
+  if (isHeld || !wasHeld) net.after();
   memory.rest();
 }
 
@@ -109,13 +111,15 @@ export function frame(ms) {
   const seconds = ms / 1000;
   const since = Math.min(0.25, Math.max(0, (ms - lastMs) / 1000));
   lastMs = ms;
-  device?.beat(seconds);
   memory.look();
   debt = Math.min(debt + since, MOST_TICKS * TICK);
+  const isBetween = debt < TICK - 1e-6;
+  if (isBetween || debt >= 2 * TICK - 1e-6) device?.still(seconds);
   let isFirst = false;
   while (debt >= TICK - 1e-6) {
     debt -= TICK;
-    const wasHeld = isHeld;
+    if (debt < TICK - 1e-6) device?.beat(seconds);
+    const wasHeld = isHeld || net.waits?.() === true;
     tick();
     if (wasHeld && !isHeld) {
       isFirst = true;
@@ -128,11 +132,13 @@ export function frame(ms) {
   }
   const dt = since * state.scale;
   if (!isFirst) {
+    if (isBetween) memory.coverEdges();
     world.zone.ours = true;
     world.emit('frame', seconds, dt);
     world.zone.ours = false;
     world.emit('draw', seconds, dt);
     world.tellWatchers();
+    if (isBetween) memory.uncoverEdges();
   }
   rest();
   memory.settleLists();
@@ -158,6 +164,7 @@ export async function lay(given, parts) {
   told.clear();
   isHeld = false;
   world.forget();
+  jobs.begin({ id: given.id, database: given.database ?? null, config: { name: given.name, ...given.config }, fault: say, ...parts.jobs });
   world.world.fault = say;
   world.world.given = given;
   stepsAt = -1;
@@ -173,6 +180,7 @@ export async function lay(given, parts) {
   if (given.order.length > 2046) throw new Error(`the game has ${given.order.length} files: 2046 is the most`);
   world.world.onModule = (path, exports, facts) => {
     if (typeof exports.parse === 'function' && named.has(path)) device?.parses?.(named.get(path), exports.parse);
+    if (exports.job !== undefined && named.has(path)) jobs.take(named.get(path), exports.job, path);
     draw?.part?.(path, exports, facts);
   };
   if (net?.create) net = await net.create(raw, { playerChanged });
@@ -190,7 +198,7 @@ export async function fill() {
   rest();
   begun = true;
   if (net.me && net.self) world.layMine(game.blocks ?? [], names, net.self);
-  net.restore?.();
+  await net.restore?.();
   rest();
 }
 
@@ -205,9 +213,9 @@ export async function start(given, { device: page, site }) {
       game: site.id, build: site.build ?? '', isBuild: site.isBuild === true, relay: site.relay, own: looks.own, looks: { pictureOf: looks.pictureOf, figureOf: looks.figureOf },
       viewer: () => (gpu.mainCamera && world.worldPosition(gpu.mainCamera, eye) ? eye : null), emit: world.emit, ...more,
     });
-    return Object.assign(Object.create(made), { runs: authority.runs, get self() { return players.me; } });
+    return Object.assign(Object.create(made), { runs: authority.runs, withAuthority: authority.withAuthority, get self() { return players.me; } });
   };
-  await lay(given, { device: page, engine, draw: drawing, net: { create } });
+  await lay(given, { device: page, engine, draw: drawing, net: { create }, jobs: { id: site.id, toast: page.toast } });
   page.wire({
     having: world.having, worldPosition: world.worldPosition, filed: (thing) => memory.keyOf(world.rowOf(thing)) !== null, camera: () => gpu.mainCamera, now: () => state.now,
     changed: (name) => world.changedAt(eachSite('lib/device'), name),
@@ -217,7 +225,10 @@ export async function start(given, { device: page, site }) {
   lastMs = performance.now();
   page.hidden(() => frame(performance.now()));
   document.addEventListener('visibilitychange', () => net.hidden(document.visibilityState === 'hidden'));
-  addEventListener('pagehide', () => net.leave());
+  addEventListener('pagehide', () => {
+    jobs.leave();
+    net.leave();
+  });
   const beat = (ms) => {
     requestAnimationFrame(beat);
     frame(ms);

@@ -173,9 +173,38 @@ async function fetchOne(one) {
   return answer.bytes;
 }
 
+const COLOUR_MAPS = /^(basecolor|albedo|diffuse|colou?r|emissive)$/i;
+export const mapUse = (key) => ({ kind: COLOUR_MAPS.test(key) ? "colour" : "data", halve: true, normal: /^norma?l/i.test(key) });
+
 export async function publish(root, about) {
-  const said = JSON.parse(readFileSync(join(root, "media.json"), "utf8")), kept = new Kept(about), moved = new Map(), added = {}, previews = {}, faults = [], lines = [], waiting = [...said.files];
+  const said = JSON.parse(readFileSync(join(root, "media.json"), "utf8")), kept = new Kept(about), moved = new Map(), previews = {}, faults = [], lines = [], waiting = [...said.files];
   await kept.read();
+  const sets = new Set(said.sets), brought = new Map(), usedFirst = new Set(said.first.media), added = {};
+  for (let i = waiting.length - 1; i >= 0; i--) {
+    const one = waiting[i];
+    if (one.kind !== "set") continue;
+    waiting.splice(i, 1);
+    try {
+      const key = `${sha(JSON.stringify([RULES, one.from, "set"])).slice(0, 32)}`, was = await kept.take(key), bytes = was?.bytes ?? (await fetchOne(one));
+      if (!bytes) { console.log(`${one.at}: no such file, and none is needed`); continue; }
+      const set = JSON.parse(bytes.toString("utf8"));
+      if (!was) await kept.put(key, { bytes, how: "asis", size: "" }, ".json");
+      for (const [name, at] of Object.entries(set.maps ?? {})) {
+        if (typeof at !== "string") continue;
+        const from = at.startsWith("cdn/") ? new URL(at, one.from.slice(0, one.from.indexOf("cdn/"))).href : at;
+        if (!/^https:\/\//.test(from)) throw new Error(`its map ${name} lies nowhere`);
+        const to = `media/${sha(from).slice(0, 24)}${extname(new URL(from).pathname).toLowerCase() || ".bin"}`, use = mapUse(name), here = brought.get(to);
+        if (here) { here.names.push(`${one.names[0]} ${name}`); if (use.kind === "data") here.kind = "data"; here.normal ||= use.normal; }
+        else { const made = { names: [`${one.names[0]} ${name}`], at: to, from, bytes: null, ...use }; brought.set(to, made); waiting.push(made); }
+        set.maps[name] = added[to] = to;
+        if (usedFirst.has(one.at)) usedFirst.add(to);
+      }
+      mkdirSync(dirname(join(root, one.at)), { recursive: true });
+      writeFileSync(join(root, one.at), JSON.stringify(set));
+      sets.add(one.at); added[one.names[0]] = one.at;
+    } catch (error) { faults.push(one); console.log(`::error::${one.names[0]}: ${error.message} (${one.from})`); }
+  }
+  said.sets = [...sets].sort(); said.first.media = [...usedFirst];
   let bytesThen = 0, bytesNow = 0;
   const work = async () => { for (let one; (one = waiting.shift()); ) {
     const key = sha(JSON.stringify([RULES, one.from, one.bytes, one.sha256 ?? "", one.kind, one.halve, one.normal ?? false])).slice(0, 32), own = extname(one.at);
@@ -207,7 +236,8 @@ export async function publish(root, about) {
   writeFileSync(join(root, "game/previews.mjs"), `export default ${JSON.stringify(Object.fromEntries(Object.entries(previews).sort(([a], [b]) => (a < b ? -1 : 1))), null, 1)};\n`);
   const laid = new Set(moved.values());
   for (const at of moved.keys()) if (!laid.has(at)) rmSync(join(root, at), { force: true });
-  const now = (at) => moved.get(at) ?? at, all = [...new Set([...Object.values({ ...media, ...added }), ...said.sets.flatMap((set) => Object.values(JSON.parse(readFileSync(join(root, set), "utf8")).maps ?? {}))].map(now))], first = said.first.media.map(now);
+  const now = (at) => moved.get(at) ?? at, all = [...new Set([...Object.values({ ...media, ...added }), ...said.sets.flatMap((set) => Object.values(JSON.parse(readFileSync(join(root, set), "utf8")).maps ?? {}))].map(now))], first = [...new Set(said.first.media.map(now))];
+  writeFileSync(join(root, "media.json"), JSON.stringify({ ...said, first: { ...said.first, media: first } }, null, 1) + "\n");
   const start = weigh(root, { code: said.first.code, media: first.map((at) => previews[at]?.at ?? at) }), whole = weigh(root, { code: said.first.code, media: [...all, ...Object.values(previews).map((one) => one.at)] }), used = weigh(root, { code: [], media: first });
   const text = `## Files fetched when this was published\n\n${lines.length} files, ${mb(bytesThen)} at their source, ${mb(bytesNow)} here.\n\nA player loads ${mb(start.code + start.media)} before the first frame: ${mb(start.code)} of code and engine (compressed) and ${mb(start.media)} of pictures and previews that files loaded at the start name. The full pictures behind those previews are ${mb(used.media)}. With every medium of the site it is ${mb(whole.code + whole.media)}.\n\n${lines.sort().join("\n")}\n`;
   console.log(text.split("\n")[4]);

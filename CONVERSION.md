@@ -63,6 +63,15 @@ These calls answer as they do on Spawn when its service is away.
 
 ## Notes
 
+- `drive.js:11` pilot: a property file exports it, and neither the engine nor another file reads it
+- `impostor.js:7` wheelSheets: a property file exports it, and neither the engine nor another file reads it
+- `wheelhouse.js:7` waterPlates: a property file exports it, and neither the engine nor another file reads it
+- `straw.js:25` windRows: a property file exports it, and neither the engine nor another file reads it
+- `soot.js:111` grovePass: a property file exports it, and neither the engine nor another file reads it
+- `signal.js:50` liftRoots: a property file exports it, and neither the engine nor another file reads it
+- `giraffe.js:79` captureShader: a property file exports it, and neither the engine nor another file reads it
+- `vulture.js:36` captureShader: a property file exports it, and neither the engine nor another file reads it
+- `zebra.js:89` captureShader: a property file exports it, and neither the engine nor another file reads it
 - Properties that code asks for and nothing gives, so their files were left out: `light/flat`, `children/out`, `fx/emit`, `portal/beside`, `portal/turned`, `sound/hit`, `screen/own`, `motion/morphs`, `physics/joint`, `avatar/changing`
 
 ## Counts
@@ -71,7 +80,7 @@ These calls answer as they do on Spawn when its service is away.
 - game files reached: 116
 - library files reached: 520
 - files replaced for the engine: 4
-- files in the site: 1828
+- files in the site: 1844
 - assets: 783
-- build: 2ebdcc5c631850dd
+- build: 0270cfb80621542a
 

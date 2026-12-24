@@ -18,7 +18,7 @@ export class Unit {
 }
 const letGo = (made) => { if (made.group) dropId("group", made.group); made.group = 0; };
 
-export const formatsNow = () => { const out = {}; for (const [name, t] of textures) if (!t.own && formatOf(t) !== t.said.format) out[name] = formatOf(t); return out; };
+export const formatsNow = () => { const out = {}; for (const [name, t] of textures) if (!t.own && !t.packed && formatOf(t) !== t.said.format) out[name] = formatOf(t); return out; };
 export const depthOf = (p) => p.targets.find((name) => !SCREENS.has(name) && sampledAs(textures.get(name) ? formatOf(textures.get(name)) : "") === "depth") ?? null;
 
 function wantOf(unit) {
@@ -89,7 +89,7 @@ function settleGroup(unit) {
       else {
         const least = (row.least ??= leastOf(row, file)), b = bufferOf(row.buffer, least);
         if (b && row.previous) { const old = previousOf(row.buffer, least); made.olds.push([b.id, old.id]); ({ id, gen } = old); } else if (b) ({ id, gen } = b);
-        if (row.access === "read_write") made.writes.push(row.buffer);
+        if (row.access === "read_write") { made.writes.push(row.buffer); if (b) b.isWritten = true; }
       }
       if (!id) { missing.push("the buffer " + (row.buffer ?? row.list)); continue; }
       rows.push(bufferRow(row.binding, id)); gens.push(gen);

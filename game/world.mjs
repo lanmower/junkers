@@ -861,6 +861,8 @@ blocks: [
 {file:"you.yml",name:"you",key:"you.yml/you",per:"player",private:false,line:2,props:{avatar:{},walk:{},kit:{},"motion/move":{},"physics/body":{shape:"capsule",kinematic:true,upright:true,layer:31,mask:2147483647},at:[1,0,0.9,0],size:[0.6,1.8,0.6],rotation:[0,0,0]}}
 ],
 places: {},
+database: null,
+config: {achievements:null,leaderboards:null},
 absent: {"light/flat":{path:"light/now.js",line:49,known:true},"children/out":{path:"boxes/boxes.js",line:5,known:true},"fx/emit":{path:"rig.js",line:161,known:true},"portal/beside":{path:"lib/beside.mjs",line:19,known:true},"portal/turned":{path:"follow.js",line:128,known:true},"sound/hit":{path:"sound/core.js",line:1136,known:true},"screen/own":{path:"boxes/tool.js",line:178,known:true},"motion/morphs":{path:"motion/stored.js",line:79,known:true},"physics/joint":{path:"physics/glue.js",line:1609,known:true},"avatar/changing":{path:"avatar/people.js",line:171,known:true}},
 media: site.media,
 all: () => import("./all.mjs"),
