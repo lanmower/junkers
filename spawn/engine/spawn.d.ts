@@ -1,6 +1,8 @@
 /* tslint:disable */
 /* eslint-disable */
 
+export function draw_batch(id: number, rows: Uint32Array): void;
+
 export function draw_begin(whole: boolean): boolean;
 
 export function draw_boot(canvas: string): void;
@@ -34,6 +36,8 @@ export function draw_image(id: number, layer: number, from: any, x: number, y: n
 export function draw_lag(): number;
 
 export function draw_limits(): Float64Array;
+
+export function draw_open(): number;
 
 export function draw_part(id: number, property: string, flag: number, reach: number, facts: number, single: number): void;
 
@@ -99,10 +103,91 @@ export function physics_room(numbers: number): number;
 
 export function physics_solve(): boolean;
 
+export function yard_body(yard: number, kind: number): number;
+
+export function yard_body_drop(yard: number, body: number): void;
+
+export function yard_body_facts(yard: number, body: number, lock: number): void;
+
+export function yard_body_kind(yard: number, body: number, kind: number): void;
+
+export function yard_bytes(count: number): number;
+
+export function yard_drop(yard: number): void;
+
+export function yard_face(yard: number, body: number): void;
+
+export function yard_field(rows: number, columns: number, wide: number, deep: number): number;
+
+export function yard_filter(bodies: number, sensors: boolean, ground: boolean, least: number): void;
+
+export function yard_force(yard: number, body: number): void;
+
+export function yard_gravity(yard: number, x: number, y: number, z: number): void;
+
+export function yard_hull(count: number): number;
+
+export function yard_layers(yard: number): void;
+
+export function yard_mesh(vertices: number, triangles: number): number;
+
+export function yard_new(x: number, y: number, z: number): number;
+
+export function yard_numbers(count: number): number;
+
+export function yard_overlap(yard: number, shape: number): number;
+
+export function yard_part(yard: number, body: number, shape: number, layer: number, sensor: boolean): number;
+
+export function yard_part_drop(yard: number, part: number): void;
+
+export function yard_place(yard: number, body: number): void;
+
+export function yard_push(yard: number, body: number, at_place: boolean): void;
+
+export function yard_ray(yard: number, shape: number, most: number, all: boolean): number;
+
+export function yard_read(yard: number, body: number): boolean;
+
+export function yard_restore(yard: number, count: number): boolean;
+
+export function yard_save(yard: number, count: number): number;
+
+export function yard_send(yard: number, body: number): void;
+
+export function yard_shape(kind: number, a: number, b: number, c: number): number;
+
+export function yard_shape_drop(shape: number): void;
+
+export function yard_skip(yard: number, count: number): void;
+
+export function yard_sleep(yard: number, body: number): void;
+
+export function yard_speed(yard: number, body: number): void;
+
+export function yard_step(yard: number, dt: number, slices: number): number;
+
+export function yard_strangers(yard: number, body: number, count: number): void;
+
+export function yard_tie(yard: number, a: number, b: number, kind: number, contacts: boolean): number;
+
+export function yard_tie_angle(yard: number, tie: number): number;
+
+export function yard_tie_drive(yard: number, tie: number, how: number, strength: number, speed: number, force: number): void;
+
+export function yard_tie_drop(yard: number, tie: number): void;
+
+export function yard_wake(yard: number, body: number): void;
+
+export function yard_walk(yard: number, body: number): void;
+
+export function yard_weigh(yard: number, body: number, mass: number, density: number, middle: boolean): void;
+
 export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
+    readonly draw_batch: (a: number, b: number, c: number) => void;
     readonly draw_begin: (a: number) => number;
     readonly draw_boot: (a: number, b: number) => void;
     readonly draw_buffer: (a: number, b: number, c: number) => void;
@@ -120,6 +205,7 @@ export interface InitOutput {
     readonly draw_image: (a: number, b: number, c: any, d: number, e: number, f: number, g: number) => number;
     readonly draw_lag: () => number;
     readonly draw_limits: () => [number, number];
+    readonly draw_open: () => number;
     readonly draw_part: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
     readonly draw_part_drop: (a: number) => void;
     readonly draw_part_lay: (a: number, b: number, c: number) => void;
@@ -152,26 +238,66 @@ export interface InitOutput {
     readonly memory_words: () => number;
     readonly physics_room: (a: number) => number;
     readonly physics_solve: () => number;
-    readonly wasm_bindgen_c00409d62dc2f0d4___convert__closures_____invoke___js_sys_a2381ab93517ff79___Array__web_sys_7dbbcf316a64c7d0___features__gen_ResizeObserver__ResizeObserver______true_: (a: number, b: number, c: any, d: any) => void;
-    readonly wasm_bindgen_c00409d62dc2f0d4___convert__closures_____invoke___wasm_bindgen_c00409d62dc2f0d4___JsValue__core_6a51abefd5362b2___result__Result_____wasm_bindgen_c00409d62dc2f0d4___JsError___true_: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_c00409d62dc2f0d4___convert__closures_____invoke___wasm_bindgen_c00409d62dc2f0d4___sys__JsNullable_wgpu_3525abb3bc09064c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_c00409d62dc2f0d4___JsError___true_: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_c00409d62dc2f0d4___convert__closures_____invoke___wasm_bindgen_c00409d62dc2f0d4___sys__JsNullable_wgpu_3525abb3bc09064c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_c00409d62dc2f0d4___JsError___true__57: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_c00409d62dc2f0d4___convert__closures_____invoke___wasm_bindgen_c00409d62dc2f0d4___sys__JsNullable_wgpu_3525abb3bc09064c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_c00409d62dc2f0d4___JsError___true__58: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_c00409d62dc2f0d4___convert__closures_____invoke___wasm_bindgen_c00409d62dc2f0d4___sys__JsNullable_wgpu_3525abb3bc09064c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_c00409d62dc2f0d4___JsError___true__60: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_c00409d62dc2f0d4___convert__closures_____invoke___wasm_bindgen_c00409d62dc2f0d4___sys__JsNullable_wgpu_3525abb3bc09064c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_c00409d62dc2f0d4___JsError___true__66: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_c00409d62dc2f0d4___convert__closures_____invoke___wasm_bindgen_c00409d62dc2f0d4___sys__JsNullable_wgpu_3525abb3bc09064c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_c00409d62dc2f0d4___JsError___true__67: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_c00409d62dc2f0d4___convert__closures_____invoke___wasm_bindgen_c00409d62dc2f0d4___JsValue______true_: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_c00409d62dc2f0d4___convert__closures_____invoke___wasm_bindgen_c00409d62dc2f0d4___JsValue______true__1_: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_c00409d62dc2f0d4___convert__closures_____invoke___wasm_bindgen_c00409d62dc2f0d4___JsValue______true__53: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_c00409d62dc2f0d4___convert__closures_____invoke___wasm_bindgen_c00409d62dc2f0d4___JsValue______true__54: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_c00409d62dc2f0d4___convert__closures_____invoke___wasm_bindgen_c00409d62dc2f0d4___JsValue______true__55: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_c00409d62dc2f0d4___convert__closures_____invoke___wasm_bindgen_c00409d62dc2f0d4___JsValue______true__62: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_c00409d62dc2f0d4___convert__closures_____invoke___wasm_bindgen_c00409d62dc2f0d4___JsValue______true__63: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_c00409d62dc2f0d4___convert__closures_____invoke___wasm_bindgen_c00409d62dc2f0d4___JsValue______true__64: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_c00409d62dc2f0d4___convert__closures_____invoke___wasm_bindgen_c00409d62dc2f0d4___JsValue______true__65: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_c00409d62dc2f0d4___convert__closures_____invoke___wgpu_3525abb3bc09064c___backend__webgpu__webgpu_sys__gen_GpuDeviceLostInfo__GpuDeviceLostInfo______true_: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_c00409d62dc2f0d4___convert__closures_____invoke___wgpu_3525abb3bc09064c___backend__webgpu__webgpu_sys__gen_GpuDeviceLostInfo__GpuDeviceLostInfo______true__61: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_c00409d62dc2f0d4___convert__closures_____invoke_______true_: (a: number, b: number) => void;
+    readonly yard_body: (a: number, b: number) => number;
+    readonly yard_body_drop: (a: number, b: number) => void;
+    readonly yard_body_facts: (a: number, b: number, c: number) => void;
+    readonly yard_body_kind: (a: number, b: number, c: number) => void;
+    readonly yard_bytes: (a: number) => number;
+    readonly yard_drop: (a: number) => void;
+    readonly yard_face: (a: number, b: number) => void;
+    readonly yard_field: (a: number, b: number, c: number, d: number) => number;
+    readonly yard_filter: (a: number, b: number, c: number, d: number) => void;
+    readonly yard_force: (a: number, b: number) => void;
+    readonly yard_gravity: (a: number, b: number, c: number, d: number) => void;
+    readonly yard_hull: (a: number) => number;
+    readonly yard_layers: (a: number) => void;
+    readonly yard_mesh: (a: number, b: number) => number;
+    readonly yard_new: (a: number, b: number, c: number) => number;
+    readonly yard_numbers: (a: number) => number;
+    readonly yard_overlap: (a: number, b: number) => number;
+    readonly yard_part: (a: number, b: number, c: number, d: number, e: number) => number;
+    readonly yard_part_drop: (a: number, b: number) => void;
+    readonly yard_place: (a: number, b: number) => void;
+    readonly yard_push: (a: number, b: number, c: number) => void;
+    readonly yard_ray: (a: number, b: number, c: number, d: number) => number;
+    readonly yard_read: (a: number, b: number) => number;
+    readonly yard_restore: (a: number, b: number) => number;
+    readonly yard_save: (a: number, b: number) => number;
+    readonly yard_send: (a: number, b: number) => void;
+    readonly yard_shape: (a: number, b: number, c: number, d: number) => number;
+    readonly yard_shape_drop: (a: number) => void;
+    readonly yard_skip: (a: number, b: number) => void;
+    readonly yard_sleep: (a: number, b: number) => void;
+    readonly yard_speed: (a: number, b: number) => void;
+    readonly yard_step: (a: number, b: number, c: number) => number;
+    readonly yard_strangers: (a: number, b: number, c: number) => void;
+    readonly yard_tie: (a: number, b: number, c: number, d: number, e: number) => number;
+    readonly yard_tie_angle: (a: number, b: number) => number;
+    readonly yard_tie_drive: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
+    readonly yard_tie_drop: (a: number, b: number) => void;
+    readonly yard_wake: (a: number, b: number) => void;
+    readonly yard_walk: (a: number, b: number) => void;
+    readonly yard_weigh: (a: number, b: number, c: number, d: number, e: number) => void;
+    readonly wasm_bindgen_d70a61307abf762d___convert__closures_____invoke___js_sys_9b4da56e13596408___Array__web_sys_13afcfb45d4082b7___features__gen_ResizeObserver__ResizeObserver______true_: (a: number, b: number, c: any, d: any) => void;
+    readonly wasm_bindgen_d70a61307abf762d___convert__closures_____invoke___wasm_bindgen_d70a61307abf762d___JsValue__core_6a51abefd5362b2___result__Result_____wasm_bindgen_d70a61307abf762d___JsError___true_: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_d70a61307abf762d___convert__closures_____invoke___wasm_bindgen_d70a61307abf762d___sys__JsNullable_wgpu_6a408782ba807644___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_d70a61307abf762d___JsError___true_: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_d70a61307abf762d___convert__closures_____invoke___wasm_bindgen_d70a61307abf762d___sys__JsNullable_wgpu_6a408782ba807644___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_d70a61307abf762d___JsError___true__100: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_d70a61307abf762d___convert__closures_____invoke___wasm_bindgen_d70a61307abf762d___sys__JsNullable_wgpu_6a408782ba807644___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_d70a61307abf762d___JsError___true__102: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_d70a61307abf762d___convert__closures_____invoke___wasm_bindgen_d70a61307abf762d___sys__JsNullable_wgpu_6a408782ba807644___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_d70a61307abf762d___JsError___true__108: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_d70a61307abf762d___convert__closures_____invoke___wasm_bindgen_d70a61307abf762d___sys__JsNullable_wgpu_6a408782ba807644___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_d70a61307abf762d___JsError___true__109: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_d70a61307abf762d___convert__closures_____invoke___wasm_bindgen_d70a61307abf762d___sys__JsNullable_wgpu_6a408782ba807644___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_d70a61307abf762d___JsError___true__99: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_d70a61307abf762d___convert__closures_____invoke___wasm_bindgen_d70a61307abf762d___JsValue______true_: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_d70a61307abf762d___convert__closures_____invoke___wasm_bindgen_d70a61307abf762d___JsValue______true__104: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_d70a61307abf762d___convert__closures_____invoke___wasm_bindgen_d70a61307abf762d___JsValue______true__105: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_d70a61307abf762d___convert__closures_____invoke___wasm_bindgen_d70a61307abf762d___JsValue______true__106: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_d70a61307abf762d___convert__closures_____invoke___wasm_bindgen_d70a61307abf762d___JsValue______true__107: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_d70a61307abf762d___convert__closures_____invoke___wasm_bindgen_d70a61307abf762d___JsValue______true__1_: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_d70a61307abf762d___convert__closures_____invoke___wasm_bindgen_d70a61307abf762d___JsValue______true__95: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_d70a61307abf762d___convert__closures_____invoke___wasm_bindgen_d70a61307abf762d___JsValue______true__96: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_d70a61307abf762d___convert__closures_____invoke___wasm_bindgen_d70a61307abf762d___JsValue______true__97: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_d70a61307abf762d___convert__closures_____invoke___wgpu_6a408782ba807644___backend__webgpu__webgpu_sys__gen_GpuDeviceLostInfo__GpuDeviceLostInfo______true_: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_d70a61307abf762d___convert__closures_____invoke___wgpu_6a408782ba807644___backend__webgpu__webgpu_sys__gen_GpuDeviceLostInfo__GpuDeviceLostInfo______true__103: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_d70a61307abf762d___convert__closures_____invoke_______true_: (a: number, b: number) => void;
     readonly __wbindgen_malloc: (a: number, b: number) => number;
     readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
     readonly __externref_table_alloc: () => number;
