@@ -1,6 +1,10 @@
-# Conversion of Untitled
+# Conversion of Junkers
 
 Everything the game uses was carried over, but for what needs Spawn's own servers.
+
+## This folder holds stand-ins
+
+13 pictures, models and sounds are plain stand-ins until the pages workflow has fetched the real ones. Judge how the game looks and sounds on the published site, not from this folder.
 
 ## Fetched when published
 
@@ -80,7 +84,7 @@ These calls answer as they do on Spawn when its service is away.
 - game files reached: 116
 - library files reached: 520
 - files replaced for the engine: 4
-- files in the site: 1845
+- files in the site: 1848
 - assets: 783
-- build: b0186cd5e28a7214
+- build: 7013d8df7e13eec2
 

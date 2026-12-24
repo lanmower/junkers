@@ -7,25 +7,42 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#14161a">
 <meta name="description" content="">
-<meta property="og:title" content="Untitled">
+<meta property="og:title" content="Junkers">
 <meta property="og:description" content="">
 <meta property="og:image" content="data:,">
-<title>Untitled</title>
+<title>Junkers</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="spawn/device/page.css">
 <link rel="modulepreload" href="spawn/device/device.mjs">
 </head>
 <body>
-<canvas id="spawn-canvas" aria-label="Untitled"></canvas>
+<canvas id="spawn-canvas" aria-label="Junkers"></canvas>
 <div id="spawn-loading" style="background-image:linear-gradient(#14161a33,#14161aee),url('data:,')">
 <div>
-<h1>Untitled</h1>
+<h1>Junkers</h1>
 <p></p>
 <p id="spawn-saying" role="status">Loading</p>
 </div>
 </div>
 <div id="spawn-shell"></div>
 <noscript>This game needs JavaScript. Turn it on for this page and load it again.</noscript>
-<script type="module" src="spawn/device/page.mjs" onerror="document.getElementById('spawn-saying').innerHTML='The game did not load: check the connection. <button onclick=location.reload()>Try again</button>'"></script>
+<script>
+function spawnLost() {
+  const at = document.getElementById('spawn-saying'), pauses = [1000, 2000, 4000, 8000, 15000];
+  let last = null;
+  try { last = Number(sessionStorage.getItem('spawn-again')); } catch { last = null; }
+  const gives = () => { at.innerHTML = 'The game did not load: check the connection. <button onclick=location.reload()>Try again</button>'; };
+  const asks = (turn) => {
+    if (turn === pauses.length || last === null || Date.now() - last < 60000) return gives();
+    return setTimeout(() => fetch(location.href, { cache: 'no-store' }).then((answer) => {
+      if (!answer.ok) throw new Error(answer.status);
+      sessionStorage.setItem('spawn-again', String(Date.now()));
+      location.reload();
+    }).catch(() => asks(turn + 1)), pauses[turn]);
+  };
+  asks(0);
+}
+</script>
+<script type="module" src="spawn/device/page.mjs" onerror="spawnLost()"></script>
 </body>
 </html>
