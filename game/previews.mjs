@@ -4,11 +4,6 @@ export default {
   "wide": 4992,
   "high": 2496
  },
- "media/84e67474573b0dbe94fe82c6.png": {
-  "at": "media/84e67474573b0dbe94fe82c6.png",
-  "wide": 4992,
-  "high": 4992
- },
  "media/6f9cff5a3b2c3d4e7c9efeb4.png": {
   "at": "media/6f9cff5a3b2c3d4e7c9efeb4.png",
   "wide": 4992,

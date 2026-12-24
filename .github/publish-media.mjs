@@ -108,7 +108,7 @@ export function smaller(bytes, { kind, halve, normal }) {
     let preview = null;
     if (best.bytes.length > PREVIEW_FROM && Math.max(w, h) > PREVIEW_SIDE) {
       const share = PREVIEW_SIDE / Math.max(w, h);
-      writeFileSync(at("small.pam"), writePam(shrink(whole, Math.max(1, Math.round(w * share)), Math.max(1, Math.round(h * share)), kind === "data" && !halve ? "pick" : way)));
+      writeFileSync(at("small.pam"), writePam(shrink(whole, Math.max(1, Math.round(w * share)), Math.max(1, Math.round(h * share)), halve ? way : "pick")));
       preview = encode("small.pam", "small.webp", ...(kind === "colour" ? ["-q", "80", "-m", "6", "-alpha_q", "100"] : ["-lossless", "-z", "6"]));
     }
     return { ...best, size, preview };
@@ -226,7 +226,7 @@ export async function publish(root, about) {
   said.sets = [...sets].sort(); said.first.media = [...usedFirst];
   let bytesThen = 0, bytesNow = 0;
   const work = async () => { for (let one; (one = waiting.shift()); ) {
-    const key = sha(JSON.stringify([RULES, one.from, one.bytes, one.sha256 ?? "", one.kind, one.halve, one.normal ?? false])).slice(0, 32), own = extname(one.at);
+    const key = sha(JSON.stringify([RULES, one.from, one.bytes, one.sha256 ?? "", one.kind, one.halve, one.normal ?? false, ...(one.kind === "colour" && !one.halve ? ["cells"] : [])])).slice(0, 32), own = extname(one.at);
     try {
       let made = await kept.take(key), extension = made?.extension;
       if (made?.how.endsWith("-small")) { const small = await kept.take(`${key}-small`); if (small) made = { ...made, how: made.how.slice(0, -6), preview: small.bytes }; else made = null; }
@@ -239,7 +239,7 @@ export async function publish(root, about) {
       if (made.preview) {
         const small = `media/${sha(made.preview).slice(0, 24)}.webp`, [wide, high] = made.size.split("to").at(-1).split("x").map(Number);
         writeFileSync(join(root, small), made.preview);
-        previews[at] = { at: small, wide, high };
+        previews[at] = { at: small, wide, high, ...(one.halve ? {} : { cells: true }) };
       }
       if (one.optional) for (const name of one.names) added[name] = at;
       bytesThen += one.bytes ?? made.bytes.length; bytesNow += made.bytes.length;
@@ -251,12 +251,15 @@ export async function publish(root, about) {
   if (faults.length) throw new Error(`${faults.length} of ${said.files.length} files are not there, so the site is not deployed`);
   const list = join(root, "game/media.mjs"), before = readFileSync(list, "utf8"), media = JSON.parse(before.slice(before.indexOf("{"), before.lastIndexOf("}") + 1));
   writeFileSync(list, `export default ${JSON.stringify({ ...media, ...added }, null, 1)};\n`);
-  for (const path of ["game/media.mjs", "index.html", ...said.sets]) { const text = readFileSync(join(root, path), "utf8"); writeFileSync(join(root, path), text.replace(/media\/[0-9a-f]{24}\.\w+/g, (at) => moved.get(at) ?? at)); }
+  const renamed = (path) => readFileSync(join(root, path), "utf8").replace(/media\/[0-9a-f]{24}\.\w+/g, (at) => moved.get(at) ?? at);
+  said.sets = said.sets.map((path) => { const text = renamed(path), at = `media/${sha(text).slice(0, 24)}.json`; writeFileSync(join(root, at), text); moved.set(path, at); return at; });
+  for (const path of ["game/media.mjs", "index.html"]) writeFileSync(join(root, path), renamed(path));
+  if (existsSync(join(root, "game/site.mjs"))) writeFileSync(join(root, "game/site.mjs"), renamed("game/site.mjs").replace("lasting: false, media, previews", "lasting: true, media, previews"));
   writeFileSync(join(root, "game/previews.mjs"), `export default ${JSON.stringify(Object.fromEntries(Object.entries(previews).sort(([a], [b]) => (a < b ? -1 : 1))), null, 1)};\n`);
   const laid = new Set(moved.values());
   for (const at of moved.keys()) if (!laid.has(at)) rmSync(join(root, at), { force: true });
   const now = (at) => moved.get(at) ?? at, all = [...new Set([...Object.values({ ...media, ...added }), ...said.sets.flatMap((set) => Object.values(JSON.parse(readFileSync(join(root, set), "utf8")).maps ?? {}))].map(now))], first = [...new Set(said.first.media.map(now))];
-  writeFileSync(join(root, "media.json"), JSON.stringify({ ...said, first: { ...said.first, media: first } }, null, 1) + "\n");
+  writeFileSync(join(root, "media.json"), JSON.stringify({ ...said, standIns: [], first: { ...said.first, media: first } }, null, 1) + "\n");
   const load = loadOf({ code: said.first.code, media: first.map((at) => previews[at]?.at ?? at) }, (path) => (existsSync(join(root, path)) ? readFileSync(join(root, path)) : null)), start = loadSums(load);
   if (existsSync(join(root, "game/load.mjs"))) writeFileSync(join(root, "game/load.mjs"), loadText(load));
   const whole = weigh(root, { code: said.first.code, media: [...all, ...Object.values(previews).map((one) => one.at)] }), used = weigh(root, { code: [], media: first });

@@ -505,6 +505,7 @@
    "spawn/device/glass.mjs",
    "spawn/device/hand.mjs",
    "spawn/device/keys.mjs",
+   "spawn/device/lasting.mjs",
    "spawn/device/me.mjs",
    "spawn/device/natives.mjs",
    "spawn/device/page.css",
@@ -521,12 +522,14 @@
    "spawn/draw/frame.mjs",
    "spawn/draw/gpu.mjs",
    "spawn/draw/index.mjs",
+   "spawn/draw/keep.mjs",
    "spawn/draw/lean.mjs",
    "spawn/draw/link.mjs",
    "spawn/draw/loss.mjs",
    "spawn/draw/mend.mjs",
    "spawn/draw/meshes.mjs",
    "spawn/draw/models.mjs",
+   "spawn/draw/pace.mjs",
    "spawn/draw/parts.mjs",
    "spawn/draw/prelude.mjs",
    "spawn/draw/programs.mjs",
@@ -536,6 +539,7 @@
    "spawn/draw/track.mjs",
    "spawn/draw/units.mjs",
    "spawn/draw/unpack.mjs",
+   "spawn/draw/unpacking.mjs",
    "spawn/draw/writer.mjs",
    "spawn/engine/spawn.js",
    "spawn/engine/spawn_bg.wasm",
@@ -617,6 +621,20 @@
    "media/f65fc4ce32be25c8ec734d88.png"
   ]
  },
+ "standIns": [
+  "media/16ab43dd1b9951e9597edb9a.png",
+  "media/1f97ce6ce3f0871270c4eee1.png",
+  "media/234a85f0ccbb02d54b8dc358.png",
+  "media/2fa221737e42eae66469da24.png",
+  "media/50ae3af10e0eb4bd4591ac44.png",
+  "media/585f784d7121f33fbd902e89.png",
+  "media/6f9cff5a3b2c3d4e7c9efeb4.png",
+  "media/94273149d3e1b4ac5f230b11.png",
+  "media/aa9b57ac71ddbd3e13aeb295.png",
+  "media/c7e1073c02ddf9e5b441632a.png",
+  "media/cea5e462a344928783c03dd0.png",
+  "media/e47097e41f8c99077fde30c1.png"
+ ],
  "files": [
   {
    "names": [

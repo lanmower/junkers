@@ -1,6 +1,8 @@
+import { brings } from "../device/lasting.mjs";
+
 const PLACES = { draco: "../../vendor/gltf/draco.wasm", basis: "../../vendor/gltf/basis.wasm" };
 const BC7 = 6, RGBA = 13;
-export const reads = { async bytes(url) { const answer = await fetch(url); if (!answer.ok) throw new Error(url.pathname + ": HTTP " + answer.status); return new Uint8Array(await answer.arrayBuffer()); } };
+export const reads = { async bytes(url) { const { answer, bytes } = await brings(url); if (bytes === null) throw new Error(url.pathname + ": HTTP " + answer.status); return bytes; } };
 
 const once = (make) => { let held = null; return () => (held ??= make().catch((error) => { held = null; throw error; })); };
 const binary = (name) => reads.bytes(new URL(PLACES[name], import.meta.url));
@@ -10,9 +12,9 @@ const basisOf = once(async () => { const [{ default: make }, wasmBinary] = await
 
 export const PACKED_VIEWS = ["EXT_meshopt_compression", "KHR_meshopt_compression"], PACKED_FACES = "KHR_draco_mesh_compression";
 export const packedView = (view) => { for (const name of PACKED_VIEWS) if (view.extensions?.[name]) return view.extensions[name]; return null; };
-export async function kitOf(json) {
-  const isPacked = (json.bufferViews ?? []).some(packedView), isDraco = (json.meshes ?? []).some((m) => m.primitives.some((p) => p.extensions?.[PACKED_FACES]));
-  const [meshopt, draco] = await Promise.all([isPacked ? meshoptOf() : null, isDraco ? dracoOf() : null]); return { meshopt, draco };
+export async function unpackAll({ views, faces }) {
+  const [meshopt, draco] = await Promise.all([views.length ? meshoptOf() : null, faces.length ? dracoOf() : null]), open = new Map(views.map(([i, its, from]) => [i, unpackView(meshopt, its, from)]));
+  return { views: open, faces: faces.map(({ view, bytes, wanted }) => unpackFaces(draco, bytes ?? open.get(view), wanted)) };
 }
 
 export function unpackView(meshopt, its, from) {

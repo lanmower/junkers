@@ -1,13 +1,13 @@
 const root = new URL("../../", import.meta.url);
 const inWorker = typeof WorkerGlobalScope !== "undefined" && globalThis instanceof WorkerGlobalScope;
-const none = { id: "game", name: "", description: "", settings: {}, media: {}, previews: {} };
+const none = { id: "game", name: "", description: "", settings: {}, media: {}, previews: {}, lasting: false };
 function handed() {
   if (!inWorker || typeof globalThis.name !== "string" || !globalThis.name.startsWith('{"spawn":')) return none;
   return { ...none, ...JSON.parse(globalThis.name).spawn };
 }
 export let site = handed();
 export const setSite = (said) => { site = { ...none, ...said, previews: said.previews ?? {} }; };
-export const workerName = () => JSON.stringify({ spawn: { id: site.id, media: site.media, previews: site.previews } });
+export const workerName = () => JSON.stringify({ spawn: { id: site.id, media: site.media, previews: site.previews, lasting: site.lasting } });
 
 const absolute = /^[a-z][a-z0-9+.-]*:|^\/\//i;
 const tidy = (path) => path.replace(/^(\.?\/)+/, "");
@@ -30,7 +30,7 @@ export const mediaUrl = (path) => placeOf(path).url;
 export function previewOf(path) {
   if (String(path).includes("?")) return null;
   const { name } = placeOf(path), is = site.previews[site.media[name] ?? name];
-  return is === undefined ? null : { path: is.at, wide: is.wide, high: is.high };
+  return is === undefined ? null : { path: is.at, wide: is.wide, high: is.high, ...(is.cells ? { cells: true } : {}) };
 }
 export const inSite = (path) => site.media[placeOf(path).name] !== undefined;
 export function codeUrl(path) {
