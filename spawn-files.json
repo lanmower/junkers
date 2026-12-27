@@ -1631,6 +1631,7 @@
  "spawn/core/wgsl.mjs",
  "spawn/core/world.mjs",
  "spawn/device/adapter.mjs",
+ "spawn/device/canvases.mjs",
  "spawn/device/device.mjs",
  "spawn/device/faults.mjs",
  "spawn/device/forms.mjs",
