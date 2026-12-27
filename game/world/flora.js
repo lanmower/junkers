@@ -456,7 +456,7 @@ function hardware(cam){const $q=$run.rule,$t=$run.thing;let $r=$q;try{
  
  for(const t of $changedAt($s4, 'loose')){let $g2=$run.rule=$runs($run.thing=t);fixedUntil=0;{$run.rule=$r=$g2;break}};$run.rule=$r;$run.thing=$t;
  visible.length=0
- if(cam.x!==fixedX||cam.z!==fixedZ||time.now>=fixedUntil||fixedUntil-time.now>.25){
+ if((cam.x-fixedX)**2+(cam.z-fixedZ)**2>.64||time.now>=fixedUntil||fixedUntil-time.now>.25){
   nearby('salvage',cam)
   fixedX=cam.x;fixedZ=cam.z;fixedUntil=time.now+.2
   fixedList.length=visible.length;fixedDistances.set(distances)

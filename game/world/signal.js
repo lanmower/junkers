@@ -1,10 +1,18 @@
-import{havingAt as $havingAt,module as $module,random as $random,time}from"../../spawn/core/world.mjs";import{mainCamera}from"../../spawn/draw/gpu.mjs";import{run as $run,site as $site}from"../../spawn/core/run.mjs";import*as $m from"./signal.js";$run.rule=3;const $s0=$site("signal.js",50,0);import {sound} from "./sound/sound.js"
+import{havingAt as $havingAt,module as $module,random as $random,time}from"../../spawn/core/world.mjs";import{mainCamera}from"../../spawn/draw/gpu.mjs";import{run as $run,site as $site}from"../../spawn/core/run.mjs";import{runs as $runs}from"../../spawn/net/authority.mjs";import*as $m from"./signal.js";$run.rule=3;const $s0=$site("signal.js",30,0),$s1=$site("signal.js",69,1);import {job} from "./freight.js"
+import {sound} from "./sound/sound.js"
 import {tape} from "./recordings.js"
 import {bedHeight} from "./bedHeight.js"
-export const schema={riseSeconds:'range',ventAge:'f32',pullAge:'f32',pulled:'time',site:'u8',up:'time',down:'time',lift:'f32',shine:'f32'}
-export const local=['ventAge','pullAge','lift','shine']
+export const schema={panels:"u16",riseSeconds:'range',ventAge:'f32',pullAge:'f32',pulled:'time',site:'u8',up:'time',down:'time',lift:'f32',shine:'f32'}
+export const local=['panels','ventAge','pullAge','lift','shine']
 
 export const starts={riseSeconds:{value:9,min:5,max:18}}
+export function starterRadius(k){return k.round?10:26}
+export function risingText(s){return 'LIFT RISING · '+Math.max(1,Math.ceil(s.up+s.riseSeconds.value-time.now))+'s'}
+export function callLift(s,pilot){
+ const now=time.now
+ if(s.up>now){s.up=now;if(!pilot)s.down=now+s.riseSeconds.value+40}
+ if(s.down-now<(pilot?14:12))s.down=now+(pilot?40:32)
+}
 export function live(t){return t.signal&&time.now>=t.signal.up+t.signal.riseSeconds.value&&time.now<t.signal.down-.85}
 function ease(v){const x=Math.min(1,Math.max(0,v));return x*x*(3-2*x)}
 function hoist(u){
@@ -14,9 +22,16 @@ function hoist(u){
  
  return Math.min(1.003,(step+1.022*ease(v/.84)-.022*ease((v-.84)/.12))*.25)
 }
-export function step(t){const $r=$run.rule,$t=$run.thing;try{
+export function step(t){const $q=$run.rule,$t=$run.thing;let $r=$q;try{
  const s=t.signal,now=time.now,span=s.riseSeconds.value
  const y=bedHeight(t);if(Math.abs(t.at.y-y)>.005)t.at.y=y
+ 
+ if(s.down){
+  for(const p of $havingAt($s0, 'walk','kit','at')){let $g0=$run.rule=$runs($run.thing=p);if(p.at.space===1&&Math.hypot(p.at.x-t.at.x,p.at.z-t.at.z)<(job(p.kit)?.site===s.site?32:s.site===1?starterRadius(p.kit):0)){
+   callLift(s,false)
+   {$run.rule=$r=$g0;break}
+  };};$run.rule=$r;$run.thing=$t;
+ }
  if(!s.down||now>=s.down){
   const wait=s.down?72+62*($random()+$random())+31*$random()-span+1.1:s.site===1?0:$random()*98
   s.up=now+wait;s.down=s.up+span-1.1+24+$random()*31
@@ -25,7 +40,10 @@ export function step(t){const $r=$run.rule,$t=$run.thing;try{
  const age=now-s.up,remain=s.down-now,u=(age/span-.10)/.9
  const lift=Math.min(hoist(u),remain<.96?ease(remain/.96):1.01)
  const phase=(age-span)%(2.36+s.site*.081)
- const flash=live(t)?Math.max(0,1-Math.abs(phase-.24)/.24, .78-Math.abs(phase-.82)/.27):0
+ const flash=!live(t)?0:s.site===1?Math.max(0,1.7-Math.abs(phase-.38)*4.4,1.15-Math.abs(phase-1.16)*3.4):Math.max(0,1-Math.abs(phase-.24)/.24, .78-Math.abs(phase-.82)/.27)
+ const cam=mainCamera?.at
+ const panels=lift<=0||cam?.space!==1?0:(cam.x-t.at.x)**2+(cam.z-t.at.z)**2<400?256:1
+ $run.rule=2;if(s.panels!==panels)s.panels=panels;$run.rule=$r;
  if(s.lift!==lift)s.lift=lift
  if(s.shine!==flash)s.shine=flash
  const stage=age<0?-1:u<0?0:u>=1?5:1+Math.floor(u*4)
@@ -43,11 +61,12 @@ export function step(t){const $r=$run.rule,$t=$run.thing;try{
    if(stage>0)sound(stage===5?tape.seat:tape.valve,t,{gain:1,rate:.73+stage*.04})
   };$run.rule=$r;
  }
-}finally{$run.rule=$r;$run.thing=$t}}
-export const vertexCount=54*16*16
+}finally{$run.rule=$q;$run.thing=$t}}
+export const vertexCount=54
+export const instances='signal_panels'
 export const bounds=26
 export const textures={liftFine:{source:'cdn/value.11e339404407bd06e5e012afeaa6615b9d61cd2e8ce42055a328922e98a324d2.png',format:'rgba8unorm'},liftForm:{source:'cdn/value.1d1b65f5aba0d10da5bf56edaf627dea09feb86c554265e9e61e15238eb32d14.png',format:'rgba8unorm'},poleViews:{source:'cdn/value.4a139849d56c66579639c79beaecf65dc6636fa512252adaed685bd86d009024.png',format:'rgba8unorm'}}
-export const liftRoots=$havingAt($s0, 'signal','at')
+export const liftRoots=$havingAt($s1, 'signal','at')
 export const buffers={liftParts:()=>81*80,liftGrid:()=>81*289*16,liftSpray:()=>1746*16}
 export const shader=`
 struct LiftPart{center:vec4f,right:vec4f,up:vec4f,front:vec4f,tile:vec4f}
@@ -95,8 +114,8 @@ fn liftCorners(i:u32){
  }
 }
 struct VertexOutput{at:vec3f,edge:vec3f,@interpolate(flat) base:vec4f,axis:vec3f}
-fn vertex(v:VertexInput,k:Thing)->VertexOutput{
- let cell=v.vertexIndex/6u;let patchIndex=cell/9u;
+fn vertex(v:VertexInput,k:Thing,patchIndex:u32)->VertexOutput{
+ let cell=v.vertexIndex/6u;
  if(signal_lift(k)<=0.){return VertexOutput(camera.at,vec3f(),vec4f(),vec3f());}
  let part=9u*(u32(signal_site(k))-1u)+cell%9u;let row=liftParts[part];let close=row.up.w>.5&&!inspectingInk();
  if(patchIndex>0u&&!close){return VertexOutput(camera.at,vec3f(),vec4f(),vec3f());}

@@ -1,4 +1,4 @@
-import{me,room}from"../../spawn/net/players.mjs";import{havingAt as $havingAt,module as $module,spawnAt as $spawnAt,time}from"../../spawn/core/world.mjs";import{mainCamera}from"../../spawn/draw/gpu.mjs";import{pointer}from"../../spawn/device/device.mjs";import{adds as $adds,run as $run,site as $site}from"../../spawn/core/run.mjs";import*as $m from"./drive.js";$run.rule=3;const $z=(v)=>{$run.add=0;return v};const $s0=$site("drive.js",11,0),$s1=$site("drive.js",14,1),$s2=$site("drive.js",20,2),$s3=$site("drive.js",26,3),$s4=$site("drive.js",34,4),$s5=$site("drive.js",42,5),$s6=$site("drive.js",48,6);import {controlsFor} from "./personalRigs.js"
+import{me,room}from"../../spawn/net/players.mjs";import{havingAt as $havingAt,module as $module,spawnAt as $spawnAt,time}from"../../spawn/core/world.mjs";import{pointer}from"../../spawn/device/device.mjs";import{mainCamera}from"../../spawn/draw/gpu.mjs";import{adds as $adds,run as $run,site as $site}from"../../spawn/core/run.mjs";import*as $m from"./drive.js";$run.rule=3;const $z=(v)=>{$run.add=0;return v};const $s0=$site("drive.js",11,0),$s1=$site("drive.js",14,1),$s2=$site("drive.js",20,2),$s3=$site("drive.js",26,3),$s4=$site("drive.js",34,4),$s5=$site("drive.js",42,5),$s6=$site("drive.js",48,6);import {controlsFor} from "./personalRigs.js"
 import {tandem} from "./tandem.js"
 import {sticks} from "./console.js"
 import {fitCab} from "./catalogue.js"
@@ -11,7 +11,7 @@ export const starts={water:85,fuel:75}
 export const pilot=$spawnAt($s0, {press:{},text:'PILOT  [E]',style:'position:absolute;z-index:2;right:14px;bottom:calc(env(safe-area-inset-bottom) + 15px);background:#ffce59;color:#192033;padding:11px 12px;border-radius:2px;font:16px/20px "cdn/value.f6487eb0bba4bb55425d96d2c0b81043324c2d35eca6083ec8ff7d7197c3e05b.ttf";border-bottom:3px solid #ac592b;&.off{display:none}'})
 import {sound} from "./sound/sound.js"
 import {tape} from "./recordings.js"
-const fit=$spawnAt($s1, {class:'off',press:{},text:'',style:`position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 58px);height:max-content;@media(max-width:620px){top:calc(env(safe-area-inset-top) + 117px);font-size:12px;padding:6px;}transform:translateX(-50%);background:#1c202eed;color:#ffde98;padding:9px;border:1px solid #af733e;font:14px/18px "cdn/value.f6487eb0bba4bb55425d96d2c0b81043324c2d35eca6083ec8ff7d7197c3e05b.ttf";white-space:nowrap;&.off{display:none}&.cab{height:auto;top:67%;left:8px;transform:none;z-index:3;font-size:12px;padding:5px;background:#231b16;border:3px ridge #b28352}&:active{background:#633824}`})
+const fit=$spawnAt($s1, {class:'off',press:{},text:'',style:`position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 58px);height:max-content;@media(max-width:620px){top:calc(env(safe-area-inset-top) + 117px);font-size:12px;padding:6px;}transform:translateX(-50%);background:#1c202eed;color:#ffde98;padding:9px;border:1px solid #af733e;font:14px/18px "cdn/value.f6487eb0bba4bb55425d96d2c0b81043324c2d35eca6083ec8ff7d7197c3e05b.ttf";white-space:nowrap;@media(max-width:620px){top:calc(env(safe-area-inset-top) + 143px)}&.off{display:none}&.cab{height:auto;top:67%;left:8px;transform:none;z-index:3;font-size:12px;padding:5px;background:#231b16;border:3px ridge #b28352}&:active{background:#633824}`})
 let previewUntil=0,previewModel=-1
 export function command(t,dt,H){const $q=$run.rule,$t=$run.thing;let $r=$q;try{
  const m=t.drive
@@ -51,7 +51,7 @@ export function command(t,dt,H){const $q=$run.rule,$t=$run.thing;let $r=$q;try{
  const sn=Math.sin(m.heading),cs=Math.cos(m.heading),dx=p.at.x-t.at.x,dz=p.at.z-t.at.z
  const rear=-dx*sn-dz*cs,side=dx*cs-dz*sn
  const distance=Math.hypot(rear-3.7,side)
- const inReach=distance<=1.9&&Math.abs(side)<=1.45&&p.at.space===t.at.space&&Math.abs(p.at.y-.9-t.at.y)<3.4
+ const inReach=(pointer.touch&&p.kit.freight?Math.hypot(dx,dz)<=7:distance<=1.9&&Math.abs(side)<=1.45)&&p.at.space===t.at.space&&Math.abs(p.at.y-.9-t.at.y)<3.4
  const boarding=inReach&&p.motion.move.stands&&!p.walk.jump.held
  const role=tandem(t,p,H,boarding,inReach,locked,pilot)
  if(m.driver===me&&m.parked){dismount(t,p,H);continue}
@@ -75,7 +75,7 @@ export function command(t,dt,H){const $q=$run.rule,$t=$run.thing;let $r=$q;try{
  if(dev&&time.now<previewUntil&&!canFit&&!mainCamera?.eye?.bridge){fitClass='';fit.text='DEV  '+(m.model+1)+' / '+frames[m.model].name+' / '+frames[m.model].role}
  if(canFit){
   const refit=next!==m.model||order
-  fitClass=mainCamera?.eye?.bridge?(refit?'cab':'off'):'';fit.text=frames[m.model].name+(refit?(pointer.touch?'  →  ':'  [C] →  ')+frames[next].name:' · FRAMES AT BRAM')
+  fitClass=pointer.touch&&!refit?'off':mainCamera?.eye?.bridge?(refit?'cab':'off'):'';fit.text=frames[m.model].name+(refit?(pointer.touch?'  →  ':'  [C] →  ')+frames[next].name:' · FRAMES AT BRAM')
  }
  const spec=frames[m.model]
  const bearing=Math.atan2(-dx-3.7*sn,dz+3.7*cs)+(mainCamera?.rotation?.y||0)
@@ -86,7 +86,7 @@ export function command(t,dt,H){const $q=$run.rule,$t=$run.thing;let $r=$q;try{
  else if(!m.driver&&boarding){
   if(request||order||(!ownsFrame(kf,m.model)&&!(dev&&previewModel===m.model))){m.model=order||0;sound(tape.load,t,{rate:frames[m.model].tone})}
   kf.requested=0;kf.ordered=0;previewModel=-1
-  m.rising=m.parked;m.parked=false;m.boardAt=time.now;p.walk.hiddenCab=true;m.driver=me;m.tried=false;m.jammed=false;m.ignited=m.fuel>0&&m.water>0;if(m.ignited)m.fired=time.now;if(!m.used)m.heading=Math.PI;m.used=true}
+  earn(p,'pilot','My walker wakes up');m.rising=m.parked;m.parked=false;m.boardAt=time.now;p.walk.hiddenCab=true;m.driver=me;m.tried=false;m.jammed=false;m.ignited=m.fuel>0&&m.water>0;if(m.ignited)m.fired=time.now;if(!m.used)m.heading=Math.PI;m.used=true}
  }
  if(m.driver===me){
  fitCab(m,kf)
@@ -113,7 +113,7 @@ export function command(t,dt,H){const $q=$run.rule,$t=$run.thing;let $r=$q;try{
   if(time.now-m.impactAt<1.25)continue
   m.wrecked=false
  }
- const k=1-Math.exp(-spec.response*dt)
+ const k=1-Math.exp(-(pointer.touch?Math.max(11,spec.response):spec.response)*dt)
  
  const throttle=go
  const miles=Math.abs(m.speed)*dt*spec.burn
@@ -126,7 +126,7 @@ export function command(t,dt,H){const $q=$run.rule,$t=$run.thing;let $r=$q;try{
  const starting=v===0&&target!==0&&(!m.ignited||time.now-m.fired>1.15)
  const goal=target*v<0?0:target
  const ramp=t.hydraulics?.runUpSeconds?.value||5
- const change=dt*(20/3.6)/ramp*spec.acc*(m.boiler===3&&kf.sap>0&&Math.abs(goal)>Math.abs(v)?.72:1)*(m.boostUntil>time.now?4:1)*(v>0&&target<0?2.5*spec.brake:1)
+ const change=pointer.touch&&!pushing?dt*9:dt*(20/3.6)/ramp*spec.acc*(m.boiler===3&&kf.sap>0&&Math.abs(goal)>Math.abs(v)?.72:1)*(m.boostUntil>time.now?4:1)*(v>0&&target<0?2.5*spec.brake:1)
  m.speed=Math.abs(goal-v)<=change?goal:v+Math.sign(goal-v)*change
  if(m.boiler===2&&v>0&&m.speed<v&&m.boostUntil<=time.now)m.charge=Math.min(1,m.charge+(v-m.speed)/8)
  if(m.lungs||m.braced)m.speed=Math.max(-cap,Math.min(cap,m.speed))
@@ -146,5 +146,7 @@ export function command(t,dt,H){const $q=$run.rule,$t=$run.thing;let $r=$q;try{
  pilot.text=tandemLabel||(m.driver===me&&m.parked?'CLIMBING OUT':m.driver===me?(m.passenger?'2/2 · ':'')+(pointer.touch||tandemLabel||pilot.waiting?'EXIT':'E  EXIT'):m.driver?'PILOTED':board);$run.rule=$r;
 }finally{$run.rule=$q;$run.thing=$t}}
 
+
+import {earn} from "./feats.js"
 
 ;$run.rule=2;$module("drive.js",$m,{"game":true});

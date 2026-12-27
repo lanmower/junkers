@@ -32,7 +32,7 @@ export function bridge(eye,t,p,drive,dt){const $r=$run.rule,$t=$run.thing;try{
  const f=[1.66,3.39,1.77,2.04][i]
  eye.at.x=t.at.x+Math.sin(a)*f+Math.cos(a)*lean;eye.at.z=t.at.z+Math.cos(a)*f-Math.sin(a)*lean;eye.at.y=Math.max(seat,t.at.y+1.12)
  eye.rotation.z=bank
- if(seats.class!=='')seats.class=status.class=''
+ if(seats.class!=='')seats.class='';status.class=pointer.touch?'off':''
  if(mate&&station===(p.walk.aboard?0:2)){station=p.walk.aboard?2:0;pan=nod=0}
  if(p.walk.perch.pressed||seats.press.pressed){station=mate?(station===1?(p.walk.aboard?2:0):1):(station+1)%3;pan=station===1?(mate?(p.walk.aboard?2.52:-2.52):Math.PI):0;nod=0;sound(tape.seat,null,{gain:.38})}
  text(seats,(pointer.touch?'':'H  ')+(mate&&station===1?'SEAT':['AISLE','NAV','PILOT'][station]))

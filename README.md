@@ -1,4 +1,6 @@
-# Junkers
+# Copperstride
+
+Pilot a steam walker through red rock country. Scavenge scrap, brew fuel and follow mirror flashes to a buried exchange. Bring a friend in the second seat.
 
 This site was made by the Spawn converter of https://github.com/AnEntrypoint/bevy and runs on bevy, avian and wireweave. Do not edit it: change the game and convert it again.
 

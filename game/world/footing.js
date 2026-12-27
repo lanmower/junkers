@@ -51,7 +51,7 @@ export function crawl(t,dt,H){
  
  
  const ibex=m.model===3,reach=t.hydraulics?.ibexReach?.value??8.4
- if(ibex){
+ if(ibex||m.model===2){
   let wall=max(ahead(4.6)-level,ahead(2.2)-level,level-ahead(-2))
   for(const side of [-1.32,1.32]){
    const X=x+vz*side,Z=z-vx*side
@@ -68,7 +68,7 @@ export function crawl(t,dt,H){
  const low=smooth((m.speed*3.6-20)/4)
  const standard=2*(2.36-(2.36-((t.hydraulics?.gallopHeight?.value??1.32)-.61))*low)
  const tooth=grip?(ibex?reach+1.2:min(6.25,reach-.45)):0
- const riseLimit=tooth||(ibex?reach+(standard+1.04-reach)*low:standard)
+ const riseLimit=tooth||(ibex?reach+(standard+1.04-reach)*low:m.model===2?standard+2.6*(1-low):standard)
  const steps=max(1,Math.ceil(abs(dist)/.14))
  for(let i=0;i<steps&&dist!==0;i++){
   const base=H(x,z),gx=(H(x+.47,z)-H(x-.47,z))/.94,gz=(H(x,z+.47)-H(x,z-.47))/.94
@@ -112,7 +112,7 @@ export function crawl(t,dt,H){
   }
   ;[dx,dz]=bumper(t,x,z,dx,dz)
   const dh=H(x+dx,z+dz)-base
-  if(dh<(ibex||grip?riseLimit:1.02+2.42*hypot(dx,dz))){x+=dx;z+=dz}
+  if(dh<(ibex||grip||m.model===2?riseLimit:1.02+2.42*hypot(dx,dz))){x+=dx;z+=dz}
  }
  a.x=x;a.z=z
  
