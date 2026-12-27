@@ -1,4 +1,4 @@
-import{files,gpu,parts}from"../../../spawn/device/worker.mjs";
+import{files,gpu,parts}from"../../../spawn/device/worker.mjs";import{again as $again}from"../../../spawn/device/again.mjs";
 
 
 import { FM, VM, LM, lists } from "./room.js";
@@ -45,7 +45,7 @@ export function rests() { if (bell === 0 && W.thread !== null && W.busy === null
 
 function next(w) {
   if (own.solids !== w || w.busy !== null) return;
-  if (w.line.length > 0 && !starts) { starts ??= (import("./thread.js").then((m) => { starts = m.starts; next(w); }), 0); return; }
+  if (w.line.length > 0 && !starts) { starts ??= ($again(()=>import("./thread.js")).then((m) => { starts = m.starts; next(w); }), 0); return; }
   clearTimeout(bell); bell = 0;
   let job, all;
   

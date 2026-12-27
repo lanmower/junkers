@@ -1,11 +1,13 @@
-import{canvas,page,pointer}from"../../spawn/device/device.mjs";import{changedAt as $changedAt,destroy,goneAt as $goneAt,havingAt as $havingAt,module as $module,on,random as $random,spawnAt as $spawnAt,time}from"../../spawn/core/world.mjs";import{me}from"../../spawn/net/players.mjs";import{mainCamera}from"../../spawn/draw/gpu.mjs";import{adds as $adds,run as $run,site as $site}from"../../spawn/core/run.mjs";import*as $m from"./kit.js";$run.rule=3;const $z=(v)=>{$run.add=0;return v};const $s0=$site("kit.js",13,0),$s1=$site("kit.js",14,1),$s2=$site("kit.js",15,2),$s3=$site("kit.js",16,3),$s4=$site("kit.js",17,4),$s5=$site("kit.js",18,5),$s6=$site("kit.js",19,6),$s7=$site("kit.js",20,7),$s8=$site("kit.js",21,8),$s9=$site("kit.js",47,9),$s10=$site("kit.js",48,10),$s11=$site("kit.js",51,11),$s12=$site("kit.js",67,12),$s13=$site("kit.js",68,13),$s14=$site("kit.js",69,14),$s15=$site("kit.js",70,15),$s16=$site("kit.js",73,16),$s17=$site("kit.js",75,17),$s18=$site("kit.js",110,18),$s19=$site("kit.js",127,19),$s20=$site("kit.js",134,20),$s21=$site("kit.js",164,21),$s22=$site("kit.js",181,22),$s23=$site("kit.js",190,23),$s24=$site("kit.js",239,24),$s25=$site("kit.js",303,25);import {job,ticket,loaded,winchReach,packed} from "./freight.js"
+import{canvas,page,pointer}from"../../spawn/device/device.mjs";import{changedAt as $changedAt,destroy,goneAt as $goneAt,havingAt as $havingAt,module as $module,on,random as $random,spawnAt as $spawnAt,time}from"../../spawn/core/world.mjs";import{me}from"../../spawn/net/players.mjs";import{mainCamera}from"../../spawn/draw/gpu.mjs";import{adds as $adds,run as $run,site as $site}from"../../spawn/core/run.mjs";import*as $m from"./kit.js";$run.rule=3;const $z=(v)=>{$run.add=0;return v};const $s0=$site("kit.js",15,0),$s1=$site("kit.js",16,1),$s2=$site("kit.js",17,2),$s3=$site("kit.js",18,3),$s4=$site("kit.js",19,4),$s5=$site("kit.js",20,5),$s6=$site("kit.js",21,6),$s7=$site("kit.js",22,7),$s8=$site("kit.js",23,8),$s9=$site("kit.js",49,9),$s10=$site("kit.js",50,10),$s11=$site("kit.js",53,11),$s12=$site("kit.js",69,12),$s13=$site("kit.js",70,13),$s14=$site("kit.js",71,14),$s15=$site("kit.js",72,15),$s16=$site("kit.js",75,16),$s17=$site("kit.js",77,17),$s18=$site("kit.js",89,18),$s19=$site("kit.js",146,19),$s20=$site("kit.js",149,20),$s21=$site("kit.js",168,21),$s22=$site("kit.js",183,22),$s23=$site("kit.js",216,23),$s24=$site("kit.js",233,24),$s25=$site("kit.js",242,25),$s26=$site("kit.js",312,26),$s27=$site("kit.js",386,27);import {salute,grab} from "./chime.js"
+import {unlock,names} from "./freight.js"
+import {deliver,job,ticket,loaded,winchReach,packed} from "./freight.js"
 import {take} from "./deck.js"
 import {live,starterRadius,risingText,callLift} from "./signal.js"
 import {market,descend,types,pay} from "./market.js"
 import {sound} from "./sound/sound.js"
 import {tape} from "./recordings.js"
 import {height} from "./land/land.js"
-export const schema={paidLoads:"u8",freight:"bool",stops:"u8",requested:'u8',fitted:'u16[4]',shelf:'u16',reserve:'bool',brew:'f32',boilKey:'button',legKey:'button',deckKey:'button',benchKey:'button',frameKey:'button',frames:'u8',ordered:'u8',perks:'u8',draw:'u8',below:'u8',home:'position',thirst:'f32',jugs:'u16',valves:'u16',cells:'u16',gauges:'u16',flasks:'u16',coils:'u16',roll:'u16',round:'u16',deals:'u16',one:'button',two:'button',three:'button',four:'button',five:'button',leave:'button',pour:'button',kick:'button',jerky:'u16',use:'button',junk:'u16',sap:'u16',cans:'u16'}
+export const schema={haulAt:"time",crown:"bool",paidLoads:"u8",freight:"bool",stops:"u8",requested:'u8',fitted:'u16[4]',shelf:'u16',reserve:'bool',brew:'f32',boilKey:'button',legKey:'button',deckKey:'button',benchKey:'button',frameKey:'button',frames:'u8',ordered:'u8',perks:'u8',draw:'u8',below:'u8',home:'position',thirst:'f32',jugs:'u16',valves:'u16',cells:'u16',gauges:'u16',flasks:'u16',coils:'u16',roll:'u16',round:'u16',deals:'u16',one:'button',two:'button',three:'button',four:'button',five:'button',leave:'button',pour:'button',kick:'button',jerky:'u16',use:'button',junk:'u16',sap:'u16',cans:'u16'}
 export const starts={boilKey:['KeyZ','PadLB'],legKey:['KeyX','PadRB'],deckKey:['KeyB','PadRT'],benchKey:'KeyT',frameKey:'KeyC',thirst:100,one:'Digit1',two:'Digit2',three:'Digit3',four:'Digit4',five:'Digit5',leave:'KeyE',pour:'KeyR',kick:['KeyQ','PadB'],use:['KeyF','PadX']}
 const basePanel=`position:absolute;bottom:calc(env(safe-area-inset-bottom) + 12px);left:50%;width:100%;pointer-events:none;transform:translateX(-50%);& > *{pointer-events:auto}display:flex;flex-direction:column;align-items:center;gap:4px;font:16px/20px "cdn/value.f6487eb0bba4bb55425d96d2c0b81043324c2d35eca6083ec8ff7d7197c3e05b.ttf";color:#ffdb89;white-space:nowrap;@media(max-width:580px){left:50%;font-size:14px;bottom:calc(env(safe-area-inset-bottom) + 172px);}&.off{display:none}`
 const drivingPanel=basePanel.replace("left:50%;width:100%","left:12px;width:auto").replace("translateX(-50%)","none").replace("align-items:center","align-items:flex-start").replace("16px/20px","14px/20px")
@@ -76,11 +78,47 @@ function supplies(){
  listsReady=true
 }
 function pickAloe(k,t,winch){
- t.regrow=time.now+60;t.thorn=3;$z(k.sap += $adds(1));flash((winch?'WINCH · ':'')+'+1 ALOE',tape.scrub)
+ t.regrow=time.now+60;t.thorn=3;$z(k.sap += $adds(1));if(!winch)flash('+1 ALOE',tape.scrub)
 }
 function pickPart(k,t,winch){
  const s=t.salvage,amount=!winch&&t.loose?1:k.perks&2?2:1
- s.ready=time.now+90;flash(take(k,s.kind,amount),tape.seat);if(t.loose)destroy(t)
+ s.ready=time.now+90;const line=take(k,s.kind,amount);if(!winch)flash(line,tape.seat);if(t.loose)destroy(t)
+}
+function nearestPart(at){
+ let part=null,best=Infinity
+ for(const t of $havingAt($s18, 'salvage','at')){
+  const s=t.salvage
+  if(t.at.space!==1||s.kind===3||s.kind===4||s.ready>time.now)continue
+  const dx=t.at.x-at.x,dz=t.at.z-at.z
+  const distance2=dx*dx+dz*dz
+  if(distance2<best){best=distance2;part=t}
+ }
+ return part
+}
+function needsDetour(p,target,d){
+ if(p.routeGoal!==target||d<p.routeBest-2){
+  p.routeGoal=target
+  p.routeBest=d
+  p.routeSince=time.now
+ }
+ return time.now-p.routeSince>8&&(p.walk.move.forward||p.walk.move.right)
+}
+function freightGuide(p,run,depot,at,ride,model,dock,aloe,ad,cargo,cd,arrowTo){
+ const k=p.kit,done=loaded(k,run)
+ const plant=!done&&k.sap<run.sap&&(!cargo||ad<cd)
+ const target=done?depot:plant?aloe:cargo
+ if(!target)return 'WAIT FOR SALVAGE'
+ const d=Math.hypot(target.at.x-at.x,target.at.z-at.z)
+ let what=run.name
+ if(plant)what='ALOE '+k.sap+'/'+run.sap
+ else if(!done)what='JUNK '+k.junk+'/'+run.junk
+ let text=arrowTo(target)+' '+what+' · '+Math.ceil(d)+'m'
+ if(dock)text='DOCK · '+what
+ else if(done&&d<(ride?11:5.5)&&!live(depot))text=risingText(depot.signal)
+ else if(!done&&ride&&d<=winchReach[model])text='WINCH · '+what
+ if(!done)text+=' · '+run.name+' '+packed(k,run)+'/'+(run.junk+run.sap)
+ if(!ride&&d>10&&needsDetour(p,target,d))text='SKIRT ROCKS · '+text
+ return text
 }
 export function step(p,dt=$run.dt){const $r=$run.rule,$t=$run.thing;try{
  if(p.player!==me)return
@@ -96,7 +134,7 @@ const field=compact()
  const offset=field?3:ride&&mainCamera?.eye?.bridge?2:ride&&canvas.width>=760
 
  if(panel.small!==field){panel.small=field;pocket.style=field?stripStyle:"display:none"}
- if(field){if(panel.offsetHUD!==3){panel.offsetHUD=3;panel.style=fieldPanel}panel.class=(ride?"ride ":"foot ")+(pointer.touch?"":"keys");if(pocket.press.pressed){opened=!opened;sound(tape.load,null,{gain:.32})}}else{panel.class="";pocket.class="off";counts.class=nav.class=""}
+ if(field){if(panel.offsetHUD!==3){panel.offsetHUD=3;panel.style=fieldPanel}panel.class=(ride?"ride ":"foot ")+(pointer.touch?"":"keys");if(!p.walk.aboard&&pocket.press.pressed){opened=!opened;sound(tape.load,null,{gain:.32})}}else{panel.class="";pocket.class="off";counts.class=nav.class=""}
  if(offset===2&&panel.offsetHUD!==2){panel.offsetHUD=2;panel.style=cabPanel}
  if(panel.offsetHUD!==offset){panel.offsetHUD=offset;panel.style=offset?drivingPanel:basePanel}
  let part=null,pd=3.25,near=null,dist=2.65,goal=null,dest=Infinity,label='',hint=''
@@ -105,9 +143,29 @@ const field=compact()
  supplies()
  if(!ride)for(const t of stills)if(t.at&&t.salvage?.kind===3){const d=range(t);if(d<sd){still=t;sd=d}}
  const run=job(k)
+ const mate=m.passenger&&[...$havingAt($s19, 'walk','kit')].find(q=>q.player===m.passenger&&q.walk.aboard&&q.walk.ask===m.driver&&q.walk.until===m.ticket)
+ const readyHand=mate&&mate.kit.haulAt>=m.admit&&time.now-mate.kit.haulAt<5
+ if(p.walk.aboard){
+  const pilot=[...$havingAt($s20, 'walk','kit')].find(q=>q.player===m.driver)
+  const bag=pilot?.kit,r=bag&&job(bag),high=bag?.stops>=9&&!bag.crown
+  const crest=high&&m.model===3&&Math.hypot(at.x+254,at.z+15)<15&&at.y>21
+  const hauling=r&&!loaded(bag,r)
+  const enabled=crest||hauling
+  if(enabled&&(action.press.pressed||k.use.pressed)&&time.now-k.haulAt>.4){k.haulAt=time.now;sound(tape.load)}
+  const note=r?r.name+' · '+Math.min(bag.junk,r.junk)+'/'+r.junk+' JUNK · '+Math.min(bag.sap,r.sap)+'/'+r.sap+' ALOE':high?crest?'POWER THE MIRROR':'CROWN · '+Math.ceil(Math.hypot(at.x+254,at.z+15))+'m':bag?.crown?'CROWN LIT':'NAVIGATOR · NO FREIGHT'
+  const wage=m.receipt===m.ticket&&m.paidAt>m.admit&&m.paidAt!==p.lastCrewPay
+  if(m.grabAt>m.admit&&m.grabAt!==p.seenGrab&&time.now-m.grabAt<1){p.seenGrab=m.grabAt;grab(m.grabKind,m.grabCount)}
+  if(wage)salute(names[m.prizeSite-1],m.prizeId,m.prizeQty,true)
+  if(wage){p.lastCrewPay=m.paidAt;$z(k.jugs += $adds(1));$z(k.cans += $adds(1));flash('CREW · +1 WATER +1 SHINE',tape.valve);until=time.now+3}
+  const status=time.now<until?msg:!hauling&&r?'READY · PILOT DELIVERS':note
+  tracker.class=field?'note':'off';tracker.text=status;nav.class=field?'off':'';nav.text=status
+  counts.class=boot.class=pour.class='off';pocket.class=field?'':'off';if(field)pocket.text='CREW · WATER '+k.jugs+' · SHINE '+k.cans
+  action.class=enabled?(field?'tool':''):'off';action.text=(pointer.touch?'':'F  ')+(crest?'FIT COIL':readyHand?'36m · '+Math.ceil(5-time.now+k.haulAt)+'s':'WINCH 36m')
+  return
+ }
  let depot=null,cargo=null,cd=Infinity
- let first=null,refuge=null,rd=Infinity
- for(const t of $havingAt($s18, 'signal','at')){const d=range(t);if(run&&t.signal.site===run.site)depot=t;if(t.signal.site===1&&d<starterRadius(k))first=t;if(d<rd){refuge=t;rd=d}if(d<hd&&live(t)){hole=t;hd=d}}
+ let relay=null,first=null,refuge=null,rd=Infinity
+ for(const t of $havingAt($s21, 'signal','at')){if(t.signal.site===10){relay=t;continue}const d=range(t);if(run&&t.signal.site===run.site)depot=t;if(t.signal.site===1&&d<starterRadius(k))first=t;if(d<rd){refuge=t;rd=d}if(d<hd&&live(t)){hole=t;hd=d}}
  const needPot=sd>24
  function consider(t,name,needed,ready){if(!needed&&(ride||!ready))return;const d=range(t);if(needed&&d<dest){goal=t;dest=d;hint=name}if(!ride&&ready&&d<dist){dist=d;near=t;label=name}}
  let aloe=null,ad=Infinity
@@ -119,19 +177,10 @@ const field=compact()
  ad=Math.sqrt(ad)
  if(!ride&&aloe)consider(aloe,'ALOE',!k.sap,true)
  if(run&&k.junk<run.junk){
- const old=p.lastSalvage
- if(ride&&old?.at&&old.salvage?.ready<=time.now&&p.findAgain>time.now&&p.findAgain-time.now<=.12&&Math.abs(at.x-p.findX)+Math.abs(at.z-p.findZ)<1.25){
-  cargo=old;cd=Math.hypot(old.at.x-at.x,old.at.z-at.z)
- }else{
- let best2=Infinity
- for(const t of $havingAt($s19, 'salvage','at')){
-  if(t.at.space!==1||t.salvage.kind===3||t.salvage.kind===4||t.salvage.ready>time.now)continue
-  const dx=t.at.x-at.x,dz=t.at.z-at.z,d=dx*dx+dz*dz;if(d<best2){best2=d;cargo=t}
+  cargo=nearestPart(at)
+  if(cargo)cd=Math.hypot(cargo.at.x-at.x,cargo.at.z-at.z)
  }
- cd=Math.sqrt(best2);p.lastSalvage=cargo;p.findAgain=time.now+.12;p.findX=at.x;p.findZ=at.z
- }
- }
- if(!ride)for(const t of $havingAt($s20, 'salvage','at')){
+ if(!ride)for(const t of $havingAt($s22, 'salvage','at')){
  const s=t.salvage
  if(s.kind===4)continue
  if(t.loose&&time.now>=s.ready&&range(t)<pd){part=t;pd=range(t)}
@@ -140,13 +189,16 @@ const field=compact()
  consider(t,s.batch?boiling?'DISTILLING '+Math.ceil(s.ready-time.now)+'s':'TAKE SHINE':'DISTILL ALOE',s.batch||k.sap>0,s.batch||k.sap>0)
  }
  if(run&&ride&&m.driver===me&&!m.parked){
-  const reach=winchReach[m.model]
+  const reach=readyHand?36:winchReach[m.model]
   if(!p.nextHaul||time.now>=p.nextHaul){
+   const before=k.sap+k.junk,oldSap=k.sap
    if(k.sap<run.sap&&aloe&&ad<=reach&&(!cargo||ad<=cd)){
     pickAloe(k,aloe,true);p.nextHaul=time.now+.65
    }else if(cargo&&cd<=reach){
     pickPart(k,cargo,true);p.nextHaul=time.now+.65
    }
+   const added=k.sap+k.junk-before
+   if(added){m.grabKind=k.sap>oldSap?1:2;m.grabCount=added;m.grabAt=time.now;grab(m.grabKind,added)}
   }
   if(m.water<18&&k.jugs){$z(k.jugs -= $adds(1));$z(m.water+=$adds(50));flash('AUTO · BOILER +50',tape.valve)}
   if(m.fuel<18&&k.cans){$z(k.cans -= $adds(1));$z(m.fuel+=$adds(50));flash('AUTO · TANK +50',tape.load)}
@@ -161,7 +213,7 @@ const field=compact()
  if(at.y<t.at.y-.25||at.y>t.at.y+t.size.y+2.1)continue
  if(edge<best){best=edge;rock=t}
  }
- for(const t of $havingAt($s21, 'skitter','at'))if(range(t)<gap&&time.now-t.skitter.born<9){gap=range(t);animal=t}
+ for(const t of $havingAt($s23, 'skitter','at'))if(range(t)<gap&&time.now-t.skitter.born<9){gap=range(t);animal=t}
  }
  const catchable=animal&&gap<2.05&&time.now-animal.skitter.born>.45
  const pot=still&&sd<2.25
@@ -178,7 +230,7 @@ const field=compact()
   destroy(still)
   for(const [kind,angle,reach,lift,duration] of [[1,0,.94,.47,.48],[2,1.36,1.24,1.05,.68],[7,-1.49,1.12,.83,.56]]){
    const yaw=a+angle,scale=kind===1?1.32:kind===7?.65:1
-   $spawnAt($s22, {at:[1,x,y+lift,z],rotation:[0,yaw,0],size:[scale,scale,scale],salvage:{kind,ready:time.now+duration+.21},loose:{x,y:y+lift,z,dx:reach*Math.sin(yaw),dz:reach*Math.cos(yaw),yaw,start:time.now,duration}})
+   $spawnAt($s24, {at:[1,x,y+lift,z],rotation:[0,yaw,0],size:[scale,scale,scale],salvage:{kind,ready:time.now+duration+.21},loose:{x,y:y+lift,z,dx:reach*Math.sin(yaw),dz:reach*Math.cos(yaw),yaw,start:time.now,duration}})
   }
   return
  }
@@ -187,7 +239,7 @@ const field=compact()
  const a=heading+side*1.53,x=at.x-.46*Math.sin(heading)-.62*Math.sin(a),z=at.z-.46*Math.cos(heading)-.62*Math.cos(a)
  flash('EMPTY ROCK',tape.stone);sound(tape.load,null,{gain:.25})
  if($random()<.55){const snake=$random()<.5
- $spawnAt($s23, {at:[1,x,height(1,x,z),z],size:[1,1,1],rotation:[0,a,0],skitter:{snake,born:time.now,heading:a},ends:time.now+10})
+ $spawnAt($s25, {at:[1,x,height(1,x,z),z],size:[1,1,1],rotation:[0,a,0],skitter:{snake,born:time.now,heading:a},ends:time.now+10})
  flash(snake?'SNAKE!':'LIZARD!',tape.scrub);until=time.now+.42}
  }
  if(!ride&&ad<2.65){near=aloe;label='ALOE'}
@@ -226,17 +278,38 @@ const field=compact()
  const pilotAtDepot=run&&ride&&m.driver===me&&depot
  const distanceToLift=pilotAtDepot?Math.hypot(depot.at.x-at.x,depot.at.z-at.z):Infinity
  if(distanceToLift<60)callLift(depot.signal,true)
- const dock=distanceToLift<11&&!m.passenger&&loaded(k,run)&&live(depot)
- if(dock){label='DOCK · '+run.name;if(action.press.pressed||k.use.pressed){
+ const dock=distanceToLift<11&&loaded(k,run)&&live(depot)
+ if(dock){label=(mate?'DELIVER · ':'DOCK · ')+run.name;if(action.press.pressed||k.use.pressed){
+  if(mate){
+   m.prizeId=unlock(k,run);m.prizeSite=run.site;m.prizeQty=run.id?4:2
+   deliver(p,run,pay);m.receipt=m.ticket;m.paidAt=time.now
+   until=0;return
+  }
+  if(m.passenger)return
   const x=b.at.x-3.85*Math.sin(m.heading),z=b.at.z-3.85*Math.cos(m.heading)
   m.driver=null;m.parked=true;m.speed=m.steer=0;m.exitAt=time.now-4;m.engaged=false;m.ignited=false;p.walk.hiddenCab=false;p.at=[1,x,height(1,x,z)+1,z];descend(p,depot);return
  }}
- const active=!!(dock||returning||near||fill||build)&&!(near?.salvage?.batch&&time.now<near.salvage.ready)
+ const coil=k.stops>=9&&!k.crown&&relay
+ const radius=coil?Math.hypot(at.x-relay.at.x,at.z-relay.at.z):Infinity
+ const courier=coil&&m.driver===me&&m.model===3
+ const install=courier&&radius<15&&at.y>21
+ if(install){
+  label='FIT COIL'
+  if(action.press.pressed||k.use.pressed||readyHand&&time.now-mate.kit.haulAt<1){
+   if(mate){m.receipt=m.ticket;m.paidAt=time.now}
+   m.prizeId=4;salute('CROWN',4,0);k.crown=true;m.water=100;m.fuel=100
+   const s=relay.signal;s.pulled=time.now;s.up=time.now;s.down=time.now+3600
+   earn(p,'crown','Ibex lit the Crown above Flint');page.breather()
+   flash('CROWN LIT · FULL TANK & BOILER',tape.seat);until=time.now+3
+   p.crownUntil=time.now+13;return
+  }
+ }
+ const active=!!(install||dock||returning||near||fill||build)&&!(near?.salvage?.batch&&time.now<near.salvage.ready)
  if(active&&((build&&!fill?k.kick.pressed:k.use.pressed)||action.press.pressed)){
  if(near===hole&&hole){earn(p,"below","Found the hidden exchange");page.breather();hole.signal.pulled=time.now;descend(p,hole);return}
  else if(catchable&&!part){destroy(animal);$z(k.jerky += $adds(1));flash('+1 JERKY',tape.scrub)}
  else if(fill){$z(k.cans -= $adds(1));m.fuel=Math.min(100,m.fuel+50);flash('SHINE  '+Math.ceil(m.fuel)+'%',tape.valve)}
- else if(build){const a=mainCamera.rotation.y,x=at.x-1.55*Math.sin(a),z=at.z-1.55*Math.cos(a);pay(k,3);$spawnAt($s24, {salvage:{kind:3},at:[1,x,height(1,x,z),z],rotation:[0,a,0],size:[1,1,1]});earn(p,'still','A working still in the wild');flash('STILL BUILT',tape.seat)}
+ else if(build){const a=mainCamera.rotation.y,x=at.x-1.55*Math.sin(a),z=at.z-1.55*Math.cos(a);pay(k,3);$spawnAt($s26, {salvage:{kind:3},at:[1,x,height(1,x,z),z],rotation:[0,a,0],size:[1,1,1]});earn(p,'still','A working still in the wild');flash('STILL BUILT',tape.seat)}
  else if(near.thorn===4){pickAloe(k,near,false)}
  else{const s=near.salvage
  if(s.kind<3||s.kind>=5){pickPart(k,near,false)}
@@ -249,25 +322,35 @@ const field=compact()
   const count=Math.floor(packed(k,run)/6)
   if(count>k.paidLoads){k.paidLoads=count;$z(k.jugs += $adds(1));$z(k.cans += $adds(1));flash('6 PACKED · +1 WATER +1 SHINE',tape.valve);until=time.now+1.65}
  }
- let supplyLine='DRINK '+Math.ceil(k.thirst)+'% · WATER '+k.jugs+' · SHINE '+k.cans+' · JUNK '+k.junk+(ride?'':' · ALOE '+k.sap)
+ let supplyLine=(k.crown?'CROWN · ½ BOILER USE · ':'')+'DRINK '+Math.ceil(k.thirst)+'% · WATER '+k.jugs+' · SHINE '+k.cans+' · JUNK '+k.junk+(ride?'':' · ALOE '+k.sap)
  if(ride&&offset!==2)supplyLine+=' · TANK '+Math.ceil(m.fuel)+'% · BOILER '+Math.ceil(m.water)+'%'
  if(counts.lastSupply!==supplyLine){counts.lastSupply=supplyLine;counts.text=supplyLine.replace(/ (\d+)/g,'\u00a0$1')}
  let line=''
  if(goal&&!ride){const a=Math.atan2(goal.at.x-at.x,at.z-goal.at.z)+mainCamera.rotation.y;line='↑↗→↘↓↙←↖'[(Math.round(a*4/Math.PI)%8+8)%8]+' '+hint+'  '+Math.ceil(dest)+'m'}
  if(canReturn)line='RETURN TO WALKER'
  if(animal&&!catchable){const a=Math.atan2(animal.at.x-at.x,at.z-animal.at.z)+mainCamera.rotation.y;line='↑↗→↘↓↙←↖'[(Math.round(a*4/Math.PI)%8+8)%8]+(animal.skitter.snake?' SNAKE ':' LIZARD ')+Math.ceil(gap)+'m'}
- let route=first&&!live(first)&&range(first)<3.25?risingText(first.signal):first&&hd>=3.25?arrowTo(first)+'  '+(live(first)?'EXCHANGE':'LIFT RISING')+'  '+Math.ceil(range(first))+'m':ride&&hd<5?'EXIT TO TRADE':''
+ let route=''
  if(run&&depot){
-  const done=loaded(k,run),plant=!done&&k.sap<run.sap&&(!cargo||ad<cd),target=done?depot:plant?aloe:cargo
-  const d=target?Math.hypot(target.at.x-at.x,target.at.z-at.z):Infinity
-  const what=done?run.name:plant?'ALOE '+k.sap+'/'+run.sap:'JUNK '+k.junk+'/'+run.junk
-  route=!target?'WAIT FOR SALVAGE':dock?'DOCK · '+what:done&&d<(ride?11:5.5)&&!live(depot)?risingText(depot.signal):arrowTo(target)+' '+what+' · '+Math.ceil(d)+'m'
-  if(ride&&!done&&target&&d<=winchReach[m.model])route='WINCH · '+what
-  if(!done&&target)route+=' · '+run.name+' '+packed(k,run)+'/'+(run.junk+run.sap)
-  if(target&&d>10&&!ride){if(p.routeGoal!==target||d<p.routeBest-2){p.routeGoal=target;p.routeBest=d;p.routeSince=time.now}if(time.now-p.routeSince>8&&(p.walk.move.forward||p.walk.move.right))route="SKIRT ROCKS · "+route}
+  route=freightGuide(p,run,depot,at,ride,m.model,dock,aloe,ad,cargo,cd,arrowTo)
   if(!field)route+='  /  '+ticket(k,run)
   line=''
- }
+ }else if(first&&!live(first)&&range(first)<3.25){
+  route=risingText(first.signal)
+ }else if(first&&hd>=3.25){
+  route=arrowTo(first)+'  '+(live(first)?'EXCHANGE':'LIFT RISING')+'  '+Math.ceil(range(first))+'m'
+ }else if(ride&&hd<5)route='EXIT TO TRADE'
+ 
+ if(run&&ride&&m.driver===me&&!dock&&m.water>0&&m.fuel>0&&p.walk.move.forward>.25){
+  if(!p.pushSince||time.now<p.pushSince||Math.hypot(at.x-p.pushX,at.z-p.pushZ)>1.5){
+   p.pushSince=time.now;p.pushX=at.x;p.pushZ=at.z
+  }else if(time.now-p.pushSince>3)route='REVERSE · TURN CLEAR'
+ }else if(p.pushSince)p.pushSince=0
+ if(coil){
+  const step=radius>55?0:radius>37?1:radius>19?2:3
+  route=!courier?(ride?'CROWN · SWITCH TO IBEX':'PIP’S COIL · BOARD IBEX'):install?'50% LESS BOILER WATER':arrowTo(relay)+' CROWN · '+step+'/3 · '+Math.ceil(radius)+'m'
+ }else if(k.crown&&time.now<p.crownUntil)route='ALL WALKERS · 50% LESS WATER'
+ if(mate&&dock)route="CREW · READY TO DELIVER"
+ else if(readyHand&&run)route="36m · "+route
  if(route){navigation=route;if(!active)line=''}
  const showAloe=!route&&aloe&&(ride||near!==aloe)&&(ride||build||!k.sap||ad<15)
  if(!field){if(nav.text!==navigation)nav.text=navigation;tracker.class=showAloe?'':'off'}
@@ -300,7 +383,7 @@ const field=compact()
  }else if(action.class!==promptClass)action.class=promptClass;$run.rule=$r;
 }finally{$run.rule=$r;$run.thing=$t}}
 
-const beacon=$spawnAt($s25, {press:{},text:'',style:`position:absolute;top:calc(env(safe-area-inset-top) + 19px);left:50%;transform:translateX(-50%);padding:5px 10px;background:#201c20ed;color:#ffd274;border:1px solid #e0ad52;border-radius:2px;white-space:nowrap;font:16px/20px "cdn/value.f6487eb0bba4bb55425d96d2c0b81043324c2d35eca6083ec8ff7d7197c3e05b.ttf";letter-spacing:0px;pointer-events:auto;&.off{display:none}`})
+const beacon=$spawnAt($s27, {press:{},text:'',style:`position:absolute;top:calc(env(safe-area-inset-top) + 19px);left:50%;transform:translateX(-50%);padding:5px 10px;background:#201c20ed;color:#ffd274;border:1px solid #e0ad52;border-radius:2px;white-space:nowrap;font:16px/20px "cdn/value.f6487eb0bba4bb55425d96d2c0b81043324c2d35eca6083ec8ff7d7197c3e05b.ttf";letter-spacing:0px;pointer-events:auto;&.off{display:none}`})
 $run.rule=2;on('frame',()=>{const $r=$run.rule,$t=$run.thing;try{
  const cam=mainCamera
  const p=cam?.eye?.own

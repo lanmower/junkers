@@ -6,7 +6,7 @@ import {controls,showRack} from "./controls.js"
 import {types as frames,ownsFrame,nextFrame} from "./chassis.js"
 import {dismount} from "./landing.js"
 import {crawl,forwardCap} from "./footing.js"
-export const schema={hitPower:"u8",hitAngle:"f32",striker:"player",coldHit:"bool",shotPower:"u8",arcPower:"u8",blastKind:"u8",pullKind:"u8",damage:"u8",wins:"u16",hitAt:"time",safeUntil:"time",shortUntil:"time",downUntil:"time",defeatedBy:"player",boltVictim:"player",arcVictim:"player",bx:"f32",by:"f32",bz:"f32",blastAt:"time",pullAt:"time",pullHit:"bool",px:"f32",py:"f32",pz:"f32",assigned:"bool",nest:'position',bearing:'f32',breakTurn:'f32',dodge:'bool',raid:'time',raidNext:'time',prey:'u8',escape:'u8',repel:'time',boiler:'u8',legs:'u8',deck:'u8',lungs:'bool',charge:'f32',boostUntil:'time',brew:'f32',braced:'bool',launchAt:'time',fan:'f32',deckAt:'time',deckUntil:'time',aimX:'f32',aimY:'f32',aimZ:'f32',reserve:'bool',tried:'bool',jammed:'bool',sputterAt:'time',model:"u8",water:"f32",fuel:"f32",parked:'bool',exitAt:'time',rising:'bool',boardAt:'time',coastUntil:'time',engaged:'bool',wrecked:'bool',impactAt:'time',force:'f32',passenger:'player',ticket:'time',admit:'time',driver:'player',heading:'f32',speed:'f32',steer:'f32',used:'bool',fired:'time',ignited:'bool'}
+export const schema={grabAt:"time",grabKind:"u8",grabCount:"u8",prizeId:"u8",prizeQty:"u8",prizeSite:"u8",receipt:"time",paidAt:"time",hitPower:"u8",hitAngle:"f32",striker:"player",coldHit:"bool",shotPower:"u8",arcPower:"u8",blastKind:"u8",pullKind:"u8",damage:"u8",wins:"u16",hitAt:"time",safeUntil:"time",shortUntil:"time",downUntil:"time",defeatedBy:"player",boltVictim:"player",arcVictim:"player",bx:"f32",by:"f32",bz:"f32",blastAt:"time",pullAt:"time",pullHit:"bool",px:"f32",py:"f32",pz:"f32",assigned:"bool",nest:'position',bearing:'f32',breakTurn:'f32',dodge:'bool',raid:'time',raidNext:'time',prey:'u8',escape:'u8',repel:'time',boiler:'u8',legs:'u8',deck:'u8',lungs:'bool',charge:'f32',boostUntil:'time',brew:'f32',braced:'bool',launchAt:'time',fan:'f32',deckAt:'time',deckUntil:'time',aimX:'f32',aimY:'f32',aimZ:'f32',reserve:'bool',tried:'bool',jammed:'bool',sputterAt:'time',model:"u8",water:"f32",fuel:"f32",parked:'bool',exitAt:'time',rising:'bool',boardAt:'time',coastUntil:'time',engaged:'bool',wrecked:'bool',impactAt:'time',force:'f32',passenger:'player',ticket:'time',admit:'time',driver:'player',heading:'f32',speed:'f32',steer:'f32',used:'bool',fired:'time',ignited:'bool'}
 export const starts={water:85,fuel:75}
 export const pilot=$spawnAt($s0, {press:{},text:'PILOT  [E]',style:'position:absolute;z-index:2;right:14px;bottom:calc(env(safe-area-inset-bottom) + 15px);background:#ffce59;color:#192033;padding:11px 12px;border-radius:2px;font:16px/20px "cdn/value.f6487eb0bba4bb55425d96d2c0b81043324c2d35eca6083ec8ff7d7197c3e05b.ttf";border-bottom:3px solid #ac592b;&.off{display:none}'})
 import {sound} from "./sound/sound.js"
@@ -118,7 +118,7 @@ export function command(t,dt,H){const $q=$run.rule,$t=$run.thing;let $r=$q;try{
  const throttle=go
  const miles=Math.abs(m.speed)*dt*spec.burn
  m.fuel=Math.max(0,m.fuel-miles/20)
- m.water=Math.max(0,m.water-miles/13*(m.lungs?.5:1))
+ m.water=Math.max(0,m.water-miles/13*(kf.crown?.5:1)*(m.lungs?.5:1))
  if(m.water<=0||m.fuel<=0){m.tried=inputActive;m.ignited=false;m.jammed=false;m.speed=0;m.steer=0;m.engaged=false;continue}
  const cap=m.lungs||m.braced?5.25:forwardCap
  const target=time.now<m.boostUntil&&throttle>=0?cap:Math.abs(throttle)<.04?0:throttle*(throttle>0?cap:Math.min(cap,20/3.6))

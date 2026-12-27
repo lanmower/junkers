@@ -117,8 +117,8 @@ export const passes=[grovePass,...attachmentPasses,{label:'Bake wash and strata 
  {label:'Prepare pilot shadows',shader:'sandReceivers',count:()=>mainCamera?.at?.space===2?0:65},
  {label:"Hold sun silhouette",shader:"holdPilot",count:()=>mainCamera?.eye?.onFoot&&mainCamera.at.space===1?24336:0},
  {label:'Light market and wheel prints',shader:'shadeMillRows',count:()=>mainCamera?.at?.space===2?256*512:0},
- {label:"Resolve scene branches",shader:"resolveBranches",count:()=>mainCamera?.at?.space===2?146:mainCamera?.eye?.bridge?336:81},
- {label:'Weld near mirror lift depth',shader:'seatLiftGrid',count:()=>mainCamera?.at?.space===1?81*64:0},
+ {label:"Resolve scene branches",shader:"resolveBranches",count:()=>mainCamera?.at?.space===2?146:mainCamera?.eye?.bridge?345:90},
+ {label:'Weld near mirror lift depth',shader:'seatLiftGrid',count:()=>mainCamera?.at?.space===1?90*64:0},
  {label:"Expand changed cab plates",shader:"spreadSeats",count:seatPages},
  {label:"Seat perspective sprites",shader:"seatCapture",count:seatCount},
  {label:'Wind and stack pressure',shader:'steamAdvect',count:()=>airWrite?57600:1},
@@ -177,7 +177,7 @@ fn sandReceivers(i:u32){prepSand(i);}
 fn holdPilot(i:u32){cacheSelfShadow(i);}
 fn resolveBranches(i:u32){
  if(camera.space==2){solveLoft(i);return;}
- if(i<81u){solveLift(i);}else if(eye_bridge(camera.thing)>.5){solveBerth(i-81u);}
+ if(i<90u){solveLift(i);}else if(eye_bridge(camera.thing)>.5){solveBerth(i-90u);}
 }
 
 // Positive depths leave red's sign free for the actual visibility bit.

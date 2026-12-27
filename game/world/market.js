@@ -7,8 +7,8 @@ import {tape} from "./recordings.js"
 const roomBox=$spawnAt($s0, {class:'closed',style:`position:absolute;inset:0;z-index:90;font:14px/17px "cdn/value.f6487eb0bba4bb55425d96d2c0b81043324c2d35eca6083ec8ff7d7197c3e05b.ttf";color:#ffdf9d;&.closed{display:none}`})
 const counter=$spawnAt($s1, {style:`position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 10px);width:min(446px,90%);transform:translateX(-50%);border:2px solid #b87a42;border-radius:2px;padding:10px;background:#171723f5;display:flex;flex-direction:column;gap:4px;@media(min-width:670px) and (max-height:770px){left:auto;right:58px;transform:none;width:376px;font-size:14px;}@media(max-width:580px){left:47%;width:78%;font-size:13px;left:42%;bottom:172px}@media(max-height:500px){padding:5px;gap:3px;font-size:14px;}`})
 const header=$spawnAt($s2, {text:'',style:'text-align:center;color:#ffdc94;letter-spacing:0px'}),stock=$spawnAt($s3, {text:'',style:'color:#aaf0eb;text-align:center'}),speech=$spawnAt($s4, {text:'',style:'text-align:center;color:#fff2cf'})
-const plates=['cdn/value.49ed06909b2a84a58a434b638c7d47aebebc1f23c6094b691613c0fc28f238e1.png', 'cdn/value.dd64139c0b3d81b8885de379b653264f6af549f914daf3478ac5c81b3170936e.png', 'cdn/value.8dbaddcc2d0dbde3ff60f54f4177102549ca0aad276ab73bef75e302fcb4d121.png']
-const descriptions=['','Fast starts · 2 legs','Saves 43% fuel + water','High step · steep climbs']
+import {plates} from "./chime.js"
+const descriptions=['','Fast starts · 2 legs','Saves 43% fuel + water','Carry Pip’s coil to Crown · halve boiler use']
 const keys=['one','two','three','four','five','leave']
 const rows=keys.map((_,i)=>$spawnAt($s5, {press:{},text:'',style:`&.hide{display:none}padding:11px 4px;background:${i===5?'#bd6838':'#293143'};color:${i===5?'#fff9dc':'#ffdf98'};text-align:center;border-radius:2px;&:hover{background:#465767}&:active{background:#985530}@media(max-height:500px){padding:5px}` }))
 

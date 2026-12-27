@@ -18,14 +18,14 @@ fn prepSpray(k:Thing,id:u32){
  let r=.68+(.5+seed.w*1.65)*life*(2.-life);
  let center=toWorld(vec3f(r*cos(a),.03+life*(1.-life)*(1.5+seed.z*3.4),r*sin(a)),k);
  let size=(.035+.105*seed.y)*(1.-life)*smoothstep(0.,.09,life);
- liftSpray[slot]=vec4f(center,size);liftSpray[873u+slot]=vec4f(.45+.65*seed.z);
+ liftSpray[slot]=vec4f(center,size);liftSpray[970u+slot]=vec4f(.45+.65*seed.z);
 }
 struct VertexOutput{at:vec3f,q:vec2f,dust:f32}
 fn vertex(v:VertexInput,k:Thing)->VertexOutput{
  let id=v.vertexIndex/6u;let slot=(u32(signal_site(k))-1u)*97u+id;
  let sample=liftSpray[slot];let q=frameCorner(v.vertexIndex)*2.;
  if(sample.w<=0.){return VertexOutput(camera.at,vec2f(),0.);}
- let dust=select(0.,liftSpray[873u+slot].x,id>0u);
+ let dust=select(0.,liftSpray[970u+slot].x,id>0u);
  return VertexOutput(sample.xyz+(camera.right*q.x+camera.up*q.y)*sample.w,q,dust);
 }
 fn fragment(c:VertexOutput)->vec4f{discard;}

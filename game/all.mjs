@@ -446,6 +446,7 @@ import "./world/range/range.js";
 import "./world/mirrorFlash.js";
 import "./world/signal.js";
 import "./world/freight.js";
+import "./world/chime.js";
 import "./world/light/sun.js";
 import "./world/sound/source.js";
 import "./world/sound/eared.js";

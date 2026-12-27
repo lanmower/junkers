@@ -78,6 +78,12 @@ export function column(x,z,space){
   const well=Math.min((x-40)**2+(z-62)**2,(x+53)**2+(z+40)**2,(x-65)**2+(z+20)**2,(x+161)**2+(z+20)**2,(x-81)**2+(z+31)**2)
   fins*=ease(110,540,well)*(1-ease(420,510,r))*ease(35,52,r)*ease(5,16,w)*ease(0,10,Math.min(z-96*Math.floor(z/96),96-(z-96*Math.floor(z/96))))
  }
+ if(x< -181&&x> -317&&z> -88&&z<48){
+  const d=Math.sqrt((x+249)*(x+249)+(z+20)*(z+20))
+  const cut=d+.8*medium+.15*grit
+  const stairs=7.75*(3-ease(54,56,cut)-ease(36,38,cut)-ease(18,20,cut))
+  return (bed+far+fins)*ease(50,66,d)+(1-ease(50,66,d))*(.5+.24*medium)+stairs
+ }
  return bed+rock+far+massif+fins
 
 }

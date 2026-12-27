@@ -106,6 +106,11 @@ export function crawl(t,dt,H){
    const k=(dx*nx+dz*nz)/(nx*nx+nz*nz)
    if((u*nx+v*nz)*k>0){dx-=nx*k;dz-=nz*k}
   }
+  
+  if(!ibex&&x< -190&&x> -308&&abs(z+20)<59){
+   const radius=hypot(x+249,z+20)
+   if(radius>=56&&hypot(x+249+dx,z+20+dz)<56){m.speed=0;break}
+  }
   if(wall&&wall(x,z,dx,dz)){
    if(abs(m.speed)>4.85){m.impactAt=time.now;m.wrecked=true;m.force=dir*min(1,abs(m.speed)/8);m.steer=0}
    m.speed=0;break

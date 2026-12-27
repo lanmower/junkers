@@ -1,4 +1,4 @@
-import{canvas,changed,gone,gpu,having,mainCamera,me,on,worldPosition}from"../../../spawn/device/worker.mjs";
+import{canvas,changed,gone,gpu,having,mainCamera,me,on,worldPosition}from"../../../spawn/device/worker.mjs";import{again as $again}from"../../../spawn/device/again.mjs";
 
 
 
@@ -74,6 +74,6 @@ function weighs(t) {
 let second = null, asked = false;
 function stands() {
   if (second !== null) second.stands();
-  else for (let c = gpu.cameras, k = 0; k < c.length && !asked; k++) if (!(c[k].fov < 0)) { asked = true; import("./seconds.mjs").then((m) => { second = m; }); }
+  else for (let c = gpu.cameras, k = 0; k < c.length && !asked; k++) if (!(c[k].fov < 0)) { asked = true; $again(()=>import("./seconds.mjs")).then((m) => { second = m; }); }
   if (seconds.length) eye.lit?.();
 }

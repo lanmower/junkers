@@ -1,4 +1,4 @@
-import{havingAt as $havingAt,module as $module,random as $random,time}from"../../spawn/core/world.mjs";import{mainCamera}from"../../spawn/draw/gpu.mjs";import{run as $run,site as $site}from"../../spawn/core/run.mjs";import{runs as $runs}from"../../spawn/net/authority.mjs";import*as $m from"./signal.js";$run.rule=3;const $s0=$site("signal.js",30,0),$s1=$site("signal.js",69,1);import {job} from "./freight.js"
+import{havingAt as $havingAt,module as $module,random as $random,time}from"../../spawn/core/world.mjs";import{mainCamera}from"../../spawn/draw/gpu.mjs";import{run as $run,site as $site}from"../../spawn/core/run.mjs";import*as $m from"./signal.js";$run.rule=3;const $s0=$site("signal.js",26,0),$s1=$site("signal.js",82,1);import {job} from "./freight.js"
 import {sound} from "./sound/sound.js"
 import {tape} from "./recordings.js"
 import {bedHeight} from "./bedHeight.js"
@@ -22,20 +22,33 @@ function hoist(u){
  
  return Math.min(1.003,(step+1.022*ease(v/.84)-.022*ease((v-.84)/.12))*.25)
 }
-export function step(t){const $q=$run.rule,$t=$run.thing;let $r=$q;try{
+function calledOnFoot(t,s){
+ for(const p of $havingAt($s0, 'walk','kit','at')){
+  if(p.at.space!==1)continue
+  const destination=job(p.kit)?.site===s.site
+  if(!destination&&s.site!==1)continue
+  const radius=destination?32:starterRadius(p.kit)
+  if(Math.hypot(p.at.x-t.at.x,p.at.z-t.at.z)<radius)return true
+ }
+ return false
+}
+function schedule(t,s,now,span){
+ 
+ if(s.down&&calledOnFoot(t,s))callLift(s,false)
+ if(s.down&&now<s.down)return
+ let wait=0
+ if(s.down)wait=72+62*($random()+$random())+31*$random()-span+1.1
+ else if(s.site!==1)wait=$random()*98
+ s.up=now+wait
+ s.down=s.up+span-1.1+24+$random()*31
+}
+export function step(t){const $r=$run.rule,$t=$run.thing;try{
  const s=t.signal,now=time.now,span=s.riseSeconds.value
  const y=bedHeight(t);if(Math.abs(t.at.y-y)>.005)t.at.y=y
- 
- if(s.down){
-  for(const p of $havingAt($s0, 'walk','kit','at')){let $g0=$run.rule=$runs($run.thing=p);if(p.at.space===1&&Math.hypot(p.at.x-t.at.x,p.at.z-t.at.z)<(job(p.kit)?.site===s.site?32:s.site===1?starterRadius(p.kit):0)){
-   callLift(s,false)
-   {$run.rule=$r=$g0;break}
-  };};$run.rule=$r;$run.thing=$t;
- }
- if(!s.down||now>=s.down){
-  const wait=s.down?72+62*($random()+$random())+31*$random()-span+1.1:s.site===1?0:$random()*98
-  s.up=now+wait;s.down=s.up+span-1.1+24+$random()*31
- }
+ if(s.site===10){
+  if(!s.down){s.up=now+86400;s.down=s.up+60}
+  if(s.pulled&&s.down-now<60)s.down=now+3600
+ }else schedule(t,s,now,span)
  const pull=s.pulled?Math.min(2,now-s.pulled):2;if(s.pullAge!==pull)s.pullAge=pull
  const age=now-s.up,remain=s.down-now,u=(age/span-.10)/.9
  const lift=Math.min(hoist(u),remain<.96?ease(remain/.96):1.01)
@@ -61,18 +74,18 @@ export function step(t){const $q=$run.rule,$t=$run.thing;let $r=$q;try{
    if(stage>0)sound(stage===5?tape.seat:tape.valve,t,{gain:1,rate:.73+stage*.04})
   };$run.rule=$r;
  }
-}finally{$run.rule=$q;$run.thing=$t}}
+}finally{$run.rule=$r;$run.thing=$t}}
 export const vertexCount=54
 export const instances='signal_panels'
 export const bounds=26
 export const textures={liftFine:{source:'cdn/value.11e339404407bd06e5e012afeaa6615b9d61cd2e8ce42055a328922e98a324d2.png',format:'rgba8unorm'},liftForm:{source:'cdn/value.1d1b65f5aba0d10da5bf56edaf627dea09feb86c554265e9e61e15238eb32d14.png',format:'rgba8unorm'},poleViews:{source:'cdn/value.4a139849d56c66579639c79beaecf65dc6636fa512252adaed685bd86d009024.png',format:'rgba8unorm'}}
 export const liftRoots=$havingAt($s1, 'signal','at')
-export const buffers={liftParts:()=>81*80,liftGrid:()=>81*289*16,liftSpray:()=>1746*16}
+export const buffers={liftParts:()=>90*80,liftGrid:()=>90*289*16,liftSpray:()=>1940*16}
 export const shader=`
 struct LiftPart{center:vec4f,right:vec4f,up:vec4f,front:vec4f,tile:vec4f}
 var<storage,read_write> liftParts:array<LiftPart>;
 fn solveLift(index:u32){
- if(index>=81u||index/9u>=liftRoots_count()){return;}
+ if(index>=90u||index/9u>=liftRoots_count()){return;}
  let k=liftRoots_k(index/9u);let j=index%9u;let i=array<u32,9>(0u,1u,1u,1u,2u,3u,4u,5u,1u)[j];let lift=signal_lift(k);
  if(lift<=0.){return;}
  let h=array<f32,9>(.56,2.97,4.97,6.94,8.85,10.5,.24,.50,2.22)[j]-select(12.*(1.-lift),1.5*(1.-smoothstep(.71,1.,lift)),i>=4u);
@@ -97,7 +110,7 @@ fn solveLift(index:u32){
 // need relief; a workgroup covers one part, not a copy for each triangle.
 var<storage,read_write> liftGrid:array<vec4f>;
 fn liftCorners(i:u32){
- let id=i/64u;if(id>=81u||id/9u>=liftRoots_count()){return;}
+ let id=i/64u;if(id>=90u||id/9u>=liftRoots_count()){return;}
  let k=liftRoots_k(id/9u);let spray=i%576u;if(spray<97u){prepSpray(k,spray);}
  if(signal_lift(k)<=0.){return;}
  let part=9u*(u32(signal_site(k))-1u)+id%9u;
