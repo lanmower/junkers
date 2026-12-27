@@ -71,10 +71,10 @@ Everything the game uses was carried over, but for what needs Spawn's own server
 ## Counts
 
 - library build: oef0820b0fbb2ea89ba45621336cb613d
-- game files reached: 120
+- game files reached: 121
 - library files reached: 520
 - files replaced for the engine: 4
-- files in the site: 1863
+- files in the site: 1995
 - assets: 783
-- build: 23f074cb2333c0f1
+- build: 6aee08e90346311e
 

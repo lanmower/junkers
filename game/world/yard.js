@@ -1,4 +1,4 @@
-import{detail,mainCamera}from"../../spawn/draw/gpu.mjs";import{canvas}from"../../spawn/device/device.mjs";import{me}from"../../spawn/net/players.mjs";import{drop as $drop,havingAt as $havingAt,module as $module,time}from"../../spawn/core/world.mjs";import{run as $run,site as $site}from"../../spawn/core/run.mjs";import*as $m from"./yard.js";$run.rule=3;const $s0=$site("yard.js",22,0),$s1=$site("yard.js",35,1);import {startIron,finishIron} from "./detailYard.js"
+import{detail,mainCamera}from"../../spawn/draw/gpu.mjs";import{canvas}from"../../spawn/device/device.mjs";import{me}from"../../spawn/net/players.mjs";import{drop as $drop,havingAt as $havingAt,module as $module,time}from"../../spawn/core/world.mjs";import{run as $run,site as $site}from"../../spawn/core/run.mjs";import*as $m from"./yard.js";$run.rule=3;const $s0=$site("yard.js",25,0),$s1=$site("yard.js",41,1);import {startIron,finishIron} from "./detailYard.js"
 import {detail as fittings,flushMill,closeInk} from "./detailYard.js"
 import {heldView} from "./heldView.js"
 export const schema={flash:'f32',start:"u32",p0:'u16',p1:'u16',p2:'u16',p3:'u16',p4:'u16',p5:'u16',p6:'u16',p7:'u16',p8:'u16',p9:'u16',p10:'u16',p11:'u16',tile:'u16',cells:'u32',side:'u8'}
@@ -9,6 +9,9 @@ export const textures={boilerPlate:{source:"cdn/value.f52bd8bf753b73d9940202e923
 export const vertexCount=6
 export const instances='yard_cells'
 let warmMill=0,lastYardEye=null,heldFocus=0
+
+
+let opening=0,pendingFirst=false
 export function refreshYard(cam){const $r=$run.rule,$t=$run.thing;try{startIron();$run.rule=2;drawYard(cam);finishIron();$run.rule=$r;}finally{$run.rule=$r;$run.thing=$t}}
 function drawYard(cam){const $r=$run.rule,$t=$run.thing;try{if(!cam)return;
  const inBay=cam.space===2&&cam.x>10
@@ -22,13 +25,16 @@ function drawYard(cam){const $r=$run.rule,$t=$run.thing;try{if(!cam)return;
  if(inBay)for(const p of $havingAt($s0, 'kit','player'))if(p.player===me&&p.shopBolt){let age=time.now-p.shopBolt;if(age<1.22)flash=1.22-age}
  $run.rule=2;if(rot&&(cam.space===1||cam.space===2&&warmMill>=4)){
 
-  if(prevEye&&prevEye.space===cam.space&&prevEye.flash===flash&&prevEye.capture===detail&&prevEye.focus===heldFocus&&prevEye.program===fittings&&prevEye.pages===patches&&prevEye.wire===wire&&prevEye.x===cam.x&&prevEye.y===cam.y&&prevEye.z===cam.z&&prevEye.pitch===rot.x&&prevEye.yaw===rot.y&&prevEye.bank===rot.z&&prevEye.fov===eye.camera&&prevEye.width===canvas.width&&prevEye.height===canvas.height&&prevEye.at<=time.now&&time.now-prevEye.at<.45)return
+  if(!pendingFirst&&prevEye&&prevEye.space===cam.space&&prevEye.flash===flash&&prevEye.capture===detail&&prevEye.focus===heldFocus&&prevEye.program===fittings&&prevEye.pages===patches&&prevEye.wire===wire&&prevEye.x===cam.x&&prevEye.y===cam.y&&prevEye.z===cam.z&&prevEye.pitch===rot.x&&prevEye.yaw===rot.y&&prevEye.bank===rot.z&&prevEye.fov===eye.camera&&prevEye.width===canvas.width&&prevEye.height===canvas.height&&prevEye.at<=time.now&&time.now-prevEye.at<.45)return
   const state=lastYardEye??={}
   state.space=cam.space;state.flash=flash;state.capture=detail;state.focus=heldFocus;state.program=fittings;state.pages=patches;state.wire=wire;state.x=cam.x;state.y=cam.y;state.z=cam.z;state.pitch=rot.x;state.yaw=rot.y;state.bank=rot.z;state.fov=eye.camera;state.width=canvas.width;state.height=canvas.height;state.at=time.now
  }else lastYardEye=null
  if(cam.space!==2)warmMill=0
 
  const surface=cam.space===1&&rot
+ let distant=0
+ pendingFirst=false
+ const stage=surface&&opening++<20
  const sy=surface?Math.sin(rot.y):0,cy=surface?Math.cos(rot.y):1
  const sp=surface?Math.sin(rot.x):0,cp=surface?Math.cos(rot.x):1
  const slope=surface?Math.tan(eye.camera*.5)*Math.hypot(1,canvas.width/canvas.height):0,edge=Math.sqrt(1+slope*slope)
@@ -41,6 +47,7 @@ function drawYard(cam){const $r=$run.rule,$t=$run.thing;try{if(!cam)return;
    const forward=(x*sy+z*cy)*cp-y*sp,radius=t.wreck.kind>=22?15:t.wreck.kind>=5?110:21*Math.max(t.size.x,t.size.y,t.size.z)
    if(forward< -radius||Math.sqrt(Math.max(0,d2+y*y-forward*forward))>slope*forward+radius*edge){if(t.yard)$drop(t, "yard");continue}
   }
+  if(stage&&d2>3600&&!t.yard&&!t.ironCache&&t.wreck.kind>=5&&distant++>=1){pendingFirst=true;continue}
   if(t.wreck.kind>=5){
    const a=t.rotation.y,ca=Math.cos(a),sa=Math.sin(a),C=Math.cos(t.rotation.z),S=Math.sin(t.rotation.z),u=ca*x-sa*z,v=cam.y-t.at.y
    fittings(t,(C*u+S*v)/t.size.x,(C*v-S*u)/t.size.y,(sa*x+ca*z)/t.size.z,heldFocus);if(t.wreck.kind===19&&t.yard&&t.yard.flash!==Math.fround(flash))t.yard.flash=flash;continue

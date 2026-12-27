@@ -241,6 +241,7 @@
    "game/world/brasswing.js",
    "game/world/bridge.js",
    "game/world/burrow.js",
+   "game/world/bypass.js",
    "game/world/cabTiles.js",
    "game/world/camera/inside.js",
    "game/world/camera/said.js",

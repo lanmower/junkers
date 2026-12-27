@@ -1,5 +1,5 @@
-import{AudioContext}from"../../spawn/device/device.mjs";import{module as $module,on,spawnAt as $spawnAt,time}from"../../spawn/core/world.mjs";import{run as $run,site as $site}from"../../spawn/core/run.mjs";import*as $m from"./chime.js";$run.rule=3;const $s0=$site("chime.js",6,0),$s1=$site("chime.js",6,1),$s2=$site("chime.js",6,2),$s3=$site("chime.js",7,3),$s4=$site("chime.js",9,4),$s5=$site("chime.js",10,5);export const plates=['cdn/value.49ed06909b2a84a58a434b638c7d47aebebc1f23c6094b691613c0fc28f238e1.png', 'cdn/value.dd64139c0b3d81b8885de379b653264f6af549f914daf3478ac5c81b3170936e.png', 'cdn/value.8dbaddcc2d0dbde3ff60f54f4177102549ca0aad276ab73bef75e302fcb4d121.png']
-import {sound} from "./sound/sound.js"
+import{module as $module,on,spawnAt as $spawnAt,time}from"../../spawn/core/world.mjs";import{run as $run,site as $site}from"../../spawn/core/run.mjs";import*as $m from"./chime.js";$run.rule=3;const $s0=$site("chime.js",6,0),$s1=$site("chime.js",6,1),$s2=$site("chime.js",6,2),$s3=$site("chime.js",7,3),$s4=$site("chime.js",9,4),$s5=$site("chime.js",10,5);export const plates=['cdn/value.49ed06909b2a84a58a434b638c7d47aebebc1f23c6094b691613c0fc28f238e1.png', 'cdn/value.dd64139c0b3d81b8885de379b653264f6af549f914daf3478ac5c81b3170936e.png', 'cdn/value.8dbaddcc2d0dbde3ff60f54f4177102549ca0aad276ab73bef75e302fcb4d121.png']
+import {sound,speaker} from "./sound/sound.js"
 import {tape} from "./recordings.js"
 
 const font='"cdn/value.f6487eb0bba4bb55425d96d2c0b81043324c2d35eca6083ec8ff7d7197c3e05b.ttf"'
@@ -16,7 +16,7 @@ let end=0,next=0,notes=[],flip=false
 let audio
 function strike(hz){
  try{
-  if(!audio)audio=new AudioContext()
+  if(!audio)audio=speaker()
   if(audio.state==='suspended')audio.resume()
   const t=audio.currentTime
   for(const r of [1,2.01,3.98]){
@@ -34,12 +34,23 @@ export function grab(kind,n){
  hook.style=hookStyle;hookEnd=time.now+.64;hook.text='⚙  WINCH   +'+n+' '+(kind===1?'ALOE':'JUNK');flip=!flip;hook.class=flip?'a':'b'
  sound(tape.valve,null,{gain:.26,rate:1.8});sound(tape.seat,null,{gain:.32,rate:flip?1.45:1.22})
 }
-export function salute(place,id,amount,crew=false,deep=false){
- const crown=id===4,frame=id>0&&!crown
- top.text=crown?'CROWN LIT':frame?['','SWIFT','OX','IBEX'][id]+(crew?' · PILOT UNLOCK':' UNLOCKED'):place+' DELIVERED'
- bottom.text=crew?'+1 WATER  ·  +1 SHINE':crown?'FULL TANKS · ½ BOILER USE':frame?place+(deep?' · BOARD TO FIT':' · STOP TO REFIT'):'+'+amount+' WATER  ·  +'+amount+' SHINE'
+export function salute(place,id,amount,crew=false,deep=false,nextStop=null){
+ const crown=id===4,frame=id>0&&id<4
+ let title=place+' DELIVERED'
+ let detailLine='+'+amount+' WATER  ·  +'+amount+' SHINE'
+ if(crown){
+  title='CROWN LIT'
+  detailLine='FULL TANKS · ½ BOILER USE'
+ }else if(frame){
+  title=['','SWIFT','OX','IBEX'][id]+(crew?' · PILOT UNLOCK':' UNLOCKED')
+  detailLine=place+(deep?' · BOARD TO FIT':' · STOP TO REFIT')
+ }else if(id===5)title=place
+ if(nextStop)detailLine='+3 WATER +3 SHINE · TOMORROW: '+nextStop
+ else if(crew)detailLine='+1 WATER  ·  +1 SHINE'
+ top.text=title
+ bottom.text=detailLine
  icon.style=frame?`width:65px;height:47px;background:center/contain no-repeat url("${plates[id-1]}")`:'display:none'
- plate.style=plateStyle;plate.class=deep?'deep':'';end=time.now+(crown?4.6:frame?3.6:2.4)
+ plate.style=plateStyle;plate.class=deep?'deep':'';end=time.now+(nextStop?5:crown?4.6:frame?3.6:2.4)
  sound(crown?tape.vent:tape.load,null,{gain:.55,rate:frame?.75:1.1});notes=crown?[294,440,587,740,880,1175]:frame?[330,494,659,988]:[392,587];next=time.now+.05
 }
 

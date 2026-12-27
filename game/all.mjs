@@ -461,6 +461,7 @@ import "./world/ray/fore.js";
 import "./world/ray/ring.js";
 import "./world/look.js";
 import "./world/kit.js";
+import "./world/bypass.js";
 import "./world/market.js";
 import "./world/workshop.js";
 import "./world/modArt.js";

@@ -1,4 +1,4 @@
-import{havingAt as $havingAt,module as $module,spawnAt as $spawnAt,time}from"../../spawn/core/world.mjs";import{mainCamera}from"../../spawn/draw/gpu.mjs";import{pointer}from"../../spawn/device/device.mjs";import{me}from"../../spawn/net/players.mjs";import{run as $run,site as $site}from"../../spawn/core/run.mjs";import*as $m from"./tandem.js";$run.rule=3;const $s0=$site("tandem.js",3,0),$s1=$site("tandem.js",23,1);import {sound} from "./sound/sound.js"
+import{havingAt as $havingAt,module as $module,spawnAt as $spawnAt,time}from"../../spawn/core/world.mjs";import{mainCamera}from"../../spawn/draw/gpu.mjs";import{pointer}from"../../spawn/device/device.mjs";import{me}from"../../spawn/net/players.mjs";import{run as $run,site as $site}from"../../spawn/core/run.mjs";import*as $m from"./tandem.js";$run.rule=3;const $s0=$site("tandem.js",3,0),$s1=$site("tandem.js",26,1);import {sound} from "./sound/sound.js"
 import {tape} from "./recordings.js"
 const bell=$spawnAt($s0, {press:{},class:'off',text:'',style:`position:absolute;z-index:6;top:calc(env(safe-area-inset-top) + 99px);left:50%;transform:translateX(-50%);background:#241b19f7;color:#ffdb84;border:3px ridge #d89c59;padding:10px;white-space:nowrap;font:14px/19px "cdn/value.f6487eb0bba4bb55425d96d2c0b81043324c2d35eca6083ec8ff7d7197c3e05b.ttf";&.off{display:none}&:active{background:#68452b}`})
 let shown=null
@@ -14,6 +14,9 @@ function loose(p,t,H){const $r=$run.rule,$t=$run.thing;try{
 function beside(t,p){
  return p.at.space===t.at.space&&Math.hypot(t.at.x-p.at.x,t.at.z-p.at.z)<=7
 }
+export function seated(q,m,grant=false){
+ return q.player===m.passenger&&q.walk.ask===m.driver&&q.walk.until===m.ticket&&(q.walk.aboard||grant&&time.now-m.admit<2)
+}
 
 export function tandem(t,p,H,boarding,inReach,locked,button){const $r=$run.rule,$t=$run.thing;try{
  const m=t.drive,w=p.walk,press=w.pilot.pressed||button.press.pressed,key=pointer.touch?'':'E  '
@@ -22,7 +25,7 @@ export function tandem(t,p,H,boarding,inReach,locked,button){const $r=$run.rule,
  let next=null,occupied=false
  for(const q of $havingAt($s1, 'player','walk','at')){
  if(q===p||q.walk.ask!==me)continue
- if(q.player===m.passenger&&q.walk.until===m.ticket&&(q.walk.aboard||time.now-m.admit<2)){occupied=true;continue}
+ if(seated(q,m,true)){occupied=true;continue}
  if(!still||q.walk.until<=time.now||q.at.space!==t.at.space||q.walk.aboard)continue
  if(beside(t,q)&&(!next||q.walk.until<next.walk.until))next=q
  }
@@ -39,7 +42,7 @@ export function tandem(t,p,H,boarding,inReach,locked,button){const $r=$run.rule,
  }
  shown=null;bell.class='off'
  const valid=m.driver&&w.ask===m.driver&&!m.parked&&!p.kit?.below
- if(valid&&m.passenger===me&&w.until===m.ticket&&(w.aboard||time.now-m.admit<2)){
+ if(valid&&seated(p,m,true)){
  if(!w.aboard){sound(tape.load,null,{gain:.57});w.aboard=true;w.hiddenCab=true}
  else if(press&&!locked){loose(p,t,H);button.class='off';return 'away'}
  const h=m.heading;p.at.x=t.at.x-.46*Math.cos(h);p.at.y=t.at.y+2.2;p.at.z=t.at.z+.46*Math.sin(h)

@@ -65,11 +65,28 @@ const shapes=new Float32Array(platedStock.reduce((n,stock)=>n+stock.length,0)*20
 export const buffers={ironBlocks,ironParts:shapes,ironRuns:runs,ironLabels:labels,heldDirections:directions,ironProfiles:profiles}
 
 const sets=new Array(25)
+
+
+let millJob=null,quietFrames=0
+function warmExchange(){
+ if(sets[15]?.geometry===shapes)return
+ if(!millJob||millJob.geometry!==shapes)millJob={geometry:shapes,rows:castStock(15)}
+ if(millJob.rows.next().done)millJob=null
+}
+$run.rule=2;on('frame',()=>{const $r=$run.rule,$t=$run.thing;try{
+ if(!ironReady||sets[15]?.geometry===shapes||mainCamera?.at?.space!==1)return
+ $run.rule=2;if(++quietFrames>15)warmExchange();$run.rule=$r;
+}finally{$run.rule=$r;$run.thing=$t}})
 function materialize(idx){
+ if(idx===15){do{warmExchange()}while(millJob);return sets[idx]}
+ return castStock(idx).next().value
+}
+function* castStock(idx){
  let begin=0;for(let j=0;j<idx;j++)begin+=platedStock[j].length
  let index=begin
  const rows=platedStock[idx],piecesHere=new Array(rows.length)
  for(let i=0;i<rows.length;i++){
+  if(idx===15&&i&&i%160===0)yield
   const v=rows[i],type=v[1],a=[v[2],v[3],v[4]],b=[v[5],v[6],v[7]],c=type===1?[v[8],v[9],v[10]]:[0,0,0],d=type?[v[11],v[12],v[13]]:c
   const r=type?0:v[8],R=type?0:v[9],id=index++,at=id*20
   for(let j=0;j<3;j++){
@@ -173,7 +190,7 @@ function sheetView(old,x,y,z,dist){
  }
  return heldView(old,Math.atan2(x,z)*16/Math.PI,(Math.atan2(y,Math.sqrt(x*x+z*z))/Math.PI+.5)*11)
 }
-let ironReady=false,ironBoot=0
+let ironReady=false,ironBoot=0;$run.rule=3;
 on('gpu',()=>{ironReady=true;ironBoot=3;gpu.writeBuffer(directions);gpu.writeBuffer(shapes);gpu.writeBuffer(labels)})
 const strideFactors=[1,.67,.4489,.300763,.20151121,.133,.085]
 export function flushMill(market){

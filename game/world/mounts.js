@@ -1,11 +1,12 @@
-import{destroy,havingAt as $havingAt,module as $module,on,spawnAt as $spawnAt,time}from"../../spawn/core/world.mjs";import{gpu,mainCamera}from"../../spawn/draw/gpu.mjs";import{me}from"../../spawn/net/players.mjs";import{run as $run,site as $site}from"../../spawn/core/run.mjs";import*as $m from"./mounts.js";$run.rule=3;const $s0=$site("mounts.js",24,0),$s1=$site("mounts.js",50,1),$s2=$site("mounts.js",99,2);import {banks} from "./batteries.js"
+import{destroy,havingAt as $havingAt,module as $module,on,spawnAt as $spawnAt,time}from"../../spawn/core/world.mjs";import{gpu,mainCamera}from"../../spawn/draw/gpu.mjs";import{me}from"../../spawn/net/players.mjs";import{run as $run,site as $site}from"../../spawn/core/run.mjs";import*as $m from"./mounts.js";$run.rule=3;const $s0=$site("mounts.js",25,0),$s1=$site("mounts.js",50,1),$s2=$site("mounts.js",99,2);import {banks} from "./batteries.js"
 import {toolsheds} from "./mountStock.js"
 import {heldView} from "./heldView.js"
 export const local=true
 export const schema={view:'u16',first:'u32',bankSlot:'u16',stockKey:'u32',cells:'u16',n:'u8',fire:'f32'}
 export const vertexCount=6
 export const instances='mounts_cells'
-const pitch=88*88, slots=360
+
+const pitch=88*88, slots=40
 
 function assembleStock(dies){
  const packed=[],offsets=new Map();let longest=0
@@ -38,13 +39,12 @@ export const attachmentPasses=[{label:'Project changed fitting stock',shader:'pr
 const {sin,cos,atan2,hypot}=Math
 function rot(x,y,z,a,b,c){let X=x*cos(c)-y*sin(c),Y=x*sin(c)+y*cos(c),Z=z*cos(b)+Y*sin(b);return [X*cos(a)+Z*sin(a),Y*cos(b)-z*sin(b),Z*cos(a)-X*sin(a)]}
 export function mounts(t,body,facing,tip,list,shell,pads){const $r=$run.rule,$t=$run.thing;try{
- const rack=t.fleetSlot
- if(rack>=8)return
+ if(t.at.space!==2)return
  const space=t.at.space,m=t.drive,parts=t.motorFittings??=[],cam=mainCamera?.at
  let staticCount=0,i=0,effects=null,transient=false
  function put(name,pos,a=facing,b=tip,c=list,s=1,fire=0,length=s){const $r=$run.rule,$t=$run.thing;try{
   const index=transient?39-i:i
-  const [x,y,z]=pos,stock=toolsheds[name],first=((space===2?1:rack?rack+1:0)*40+index)*pitch
+  const [x,y,z]=pos,stock=toolsheds[name],first=index*pitch
   if(!stock||i>=40)return
   let p=parts[transient?staticCount+i:i]
   $run.rule=2;if(!p?.mounts)p=parts[transient?staticCount+i:i]=$spawnAt($s1, {at:[space,x,y,z],rotation:[b,a,c],size:[1,1,1],mounts:{first},passable:true})
