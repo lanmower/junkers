@@ -9,7 +9,7 @@ export default {
   "game/all.mjs": 2450,
   "game/media.mjs": 23316,
   "game/previews.mjs": 391,
-  "game/site.mjs": 185,
+  "game/site.mjs": 184,
   "game/world.mjs": 33884,
   "game/world/acacia.js": 1685,
   "game/world/airlock.js": 1230,
