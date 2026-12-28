@@ -289,7 +289,7 @@ function rowOf(G, lod) {
   const { K, tab } = G, to = tab.length - 1, x = Math.round(d[o] * 2e4), y = Math.round(d[o + 1] * 2e4), z = Math.round(d[o + 2] * 2e4), c = d[o + 27], w = ((lod > 1 && lod < 4 && c > 0 && c < 100) || (lod === 1 && c > 0) ? Math.round(d[o + 15] * 2048) * 4096 + Math.round(d[o + 16] * 2048) : 0) ^ ((lod < 3 && c >= 107) || (lod < (G.kid ? 5 : 4) && striped9(d[o + 14])) ? Math.round(d[o + 17] * 400) * 8192 + Math.round(d[o + 18] * 400) : 0) ^ (d[o + 16] > 3.5 && d[o + 10] === HAIRM ? (1 + Math.floor(d[o + 15] / 2 + 0.01)) * 4096 : 0), f = (lod === 1 ? Math.round(d[o + 3] * 8) * 1024 + Math.round(d[o + 4] * 8) * 32 + Math.round(d[o + 5] * 8) : 0) ^ (d[o + 20] > MARK ? (d[o + 20] - MARK) * 65536 + d[o + 21] * 256 + d[o + 22] : 0);
   let h = Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791) ^ Math.imul(w, 2654435761) ^ Math.imul(f, 40503) ^ Math.imul((d[o + 7] * 255) | 0, 97) ^ Math.imul(c | 0, 7919); h ^= h >>> 15;
   for (let a = h & to; ; a = (a + 1) & to) {
-    const q = tab[a] - 1; if (q < 0) { K[k] = x; K[k + 1] = y; K[k + 2] = z; K[k + 3] = w; K[k + 4] = f; K[k + 5] = h; return (tab[a] = ++G.u) - 1; }
+    const q = tab[a] - 1; if (q < 0) { K[k] = x; K[k + 1] = y; K[k + 2] = z; K[k + 3] = w; K[k + 4] = f; K[k + 5] = h; return (tab[a] = $z(G.u += $adds(1))) - 1; }
     const p = q * SAYS, j = q * KEYS;
     
     

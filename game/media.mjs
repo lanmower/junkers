@@ -699,6 +699,7 @@ export default {
  "cdn/sfx-single-soft-muffled-leather-boot-footstep-on-fine-dry-dust-short-dull-thup.mp3": "media/ee7c8f831d371010f3cd7a30.mp3",
  "cdn/sfx-single-workboot-heel-strike-on-hollow-steel-catwalk-grating-brief-metallic-ring.mp3": "media/c1038cceffcdeebebdcfed0f.mp3",
  "cdn/sfx-small-copper-kettle-bubbling-liquid-and-steam-whistle-five-seconds.mp3": "media/b2b04fdfaea78dd44e1cfcc6.mp3",
+ "cdn/sfx-small-mechanical-switch-click.mp3": "media/d7bf91394ef0dd6a3381dfdf.mp3",
  "cdn/sfx-snapping-crossbow-bolt-whistling-past.mp3": "media/b99de568709535ac38aadbe6.mp3",
  "cdn/sfx-steam-boiler-safety-valve-venting-pressure-tapering-hiss-two-seconds.mp3": "media/b62e1cca3286a524072384a2.mp3",
  "cdn/sfx-two-short-harsh-hawk-cries.mp3": "media/bdd467a00cc9c92efe400ddd.mp3",

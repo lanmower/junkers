@@ -1,15 +1,59 @@
-import{destroy,havingAt as $havingAt,module as $module,spawnAt as $spawnAt,time}from"../../spawn/core/world.mjs";import{mainCamera}from"../../spawn/draw/gpu.mjs";import{me}from"../../spawn/net/players.mjs";import{run as $run,site as $site}from"../../spawn/core/run.mjs";import*as $m from"./bypass.js";$run.rule=3;const $s0=$site("bypass.js",6,0),$s1=$site("bypass.js",62,1),$s2=$site("bypass.js",77,2);import {survey} from "./footing.js"
+import{destroy,havingAt as $havingAt,module as $module,nearAt as $nearAt,spawnAt as $spawnAt,time}from"../../spawn/core/world.mjs";import{mainCamera}from"../../spawn/draw/gpu.mjs";import{me}from"../../spawn/net/players.mjs";import{run as $run,site as $site}from"../../spawn/core/run.mjs";import*as $m from"./bypass.js";$run.rule=3;const $s0=$site("bypass.js",33,0),$s1=$site("bypass.js",43,1),$s2=$site("bypass.js",55,2),$s3=$site("bypass.js",113,3),$s4=$site("bypass.js",128,4);import {survey} from "./footing.js"
 import {houseSweep} from "./houseStop.js"
+import {rocksAt} from "./stone.js"
+import {height} from "./land/land.js"
+
+export function clearPickup(p,b,run,nearest,skip,span){
+ if(!nearest?.at)return nearest
+ const a=b.at,k=p.kit,id=b.drive.model
+ const distance=t=>Math.hypot(t.at.x-a.x,t.at.z-a.z)
+ const d=distance(nearest)
+ if(d<=span+6)return nearest
+ const valid=t=>t?.at&&t!==skip&&t.at.space===1&&(t.salvage?k.junk<run.junk&&t.salvage.kind!==3&&t.salvage.kind!==4&&t.salvage.ready<=time.now:k.sap<run.sap&&t.thorn===4&&t.at.y> -45)
+ const old=p.sightLine
+ if(old&&(old.first===nearest||old.pick===nearest)&&old.span===span&&old.id===id&&valid(old.pick)&&Math.hypot(a.x-old.x,a.z-old.z)<6&&time.now-old.when<2)return old.pick
+ const radius=Math.min(128,d+24),wall=houseSweep(b,radius+20),rock=rocksAt(a.x,a.y,a.z,radius)
+ const H=(x,z)=>rock(x,z,height(1,x,z))
+ function clear(t){
+  const len=distance(t),dx=(t.at.x-a.x)/len,dz=(t.at.z-a.z)/len
+  let x=a.x,z=a.z,y=H(x,z)
+  for(let i=0;i<Math.min(len-span,100);i+=2){
+   const step=Math.min(2,len-span-i),u=step*dx,v=step*dz
+   if(wall?.(x,z,u,v))return false
+   x+=u;z+=v
+   const h=H(x,z)
+   if(Math.max(h,H(x+dz*1.3,z-dx*1.3),H(x-dz*1.3,z+dx*1.3))-y>[3.8,3.8,6.7,8.4][id])return false
+   y=h
+  }
+  return true
+ }
+ let pick=nearest
+ if(!clear(nearest)){
+  const options=[]
+  for(const type of ['thorn','salvage'])for(const t of $nearAt($s0, a,radius,type))if(t!==nearest&&valid(t))options.push({t,d:distance(t)})
+  options.sort((a,b)=>a.d-b.d)
+  for(const {t} of options.slice(0,6))if(clear(t)){pick=t;break}
+ }
+ p.sightLine={first:nearest,pick,x:a.x,z:a.z,span,id,when:time.now}
+ return pick
+}
 
 export const schema={rig:'thing',pilot:'player'}
 function marker(b){
- for(const t of $havingAt($s0, 'bypass','at'))if(t.bypass.rig===b&&t.bypass.pilot===b.drive.driver&&t.ends>time.now)return t
+ for(const t of $havingAt($s1, 'bypass','at'))if(t.bypass.rig===b&&t.bypass.pilot===b.drive.driver&&t.ends>time.now)return t
 }
-function bearing(a,t){
+export function direction(a,t){
  const angle=Math.atan2(t.at.x-a.x,a.z-t.at.z)+mainCamera.rotation.y
- return '↑↗→↘↓↙←↖'[(Math.round(angle*4/Math.PI)+8)%8]+' GO AROUND · '+Math.ceil(Math.hypot(t.at.x-a.x,t.at.z-a.z))+'m'
+ const octant=Math.round(angle*4/Math.PI)
+ return ((octant%8)+8)%8
 }
-export function passengerArrow(b){const t=marker(b);return t?bearing(b.at,t):''}
+export function arrow(a,t){return '↑↗→↘↓↙←↖'[direction(a,t)]}
+export function around(a,t){return arrow(a,t)+' GO AROUND · '+Math.ceil(Math.hypot(t.at.x-a.x,t.at.z-a.z))+'m'}
+export function crewGoal(b){
+ const turn=marker(b)
+ if(turn)return turn
+ for(const t of $havingAt($s2, 'glints'))if(t.glints.rig===b&&t.glints.pilot===b.drive.driver&&t.ends>time.now)return t.glints.goal
+}
 
 const angles=[100,-100,120,-120,80,-80,140,-140,60,-60]
 function probe(b,s,goal){
@@ -45,21 +89,28 @@ function probe(b,s,goal){
   s.next=corner&&Math.hypot(x-X,z-Z)>10?[1,x,0,z]:null
  }
 }
-export function steerAround(p,b,goal){const $r=$run.rule,$t=$run.thing;try{
+
+export function guidance(p,b,goal){const $r=$run.rule,$t=$run.thing;try{
+ $run.rule=2;const turn=steerAround(p,b,goal)
+ if(typeof turn!=='string' && turn?.at)return {target:turn,prompt:around(b.at,turn)}
+ return {target:goal,prompt:turn}
+}finally{$run.rule=$r;$run.thing=$t}}
+function steerAround(p,b,goal){const $r=$run.rule,$t=$run.thing;try{
  const m=b.drive,a=b.at,t=marker(b)
  if(t){
   $run.rule=2;if(p.walk.move.forward<=.25||!p.turnStart||Math.hypot(a.x-p.turnX,a.z-p.turnZ)>1.5){p.turnStart=time.now;p.turnX=a.x;p.turnZ=a.z}
   else if(time.now-p.turnStart>3){destroy(t);p.turnStart=0;p.pushSince=time.now-3;p.pushX=a.x;p.pushZ=a.z;return "BACK UP · RETRY"}
   if(!goal||Math.hypot(t.at.x-a.x,t.at.z-a.z)<7||p.bypassGoal!==goal){if(goal&&p.bypassGoal===goal&&p.nextBend){
     t.at=p.nextBend;p.nextBend=null;t.ends=time.now+30
-    return bearing(a,t)
+    return t
    }
    destroy(t);p.pushSince=0;return ''}
-  return bearing(a,t)
+  return t
  }
  $run.rule=2;if(goal?.signal?.site===3&&a.x> -6&&a.x<60&&a.z< -32&&a.z> -82){
-  p.bypassGoal=goal;p.nextBend=[1,-48,0,-91];p.searchGap=null;p.turnStart=0
-  $spawnAt($s1, {at:[1,10,0,-91],bypass:{rig:b,pilot:me},passable:true,ends:time.now+30})
+  const shortPass=m.model===2&&a.z>=-64
+  p.bypassGoal=goal;p.nextBend=[1,-48,0,shortPass?-71:-91];p.searchGap=null;p.turnStart=0
+  $spawnAt($s3, {at:[1,10,0,shortPass?-71:-91],bypass:{rig:b,pilot:me},passable:true,ends:time.now+30})
   return "SILT · WEST PASS"
  }
  if(!goal){p.searchGap=null;p.pushSince=0;return ''}
@@ -74,11 +125,11 @@ export function steerAround(p,b,goal){const $r=$run.rule,$t=$run.thing;try{
    }
    if(s.x< -35&&s.x> -54&&s.z>10&&s.z<23&&goal.at.x< -70){s.point=[1,-36,0,-4];s.next=[1,-82,0,-4]}
    if(goal.at.x===-94&&s.z< -30&&s.x<0&&s.x> -75){s.point=[1,-48,0,-91];s.next=[1,-93,0,-81]}
-   if(s.point){p.bypassGoal=goal;p.nextBend=s.next;$spawnAt($s2, {at:s.point,bypass:{rig:b,pilot:me},passable:true,ends:time.now+30})}
+   if(s.point){p.bypassGoal=goal;p.nextBend=s.next;$spawnAt($s4, {at:s.point,bypass:{rig:b,pilot:me},passable:true,ends:time.now+30})}
   }
   return 'BACK UP · LOOKING FOR GAP'
  }
- if(p.walk.move.forward<=.25||m.water<=0||m.fuel<=0)p.pushSince=0
+ if(p.walk.move.forward<=.25||(!p.kit.freight&&(m.water<=0||m.fuel<=0)))p.pushSince=0
  else if(!p.pushSince||Math.hypot(a.x-p.pushX,a.z-p.pushZ)>1.5){
   p.pushSince=time.now;p.pushX=a.x;p.pushZ=a.z
  }else if(time.now-p.pushSince>3){

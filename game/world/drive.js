@@ -96,8 +96,8 @@ export function command(t,dt,H){const $q=$run.rule,$t=$run.thing;let $r=$q;try{
  const pushing=Math.abs(go)>.04
  const inputActive=pushing||Math.abs(steering)>.04
  
- 
- if(m.water<=0||m.fuel<=0){
+ const freightCrawl=(m.water<=0||m.fuel<=0)&&p.kit.freight
+ if(!freightCrawl&&(m.water<=0||m.fuel<=0)){
   if(inputActive&&!m.tried)m.sputterAt=time.now
   m.tried=inputActive;m.ignited=false;m.engaged=false;m.speed=0;m.steer=0;m.jammed=false
   if(m.rising&&time.now-m.boardAt>=1.08)m.rising=false
@@ -119,8 +119,8 @@ export function command(t,dt,H){const $q=$run.rule,$t=$run.thing;let $r=$q;try{
  const miles=Math.abs(m.speed)*dt*spec.burn
  m.fuel=Math.max(0,m.fuel-miles/20)
  m.water=Math.max(0,m.water-miles/13*(kf.crown?.5:1)*(m.lungs?.5:1))
- if(m.water<=0||m.fuel<=0){m.tried=inputActive;m.ignited=false;m.jammed=false;m.speed=0;m.steer=0;m.engaged=false;continue}
- const cap=m.lungs||m.braced?5.25:forwardCap
+ if(!freightCrawl&&(m.water<=0||m.fuel<=0)){m.tried=inputActive;m.ignited=false;m.jammed=false;m.speed=0;m.steer=0;m.engaged=false;continue}
+ const cap=freightCrawl?3:m.lungs||m.braced?5.25:forwardCap
  const target=time.now<m.boostUntil&&throttle>=0?cap:Math.abs(throttle)<.04?0:throttle*(throttle>0?cap:Math.min(cap,20/3.6))
  const v=m.speed
  const starting=v===0&&target!==0&&(!m.ignited||time.now-m.fired>1.15)
@@ -129,7 +129,7 @@ export function command(t,dt,H){const $q=$run.rule,$t=$run.thing;let $r=$q;try{
  const change=pointer.touch&&!pushing?dt*9:dt*(20/3.6)/ramp*spec.acc*(m.boiler===3&&kf.sap>0&&Math.abs(goal)>Math.abs(v)?.72:1)*(m.boostUntil>time.now?4:1)*(v>0&&target<0?2.5*spec.brake:1)
  m.speed=Math.abs(goal-v)<=change?goal:v+Math.sign(goal-v)*change
  if(m.boiler===2&&v>0&&m.speed<v&&m.boostUntil<=time.now)m.charge=Math.min(1,m.charge+(v-m.speed)/8)
- if(m.lungs||m.braced)m.speed=Math.max(-cap,Math.min(cap,m.speed))
+ if(freightCrawl||m.lungs||m.braced)m.speed=Math.max(-cap,Math.min(cap,m.speed))
  $z(m.steer+=$adds((-steering*spec.yaw*(m.legs===6?.78-.22*m.fan:m.braced?1.25:1)-m.steer)*k))
  $z(m.heading+=$adds(m.steer*dt))
  const blocked=crawl(t,dt,H)

@@ -4,11 +4,11 @@ Everything the game uses was carried over, but for what needs Spawn's own server
 
 ## This folder holds stand-ins
 
-12 pictures, models and sounds are plain stand-ins until the pages workflow has fetched the real ones. Judge how the game looks and sounds on the published site, not from this folder.
+13 pictures, models and sounds are plain stand-ins until the pages workflow has fetched the real ones. Judge how the game looks and sounds on the published site, not from this folder.
 
 ## Fetched when published
 
-40 files, 250.60 MB, are not part of this repository. The pages workflow fetches them once, checks them, stores them smaller, keeps them in the release "media" and lays them into the site. Until then this folder holds a stand-in, named on each line.
+41 files, 250.60 MB and those of unknown size, are not part of this repository. The pages workflow fetches them once, checks them, stores them smaller, keeps them in the release "media" and lays them into the site. Until then this folder holds a stand-in, named on each line.
 
 - `land/ground.js:3` cdn/texture-weathered-rough-red-sandstone-fine-pitted-stone-sedimentary.png.pbr.json basecolor (2.03 MB, a colour picture: lossless or high-quality WebP, halved above 2048 pixels a side). Here: the file itself, which git leaves out
 - `yard.js:8` cdn/value.0661ee4062a8073c2c7de107e4c748eed1eeee8d7e0acb20c223852d53224daa.png (0.88 MB, a picture that holds data: lossless, full size because the code reads its pixels by number). Here: the file itself, which git leaves out
@@ -46,10 +46,17 @@ Everything the game uses was carried over, but for what needs Spawn's own server
 - `signal.js:81` cdn/value.4a139849d56c66579639c79beaecf65dc6636fa512252adaed685bd86d009024.png (11.59 MB, a picture that holds data: lossless, full size because the code reads its pixels by number). Here: a plain grey picture
 - `carriage.js:6` cdn/value.ca33471f0fdc847bed2666790a412e6e75acfe62ed5df5eb0d155c3680133408.png (1.65 MB, a colour picture: lossless or high-quality WebP, full size because the code reads its pixels by number). Here: the file itself, which git leaves out
 - `impostor.js:4` cdn/value.0282c3172f1430378bc32a44b53726e085f9ba1960012f3adf0100d8984a897f.png (20.33 MB, a picture that holds data: lossless, full size because the code reads its pixels by number). Here: a plain picture of a flat normal
+- `mods/gm7/fab.js:15` cdn/sfx-small-mechanical-switch-click.mp3 (size unknown, kept as it is). Here: a tenth of a second of silence
 - `brasswing.js:5` cdn/value.4d4b1334b179f7fcabd2f8d60a528dc8b50723754b3b9eb60806678014225e4e.png (9.68 MB, a picture that holds data: lossless, full size because the code reads its pixels by number). Here: a plain grey picture
 - `land/ground.js:98` cdn/value.e67a5c6edc84dce63da021dd3c0415168e17d30f1bf67ace86c41e57f82d45ba.png (0.45 MB, a picture that holds data: lossless, halved above 2048 pixels a side). Here: the file itself, which git leaves out
 - `look.js:5` cdn/value.e6cc8cff1730ad584e90ffe911b01cdcdf03dcd46521629af6472b6db22a4cf3.png (1.14 MB, a picture that holds data: lossless, halved above 2048 pixels a side). Here: the file itself, which git leaves out
 - `yard.js:8` cdn/value.f52bd8bf753b73d9940202e923a419c839de72e9cfc6ebd61b4ac293aaf60a3a.png (0.61 MB, a picture that holds data: lossless, halved above 2048 pixels a side). Here: the file itself, which git leaves out
+
+## Needs a server of Spawn's
+
+These calls answer as they do on Spawn when its service is away.
+
+- `mods/gm7/request.js:2` a message to Spawn's agent
 
 ## Asset names made as the game runs
 
@@ -71,10 +78,10 @@ Everything the game uses was carried over, but for what needs Spawn's own server
 ## Counts
 
 - library build: oef0820b0fbb2ea89ba45621336cb613d
-- game files reached: 121
+- game files reached: 126
 - library files reached: 520
 - files replaced for the engine: 4
-- files in the site: 1995
-- assets: 783
-- build: 6aee08e90346311e
+- files in the site: 1758
+- assets: 784
+- build: 8fa8fa48c7bbd973
 

@@ -22,24 +22,24 @@ export function holdParts(cam){const $r=$run.rule,$t=$run.thing;try{
   
   
   const hull=p.impostor===0||p.impostor>=8
-  const nearHull=hull && p===closest && (cam.space===2|| dx*dx+dy*dy+dz*dz < (p.rivets?.cells===10815?324:256))
+  const nearHull=hull && p===closest && (cam.space===2|| dx*dx+dy*dy+dz*dz < (p.rivets?.cells===10815?484:400))
   if(nearHull)active=p
   
   const source=Math.min(104,Math.max(36,Math.round((p.color?.l||.8125)*128)))
   const distance=Math.sqrt(dx*dx+dy*dy+dz*dz)
-  const step=!hull&&p.impostor<6?(distance>22?.53:distance>12?.66:distance>6?.78:1):distance>17?.53:distance>8?.66:distance>4?.78:1
+  const step=!hull&&p.impostor<6?(distance>22?.53:distance>14?.66:distance>8?.78:1):distance>17?.53:distance>8?.66:distance>4?.78:1
   
   
   const joint=p.impostor===3||p.impostor===5, rim=p.impostor===6||p.impostor===7
-  const native=(joint&&distance<(p.rivets?.cells===10816?5.4:4.9))
+  const native=(joint&&distance<(p.rivets?.cells===10816?7.4:6.9))
   
   
-  const neighbour=hull&&!nearHull&&cam.space===1&&distance<(p.highShell?18:16)
+  const neighbour=hull&&!nearHull&&cam.space===1&&distance<(p.highShell?22:20)
   if(hull)p.highShell=neighbour
   const base=inside?Math.min(48,source):native?104:Math.min(source,Math.max(32,Math.round(source*step*budget/4)*4))
   const width=nearHull?104:neighbour?Math.min(104,base*2):base
   if(hull&&p===closest){shell=p;shellWidth=width}
-  const thin=(p.impostor===1||p.impostor===2)&&distance>6
+  const thin=(p.impostor===1||p.impostor===2)&&distance>8
   const used=thin?Math.max(32,Math.round(width*.83/4)*4):width
   const cells=nearHull?10815:used*used
   const aspect=p.size.x/p.size.y

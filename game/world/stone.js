@@ -61,14 +61,14 @@ function projection(t,form,X,Z){
  return out
 }
 
-export function rocksAt(x,y,z){
+export function rocksAt(x,y,z,r=6){
  const rocks=[]
  function add(t,form){
   const a=projection(t,form,x,z)
-  if(a && x+6>=a.left && x-6<=a.right && z+6>=a.back && z-6<=a.front)rocks.push(a)
+  if(a && x+r>=a.left && x-r<=a.right && z+r>=a.back && z-r<=a.front)rocks.push(a)
  }
  
- const center=[1,x,y,z],reach=24+Math.abs(y)
+ const center=[1,x,y,z],reach=18+r+Math.abs(y)
  for(const t of $nearAt($s0, center,reach,'kopje'))add(t,t.kopje.form%10)
  for(const t of $nearAt($s1, center,reach,'thorn'))if(t.thorn===5||t.thorn===6)add(t,t.thorn+5)
  rocks.sort((a,b)=>b.top-a.top)

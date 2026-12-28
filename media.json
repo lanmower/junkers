@@ -284,8 +284,10 @@
    "game/world/galleries.js",
    "game/world/geometry/scatter.js",
    "game/world/giraffe.js",
+   "game/world/glints.js",
    "game/world/gloss/gloss.js",
    "game/world/gloss/grain.js",
+   "game/world/guidance.js",
    "game/world/hands/arm.js",
    "game/world/hands/hand.js",
    "game/world/hands/law.js",
@@ -388,6 +390,9 @@
    "game/world/mill.js",
    "game/world/mirrorFlash.js",
    "game/world/modArt.js",
+   "game/world/mods/gm7/fab.js",
+   "game/world/mods/gm7/request.js",
+   "game/world/mods/gm7/send.js",
    "game/world/motion/aimed.js",
    "game/world/motion/bare.js",
    "game/world/motion/body.js",
@@ -643,6 +648,7 @@
   "media/aa9b57ac71ddbd3e13aeb295.png",
   "media/c7e1073c02ddf9e5b441632a.png",
   "media/cea5e462a344928783c03dd0.png",
+  "media/d7bf91394ef0dd6a3381dfdf.mp3",
   "media/e47097e41f8c99077fde30c1.png"
  ],
  "files": [
@@ -1066,6 +1072,17 @@
    "kind": "data",
    "halve": false,
    "normal": true
+  },
+  {
+   "names": [
+    "cdn/sfx-small-mechanical-switch-click.mp3"
+   ],
+   "at": "media/d7bf91394ef0dd6a3381dfdf.mp3",
+   "from": "https://www.spawn.co/core/_/cdn/sfx-small-mechanical-switch-click.mp3",
+   "bytes": null,
+   "kind": "file",
+   "halve": false,
+   "normal": false
   },
   {
    "names": [
