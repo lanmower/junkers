@@ -1,4 +1,4 @@
-import{WeakMap}from"../../../spawn/core/weak.mjs";import{changedAt as $changedAt,destroy,goneAt as $goneAt,groupOf,havingAt as $havingAt,later as $later,module as $module,on,spawnAt as $spawnAt,time,watch,within as $within}from"../../../spawn/core/world.mjs";import{Worker,canvas,page}from"../../../spawn/device/device.mjs";import{hasAuthority,runs as $runs,withAuthority}from"../../../spawn/net/authority.mjs";import{adds as $adds,run as $run,site as $site}from"../../../spawn/core/run.mjs";import*as $m from"./acts.js";$run.rule=3;const $z=(v)=>{$run.add=0;return v};const $s0=$site("avatar/acts.js",171,0),$s1=$site("avatar/acts.js",180,1),$s2=$site("avatar/acts.js",215,2),$s3=$site("avatar/acts.js",216,3),$s4=$site("avatar/acts.js",233,4),$s5=$site("avatar/acts.js",272,5),$s6=$site("avatar/acts.js",274,6),$s7=$site("avatar/acts.js",275,7),$s8=$site("avatar/acts.js",276,8);
+import{WeakMap}from"../../../spawn/core/weak.mjs";import{changedAt as $changedAt,destroy,goneAt as $goneAt,groupOf,havingAt as $havingAt,later as $later,module as $module,on,spawnAt as $spawnAt,time,watch,within as $within}from"../../../spawn/core/world.mjs";import{Worker,canvas,page}from"../../../spawn/device/device.mjs";import{hasAuthority,runs as $runs,withAuthority}from"../../../spawn/net/authority.mjs";import{adds as $adds,run as $run,site as $site}from"../../../spawn/core/run.mjs";import*as $m from"./acts.js";$run.rule=3;const $z=(v)=>{$run.add=0;return v};const $s0=$site("avatar/acts.js",171,0),$s1=$site("avatar/acts.js",180,1),$s2=$site("avatar/acts.js",215,2),$s3=$site("avatar/acts.js",216,3),$s4=$site("avatar/acts.js",246,4),$s5=$site("avatar/acts.js",294,5),$s6=$site("avatar/acts.js",302,6),$s7=$site("avatar/acts.js",303,7),$s8=$site("avatar/acts.js",304,8);
 
 
 
@@ -72,7 +72,7 @@ function of(t) {
   
   
   if (who.key !== undefined) {
-    const s = slots.find((s) => s.x?.who.key === who.key && s.x.who.body.rig === who.body.rig);
+    const s = slots.find((s) => s.x?.who.key === who.key && s.x.who.who.brim === who.who.brim && s.x.who.body.rig === who.body.rig);
     if (s) { theirs.set(who, s.x); return s.x; }
   }
   const P = who.P, w = bodyOf(P, who.who), style = styleOf(P);
@@ -134,14 +134,14 @@ function keyed(p, R, o, T, keys) {
 }
 
 const doing = new Map(), all = [];
-bodies.does = (t) => {const $r=$run.rule,$t=$run.thing;try{ const d = doing.get(t); $run.rule=2;return (d !== undefined && !over(d) ? d : unshown(t))?.a.name ?? (sitting.has(t) ? "sit" : null); }finally{$run.rule=$r;$run.thing=$t}};
+bodies.does = (t) => {const $r=$run.rule,$t=$run.thing;try{ const d = doing.get(t); $run.rule=2;return (d !== undefined && !over(d) ? d : unshown(t))?.a.name ?? (bodies.sits(t) ? "sit" : null); }finally{$run.rule=$r;$run.thing=$t}};
 
 $run.rule=2;canvas.pending(() => all.some((d) => d.on !== 2));
 
 
 
 const ahead = (d) => (d.led ? d.s.first ?? 0 : 0), way = (d) => d.slow || ahead(d) || 0.18;
-function begins(t, x, a, since, low = sitting.has(t), slow = 0) {
+function begins(t, x, a, since, low = bodies.sits(t), slow = 0) {
   const had = doing.get(t), again = had !== undefined && had.a === a && had.since === since, base = again || had?.on !== 2 ? had?.under : had, led = again ? had.led === true : base !== undefined && !over(base);
   const s = slotOf(x, a, low), d = { t, s, a, since, on: 0, x: t.at.x, z: t.at.z, led, under: led ? base : undefined, seats: seatsOf(a, x), slow }; ends(t, slow || (led && !again ? way(d) + 0.2 : 0.2)); s.on.set(t, since); doing.set(t, d); all.push(d); feels(t, a, nth(a, x), since); bodies.lain?.wake?.(); if (s.keys & LEGS || d.seats.length) rouses(t); if (s.light) slotOf(x, a, true).kept = true; }
 function releases(t, s, fade) { s.on.delete(t); s.rest = Math.max(s.rest, time.now + fade); }
@@ -163,12 +163,12 @@ $later("avatar/sits.js", () => Promise.all([import("./sits.js"), import("./act.j
 
 const stirred = new Set(), asked = new Set(), over = (d) => d.on !== 1 && time.now > d.since + lasts(d.a, d.s.x) + 0.1, moved = (a, s, turn) => s.d || s.owed || Math.abs(a.x - s.x) + Math.abs(a.y - s.y) + Math.abs(a.z - s.z) >= 0.02 || Math.abs(turn - s.turn) >= 0.1;
 const rouses = (t) => { stirred.add(t); bodies.heard?.wake?.(); }, lined = (t, ended, s = sitting.get(t), a = t.at) => !ended && s && (s.ride || !bodies.moves?.(t)) && a?.parent === s.ride && !moved(a, s, t.rotation?.y) && t.motion?.body?.keeps === LOWER ? watch(t, lined) : (asked.delete(t), rouses(t));
-bodies.sits = (t) => sitting.has(t); bodies.sat = (t) => sitting.get(t); bodies.soles = (t) => (t.avatar?.sit?.x === 1 ? t.avatar.sit.z : 0);
+bodies.sat = (t) => { const s = sitting.get(t); return s?.rising ? undefined : s; }; bodies.sits = (t) => bodies.sat(t) !== undefined; bodies.soles = (t) => (t.avatar?.sit?.x === 1 ? t.avatar.sit.z : 0);
 
 
 const made = (t, since, here) => { const m = bodies.moves?.(t); rouses(t); return { t, since, here, wx: m?.x ?? 0, wz: m?.z ?? 0, ride: t.at?.parent ?? null, by: null, g: null, l: new Float64Array(4), f: new Float64Array(4), ax: NaN, az: NaN, x: 0, y: 0, z: 0, turn: 0, d: 2, owed: false, to: 0, asis: false, put: false, from: undefined, set due(v) { if (v) { this.d = 2; rouses(t); } }, set stirs(v) { if (v) { this.d ||= 1; rouses(t); } }, open: false, on: new Set(), lay: new Map(), waits: [], asks: null, goes: null, rides: null }; };
-const KIND = "a line answered"; let kind = "";
-function renews() {const $r=$run.rule,$t=$run.thing;try{ const first = !kind; kind = KIND; asked.clear(); for (const [t, s] of sitting) { unseats(t, s, 0); sitting.set(t, Object.assign(made(t, s.since, s.here ?? false), { words: s.words, asis: s.words === true })); } for (const t of doing.keys()) rouses(t); for (const o of $havingAt($s0, "avatar/act")) {let $g0=$run.rule=$runs($run.thing=o);if (first) hears(o); else if (o.avatar.act?.body && sat(o.avatar.act)) said.set(o, o.avatar.act.body);;};$run.rule=$r;$run.thing=$t; }finally{$run.rule=$r;$run.thing=$t}}
+const KIND = "seat owner"; let kind = "";
+function renews() {const $r=$run.rule,$t=$run.thing;try{ const first = !kind; kind = KIND; asked.clear(); for (const [t, s] of sitting) { seat?.ends(s); unseats(t, s, 0); sitting.set(t, Object.assign(made(t, s.since, s.here ?? false), { words: s.words, asis: s.words === true, rising: s.rising })); } for (const t of doing.keys()) rouses(t); for (const o of $havingAt($s0, "avatar/act")) {let $g0=$run.rule=$runs($run.thing=o);if (first || (o.avatar.act?.body && sat(o.avatar.act))) hears(o);;};$run.rule=$r;$run.thing=$t; }finally{$run.rule=$r;$run.thing=$t}}
 function sits(t, since, here) { const was = sitting.get(t); if (was !== undefined) { was.here &&= here; was.words = false; return; } if (t.at === undefined) return; sitting.set(t, made(t, since, here)); const d = doing.get(t); if (d !== undefined && !d.s.x.plan && d.s.keys & LEGS && !over(d)) begins(t, d.s.x, d.a, d.since, true, d.seats?.length ? 0.6 : 0); }
 function unseats(t, s, fade) {
   if (s.slot) { releases(t, s.slot, fade); s.slot = undefined; }
@@ -220,7 +220,15 @@ const whose = (t, mine) => (mine ? { "motion/here": true } : { heldWith: t });
 
 export function act(t, words, { here = false, start = time.now } = {}) {const $r=$run.rule,$t=$run.thing;try{
   if (!boned(t)) return 0; const x = of(t), word = String(words).toLowerCase().trim(); const o = x === null && !SEATS.includes(word) ? other(t) : null; if (o !== null) return Object.hasOwn(o, word) ? o[word](start) : 0;
-  if (word === "stand") { if (!sitting.has(t)) return 0; rises(t); return rose(t); }
+  
+  
+  const sittingNow = sitting.get(t);
+  if (word === "stand") {
+    if (!sittingNow || sittingNow.rising) return 0;
+    if (sittingNow.words) rises(t);
+    else { sittingNow.rising = true; rouses(t); }
+    return rose(t);
+  }
   const a = actOf(word), tells = a?.own === true && a.unread.length !== 0 && !a.told;
   
   if (tells) a.told = true;
@@ -229,6 +237,11 @@ export function act(t, words, { here = false, start = time.now } = {}) {const $r
   page.used?.(NAMES.includes(word) ? "act_name" : "act_words");
   const mine = here || groupOf(t) === 0;
   
+  if (sittingNow?.rising) {
+    const s = sittingNow;
+    if (word === "sit" && mine === s.here && t.at?.parent === s.ride && !moved(t.at, s, t.rotation?.y ?? 0)) s.rising = false;
+    else rises(t);
+  }
   if (word === "sit") { if (!sitting.has(t) || sitting.get(t).words) { sits(t, start, mine); says(t, { "avatar/act": { body: t, n: WAS.indexOf("sit"), since: start }, ...whose(t, mine) }); } return a.s; }
   for (const o of $havingAt($s4, "avatar/act")) {let $g2=$run.rule=$runs($run.thing=o);if (o.avatar.act?.body === t && !sat(o.avatar.act) && (!here || o["motion/here"])) destroy(o);;};$run.rule=$r;$run.thing=$t;
   
@@ -240,7 +253,16 @@ export function act(t, words, { here = false, start = time.now } = {}) {const $r
 const said = new Map(), spoken = new Map(), hears = (o) => {
   const A = o.avatar.act, t = A?.body, a = boned(t) ? actOf(saidBy(A)) : undefined; if (a === undefined || a.idle) return;
   
-  if (a === SIT) { said.set(o, t); return sits(t, A.since, o["motion/here"] === true && bodies.still === null); }
+  if (a === SIT) {
+    const here = o["motion/here"] === true && bodies.still === null;
+    said.set(o, t); sits(t, A.since, here);
+    const s = sitting.get(t);
+    if (s) {
+      if (s.claim === null) { s.here = here; s.since = A.since; s.ax = NaN; }
+      s.claim = o;
+    }
+    return;
+  }
   const d = doing.get(t), x = of(t); if (seatsOf(a, x).length) spoken.set(o, [t, a]); if (time.now - A.since >= lasts(a, x) || (d?.a === a && Math.abs(d.since - A.since) < 0.5)) return; if (x === null) later(t, a, A.since); else begins(t, x, a, A.since);
 };
 
@@ -269,12 +291,21 @@ const heard = (behind) => {const $r=$run.rule,$t=$run.thing;try{
     up.clear(); waits.clear(); said.clear(); kind = "";
   }
   if (kind !== KIND) renews();
-  for (const o of $goneAt($s5, "avatar/act")) {let $g3=$run.rule=$runs($run.thing=o); const t = said.get(o); if (t !== undefined) { said.delete(o); stands(t); }
+  for (const o of $goneAt($s5, "avatar/act")) {let $g3=$run.rule=$runs($run.thing=o);
+    const t = said.get(o);
+    if (t !== undefined) {
+      said.delete(o); const s = sitting.get(t);
+      
+      if (s?.claim === o) { s.claim = null; rouses(t); }
+    }
     
     const [w, a] = spoken.get(o) ?? []; if (w === undefined) continue; spoken.delete(o); if (doing.get(w)?.a === a && ![...$havingAt($s6, "avatar/act")].some((p) => p.avatar.act?.body === w && actOf(saidBy(p.avatar.act)) === a)) ends(w, 0.25); rouses(w); };$run.rule=$r;$run.thing=$t;
   for (const o of $changedAt($s7, "avatar/act")) {let $g4=$run.rule=$runs($run.thing=o);hears(o);;};$run.rule=$r;$run.thing=$t;
   for (const t of $goneAt($s8, "avatar")) {let $g5=$run.rule=$runs($run.thing=t); ends(t, 0); waits.delete(t); if (leaves(t)) for (const [o, of] of said) if (of === t && (o["motion/here"] || hasAuthority(o))) destroy(o); };$run.rule=$r;$run.thing=$t;
   for (const t of stirred) {
+    const pending = sitting.get(t);
+    if (pending?.rising) rises(t);
+    else if (pending?.claim === null) stands(t);
     const goes = seated(t), s = sitting.get(t), w = asked.has(t); let d = w ? undefined : doing.get(t);
     
     if (d !== undefined) { const a = t.at; if (!a || over(d)) d = ends(t, 0); else if (!(d.s.keys & LEGS)) d = undefined; else if (s === undefined && Math.abs(a.x - d.x) + Math.abs(a.z - d.z) > (d.s.light && t["skeleton/still"] === false ? 0.01 : 0.15)) d = d.s.light ? begins(t, d.s.x, d.a, d.since, true) : ends(t, 0.25); }

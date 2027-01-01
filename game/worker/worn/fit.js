@@ -3,6 +3,7 @@
 
 
 
+import { flatten } from "../mesh/axes.js";
 const N = 64, TAU = 2 * Math.PI, WAY = 24;
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
@@ -269,7 +270,8 @@ function along(V, s, as) {
   const Q = turned(V, as), [lo, hi] = bounds(Q), long = hi[1] - lo[1], halfway = (lo[1] + hi[1]) / 2;
   
   
-  const thin = (y) => {
+  const thin = (h) => {
+    let y = h, off = Infinity; each(Q, (a, v) => { const d = Math.abs(v - h); if (d < off) { off = d; y = v; } }); if (off <= s.wide) y = h;
     const I = [[-Infinity, Infinity], [-Infinity, Infinity]], there = (f) => each(Q, (a, v, b) => { if (Math.abs(v - y) <= s.wide && a >= I[0][0] && a <= I[0][1] && b >= I[1][0] && b <= I[1][1]) f(a, b); });
     const box = () => { const b = reach(); there((x, z) => widen(b, x, z)); return b; };
     let B = box(), parted = false;
@@ -278,14 +280,15 @@ function along(V, s, as) {
       const has = new Uint8Array(N), runs = [[0, 0]]; there((a, b) => { has[Math.min(N - 1, Math.floor(((k === 0 ? a : b) - from) / d))] = 1; }); for (let c = 1; c < N; c++) if (has[c] === 1) { const run = runs.at(-1); if ((c - run[1] - 1) * d > s.wide) runs.push([c, c]); else run[1] = c; }
       if (runs.length === 1) continue; parted = true; let best = null; for (const [a, b] of runs) { I[k] = [from + (a - 0.5) * d, from + (b + 1.5) * d]; const one = box(); if (best === null || span(one) > span(best[1])) best = [I[k], one]; } [I[k], B] = best;
     }
-    return { c: [(B[0] + B[1]) / 2, (B[2] + B[3]) / 2], thick: span(B), least: Math.min(B[1] - B[0], B[3] - B[2]), parted };
+    return { c: [(B[0] + B[1]) / 2, (B[2] + B[3]) / 2], thick: span(B), least: Math.min(B[1] - B[0], B[3] - B[2]), parted, y };
   };
   
   const foot = lo[1] + Math.min(1.5 * s.wide, long / 2), low = thin(foot).thick, my = lo[1] + 0.45 * long, mid = thin(my), bow = thin(halfway).parted, shaft = bow || (long > 0.7 * s.tall && mid.thick <= 1.6 * low && mid.least > 0.4 * mid.thick); let y = bow ? halfway : shaft ? my : foot, two = null;
   
-  if (s.both && !bow) { let far = shaft ? 0.14 * s.tall : 0; while (far < 0.14 * s.tall && foot + far + s.wide < hi[1] && thin(foot + far + s.wide / 2).thick <= 1.6 * low) far += s.wide / 2; if (!shaft) y += far; two = [-Math.max(far, s.wide), 0, 0]; }
+  if (s.both && !bow) { let far = shaft ? 0.14 * s.tall : 0; while (far < 0.14 * s.tall && foot + far + s.wide < hi[1] && thin(foot + far + s.wide / 2).thick <= 1.6 * low) far += s.wide / 2; if (!shaft) y += far; two = far; }
   
-  const g = thin(y), p = [g.c[0], y, g.c[1]], outs = [hi[0] - p[0], p[0] - lo[0], hi[2] - p[2], p[2] - lo[2]], ahead = [[1, 0], [-1, 0], [0, 1], [0, -1]][outs.indexOf(Math.max(...outs))];
+  const g = thin(y), p = [g.c[0], g.y, g.c[1]]; if (two !== null) two = [-Math.max(two + g.y - y, s.wide), 0, 0];
+  const outs = [hi[0] - p[0], p[0] - lo[0], hi[2] - p[2], p[2] - lo[2]], ahead = [[1, 0], [-1, 0], [0, 1], [0, -1]][outs.indexOf(Math.max(...outs))];
   return { is: shaft ? "shaft" : "end", bow, two, ahead, q: [0, 1, 2].map((j) => as[0][j] * p[0] + as[1][j] * p[1] + as[2][j] * p[2]), th: g.least / 2, as, long, flat: hi[0] - lo[0] > hi[2] - lo[2] };
 }
 
@@ -388,16 +391,11 @@ function measured(B, s) {
 }
 
 const BOX = [0, 1, 3, 0, 3, 2, 4, 7, 5, 4, 6, 7, 0, 5, 1, 0, 4, 5, 2, 3, 7, 2, 7, 6, 0, 2, 6, 0, 6, 4, 1, 5, 7, 1, 7, 3].flatMap((i) => [(i & 1) - 0.5, ((i >> 1) & 1) - 0.5, (i >> 2) - 0.5]);
-const longOf = (T) => { let n = T[0].length; for (let k = 1; k < T.length; k += 2) n += longOf(T[k]) * (T[k + 1].length / 7); return n; };
-function lays(T, sx, sy, sz, out, o) {
-  const put = (V, [X, Y, Z, turn, kx, ky, kz]) => { const s = Math.sin(turn), w = Math.cos(turn); for (let i = 0; i < V.length; i += 3, o += 3) { const x = V[i] * kx, z = V[i + 2] * kz; out[o] = (X + w * x + s * z) * sx; out[o + 1] = (Y + V[i + 1] * ky) * sy; out[o + 2] = (Z - s * x + w * z) * sz; } };
-  put(T[0], [0, 0, 0, 0, 1, 1, 1]);
-  for (let k = 1; k < T.length; k += 2) { const C = T[k + 1], one = new Float32Array(longOf(T[k])); lays(T[k], 1, 1, 1, one, 0); for (let c = 0; c < C.length; c += 7) put(one, C.slice(c, c + 7)); }
-  return o;
-}
 function shaped({ trees, sizes, box }) {
-  let long = 0, o = 0; for (const T of trees) if (T) long += longOf(T); if (long === 0 && box !== null) return Float32Array.from(BOX, (v, i) => v * box[i % 3]);
-  const out = new Float32Array(long); trees.forEach((T, k) => { if (T) o = lays(T, ...sizes[k], out, o); }); return out;
+  const parts = [];
+  trees.forEach((T, k) => { if (T) parts.push([T, ...sizes[k]]); });
+  const out = flatten(parts);
+  return out.length || box === null ? out : Float32Array.from(BOX, (v, i) => v * box[i % 3]);
 }
 
 function solid(B) {

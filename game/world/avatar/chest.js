@@ -6,21 +6,21 @@ import { clamp, mix, smooth } from "./person.js";
 import { taut } from "./fall.js";
 import { spreadOf } from "./chests.js";
 import { LOW, TOP, groundOf, ownAt, sideAt } from "./chestground.js";
-import { joins, told } from "./torso.js";
+import { joins, rod, told } from "./torso.js";
 
 export function chested(C, std, n, armW, ground = groundOf(C, std, n, armW), eases = null) {
   if (!ground) return null;
   const { F, of, ring, wallAt, armAt, paintedAt, outAt, ownsAt, aside, zAt, P0, P1 } = ground, cut = new Map(), spread = spreadOf(n), flat = new Map(), own = new Map(), cups = new Map();
   
-  const round = (x, y, z, arm, o) => { const way = Math.atan2(x, z), r = Math.hypot(x, z), k = told(y, Math.abs(way)) * smooth(0.7, 0.2, arm), to = k > 0 ? mix(1, ring(y, way) / (r || 1), k) : 1; o[0] = x * to; o[1] = y; o[2] = z * to; return o; }, laid = ring ? (x, y, z, e0, arm) => round(x, y, z, arm, [0, 0, 0, 0]) : (x, y, z, e0) => { const zw = wallAt(x, y), e = ownAt(x, y, zw, armAt(x, y)), d = outAt(x, y) * ownsAt(x, y) * F.deep, t = clamp((F.top - y) / (F.top - F.fold)); return [x + (x < 0 ? -1 : 1) * aside(x, d), y, mix(e0 > 0.5 ? zw : z, zw, smooth(0.02, 0.5, e)) + d, F.sag * (d / (F.deep || 1)) * smooth(0.2, 0.9, t)]; };
+  const round = (x, y, z, arm, o) => { const way = Math.atan2(x, z), r = Math.hypot(x, z), k = told(y, Math.abs(way)) * smooth(0.7, 0.2, arm), to = k > 0 ? mix(1, ring(y, way) / (r || 1), k) : 1; o[0] = x * to; o[1] = y; o[2] = z * to; return o; }, laid = ring ? (x, y, z, e0, arm) => round(x, y, z, arm, [0, 0, 0]) : (x, y, z, e0) => { const zw = wallAt(x, y), e = ownAt(x, y, zw, armAt(x, y)), d = outAt(x, y) * ownsAt(x, y) * F.deep; return [x + (x < 0 ? -1 : 1) * aside(x, d), y, mix(e0 > 0.5 ? zw : z, zw, smooth(0.02, 0.5, e)) + d]; };
   
   const carried = (x, y) => { const v = y - P0[1], w = smooth(1, 0, Math.hypot((Math.abs(x) - P0[0]) / 0.08, v > 0 ? v / 0.024 : v / 0.12)); return [x + (x < 0 ? -1 : 1) * (P1[0] - P0[0]) * w, y + (P1[1] - P0[1]) * w]; };
   
   const fore = ring && new Set(of); if (ring) for (let i = 0, o = [0, 0, 0], a = 0; i < n; i++, a += 3) if (std[a + 1] > 1.045 && std[a + 1] < 1.41 && armW[i] < 0.7 && !fore.has(i)) { round(std[a], std[a + 1], std[a + 2], armW[i], o); std[a] = o[0]; std[a + 2] = o[2]; }
   const  onFold = (y) => (ring ? y + (F.fold - y) * smooth(0.009, 0.005, Math.abs(y - F.fold)) : y);
-  of.forEach((i) => { const o = i * 3, x = std[o], y = std[o + 1], z = std[o + 2], e0 = ring ? told(y, 0) * smooth(0.7, 0.2, armW[i]) : ownAt(x, y, z, armW[i]); if (!(e0 > 0)) return; const g = smooth(0.5, 0.8, e0), p = laid(x + (spread ? spread[i * 2] * g : 0), onFold(y + (spread ? spread[i * 2 + 1] * g : 0)), z, e0, armW[i]); flat.set(i, p.slice(0, 3)); cut.set(i, [smooth(0, 0.4, ring ? e0 * smooth(0.185, 0.13, Math.abs(x)) : e0), z]); if (spread) for (const [m, q] of [[own, laid(x, y, z, e0, armW[i])], [cups, laid(...carried(x, y), z, e0, armW[i])]]) m.set(i, [q[0], q[1] - q[3], q[2]]); std[o] = p[0]; std[o + 1] = p[1] - p[3]; std[o + 2] = p[2]; });
+  of.forEach((i) => { const o = i * 3, x = std[o], y = std[o + 1], z = std[o + 2], e0 = ring ? told(y, 0) * smooth(0.7, 0.2, armW[i]) : ownAt(x, y, z, armW[i]); if (!(e0 > 0)) return; const g = smooth(0.5, 0.8, e0), p = laid(x + (spread ? spread[i * 2] * g : 0), onFold(y + (spread ? spread[i * 2 + 1] * g : 0)), z, e0, armW[i]); flat.set(i, p.slice(0, 3)); cut.set(i, [smooth(0, 0.4, ring ? e0 * smooth(0.185, 0.13, Math.abs(x)) : e0), z]); if (spread) for (const [m, q] of [[own, laid(x, y, z, e0, armW[i])], [cups, laid(...carried(x, y), z, e0, armW[i])]]) m.set(i, q); std[o] = p[0]; std[o + 1] = p[1]; std[o + 2] = p[2]; });
   
-  if (ring && eases !== null) { const was = std.slice(); eases((x, y) => 0.95 * joins(x, y)); for (const m of [flat, own, cups]) for (const [i, p] of m) for (let e = 0; e < 3; e++) p[e] += std[i * 3 + e] - was[i * 3 + e]; }
+  if (eases !== null) { const was = std.slice(); eases((x, y) => 0.95 * joins(x, y + (ring ? 0 : 0.045))); for (const m of [flat, own, cups]) for (const [i, p] of m) for (let e = 0; e < 3; e++) p[e] += std[i * 3 + e] - was[i * 3 + e]; }
   
   const frontAt = ring ?? ((y, th) => { const sn = Math.sin(th), cs = Math.cos(th); let lo = 0.06, hi = 0.34; for (let it = 0; it < 14; it++) { const r = (lo + hi) / 2; if (r * cs < zAt(r * sn, y)) lo = r; else hi = r; } return (lo + hi) / 2; });
   const rings = (half) => everyRow(half).map((r, j) => { const y = HEIGHTS[j], g = ring ? told(y, 0) : smooth(LOW - 0.02, LOW + 0.04, y) * smooth(TOP, TOP - 0.04, y); if (g <= 0) return r; const o = Float32Array.from(r); for (let k = 0; k < BINS / 2; k++) { const th = ((k + 0.5) / BINS) * FULL, w = ring ? smooth(0.8, 1, told(y, th)) : g * smooth(sideAt(y) - 0.12, sideAt(y) - 0.4, th); if (!(w > 0)) break; const f = frontAt(y, th), m = BINS - 1 - k; o[k] = mix(r[k], f, w); o[m] = mix(r[m], f, w); } return o; });
@@ -53,7 +53,8 @@ export function hanging(rings, across, goes, down, round, held, falls = false) {
   
   (() => { const rows = 40, A = Math.min(9, Math.round(round / ((0.15 * FULL) / BINS))), D = Math.max(2, Math.round((0.28 * round) / STEP)), S = evened(R, rows, A, D, false), L = new Float64Array(rows * BINS);  for (let it = 0; it < 2; it++) { for (let i = 0; i < L.length; i++) L[i] = R[i] - S[i]; evened(L, rows, A, D, false).forEach((v, i) => (S[i] += v)); } for (let i = 0; i < L.length; i++) L[i] = Math.max(0, R[i] - S[i]); const U = evened(evened(L, rows, A, D, true), rows, A, D, false);
     laps(rows, (j) => { const y = HIGH - j * STEP, g = smooth(1.36, 1.315, y) * smooth(1.04, 1.12, y); if (g > 0) for (let k = 0; k < BINS; k++) { const o = j * BINS + k; R[o] += g * FORE[k] * (S[o] + U[o] - R[o]); } }); })();
-  return (y, x, z) => { const u = clamp((HIGH - y) / STEP, 0, ROWS - 1.001), j = u | 0, f = u - j, w = (((Math.atan2(x, z) / FULL) % 1) + 1) % 1 * BINS - 0.5, k = Math.floor(w), g = w - k, p = j * BINS, q = p + BINS, k0 = (k + BINS) % BINS, k1 = (k + 1) % BINS, a = R[p + k0], b = R[q + k0]; return (a + (R[p + k1] - a) * g) * (1 - f) + (b + (R[q + k1] - b) * g) * f; };
+  return (y, x, z) => { const u = clamp((HIGH - y) / STEP, 0, ROWS - 1.001), j = u | 0, f = u - j, w = (((Math.atan2(x, z) / FULL) % 1) + 1) % 1 * BINS - 0.5, k = Math.floor(w), g = w - k, p = j * BINS, q = p + BINS, k0 = (k + BINS) % BINS, k1 = (k + 1) % BINS, at = o => mix(R[o + k0], R[o + k1], g);
+    return rod(at(j ? p - BINS : p), at(p), at(q), at(j + 2 < ROWS ? q + BINS : q), f); };
 }
 
 const FORE = Float64Array.from({ length: BINS }, (_, k) => smooth(1.6, 1.15, around(k)));

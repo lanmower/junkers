@@ -1,8 +1,8 @@
-import{canvas,files}from"../../../spawn/device/device.mjs";import{changedAt as $changedAt,havingAt as $havingAt,later as $later,module as $module,on,time}from"../../../spawn/core/world.mjs";import{parts}from"../../../spawn/draw/gpu.mjs";import{hasAuthority}from"../../../spawn/net/authority.mjs";import{run as $run,site as $site}from"../../../spawn/core/run.mjs";import*as $m from"./stored.js";$run.rule=3;const $s0=$site("motion/stored.js",79,0),$s1=$site("motion/stored.js",247,1);
+import{canvas,files}from"../../../spawn/device/device.mjs";import{changedAt as $changedAt,havingAt as $havingAt,later as $later,module as $module,on,time}from"../../../spawn/core/world.mjs";import{parts}from"../../../spawn/draw/gpu.mjs";import{hasAuthority}from"../../../spawn/net/authority.mjs";import{caught as $caught,held as $held,run as $run,site as $site,woke as $woke}from"../../../spawn/core/run.mjs";import*as $m from"./stored.js";$run.rule=3;const $s0=$site("motion/stored.js",79,0),$s1=$site("motion/stored.js",247,1);
 
 
 
-import { rig, clip, owes, unowes, offers, rigless, rigAt, lies, playsAs, anothers } from "./motion.js";
+import { rig, clip, owes, unowes, offers, rigless, rigAt, lies, playsAs, anothers, swelled } from "./motion.js";
 import { laid } from "../lib/rests.mjs";
 import { bodies } from "../lib/bodies.mjs";
 import { sentence } from "../lib/sentence.mjs";
@@ -48,8 +48,8 @@ export function stored(path, how, quiet = false) {
 
 const starts = (r) => { r.line ??= new Error(); r.motion = (name = "", how) => { asks(r, name, how); return motionOf(r, name, how?.loop === false); }; r.fault = ""; r.rig = r.byName = null; r.ids = [new Map(), new Map()]; r.tales = new Map(); wakes(asked, () => loads(r).catch((e) => fails(r, `${r.path}: ${e.message}: what wears its rig is drawn at rest, and it plays no clip`))); };;$run.rule=3;
 
-const modelsLeft = on("end", () => ({ models }));
-if (modelsLeft !== undefined) for (const [path, r] of modelsLeft.models) models.set(path, r);
+const modelsLeft = { of: on("end", () => ({ models })) };   
+if (modelsLeft.of !== undefined) { for (const [path, r] of modelsLeft.of.models) models.set(path, r); modelsLeft.of = undefined; }
 for (const r of models.values()) if (!rigAt(r.id)) starts(r);
 
 const named = (r) => [...r.byName].filter(([low]) => low !== "").map(([, c]) => c.name);
@@ -57,7 +57,7 @@ const named = (r) => [...r.byName].filter(([low]) => low !== "").map(([, c]) => 
 const plain = (n) => n.replace(/\s/g, "_").replace(/[[\].:/]/g, "");
 
 
-const fails = (r, why, name) => { r.fault = why; r.named = name; for (const id of r.tales.keys()) unowes(id); if (!r.quiet) faults(r.early[2] ?? r.line, why, name); if (!r.rig) { rigless(r.id, true); bodies.roled(r); } };
+const fails = (r, why, name) => { r.fault = why; r.named = name; for (const id of r.tales.keys()) unowes(id); if (!r.quiet) faults(r.early[2] ?? r.line, why, name); if (!r.rig) { rigless(r.id, true); bodies.roled?.(r); } };
 
 
 
@@ -73,9 +73,9 @@ function legsOf(bones) {
   const own = all.filter((l) => !all.some((m) => m !== l && m.some((b) => l.includes(b)))), lies = sides(own.map(([thigh, , n]) => [bones[thigh].at, bones[n].at])), legs = own.filter((_, i) => Math.abs(lies[i].off) >= MIDDLE);
   return legs.length > 1 && legs.length < 9 && !legs.every((l) => l.some((n) => ARM.test(n))) ? legs : [];
 }
-async function loads(r) {
+async function loads(r) {const $r=$run.rule,$t=$run.thing;try{
   
-  const bytes = await comes(r, ".rig", () => rigless(r.id)); if (!bytes) return rigless(r.id, true);
+  const bytes = $woke($held(),await $caught( comes(r, ".rig", () => rigless(r.id)),$r,$t)); if (!bytes) return rigless(r.id, true);
   const said = JSON.parse(new TextDecoder().decode(bytes)); r.keys = new Map((said.morphs ?? []).map((m, i) => [m.name, [i, m.rest]])); $havingAt($s0, "motion/morphs").forEach(turnsTo); retells();
   if (!said.bones.length) return fails(r, `${r.path} has no bones: nothing poses it and it plays no clip. spawn tripo rig ${r.path} stores it with bones (an animal: --rig_type quadruped)`, "motion-boneless");
   const { high, mid, names, bones, frame, uneven } = laid(said); if (uneven !== undefined) return fails(r, `${r.path}: its bone "${uneven}" rests at another size along each axis: it plays no clip`);
@@ -103,14 +103,14 @@ async function loads(r) {
   for (const to of sought.values()) lends(r, to);
   
   r.swells = said.clips.some((c) => c.morphs?.length);
-  offersAll(r, (r, low, once) => { const id = played(r, low, once); if (r.byName.get(low).morphs.length) (bodies.weighs ??= new Set()).add(id); return id; }, (...clip) => motionOf(...clip, null));
-};$run.rule=3;
+  offersAll(r, (r, low, once) => { const id = played(r, low, once); if (r.byName.get(low).morphs.length) swelled.add(id); return id; }, (...clip) => motionOf(...clip, null));
+}finally{$run.rule=$r;$run.thing=$t}}
 
 
 const LEAST = 1 / 1024;
-async function keyed(r, name, c) {
+async function keyed(r, name, c) {const $r=$run.rule,$t=$run.thing;try{
   const root = c.moves.indexOf(0), n = r.order.length, m = c.moves.length, from = c.keys * (n * 8 + m * 12), floats = c.keys * (3 * c.grows.length + c.morphs.length);
-  const bytes = await comes(r, `.clip.${c.index}`, undefined, from + floats * 4); if (!bytes) { for (const once of [false, true]) unowes(played(r, name, once)); return faults(new Error(), `${r.path}: the keys of its clip "${c.name}" did not come`); }
+  const bytes = $woke($held(),await $caught( comes(r, `.clip.${c.index}`, undefined, from + floats * 4),$r,$t)); if (!bytes) { for (const once of [false, true]) unowes(played(r, name, once)); return faults(new Error(), `${r.path}: the keys of its clip "${c.name}" did not come`); }
   const sizes = new Float32Array(bytes.slice(from).buffer);
   if (sizes.length < c.keys * c.grows.length * 3) c.grows = [];
   const g = c.grows.length, own = new Uint8Array(from + c.keys * g * 8), P = new Float32Array(own.buffer, c.keys * n * 8, c.keys * m * 3), Z = new Float32Array(own.buffer, from); own.set(bytes.subarray(0, from));
@@ -126,7 +126,7 @@ async function keyed(r, name, c) {
   c.bytes = own; forms(r, name, c, false); forms(r, name, c, true);
   if (c.still && c.at !== null) stills(r, c);
   for (const id of r.tales.keys()) tells(r, id);
-};$run.rule=3;
+}finally{$run.rule=$r;$run.thing=$t}}
 
 
 
@@ -138,7 +138,7 @@ bodies.as = (id, its, t, line = true) => {
   let to = rigAt(its); if (to === undefined) for (const p of parts(t)) if (p.model !== undefined && idOf(p.model) === its) to = stored(p.model, undefined, true);
   if (to === undefined || (to.count !== undefined && to.roles === undefined && !to.model)) return id;
   const as = told(is[0], is[1], is[2], to, line ? undefined : null); if (!line) return as;
-  const w = is[0].tales.get(as); w.at = new Error(); if (w.none) faults(w.at, w.none, w.named);
+  const w = is[0].tales.get(as), all = parts(t).flatMap((p) => p.model === undefined ? [] : [p.model]); if (w.all === undefined || all.length < w.all.length) w.all = all; w.at = new Error(); if (w.none) faults(w.at, w.none, w.named);
   is[3].set(its, as); return as;
 };
 
@@ -155,7 +155,7 @@ function told(r, low, once, { id: its, name }, at) {
 function tells(r, id) {
   const w = r.tales.get(id), c = r.byName?.get(w.low), to = rigAt(w.to.id), none = (why, name) => { unowes(id); if (w.none) return; w.none = why; w.named = name; if (w.at) faults(w.at, why, name); };
   
-  if (to === undefined) { const b = models.get(w.to.name); if (b?.fault) { if (b.quiet) none(b.fault, b.named); else unowes(id); } return; }
+  if (to === undefined) { const b = models.get(w.to.name); if (b?.fault) { if (b.quiet && !w.all?.some((p) => !models.get(p)?.fault)) none(b.fault, b.named); else unowes(id); } return; }
   if (!c?.bytes || w.laid) return; w.laid = true; w.none = ""; const name = nameOf(r, w.low, w.once);
   if (asRests(r, to)) return playsAs(played(r, w.low, w.once), to, name);
   $later("motion/retold.js", () => import("./retold.js")).then(({ retold }) => new Promise((tell) => wakes(telling, tell)).then(() => { const to = rigAt(w.to.id), is = retold(r, c, to, w.once); if (typeof is === "string") return none("play: " + is, "motion-rig"); clip(to, name, c.seconds, c.keys, !w.once, is.order, is.moves, is.bytes, 1, is.grows, true, true, w.once); })).catch((e) => none(`${r.path}: ${e.message}`));
@@ -181,7 +181,7 @@ const fresh = new Map(), odd = new Set(), tellsOnce = (why) => { if (!odd.has(wh
 
 const hers = new Map(), waits = (t, name, weight) => void (hers.get(t) ?? hers.set(t, new Map()).get(t)).set(name, weight);
 const retells = () => { if (hers.size === 0) return; const all = [...hers]; hers.clear(); for (const [t, by] of all) if (parts(t).some((p) => p.model)) for (const [name, weight] of by) morph(t, name, weight); };
-export function morph(t, name, weight) {const $r=$run.rule,$t=$run.thing;try{
+export function morph(t, name, weight) {
   if (anothers(t)) return;
   let of = null;
   for (const p of parts(t)) {
@@ -191,8 +191,8 @@ export function morph(t, name, weight) {const $r=$run.rule,$t=$run.thing;try{
     of ??= r;
   }
   
-  $run.rule=2;if (of !== null || canvas.getContext !== undefined) tellsOnce(of === null ? "morph: the thing is drawn as no model of spawn's store" : `${of.path} has no shape key "${name}". its keys: ${of.morphs.join(", ") || "none"}`);;$run.rule=$r;
-}finally{$run.rule=$r;$run.thing=$t}}
+  if (of !== null || canvas.getContext !== undefined) tellsOnce(of === null ? "morph: the thing is drawn as no model of spawn's store" : `${of.path} has no shape key "${name}". its keys: ${of.morphs.join(", ") || "none"}`);
+}
 
 function lays(t, r, name, weight) {
   if (!(Math.abs(weight) < Infinity)) return tellsOnce("morph: a weight is a number");
@@ -244,6 +244,6 @@ function motionOf(r, name, once, at) {
   ids.set(name, id);
   return id;
 }
-bodies.store = on("draw", () => { for (const t of $changedAt($s1, "motion/morphs")) swells(); begins(); if (bodies.store.wake && telling.length === 0) return "loop"; });
+const storing = (bodies.store = on("draw", () => { for (const t of $changedAt($s1, "motion/morphs")) swells(); begins(); if (storing.wake && telling.length === 0) return "loop"; }));
 
 ;$run.rule=2;$module("motion/stored.js",$m,{});

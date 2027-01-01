@@ -1,4 +1,4 @@
-import{run as $run}from"../../../spawn/core/run.mjs";import{module as $module}from"../../../spawn/core/world.mjs";import*as $m from"./core.library.js";$run.rule=3;
+import{Worker}from"../../../spawn/device/device.mjs";import{later as $later,module as $module}from"../../../spawn/core/world.mjs";import{run as $run}from"../../../spawn/core/run.mjs";import*as $m from"./core.library.js";$run.rule=3;
 
 
 
@@ -91,6 +91,9 @@ function bind(store, plan, data, n, from, used) {
     store[f.k] = a;
   }
 }
+
+
+const parallel = typeof Worker === "function" && typeof SharedArrayBuffer === "function";
 export function grow(store, plan, n, from = store, used = Infinity) {
   bind(store, plan, new ArrayBuffer(plan.size * n), n, from, used);
 }
@@ -109,6 +112,8 @@ const CONTACT = layout(
 const PRIOR = layout({ oJ: 4, oT: 4, oP: 12, oG: 19 }, { oA: 1, oB: 1, oId: 4, oAt: 1, oPt: 1 }, { oN: 1 });
 const SOLVE = layout({ mH: 2, mK: 20, key: 1 }, { order: 1, first: 1, last: 1 }, {});
 export function fresh() {
+  endTeam();
+  S.helped = 0;
   S.cap = S.mcap = S.na = S.nall = S.np = S.ns = S.nm = S.on = S.ny = pCap = sCap = workBytes = calmM = calmP = calmA = peakM = peakP = peakA = shrinkSeen = 0;
   S.digits = null;
   for (const plan of [BODY, CONTACT, PRIOR, SOLVE]) for (const f of plan.fields) S[f.k] = null;
@@ -127,9 +132,8 @@ function reserveC(cap, used) {
   S.mcap = cap;
   return true;
 }
-function reserveWork(bytes) {
-  let buf;
-  try { buf = new ArrayBuffer(bytes); } catch { return false; }
+function reserveWork(bytes, buf) {
+  try { buf ??= new ArrayBuffer(bytes); } catch { return false; }
   const pc = (bytes / PRIOR.size) | 0, sc = (bytes / SOLVE.size) | 0;
   bind(S, PRIOR, buf, pc); bind(S, SOLVE, buf, sc);
   S.digits = new Uint8Array(buf, S.key.byteOffset, 8 * sc);
@@ -137,10 +141,20 @@ function reserveWork(bytes) {
   return true;
 }
 
+
+function cutContacts(end) {
+  while (S.nm > end) {
+    const m = --S.nm;
+    S.mOf[S.mB[m]] = S.mNext[2*m + 1];
+    S.mOf[S.mA[m]] = S.mNext[2*m];
+  }
+}
+
 export function trim(idle = false) {
   if (idle) {
+    endTeam();
     calmM = calmP = calmA = peakM = peakP = peakA = shrinkSeen = 0;
-    if (S.mcap > 256) { S.nm = S.on = S.ny = 0; reserveC(256, 0); }
+    if (S.mcap > 256) { cutContacts(0); S.on = S.ny = 0; reserveC(256, 0); }
     if (workBytes > 256 * PRIOR.size) { S.on = 0; reserveWork(256 * PRIOR.size); }
     if (S.table.length > 1024) S.table = new Int32Array(1024);
     if (S.atable.length > 4096) S.atable = new Int32Array(4096);
@@ -302,7 +316,7 @@ export function groups(list, n, dt, held, tick, mine) {
     }
   }
 }
-export function joins(a, b) { const isl = S.isl, ra = find(isl, a), rb = find(isl, b); if (ra !== rb) isl[ra] = rb; }
+export function joins(a, b, isl = S.isl) { const ra = find(isl, a), rb = find(isl, b); if (ra !== rb) isl[ra] = rb; }
 export function sweep(list, n, dt) {
   const m = along(list, n, dt), s = S.sorted, kind = S.kind, lock = S.lock, space = S.space, rider = S.rider, L = line;
   
@@ -702,8 +716,8 @@ export function collide(dt) {
   
   let on = S.nm;
   if (on > pCap && !reserveWork(fitM(on) * PRIOR.size)) {
-    for (let m = pCap; m < on; m++) S.mOf[S.mA[m]] = S.mOf[S.mB[m]] = 0;
-    on = pCap;
+    cutContacts(pCap);
+    on = S.nm;
   }
   const mA = S.mA, mB = S.mB, mN = S.mN, mAt = S.mAt, mF = S.mF, pF = S.pF, pId = S.pId, mP = S.mP, oA = S.oA, oB = S.oB, oN = S.oN, oAt = S.oAt, oId = S.oId, oJ = S.oJ, oT = S.oT, oP = S.oP, oG = S.oG, oPt = S.oPt;
   const table = S.table, tmask = S.tmask, mOf = S.mOf;
@@ -898,30 +912,70 @@ function testsOf(from, np, dt) {
 const BINS = new Int32Array(256), LOW = new Uint8Array(new Float64Array([1]).buffer)[0] ? 7 : 0;
 function goes(i) { const v = S.v, w = S.w, i3 = i * 3; return S.kind[i] === KINEMATIC && (v[i3] !== 0 || v[i3 + 1] !== 0 || v[i3 + 2] !== 0 || w[i3] !== 0 || w[i3 + 1] !== 0 || w[i3 + 2] !== 0); }
 let sunk = 0, stops = 1, lists = false;
-function prepare(parts, hertz, dt) {
-  const J = S.joints, h = dt / parts;
-  sunk = 0; stops = 1; lists = false;
+
+
+const step = new Float64Array(12), tally = new Int32Array(6);
+function prepare(parts, hertz, dt, want) {
+  const J = S.joints;
   let nm = S.nm;
-  if (nm > sCap && !reserveWork(fitM(nm) * SOLVE.size)) {
-    for (let m = sCap; m < nm; m++) S.mOf[S.mA[m]] = S.mOf[S.mB[m]] = 0;
-    S.nm = nm = sCap;
+  
+  
+  if (nm > sCap && !reserveWork(fitM(nm) * (want>1 ? PRIOR.size : SOLVE.size))) {
+    cutContacts(sCap);
+    nm = S.nm;
   }
-  let order = S.order, still = 0, moving = 0, sorted = true;
+  
+  
+  if (want>1 && !team) startTeam(Worker.nativeCores);
+  let order = S.order, linked = 0;
   
   const gl = Math.sqrt(S.g[0] * S.g[0] + S.g[1] * S.g[1] + S.g[2] * S.g[2]), l = gl + (gl > 0 ? 0 : 1), upx = -S.g[0] / l, upy = -S.g[1] / l, upz = -S.g[2] / l;
-  const x = S.x, v = S.v, w = S.w, im = S.im, iw = S.iw, fr = S.fr, re = S.re, mA = S.mA, mB = S.mB, mN = S.mN, mF = S.mF, pF = S.pF, mK = S.mK, key = S.key, belts = S.belts, lean = S.lean, leant = S.leant, tick = S.tick, bear = S.bear;
+  const mA=S.mA, mB=S.mB, mF=S.mF, im=S.im, tick=S.tick;
   
   
   const bk = S.bk, bkAt = S.bkAt;
   for (let m = 0; m < nm; m++) {
     const a = mA[m], b = mB[m], ima = im[a], imb = im[b];
+    const f = m * MS; order[m] = m;
+    
+    const ta = J !== null && J.within(a), tb = J !== null && J.within(b);
+    mF[f + 57] = !ta && !tb ? 0 : (ta || ima === 0) && (tb || imb === 0) && ta !== tb ? 1 : 2;
+    if (mF[f + 57] !== 0) S.last[linked++] = m;
     if ((ima === 0) === (imb === 0)) continue;
-    const f = m * MS, nx = mF[f], ny = mF[f + 1], nz = mF[f + 2], lift = nx * upx + ny * upy + nz * upz, o = ima === 0 ? a : b, of = a + b - o, way = ima === 0 ? 1 : -1;
+    const nx = mF[f], ny = mF[f + 1], nz = mF[f + 2], lift = nx * upx + ny * upy + nz * upz, o = ima === 0 ? a : b, of = a + b - o, way = ima === 0 ? 1 : -1;
     
     const i = goes(o) || lift < -0.7 || lift > 0.7 ? 0 : of, i3 = i * 3;
     bk[i3] = nx * way; bk[i3 + 1] = ny * way; bk[i3 + 2] = nz * way; bkAt[i] = tick;
   }
-  for (let m = 0; m < nm; m++) {
+  step[0]=dt; step[1]=parts; step[2]=hertz;
+  step[3]=S.g[0]; step[4]=S.g[1]; step[5]=S.g[2];
+  step[6]=upx; step[7]=upy; step[8]=upz; step[9]=tick; step[10]=+S.belts; step[11]=1;
+  if (!(want >= 2 && nm >= 2 && team?.divide?.(S, step, want, tally)))
+    coefficients(0, nm, step, tally, 0);
+  const still=tally[0], moving=tally[1], sorted=!tally[2];
+  lists=!!tally[3]; sunk=tally[4]; stops=tally[5];
+  for (let i=0; i<linked; i++) J.weighs(S.last[i]);
+  if (!sorted) S.order = order = rise(nm, order);
+  if (J !== null) J.sorts(order, nm);
+  if (lists) {
+    const first = S.first, last = S.last;
+    let a = 0, b = moving, c = moving + still, x = moving, y = nm;
+    for (let i = 0; i < nm; i++) {
+      const m = order[i], l = mF[m * MS + 51];
+      first[l === 4 ? a++ : l === 3 ? b++ : c++] = m;
+      last[l === 4 ? --x : --y] = m;
+    }
+  }
+}
+
+
+
+export function coefficients(from, end, args, count, slot) {
+  const dt=args[0], parts=args[1], h=dt/parts, hertz=args[2], gx=args[3], gy=args[4], gz=args[5];
+  const upx=args[6], upy=args[7], upz=args[8], bk=S.bk, bkAt=S.bkAt;
+  let still=0, moving=0, sorted=true, lists=false, sunk=0, stops=1;
+  const x = S.x, v = S.v, w = S.w, im = S.im, iw = S.iw, fr = S.fr, re = S.re, mA = S.mA, mB = S.mB, mN = S.mN, mF = S.mF, pF = S.pF, mK = S.mK, key = S.key, belts = args[10], lean = S.lean, leant = S.leant, tick = args[9], bear = S.bear;
+  for (let m = from; m < end; m++) {
     const a = mA[m], b = mB[m], n = mN[m], f = m * MS, a3 = a * 3, b3 = b * 3, a6 = a * 6, b6 = b * 6;
     let nx = mF[f], ny = mF[f + 1], nz = mF[f + 2]; const ima = im[a], imb = im[b], both = ima * imb > 0, on = ima === 0 ? a : b, up = nx * upx + ny * upy + nz * upz;
     
@@ -1021,25 +1075,11 @@ function prepare(parts, hertz, dt) {
     }
     mF[f + 52] = slows;
     
-    const ta = J !== null && J.within(a), tb = J !== null && J.within(b);
-    mF[f + 57] = !ta && !tb ? 0 : (ta || ima === 0) && (tb || imb === 0) && ta !== tb ? 1 : 2;
-    if (mF[f + 57] !== 0) J.weighs(m);
-    
-    key[m] = 0 - (cx * S.g[0] + cy * S.g[1] + cz * S.g[2]);
-    if (m && key[m] < key[m - 1]) sorted = false;
-    order[m] = m;
+    key[m] = 0 - (cx * gx + cy * gy + cz * gz);
+    if (m > from && key[m] < key[m - 1]) sorted = false;
   }
-  if (!sorted) S.order = order = rise(nm, order);
-  if (J !== null) J.sorts(order, nm);
-  if (lists) {
-    const first = S.first, last = S.last;
-    let a = 0, b = moving, c = moving + still, x = moving, y = nm;
-    for (let i = 0; i < nm; i++) {
-      const m = order[i], l = mF[m * MS + 51];
-      first[l === 4 ? a++ : l === 3 ? b++ : c++] = m;
-      last[l === 4 ? --x : --y] = m;
-    }
-  }
+  count[slot]=still; count[slot+1]=moving; count[slot+2]=+!sorted;
+  count[slot+3]=+lists; count[slot+4]=sunk; count[slot+5]=stops;
 }
 
 
@@ -1071,12 +1111,12 @@ function rise(nm, order) {
 
 
 const BB = new Float64Array(4), DD = new Float64Array(4), LL = new Float64Array(4);
-function contacts(dt, parts, mode, deep) {
-  const bb = BB, dd = DD, ll = LL, J = S.joints;
-  const v = S.v, w = S.w, im = S.im, dp = S.dp, da = S.da, mA = S.mA, mB = S.mB, mN = S.mN, mF = S.mF, pF = S.pF, mK = S.mK, nm = S.nm, ih = 1 / (dt / parts), order = S.order, first = S.first, last = S.last, two = mode === 2;
+function contacts(dt, parts, mode, deep, rows, lo, end, J) {
+  const bb = BB, dd = DD, ll = LL;
+  const v = S.v, w = S.w, im = S.im, dp = S.dp, da = S.da, mA = S.mA, mB = S.mB, mN = S.mN, mF = S.mF, pF = S.pF, mK = S.mK, ih = 1 / (dt / parts), order = rows.order, first = rows.first, last = rows.last, two = mode === 2;
   const list = mode === 1 || !lists ? order : two ? first : last, back = mode === 0 && !lists;
-  for (let at = 0; at < nm; at++) {
-    const m = list[back ? nm - 1 - at : at], f = m * MS, lies = mF[f + 51];
+  for (let at = lo; at < end; at++) {
+    const m = list[back ? end - 1 - (at - lo) : at], f = m * MS, lies = mF[f + 51];
     if ((two && lies === 0) || (mF[f + 54] === 0 && deep)) continue;
     const up = two && lies < 3 ? lies : 0, most = mF[f + 55], tree = mF[f + 57] !== 0;
     
@@ -1171,24 +1211,25 @@ function contacts(dt, parts, mode, deep) {
       }
     }
     if (tree) { if (up === 0 && !two) J.lays(a, b); continue; }
-    if (up !== 1) { v[a3] = vax; v[a3 + 1] = vay; v[a3 + 2] = vaz; w[a3] = wax; w[a3 + 1] = way; w[a3 + 2] = waz; }
-    if (up !== 2) { v[b3] = vbx; v[b3 + 1] = vby; v[b3 + 2] = vbz; w[b3] = wbx; w[b3 + 1] = wby; w[b3 + 2] = wbz; }
+    if (ima !== 0 && up !== 1) { v[a3] = vax; v[a3 + 1] = vay; v[a3 + 2] = vaz; w[a3] = wax; w[a3 + 1] = way; w[a3 + 2] = waz; }
+    if (imb !== 0 && up !== 2) { v[b3] = vbx; v[b3 + 1] = vby; v[b3 + 2] = vbz; w[b3] = wbx; w[b3 + 1] = wby; w[b3 + 2] = wbz; }
   }
   if (J !== null) J.leaves();
 }
 
 
-function warms() {
-  const v = S.v, w = S.w, im = S.im, mA = S.mA, mB = S.mB, mN = S.mN, mF = S.mF, pF = S.pF, nm = S.nm;
-  for (let m = 0; m < nm; m++) {
+function warms(index, lo, end) {
+  const v = S.v, w = S.w, im = S.im, mA = S.mA, mB = S.mB, mN = S.mN, mF = S.mF, pF = S.pF;
+  for (let at = lo; at < end; at++) {
+    const m = index ? index[at] : at;
     const a = mA[m], b = mB[m], n = mN[m], f = m * MS, a3 = a * 3, b3 = b * 3, ima = im[a], imb = im[b];
     const nx = mF[f], ny = mF[f + 1], nz = mF[f + 2], held = mF[f + 54] === 0, j1 = (mF[f + 11] = held ? mF[f + 11] : 0), j2 = (mF[f + 12] = held ? mF[f + 12] : 0), jt = n > 1 ? (mF[f + 13] = held ? mF[f + 13] : 0) : 0, o1 = f + 15, o2 = f + 28, o = f + 41;
     let total = 0, wax = j1 * mF[o1 + 6] + j2 * mF[o2 + 6] + jt * mF[o], way = j1 * mF[o1 + 7] + j2 * mF[o2 + 7] + jt * mF[o + 1], waz = j1 * mF[o1 + 8] + j2 * mF[o2 + 8] + jt * mF[o + 2];
     let wbx = j1 * mF[o1 + 9] + j2 * mF[o2 + 9] + jt * mF[o + 3], wby = j1 * mF[o1 + 10] + j2 * mF[o2 + 10] + jt * mF[o + 4], wbz = j1 * mF[o1 + 11] + j2 * mF[o2 + 11] + jt * mF[o + 5];
     for (let k = 0; k < n; k++) { const q = (m * 4 + k) * PS, j = (pF[q + 14] = held ? pF[q + 14] : 0); total += j; wax += j * pF[q + 6]; way += j * pF[q + 7]; waz += j * pF[q + 8]; wbx += j * pF[q + 9]; wby += j * pF[q + 10]; wbz += j * pF[q + 11]; }
     const px = total * nx + j1 * mF[f + 3] + j2 * mF[f + 6], py = total * ny + j1 * mF[f + 4] + j2 * mF[f + 7], pz = total * nz + j1 * mF[f + 5] + j2 * mF[f + 8];
-    v[a3] -= ima * px; v[a3 + 1] -= ima * py; v[a3 + 2] -= ima * pz; w[a3] -= wax; w[a3 + 1] -= way; w[a3 + 2] -= waz;
-    v[b3] += imb * px; v[b3 + 1] += imb * py; v[b3 + 2] += imb * pz; w[b3] += wbx; w[b3 + 1] += wby; w[b3 + 2] += wbz;
+    if (ima !== 0) { v[a3] -= ima * px; v[a3 + 1] -= ima * py; v[a3 + 2] -= ima * pz; w[a3] -= wax; w[a3 + 1] -= way; w[a3 + 2] -= waz; }
+    if (imb !== 0) { v[b3] += imb * px; v[b3 + 1] += imb * py; v[b3 + 2] += imb * pz; w[b3] += wbx; w[b3 + 1] += wby; w[b3 + 2] += wbz; }
   }
 }
 
@@ -1244,9 +1285,9 @@ function lost(i, v, i3) {
 
 
 export function solve(dt, parts) {
-  const h = dt / parts, act = S.act, na = S.na, all = S.all, nall = S.nall, kind = S.kind, lock = S.lock;
-  const x = S.x, q = S.q, v = S.v, w = S.w, dp = S.dp, da = S.da, damp = S.damp, g = S.g, J = S.joints;
-  const gx = g[0] * h, gy = g[1] * h, gz = g[2] * h, push = S.push, pushed = S.pushed, hi = S.hi;
+  const h = dt / parts, act = S.act, na = S.na, all = S.all, nall = S.nall, kind = S.kind;
+  const v = S.v, w = S.w, dp = S.dp, da = S.da, J = S.joints;
+  const push = S.push, pushed = S.pushed, hi = S.hi;
   for (let k = 0; k < nall; k++) { const i = all[k], i3 = i * 3; hi[i] = dp[i3] = dp[i3 + 1] = dp[i3 + 2] = da[i3] = da[i3 + 1] = da[i3 + 2] = 0; }
   swift = -1; grouped = false;
   for (let k = 0; k < na; k++) {
@@ -1257,9 +1298,98 @@ export function solve(dt, parts) {
   const hertz = Math.min(30, 0.25 / h);
   
   if (J !== null) J.prepare(h);
-  prepare(parts, hertz, dt);
+  
+  
+  const cores = parallel && Worker.nativeCores;
+  const budget = h * 1000 / 2, rows = parts * (na + 5*S.nm);
+  const want = cores > 1 && own.clock ? Math.min(cores, Math.ceil(rows*cost/budget), na) : 0;
+  prepare(parts, hertz, dt, want);
+
+  
+  if (!(cores > 1) || !own.clock || na <= 1) advance(dt, parts, hertz, S, -1);
+  else {
+    step[6]=+S.pushed; step[7]=+lists; step[8]=sunk; step[9]=stops; step[10]=swift; step[11]=0;
+    if (!(want >= 2 && team?.divide?.(S, step, want, null))) {
+      const start = own.clock();
+      advance(dt, parts, hertz, S, -1);
+      const took = own.clock() - start;
+      if (took > 0) cost = took / rows;
+      if (took > budget && !team) startTeam(cores);
+    }
+  }
+  bounces();
+  keepsOut();
+  
+  
+  
+  for (let k = 0; k < na; k++) {
+    const i = act[k], i3 = i * 3;
+    if (lost(i, v, i3)) v[i3] = v[i3 + 1] = v[i3 + 2] = w[i3] = w[i3 + 1] = w[i3 + 2] = 0;
+    const w2 = (w[i3] * w[i3] + w[i3 + 1] * w[i3 + 1] + w[i3 + 2] * w[i3 + 2]) * h * h;
+    if (!(w2 <= 2.4674)) { const sc = w2 < Infinity ? 1.5708 / Math.sqrt(w2) : 0; w[i3] = w[i3] * sc || 0; w[i3 + 1] = w[i3 + 1] * sc || 0; w[i3 + 2] = w[i3 + 2] * sc || 0; }
+  }
+  S.moved = (S.moved + 1) | 0;
+  rests(dt);
+}
+
+let team = null, cost = 0;
+function endTeam(failed = false) {
+  const old = team;
+  team = failed ? {} : null;
+  old?.release?.();
+}
+
+
+
+function startTeam(n) {
+  
+  
+  if (S.nm > pCap) return;
+  const a=S.x.length/3, m=S.mA?.length ?? 0, jobs=Math.min(a,n*n);
+  const size=step.byteLength+(n+10*jobs+3+2*a+4*m)*4;
+  const spawn=shared=>new Worker("physics/substep.js",{unseen:true,shared});
+  const columns=()=>[S.x.buffer,S.mA?.buffer,S.mH?.buffer], from=columns();
+  
+  
+  const needs=from.map(b=>b && !(globalThis.crossOriginIsolated && b instanceof SharedArrayBuffer));
+  let t;
+  try { t=spawn([...from.filter((_,i)=>needs[i]).map(b=>b.byteLength),size]); }
+  catch { endTeam(true); return; }
+  const pending=team={release:()=>t.terminate()};
+  const failed=()=>{ if(team===pending)endTeam(true); };
+  t.onerror=failed;
+  Promise.all([$later("physics/islands.js", () => import("./islands.js")),t.shared]).then(([pool,blocks])=>{
+    if(team!==pending)return;
+    if(!blocks)return failed();
+    if(columns().some((b,i)=>b!==from[i]))return endTeam();
+    
+    let j=0;
+    const shared=from.map((b,i)=>needs[i]?blocks[j++]:b);
+    shared.push(blocks[j]);
+    team=pool;
+    try { pool.begin(t,spawn,endTeam,from,shared,a,m,n,jobs,step.length); }
+    catch { endTeam(true); }
+  },failed);
+}
+export function attach(body, contacts, work) {
+  bind(S, BODY, body, body.byteLength / BODY.size);
+  if (contacts) bind(S, CONTACT, contacts, contacts.byteLength / CONTACT.size);
+  if (work) reserveWork(work.byteLength, work);
+}
+export function advance(dt, parts, hertz, rows, at) {
+  const h = dt / parts, act = rows.act, all = rows.all, kind = S.kind, lock = S.lock;
+  let a0 = 0, b0 = 0, m0 = 0, na = S.na, nall = S.nall, nm = S.nm;
+  if (at >= 0) {
+    const cut = rows.cuts, j = at*3, f = rows.words;
+    a0 = cut[j]; b0 = cut[j+1]; m0 = cut[j+2]; na = cut[j+3]; nall = cut[j+4]; nm = cut[j+5];
+    S.g[0] = f[3]; S.g[1] = f[4]; S.g[2] = f[5];
+    S.pushed = !!f[6]; lists = !!f[7]; sunk = f[8]; stops = f[9];
+    swift = f[10]; grouped = swift >= 0;
+  }
+  const x = S.x, q = S.q, v = S.v, w = S.w, dp = S.dp, da = S.da, damp = S.damp, g = S.g, J = at > 0 ? null : S.joints;
+  const gx = g[0] * h, gy = g[1] * h, gz = g[2] * h, push = S.push, pushed = S.pushed;
   for (let part = 0; part < parts; part++) {
-    for (let k = 0; k < na; k++) {
+    for (let k = a0; k < na; k++) {
       const i = act[k], i3 = i * 3, dl = 1 / (1 + h * damp[i * 2]), dw = 1 / (1 + h * damp[i * 2 + 1]);
       
       
@@ -1270,11 +1400,11 @@ export function solve(dt, parts) {
       if (pushed) { const i6 = i * 6; v[i3] += push[i6] * h; v[i3 + 1] += push[i6 + 1] * h; v[i3 + 2] += push[i6 + 2] * h; w[i3] += push[i6 + 3] * h; w[i3 + 1] += push[i6 + 4] * h; w[i3 + 2] += push[i6 + 5] * h; }
       if (lock[i] & FLAT) { v[i3 + 2] = 0; w[i3] = w[i3 + 1] = 0; }
     }
-    warms();
+    warms(rows.map, m0, nm);
     if (J !== null) { J.warms(); J.solve(h, true); J.solve(h, true); }
-    contacts(dt, parts, 1, false);
-    contacts(dt, parts, 2, false);
-    for (let k = 0; k < nall; k++) {
+    contacts(dt, parts, 1, false, rows, m0, nm, J);
+    contacts(dt, parts, 2, false, rows, m0, nm, J);
+    for (let k = b0; k < nall; k++) {
       const i = all[k];
       if (kind[i] === STATIC) continue;
       const i3 = i * 3, i4 = i * 4;
@@ -1299,21 +1429,8 @@ export function solve(dt, parts) {
     
     const ends = part === parts - 1;
     if (ends && J !== null) J.solve(h, false);
-    if (ends || sunk > 0) for (let again = stops; again > 0; again--) contacts(dt, parts, 0, stops === 1 && !ends);
+    if (ends || sunk > 0) for (let again = stops; again > 0; again--) contacts(dt, parts, 0, stops === 1 && !ends, rows, m0, nm, J);
   }
-  bounces();
-  keepsOut();
-  
-  
-  
-  for (let k = 0; k < na; k++) {
-    const i = act[k], i3 = i * 3;
-    if (lost(i, v, i3)) v[i3] = v[i3 + 1] = v[i3 + 2] = w[i3] = w[i3 + 1] = w[i3 + 2] = 0;
-    const w2 = (w[i3] * w[i3] + w[i3 + 1] * w[i3 + 1] + w[i3 + 2] * w[i3 + 2]) * h * h;
-    if (!(w2 <= 2.4674)) { const sc = w2 < Infinity ? 1.5708 / Math.sqrt(w2) : 0; w[i3] = w[i3] * sc || 0; w[i3 + 1] = w[i3 + 1] * sc || 0; w[i3 + 2] = w[i3 + 2] * sc || 0; }
-  }
-  S.moved = (S.moved + 1) | 0;
-  rests(dt);
 }
 
 
@@ -1344,15 +1461,18 @@ function keepsOut() {
 
 export function find(isl, i) { while (isl[i] !== i) { isl[i] = isl[isl[i]]; i = isl[i]; } return i; }
 
-function islands() {
-  const act = S.act, na = S.na, kind = S.kind, isl = S.isl, lv = S.lv, quiet = S.quiet, mA = S.mA, mB = S.mB, nm = S.nm;
+export function islands(tasks, moving) {
+  
+  
+  const act = tasks ? S.all : S.act, na = tasks ? S.nall : S.na, min = tasks ? moving ?? KINEMATIC : DYNAMIC;
+  const kind = S.kind, isl = tasks || S.isl, lv = S.lv, quiet = S.quiet, mA = S.mA, mB = S.mB, nm = S.nm;
   for (let k = 0; k < na; k++) isl[act[k]] = act[k];
   for (let m = 0; m < nm; m++) {
     const a = mA[m], b = mB[m];
-    if (kind[a] === DYNAMIC && kind[b] === DYNAMIC) joins(a, b);
-    else { const k = kind[a] === DYNAMIC ? b : a; if (lv[k] !== 0 || goes(k)) quiet[k === a ? b : a] = -1; }
+    if (kind[a] >= min && kind[b] >= min) joins(a, b, isl);
+    else if (!tasks) { const k = kind[a] === DYNAMIC ? b : a; if (lv[k] !== 0 || goes(k)) quiet[k === a ? b : a] = -1; }
   }
-  if (S.joints !== null) S.joints.joins(isl);
+  if (S.joints !== null) S.joints.joins(isl, min);
 }
 const WENT = new Float64Array(6);
 

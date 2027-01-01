@@ -1,4 +1,4 @@
-import{changedAt as $changedAt,drop as $drop,goneAt as $goneAt,havingAt as $havingAt,module as $module,on}from"../../../spawn/core/world.mjs";import{adds as $adds,run as $run,site as $site}from"../../../spawn/core/run.mjs";import{runs as $runs}from"../../../spawn/net/authority.mjs";import*as $m from"./stares.js";$run.rule=3;const $z=(v)=>{$run.add=0;return v};const $s0=$site("avatar/stares.js",9,0),$s1=$site("avatar/stares.js",12,1),$s2=$site("avatar/stares.js",14,2),$s3=$site("avatar/stares.js",15,3);
+import{changedAt as $changedAt,drop as $drop,goneAt as $goneAt,havingAt as $havingAt,module as $module,on}from"../../../spawn/core/world.mjs";import{adds as $adds,run as $run,site as $site}from"../../../spawn/core/run.mjs";import{runs as $runs}from"../../../spawn/net/authority.mjs";import*as $m from"./stares.js";$run.rule=3;const $z=(v)=>{$run.add=0;return v};const $s0=$site("avatar/stares.js",9,0),$s1=$site("avatar/stares.js",24,1),$s2=$site("avatar/stares.js",26,2),$s3=$site("avatar/stares.js",27,3),$s4=$site("avatar/stares.js",28,4);
 import { BI, FI as F, FACE_BIT, STD, TALL } from "./person.js";
 import { avatarHash } from "./prints.js";
 import { AT, ROWS, held } from "./feels.js";
@@ -8,11 +8,24 @@ import "../motion/skin.js";
 import "../motion/words.js";
 export const avatarFelts = $havingAt($s0, "avatar/feels");
 
-const rows = new Map(), free = [], gives = (t) => { if (rows.has(t)) return; const r = free.pop() ?? $z(held.most += $adds(1)); rows.set(t, r); t["avatar/feels"] = { row: r }; };
-for (const t of $havingAt($s1, "avatar")) {let $g0=$run.rule=$runs($run.thing=t);gives(t);;};$run.rule=3;$run.thing=null;
+
+const rows = new Map(), free = [];
+function face(t) {
+  const r = rows.get(t);
+  if (t.avatar && !t["avatar/stead"]) {
+    if (r) return;
+    const row = free.pop() ?? $z(held.most += $adds(1));
+    rows.set(t, row); t["avatar/feels"] = { row };
+  } else if (r) {
+    rows.delete(t); free.push(r);
+    if (t["avatar/feels"] !== undefined) $drop(t, "avatar/feels");
+  }
+}
+for (const t of $havingAt($s1, "avatar")) {let $g0=$run.rule=$runs($run.thing=t);face(t);;};$run.rule=3;$run.thing=null;
 on("frame", () => {const $r=$run.rule,$t=$run.thing;try{
-  for (const t of $goneAt($s2, "avatar")) {let $g1=$run.rule=$runs($run.thing=t); const r = rows.get(t); if (r === undefined) continue; rows.delete(t); free.push(r); if (t["avatar/feels"] !== undefined) $drop(t, "avatar/feels"); };$run.rule=$r;$run.thing=$t;
-  for (const t of $changedAt($s3, "avatar.face")) {let $g2=$run.rule=$runs($run.thing=t);gives(t);;};$run.rule=$r;$run.thing=$t;
+  for (const t of $goneAt($s2, "avatar")) {let $g1=$run.rule=$runs($run.thing=t);face(t);;};$run.rule=$r;$run.thing=$t;
+  for (const t of $goneAt($s3, "avatar/stead")) {let $g2=$run.rule=$runs($run.thing=t);face(t);;};$run.rule=$r;$run.thing=$t;
+  for (const t of $changedAt($s4, "avatar.face", "avatar/stead")) {let $g3=$run.rule=$runs($run.thing=t);face(t);;};$run.rule=$r;$run.thing=$t;
 }finally{$run.rule=$r;$run.thing=$t}});
 
 export const stares = () => rows.size, listed = ["avatarStares"];

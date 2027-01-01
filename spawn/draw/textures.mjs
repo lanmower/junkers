@@ -1,9 +1,10 @@
-import { desk, newId, dropId, bytesOf, isView, isCanvas, isVideo, isBitmap, tell, joinPath } from "./desk.mjs";
+import { desk, broken, newId, dropId, bytesOf, isView, isCanvas, isVideo, isBitmap, tell, joinPath } from "./desk.mjs";
 import { buffers, ownBuffer } from "./buffers.mjs";
 import { generic, makeGroup, bufferRow, viewRow, drawPass, drawCorners } from "./programs.mjs";
 import { sampledAs } from "./link.mjs";
 import { files } from "../device/device.mjs";
 import { goLean, isLean, isWorth, leanPicture } from "./lean.mjs";
+import { bitmapFrom } from "../device/vector.mjs";
 
 export const textures = new Map();
 const USE = { from: 1, to: 2, read: 4, store: 8, draw: 16 };
@@ -16,6 +17,14 @@ const canDraw = (format) => !NO_TARGET.test(format) && (format !== "rg11b10ufloa
 const mipsFor = (w, h) => 1 + Math.floor(Math.log2(Math.max(w, h, 1)));
 const flying = new Set();
 export const pendingPictures = () => flying.size;
+export function pictureState() {
+  let all = 0; const left = [];
+  for (const [name, t] of textures) {
+    if (t.own || !t.id || ![t.asked].flat().some(isFile)) continue;
+    all++; if (t.isFailed || t.isLost) left.push(name + " (did not load)"); else if (t.isFull !== true || t.waiting || t.sizing > 0) left.push(name);
+  }
+  return { all, left };
+}
 export function isComing(name, isWhole) {
   const t = textures.get(name); if (!t?.id || t.own || !(isFile(t.asked) || (Array.isArray(t.asked) && t.asked.some(isFile)))) return false;
   if (t.isLost || (t.waiting && isBesideLost(t))) return false; return Boolean(t.waiting) || (isWhole ? t.isFull !== true || t.mipDue || t.sizing > 0 : t.isFull !== true && !t.isLaid);
@@ -24,7 +33,7 @@ const sizes = (t, promise) => { t.sizing = (t.sizing ?? 0) + 1; return fly(promi
 
 export function fly(promise) { const one = promise.finally(() => flying.delete(one)); flying.add(one); return one; }
 
-const decoded = (bytes, path, more = {}) => createImageBitmap(new Blob([bytes], { type: /\.svg/.test(path) ? "image/svg+xml" : "" }), { premultiplyAlpha: "none", colorSpaceConversion: "none", ...more });
+const decoded = (bytes, path, more = {}) => bitmapFrom(bytes, { premultiplyAlpha: "none", colorSpaceConversion: "none", ...more });
 export const comings = new Map();
 export const pauses = [5000, 15000, 45000, 120000, 300000, 600000];
 const laters = new Set(); let hears = false;
@@ -171,7 +180,7 @@ function comesLate(t, list, k, full) {
   swapPicture(t, k, full);
 }
 function begin(t) {
-  shed(t); t.isFull = false; t.isLate = false; t.isLost = false; t.alone = null; t.plains = null; const turn = (t.turn = (t.turn ?? 0) + 1); const source = t.said.source; t.asked = source; t.paint = paintOf(source); t.packed = null;
+  shed(t); t.isFull = false; t.isFailed = false; t.isLate = false; t.isLost = false; t.alone = null; t.plains = null; const turn = (t.turn = (t.turn ?? 0) + 1); const source = t.said.source; t.asked = source; t.paint = paintOf(source); t.packed = null;
   if (source === undefined) { const [w, h, d] = sizeNow(t); make(t, w, h, d, mipped(t, w, h, false)); return; }
   if (isView(source)) { const [w, h, d] = sizeNow(t); make(t, w, h, d, mipped(t, w, h, false)); sendArray(t, source); return; }
   if (typeof source === "string" && /\.(mp4|webm|mov|m4v)(\?|$)/i.test(source)) { hold(t); film(t, source); return; }
@@ -187,7 +196,7 @@ function begin(t) {
     t.isLate = true; reads().then(lays, (error) => { tell(error, t.path + ": textures." + t.name); if (isMine()) { t.isLost = true; keepsAsking(0, reads, isMine, lays); } }); return;
   }
   if (!t.isWhole && isLean() && isPlain(t, list) && !isPreviewed(joinPath(t.path, list[0]))) { t.isDeep = isReadDeep(t); const name = joinPath(t.path, list[0]), isMine = () => textures.get(t.name) === t && t.turn === turn; fly(leanPicture(name, t.isDeep).then((its) => { if (!isMine()) return; if (its) arrive(t, (to) => layPacked(to, its)); else { t.isWhole = true; begin(t); } }, (error) => { tell(error, t.path + ": textures." + t.name); if (isMine()) { t.isWhole = true; begin(t); } })); return; }
-  const isValues = !/srgb/.test(t.format), early = new Map(), isMine = () => textures.get(t.name) === t && t.turn === turn, fails = (error) => { if (isMine()) t.isFull = true; tell(error, t.path + ": textures." + t.name); };
+  const isValues = !/srgb/.test(t.format), early = new Map(), isMine = () => textures.get(t.name) === t && t.turn === turn, fails = (error) => { if (isMine()) t.isFull = t.isFailed = true; tell(error, t.path + ": textures." + t.name); };
   if (isFile(source) && desk.registry.readBeside(t.name) && !isPreviewed(joinPath(t.path, source))) {
     const path = joinPath(t.path, source), small = files.preview(path), lays = (full) => { if (isMine()) { t.isLost = false; arrive(t, (to) => lay(to, [full])); } full.close(); }, reads = () => bitmapOf(path, small ? () => {} : null, isValues, t.name);
     fly(reads().then(lays, (error) => { fails(error); if (isMine()) { t.isLost = true; keepsAsking(0, reads, isMine, lays); } }).catch(fails)); return;
@@ -315,17 +324,26 @@ export function buildMips(t, layers = null, weighed = /srgb/.test(t.format) && t
   return true;
 }
 
+const holds = (said, source) => said === source || (Array.isArray(said) && said.includes(source));
+
+function layNew(source) {
+  if ([...textures.values()].some((t) => holds(t.said.source, source))) return;
+  const { world } = desk.registry; world.table();
+  if ([...world.textures.values()].some((said) => holds(said.source, source))) addTextures();
+}
+
 export function writeTexture(source, origin, size, data) {
   if (!desk.engine) return;
   let met = false;
+  layNew(source);
   for (const t of textures.values()) {
-    const said = t.said.source; if (said !== source && !(Array.isArray(said) && said.includes(source))) continue;
-    met = true; if (!t.id) continue; if (isView(said)) renew(t);
+    const said = t.said.source; if (data === undefined && t.said.size === source) { met = true; if (t.id && said !== undefined) renew(t); continue; } if (!holds(said, source)) continue;
+    met = true; if (!t.id && data !== undefined) begin(t); if (!t.id) continue; if (isView(said)) renew(t);
     if (data !== undefined) { if (isView(data)) sendArray(t, data, origin, size, true); else { const [x = 0, y = 0, z = 0] = origin ?? []; tell(new Error("gpu.writeTexture: its data is a typed array, at " + [x, y, z].join(", ")), t.path); } }
     else if (isView(source)) sendArray(t, source, origin, size);
     else if (Array.isArray(said)) lay(t, said.filter(Boolean)); else lay(t, [source]);
   }
-  if (!met) throw new Error("gpu.writeTexture: that source is in no file's textures");
+  if (!met) { const refused = new Error("gpu.writeTexture: that source is in no file's textures"); broken.push(refused.message); throw refused; }
 }
 
 export function readTexture(source) {
@@ -433,9 +451,9 @@ function paint(c, n, layer, maps) {
 }
 
 const boxes = new Map();
-export function blit(from, to, x, y, w, h) {
-  const program = generic("lay", to.format); if (!program.isReady) return false;
-  const key = [from.id, from.gen, x, y, w, h].join(" ") + to.format; let one = boxes.get(key);
+export function blit(from, to, x, y, w, h, kind = "lay") {
+  const program = generic(kind, to.format); if (!program.isReady) return false;
+  const key = [from.id, from.gen, x, y, w, h, kind].join(" ") + to.format; let one = boxes.get(key);
   if (!one) { if (boxes.size > 32) { for (const old of boxes.values()) { dropId("group", old.group); dropId("buffer", old.box); } boxes.clear(); } one = { box: ownBuffer(new Float32Array([x, y, w, h])), group: newId("group") }; makeGroup(one.group, program, [viewRow(0, from.id, "2d", 0, 1, 0, 1), bufferRow(1, one.box)]); boxes.set(key, one); }
   return drawPass({ viewport: [x, y, w, h], colours: [{ id: to.id, load: true }], items: [drawCorners(program, one.group)] });
 }

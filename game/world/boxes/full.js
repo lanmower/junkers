@@ -5,7 +5,7 @@ import{goneAt as $goneAt,module as $module,on,spawnAt as $spawnAt}from"../../../
 import { SHEER } from "../frame/over.js";
 import { screened } from "./screened.js";
 import { mended } from "./words.js";
-export { local, listed, schema, vertexCount, pointerEvents } from "./mid.js";
+export { local, listed, schema, vertexCount, pointerEvents, screenDamage } from "./mid.js";
 export const instances = "boxes_full_count";
 export const pipeline = { ...SHEER };
 export const shader = screened("boxes_full_first", "boxes_inks");

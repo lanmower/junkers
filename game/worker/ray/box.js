@@ -1,4 +1,4 @@
-import{groupOf,intersecting,parts,worldPosition}from"../../../spawn/device/worker.mjs";
+import{changed,groupOf,intersecting,on,parts,worldPosition}from"../../../spawn/device/worker.mjs";
 import { own } from "../physics/share.js";
 import { rayBox, ALONG } from "../lib/raybox.mjs";
 import { feet } from "../mesh/feet.js";
@@ -54,9 +54,20 @@ function blocks(t, ignore, own, home) {
 }
 
 
+
+let hears = false; const found = new Set(), unmet = (t) => groupOf(t) === 0 && t.passable !== false && !("physics/body" in t);
+const marks = () => {
+  if (own.asks !== null) return found.clear();
+  for (const t of found) { found.delete(t); if (t.at !== undefined && unmet(t)) t["physics/none"] = true; }
+  for (const t of changed("passable")) if (!unmet(t)) delete t["physics/none"];
+  for (const t of changed("physics/body")) if (!unmet(t)) delete t["physics/none"];
+};
+
+
 export function boxColumn(space, x, y, z, bottom, radius, ignore) {
-  const b = [];
-  for (const t of intersecting([space, x, y, z, x, bottom, z, radius], "size")) {
+  const b = []; hears ||= (on("tick", marks), true);
+  for (const t of intersecting([space, x, y, z, x, bottom, z, radius], "size", { not: "physics/none" })) {
+    if (unmet(t)) { found.add(t); continue; }
     const k = b.length;
     if (blocks(t, ignore, false, false) && boxOf(t, b, k)) { b[k + 7] = AT[2]; b[k + 8] = t; }
   }

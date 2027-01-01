@@ -22,7 +22,15 @@ export function cockpit(on,m,p,x,y,z,dt,pan,pitch){const $r=$run.rule,$t=$run.th
   const a=[-1.18,-.76,-.346,-.346][i]-x,h=[.499,.499,.594,.425][i]-y,d=[.812,.812,1.088,.952][i]-z
   const b=d*Math.cos(pan)-a*Math.sin(pan),depth=b*Math.cos(pitch)+h*Math.sin(pitch),scale=lens/Math.max(.2,depth)
   const u=canvas.width*.5+scale*(a*Math.cos(pan)+d*Math.sin(pan)),v=canvas.height*.5-scale*(h*Math.cos(pitch)-b*Math.sin(pitch))
-  const padY=pointer.touch&&Math.abs(pan)<1.1?Math.min(v,canvas.height-(i===2?122:i===3?60:91)):v;const box=pads[i];if(box.text)box.text='';const css=p.walk.aboard||depth<.15?'display:none':`position:absolute;left:${u}px;top:${padY}px;transform:translate(-50%,-50%);width:${Math.max(39,(i<2?.37:.28)*scale)}px;height:${Math.max(40,(i<2?.54:.22)*scale)}px;pointer-events:auto;`
+  const padY=pointer.touch&&Math.abs(pan)<1.1?Math.min(v,canvas.height-(i===2?122:i===3?60:91)):v;const box=pads[i];if(box.text)box.text='';
+  
+  const w=Math.max(39,(i<2?.37:.28)*scale),hpad=Math.max(40,(i<2?.54:.22)*scale)
+  const unit=Math.min(canvas.width,canvas.height)
+  const edge=pointer.touch&&padY+hpad*.5>canvas.height-.5*unit?Math.min(184,.45*unit):0
+  const cut=edge?Math.max(0,edge-u+w*.5):0
+  
+  const touchBlocked=pointer.touch&&(Math.abs(pan)>.38||Math.abs(pitch+.23)>.32||padY-hpad*.5<150||u+w*.5>canvas.width*.65||padY+hpad*.5>canvas.height-8)
+  const css=touchBlocked||p.walk.aboard||depth<.15||cut>=w?'display:none':`position:absolute;left:${u+cut*.5}px;top:${padY}px;transform:translate(-50%,-50%);width:${w-cut}px;height:${hpad}px;pointer-events:auto;`
   $run.rule=2;if(box.style!==css)box.style=css;$run.rule=$r;
  };$run.rule=$r;
 }finally{$run.rule=$r;$run.thing=$t}}

@@ -1,15 +1,19 @@
-import { site } from "./site.mjs";
+import { site, holdsPreviews } from "./site.mjs";
 import { makeWorker, FontFace } from "./natives.mjs";
-import { glass, canvas, pendings, mount, measure, looksWhole } from "./glass.mjs";
+import { glass, canvas, pendings, mount, measure, settles, showAnyway } from "./glass.mjs";
+import { countsOf } from "./whole.mjs";
 import { makeHand } from "./hand.mjs";
+import { bitmapFrom } from "./vector.mjs";
 import { makeTyping } from "./typing.mjs";
 import { storage, files, setFiled } from "./store.mjs";
 import { AudioContext, Audio, wakeSound, soundSeen, makeHaptic } from "./sound.mjs";
 import { own, touches } from "./me.mjs";
-import { faultOf } from "./faults.mjs";
-import { open, opens, menu, fault, faults, inShell, covers, mountShell, loading, toast, fullscreen, share, moment, away } from "./shell.mjs";
+import { faultOf, reasonOf } from "./faults.mjs";
+import { makeReader } from "./reader.mjs";
+import { queryOf, arrives, endedBefore, makeTravel } from "./travel.mjs";
+import { open, opens, menu, breather, setBoards, fault, faults, inShell, covers, mountShell, loading, toast, fullscreen, share, moment, away } from "./shell.mjs";
 
-export { FontFace, canvas, glass, pendings, storage, files, AudioContext, Audio, open, opens, menu, fault, faults, own, toast, fullscreen, share, loading };
+export { FontFace, canvas, glass, pendings, storage, files, AudioContext, Audio, open, opens, menu, fault, faults, own, toast, fullscreen, share, loading, setBoards };
 export { setSite } from "./site.mjs";
 export { KEYS, keyWord } from "./keys.mjs";
 
@@ -38,18 +42,20 @@ const hand = makeHand({
   pads: padsNow,
   coarse: () => globalThis.matchMedia?.("(pointer: coarse)").matches ?? false,
 });
+const reader = inPage ? makeReader(() => new Set([...wired.having("style"), ...wired.having("text")]), fault) : { settle() {} };
 export const { pointers, pointer, keys, pad, picks } = hand;
+const travel = makeTravel({ win: globalThis, portals: () => site.portals, away });
 export const haptic = inPage ? makeHaptic(() => (hand.padded ? Array.prototype.find.call(lastPads, Boolean) : null), touches) : () => {};
 
 const began = globalThis.performance?.now() ?? 0;
 let seconds = 0;
 export const page = Object.assign(hand.page, {
-  keys: null, said: 0, lowMemory: false, online: false, invited: false,
-  query: inPage ? Object.fromEntries(new URLSearchParams(location.search)) : {},
+  keys: null, said: 0, lowMemory: false, online: false, invited: false, ended: false,
+  query: inPage ? queryOf(location.search) : {},
   moment,
-  breather() { return null; },
-  cross() { away(); return null; },
-  back() { away(); return null; },
+  breather(seconds) { breather(seconds); return null; },
+  cross: travel.cross,
+  back: travel.back,
   used() {},
   counts() {},
   seen: false, sees: false, from: null, ways: [], brought: [],
@@ -70,6 +76,7 @@ export const document = globalThis.document ?? { fonts: globalThis.fonts };
 export const Worker = makeWorker(fault);
 
 export function createImageBitmap(source, ...more) {
+  if (source?.type === "image/svg+xml" && more.length < 2) return source.arrayBuffer().then((held) => bitmapFrom(new Uint8Array(held), more[0]));
   if (source !== canvas) return globalThis.createImageBitmap(source, ...more);
   const how = typeof more[more.length - 1] === "object" ? more[more.length - 1] : {}, { hud, ...rest } = how;
   if (glass.capture) return glass.capture({ hud: hud !== false, ...rest });
@@ -123,6 +130,8 @@ function seen() {
 export function begin(element) {
   if (!inPage) throw new Error("device.begin runs in the page");
   const capture = { capture: true, passive: false }, w = globalThis;
+  arrives(w);
+  page.ended = endedBefore(w);
   for (const type of ["pointerdown", "pointermove", "pointerup", "pointercancel", "mousedown", "mouseup", "contextmenu", "wheel", "keydown", "keyup"]) w.addEventListener(type, hand.hears[type], capture);
   const presses = () => { wakeSound(); };
   for (const type of ["pointerup", "touchend", "mousedown", "keydown"]) w.addEventListener(type, presses, { capture: true, passive: true });
@@ -142,18 +151,18 @@ export function begin(element) {
 }
 
 const MOST_BROKEN = 90;
-const SLOW_PICTURE_MS = 1000;
-let shown = false, isOpen = false, broken = 0, preparingFrom = 0;
-function prepares(now) {
-  preparingFrom ||= now;
-  if (now - preparingFrom > SLOW_PICTURE_MS) loading.say("Preparing the picture");
+let shown = false, isOpen = false, broken = 0;
+function reveals(drawing) {
+  const left = settles(drawing, wired.now(), fault);
+  if (left.length > 0) return loading.holds?.(left, countsOf(drawing, glass.left), globalThis.performance.now(), showAnyway);
+  shown = true; holdsPreviews(false); loading.done(); requestAnimationFrame(measure);
 }
 let why = null;
 function broke() {
   if ((broken += 1) !== MOST_BROKEN) return;
   const said = why instanceof Error ? (why.stack?.includes(why.message) ? why.stack : why.name + ": " + why.message + "\n" + (why.stack ?? "")) : String(why ?? "no error was caught");
   globalThis.console.error("the game stops: " + MOST_BROKEN + " frames in a row did not end, the last one by " + said);
-  loading.fail("The game has stopped.");
+  loading.fail("The game has stopped.", reasonOf(why ?? "no error was caught"));
 }
 function measured(now) {
   if (isOpen && now !== seconds) broke();
@@ -163,13 +172,15 @@ function measured(now) {
 }
 export function beat(now) { measured(now); hand.beat(now); }
 export function still(now) { measured(now); hand.still(now); }
+export const revealed = () => shown;
+
 export function settle(isWhole = true, error = null) {
   isOpen = false;
   if (error !== null) why = error;
   if (broken >= MOST_BROKEN) return false;
   if (isWhole) broken = 0; else broke();
   try { typing.settle(globalThis.performance.now()); } catch (error) { fault(error); }
-  const whole = looksWhole(seconds, wired.now(), fault);
-  if (!shown && whole) { shown = true; loading.done(); requestAnimationFrame(measure); } else if (!shown && glass.making) prepares(globalThis.performance.now());
+  try { reader.settle(globalThis.performance.now()); } catch (error) { fault(error); }
+  if (!shown) reveals(globalThis.__spawnDrawing?.());
   return broken < MOST_BROKEN;
 }

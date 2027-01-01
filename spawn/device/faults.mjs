@@ -11,6 +11,23 @@ export function placeIn(stack, where = "") {
   return own === undefined ? where : own[1] + ":" + own[2] + where.slice(own[1].length);
 }
 
+export const reasonOf = (error, where = "") => [placeIn(error?.stack, where), String(error?.message ?? error)].filter((part) => part !== "").join(": ").slice(0, 400);
+
+export const lacking = [];
+export function lacks(error, where = "") {
+  const said = reasonOf(error, where), page = globalThis.document;
+  if (lacking.includes(said) || lacking.length > MOST) return;
+  lacking.push(said);
+  if (!page?.body) return;
+  let note = page.getElementById("spawn-missing");
+  if (note === null) {
+    note = page.body.appendChild(page.createElement("p"));
+    note.id = "spawn-missing";
+    note.setAttribute("role", "alert");
+  }
+  note.textContent = "Part of this game is missing (" + lacking.length + "): " + lacking[0];
+}
+
 export function fault(error, where = "") {
   const message = String(error?.message ?? error), from = placeIn(error?.stack, String(where)), said = from === "" ? message : from + ": " + message;
   if (told.has(said) || faults.length > MOST) return;
@@ -25,6 +42,30 @@ export function faultOf(event) {
   fault(event.error ?? event.message, event.error?.stack?.includes("game/world/") ? "" : placeIn(event.filename + ":" + event.lineno));
 }
 
+const LOOKS_EVERY_MS = 2000;
+
+export function stillPlain(drawing) {
+  if (!drawing) return "";
+  if (drawing.standIns === 0) return "";
+  return "Still building: " + drawing.standIns + (drawing.standIns === 1 ? " part is" : " parts are") + " drawn plain for now";
+}
+
+export function tellDrawing(page, drawing) {
+  for (const where of drawing?.lost ?? []) lacks(new Error("never drawn: " + where));
+  const said = stillPlain(drawing);
+  let note = page.getElementById("spawn-plain");
+  if (note === null) {
+    if (said === "") return;
+    note = page.body.appendChild(page.createElement("p"));
+    note.id = "spawn-plain";
+    note.setAttribute("role", "status");
+  }
+  note.textContent = said;
+  note.hidden = said === "";
+}
+
+if (globalThis.document) setInterval(() => { if (document.body) tellDrawing(document, globalThis.__spawnDrawing?.()); }, LOOKS_EVERY_MS)?.unref?.();
+
 const missed = new Set();
 export const asker = () => new Error("asked here");
 export function missing(path, asked = null, said = "the site has no such file") {
@@ -35,5 +76,6 @@ export function missing(path, asked = null, said = "the site has no such file") 
     const error = new Error(path + ": " + said);
     if (asked?.stack) error.stack = asked.stack.replace(/^.*asked here/, () => "Error: " + error.message);
     fault(error);
+    lacks(error);
   }, MISSING_AFTER_MS);
 }

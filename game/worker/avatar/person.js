@@ -342,7 +342,12 @@ export const FABRICS = ['none', 'satin', 'velvet', 'wool', 'tweed', 'lace', 'tul
 const FABMAT = { wool: 'knit', tweed: 'knit', cable: 'knit', ribbed: 'knit', sequins: 'metal', mail: 'metal', lame: 'metal', vinyl: 'rubber', holo: 'plastic' };
 
 export const WEAVES = { satin: [0.72, 0.55, 2, false], velvet: [0.38, 2.66, 1.3, true] };
-const FABTONE = Object.fromEntries(Object.entries(WEAVES).map(([f, [a, b, p, away]]) => { let s = 0; for (let i = 0; i < 64; i++) { const n = Math.sqrt(1 - ((i + 0.5) / 64) ** 2); s += a + b * (away ? 1 - n : n) ** p; } return [f, s / 64]; }));
+
+
+
+const facing = Math.sqrt(1 - 0.5 ** 2);
+const FABTONE = Object.fromEntries(Object.entries(WEAVES).map(([f, [a, b, p, away]]) =>
+  [f, a + b * (away ? 1 - facing : facing) ** p]));
 
 
 const TIED = /sash|rope|cord|obi|\btie|ribbon|band\b|wrap|scarf|cloth|fabric|woven|\bweb|canvas|corset|cummer|karate|\bgi\b|silk|satin/i, STRETCHES = /sweat|jump|knit|pullover|cardigan|varsity|letterman|\bsock|\bglove|\bmitt|scarf|beanie/i, STITCHED = /sweater|jumper|pullover|cardigan|knit|crochet|\bwool|beanie|mitten/i;
@@ -446,6 +451,11 @@ const SURELY = { body: { head: 0.86, hands: 1.15, bulk: 1.06 }, belly: [0.9, 1.5
 
 const GROWNFORM = ['bust', 'bra', 'bustLow', 'bustWide', 'hips', 'waist', 'butt', 'thighs', 'muscle', 'cleavage'];
 
+
+function heldBy(t) {
+  const frees = (more) => !mayBeChild({ ...t, ...more }), less = (of, word) => (typeof of === 'string' ? of.replace(word, ' ') : of), word = saidIn(t).match(/[^\s,.;:!?()"]+/g)?.find((w) => frees({ says: less(t.says, w), name: less(t.name, w) }));
+  return word ? ` (by "${word}" in what they say or are named)` : frees({ says: undefined, name: undefined }) ? ' (by what they say or are named)' : frees({ body: { ...t.body, tall: undefined } }) ? ' (by their height)' : frees({ body: { ...t.body, head: undefined }, head: { ...t.head, wide: undefined, long: undefined } }) ? ' (by the size of their head)' : frees({ face: { ...t.face, age: undefined } }) ? ' (by their age)' : '';
+}
 function formTold(t, say, why) {
   for (const k of GROWNFORM) if (t.body?.[k] !== undefined && Number(t.body[k]) !== (PLAIN.body[k] ?? 0)) say(`body.${k}`, why);
   if (t.body?.build !== undefined && (!Array.isArray(t.body.build) || t.body.build.length)) say('body.build', why);
@@ -456,8 +466,8 @@ function childTold(t, say) {
   const f = t.face; if (!f) return; if (f.makeup) say('face.makeup', 'not made: a child wears none'); if (f.eyes?.lash > 0) say('face.eyes.lash', 'not made: a child wears none');
   for (const k of ['lips', 'tone']) if (k === 'lips' ? f.mouth?.lips > 0.2 : f.mouth?.tone !== undefined) say('face.mouth.' + k, 'not made: a child has no painted mouth');
 }
-function plainChild(P) {
-  const F = P.face; if (F) { F.makeup = { liner: 0, wing: 0, shade: 0, tone: null }; F.eyes.lash = 0; F.mouth.lips = Math.min(F.mouth.lips, 0.1); F.mouth.tone = null; }
+function plainChild(P, kin) {
+  const F = P.face; if (F) { F.makeup = { liner: 0, wing: 0, shade: 0, tone: null }; F.eyes.lash = 0; F.mouth.lips = Math.min(F.mouth.lips, 0.1); if (!kin) F.mouth.tone = null; }
 }
 
 function unfaced(P) {
@@ -479,7 +489,17 @@ const supported = (P, how) => !P.beast && !P.move?.machine && !P.hide.includes('
 export function chestOf(P, how) {
   if (!surely(P) || !supported(P, how)) return null;
   const said = P.raw?.body ?? {}, age = Number(P.raw?.face?.age ?? 34);
-  return { size: bound(said.bust, 0.5, 0, 1.2), bra: P.body.bra, sculpt: !!P.hers?.figure, low: bound(said.bustLow, clamp((age - 24) / 48, 0.08, 0.85), 0, 1), wide: P.body.bustWide, cleavage: P.body.cleavage };
+  
+  let bra = P.body.bra;
+  if (said.bra === undefined) for (const w of P.wear ?? []) {
+    if (w.kind !== 'top') continue;
+    if (w.patches) bra = 'none';
+    else if (w.neck === 'triangle') bra = 'soft';
+    else if (w.dips || ['low', 'plunge', 'sweetheart', 'square'].includes(w.neck)) bra = 'lifted';
+    else continue;
+    break;
+  }
+  return { size: typeof said.bust === "number" ? P.body.bust : 0.5, bra, sculpt: !!P.hers?.figure, low: bound(said.bustLow, clamp((age - 24) / 48, 0.08, 0.85), 0, 1), wide: P.body.bustWide, cleavage: bra === 'lifted' && said.cleavage === undefined ? 0.68 : P.body.cleavage };
 }
 
 export const ownLegs = (P) => held(P) || P.beast || P.hide.includes('trunk') || P.hide.includes('legs');
@@ -507,7 +527,7 @@ export function sculpts(P) {
 export const slightOf = (P) => mixedOf(P).w[1] * 0.24 * (childish(P) ? 2.2 : 1) * (1 - clamp(P.body.muscle)), SLIGHTLEG = 0.4;
 
 export const hashOf = hashStr;
-export const selfOf = (P) => P.self || JSON.stringify([P.name, P.skin.said ?? P.skin.tone, P.body.tall, P.body.wide, P.body.bust, P.face?.kind]);
+export const selfOf = (P) => P.self || JSON.stringify([P.face?.shape ?? '', P.skin.said ?? P.skin.tone, P.body.tall, P.body.wide, P.body.bust, P.face?.kind]);
 
 
 const BUST9 = [0.9, 0.8, 0.15, 0.4, 0.85, 0.8, 0.5, 0.55, 0.5], OWNS = ['legs', 'torso', 'arms', 'sh', 'hx', 'hands', 'ank'];
@@ -528,7 +548,13 @@ const byPart9 = (P, of) => { const b = byBelly(P.body); return b > 0 ? (of * b) 
 export const ownBelly = (P) => (!surely(P) || !womanOf(P) || laidTrunk(P.body) ? 0 : byPart9(P, sculpts(P)[2]));
 export const bellyPart = (P) => (!surely(P) || laidTrunk(P.body) ? 0 : byPart9(P, 1));
 
-export function measured(P) { if (laidTrunk(P.body)) return {}; const { w, picks } = mixedOf(P), M = {}; for (const k in MEASURES) { const own = OWNS.indexOf(k), base = MEASURES[k][0]; M[k] = MEASURES[k].reduce((t, v, i) => t + v * w[i], 0) + picks.reduce((t, [n, share]) => t + share * (own < 0 ? base : (base + OWN9[n - 1][own]) / 2), 0); }  if (!held(P)) M.hands -= 0.17 * w[2] + (0.16 - 0.06 * clamp(P.body.muscle ?? 0)) * w[1];  if (!held(P) && P.face?.kind === 'man' && speciesOf(P.raw ?? {}) < 0) M.head += 0.06 * w[1]; if (surely(P)) { M.hx += w[2] * (1 - MEASURES.hx[2]); M.legs += w[2] * (1 - MEASURES.legs[2]); } if (childish(P)) for (const k in CHILD) M[k] = (M[k] ?? 1) * CHILD[k]; if (!young(P) && P.face?.kind === "man") M.sunk = 1 - 0.07 * manly(P); return framed(stands(P, M), P.hers); }
+export function measured(P) { if (laidTrunk(P.body)) return {}; const { w, picks } = mixedOf(P), M = {}; for (const k in MEASURES) { const own = OWNS.indexOf(k), base = MEASURES[k][0]; M[k] = MEASURES[k].reduce((t, v, i) => t + v * w[i], 0) + picks.reduce((t, [n, share]) => t + share * (own < 0 ? base : (base + OWN9[n - 1][own]) / 2), 0); }  if (!held(P)) M.hands -= 0.17 * w[2] + (0.16 - 0.06 * clamp(P.body.muscle ?? 0)) * w[1];  if (!held(P) && P.face?.kind === 'man' && speciesOf(P.raw ?? {}) < 0) M.head += 0.06 * w[1]; if (surely(P)) { M.hx += w[2] * (1 - MEASURES.hx[2]); M.legs += w[2] * (1 - MEASURES.legs[2]); } if (childish(P)) for (const k in CHILD) M[k] = (M[k] ?? 1) * CHILD[k]; if (!young(P) && P.face?.kind === "man") M.sunk = 1 - 0.07 * manly(P); const build = framed(stands(P, M), P.hers);
+  
+  
+  
+  if (surely(P) && !P.beast) build.neck = Math.max(build.neck, 0.78 * build.head / build.torso);
+  return build;
+}
 const outer = (k) => (w) => w.kind === k && !w.under;
 
 export function soleOf(P) { const s = P.hide.includes('feet') || P.hide.includes('legs') ? undefined : P.wear.find(outer('shoes')); return s !== undefined && s.sole > 0.03 ? s.sole - 0.022 : 0; }
@@ -560,6 +586,8 @@ export function bodyOf(P, G = {}) {
 
 const spare = (a) => 0.01 + 0.25 * a.blend;
 const lowest = (things) => Math.min(...things.map((t) => t.box[0][1] + spare(t.a)));
+
+const footed = (sk, things) => things.some((t) => /Leg$|Foot$/.test(BONES[t.b]) && t.a.join !== 'skin' && t.box[0][1] + spare(t.a) < 0.5 * sk.J[BI.leftFoot][1]);
 
 const borne = (P) => !P.hide.includes('legs') || P.also.some((a) => { const b = ANCHORS[a.on]?.[0] ?? a.on; return b === 'root' || /Leg$|Foot$/.test(b); });
 const trunked = (a) => { const b = ANCHORS[a.on]?.[0] ?? a.on; return a.join !== 'skin' && (!a.fx || FXSOLID[a.fx]) && (b === 'root' || LIMB.trunk.includes(b)); };
@@ -986,8 +1014,6 @@ const further = (b) => { for (const k of ['hips', 'butt', 'thighs']) { const d =
 
 export const PLAIN = { body: PB, head: ROWS.head.blank };
 
-const PLAINHEAD = Object.fromEntries(['jaw', 'chin', 'cheeks', 'nose', 'brow', 'long', 'wide'].map((k) => [k, PLAIN.head[k]]));
-
 export const notOne = (text) => `the text is not one JSON object: it begins ${JSON.stringify(text)?.slice(0, 60)}`;
 export function read(text, how, tabled = null) {
   const Rd = reader(tabled), say = Rd.say, made = typeof text === 'string' && text[0] === MADE_OF; let t = made ? text.slice(1) : text, whole = true, put = null;
@@ -1082,9 +1108,17 @@ export function read(text, how, tabled = null) {
       ...f.all(ROWS.face),
     };
     
-    const wholly = (R, at, of, to) => { for (const k in to) { if (R.got(k) !== undefined && of[k] !== to[k]) say(at + k, 'her head is whole, and this changes nothing of it: face.shape says which head is hers'); of[k] = to[k]; } };
-    if (P.hers?.own && !kin && eyes.count > 1) { P.face.own = whichHead(P.face.shape, { skin: P.skin.tone, full: heavyOf(P), age: P.face.age, old: P.hers.old, east: P.hers.east, number: hashOf(P.name) >>> 3 }); wholly(e, 'face.eyes.', eyes, PLAINEYES); if (eyes.shape !== 'sleepy') wholly(e, 'face.eyes.', eyes, { shape: 'round' }); const own = HEADS[P.face.own - 1]; eyes.lash = own.lash * (e.got('lash') ?? 1); eyes.lid = e.got('lid') ?? own.lid; own.line?.forEach((v, i) => { const k = ['liner', 'wing'][i]; P.face.makeup[k] = up.got(k) ?? v; }); wholly(h, 'head.', P.head, PLAINHEAD); wholly(m, 'face.mouth.', P.face.mouth, { wide: ROWS.mouth.blank.wide }); if (P.face.mouth.curve > SMILES) { if (m.got('curve') !== undefined) say('face.mouth.curve', `${P.face.mouth.curve} is held to -1 to ${SMILES}`); P.face.mouth.curve = SMILES; } }
-    else if (P.face.shape) say('face.shape', 'it is for a woman whose own sentence says she is grown: this face keeps the form it has without it'); delete P.face.shape;   
+    
+    if (toBe?.own && !beastly && !kin && eyes.count > 1) {
+      P.face.own = whichHead(P.face.shape, { skin: P.skin.tone, full: heavyOf(P), age: P.face.age, old: toBe.old, east: toBe.east, number: hashOf(P.face.shape ?? '') >>> 3 });
+      const own = HEADS[P.face.own - 1];
+      for (const k in PLAINEYES) if (e.got(k) === undefined) eyes[k] = PLAINEYES[k];
+      eyes.lash = own.lash * (e.got('lash') !== undefined ? eyes.lash : 1);
+      if (e.got('lid') === undefined) eyes.lid = own.lid;
+      own.line?.forEach((v, i) => { const k = ['liner', 'wing'][i]; if (up.got(k) === undefined) P.face.makeup[k] = v; });
+      if (m.got('curve') === undefined) P.face.mouth.curve = SMILES;
+    }
+    else if (P.face.shape) say('face.shape', 'that sculpt needs an adult human woman with two eyes'); delete P.face.shape;   
     
     if (!isHeld && !kin && !P.face.paint.length) { const said = Math.max(0, ...skin.over.filter((o) => COVERS[o.kind] === 'wrinkles' && o.bits & (PLACES.head | PLACES.face)).map((o) => 1 + 1.5 * o.much)), lined = Math.max(said, grownUp ? Math.min((P.face.age - 40) / 10, (P.face.age - 30) / 20) : 0); if (lined > 0) P.face.lined = lined; }
     const G = within(f, 'glasses'); if (G) { const clear = G.clear(0.8); P.face.glasses = { ...G.all(ROWS.glasses, { tone: rgb8('#1b1b1f'), lens: rgb8(clear === 1 ? '#5a5d62' : '#cfe3ee') }), clear }; }
@@ -1101,7 +1135,7 @@ export function read(text, how, tabled = null) {
   if (P.beast) { unfaced(P); if (P.face && !(P.beast === 2 && !isHeld)) P.face.paint = []; if (skin.matter !== 'slime' && !(kin && !isHeld)) P.hair = null; }
   
   for (const k of ['kinOf', 'kinHalf']) if (t.head?.[k] instanceof Set) h.got(k);
-  if (kin) { const half = h.got('half'), share = h.got('share'); if (half === undefined) { if (share !== undefined) h.bad('share', share, ' is the share of a half, and no half is said'); } else if (speciesOf({ head: { like: half } }) < 0 && !(t.head?.kinHalf instanceof Set)) h.bad('half', half, noneOf(Object.keys(SPECIES).filter((k) => !isHeld || !/ by name$/.test(k)).map((k) => k.replace(' by name', '')))); else h.num('share', 0.45, 0.1, 0.6); unfaced(P); if (isHeld) P.face.paint = []; Object.assign(P.face.eyes, { iris: rgbOf(t.face?.eyes?.iris) ?? rgb8(kin.iris), count: 2, ...(isHeld && { lash: 0 }), ...(t.face?.eyes?.lid === undefined && kin.lid !== undefined && { lid: kin.lid }) }); P.face.mouth.tone = isHeld ? null : rgbOf(t.head?.tone3) ?? rgb8('#26201e');
+  if (kin) { const half = h.got('half'), share = h.got('share'); if (half === undefined) { if (share !== undefined) h.bad('share', share, ' is the share of a half, and no half is said'); } else if (speciesOf({ head: { like: half } }) < 0 && !(t.head?.kinHalf instanceof Set)) h.bad('half', half, noneOf(Object.keys(SPECIES).filter((k) => !isHeld || !/ by name$/.test(k)).map((k) => k.replace(' by name', '')))); else h.num('share', 0.45, 0.1, 0.6); unfaced(P); if (isHeld) P.face.paint = []; Object.assign(P.face.eyes, { iris: rgbOf(t.face?.eyes?.iris) ?? rgb8(kin.iris), count: 2, ...(isHeld && { lash: 0 }), ...(t.face?.eyes?.lid === undefined && kin.lid !== undefined && { lid: kin.lid }) }); P.face.mouth.tone = rgbOf(t.head?.tone3) ?? rgb8('#26201e');
     
     const ears = listOf(t.grown).filter((g) => / ears$/.test(g?.kind)), its = OWNEARS[headLike(t)]; P.kinBrow = kin.brow; P.bib = rgbOf(t.head?.tone2); P.fell = rgbOf(t.head?.tone); const fur = P.fell ?? skin.tone; if (kin.hangs) P.hangsAt = kin.hangs; if (kin.bare) P.bareNeck = true; if (kin.mane) P.mane = v3.mul(fur, kin.mane); if (kin.muzzle) P.muzzle = P.bib ?? mix8(fur, [255, 238, 216], kin.muzzle); P.ears = ears.every((g) => its.includes(g.kind)) && t.head?.ears !== 0 ? { tone: rgbOf(ears[0]?.tone), tone2: rgbOf(ears[0]?.tone2) ?? P.bib ?? (kin.inner ? v3.mul(fur, kin.inner) : mix8(fur, [232, 190, 176], 0.5)), size: bound(ears[0]?.size, 1, 0.5, 2) } : null; }
    const sized9 = (R, o) => { if (o.size !== undefined && !Number.isFinite(o.size)) o.size = R.num('size', 1); }, worn = [], uncovered = [], caped = [],  tops = [], wears = (W, w, at, under) => { sized9(W, w);
@@ -1109,8 +1143,21 @@ export function read(text, how, tabled = null) {
     if (!WEARS.includes(k)) return Rd.drop(w, at, `${k === undefined ? 'a garment says its kind' : 'kind ' + show(k) + ' is none'}: ${WEARS.filter((x) => x !== 'own').join(', ')}. a hat, a bag: also. glasses: face.glasses`);
     if (never.has(w)) return Rd.drop(w, at, unfit);
     if (P.wear.length >= WORN && !under) return Rd.drop(w, at, `more than ${WORN} garments: this one is not worn`);
+    
+    
+    const patches = k === 'top' && grownUp && supported(P, how) &&
+      [w.like, w.name].some(s => /^(?:nipple )?past(?:y|ies)$/i.test(s));
+    if (patches) {
+      W.got('name');
+      W.got('like');
+      w = { kind: k, name: 'pasties', neck: 'tube', sleeve: 'none', fit: 0,
+        hem: 1.1, top: 1.335, tone: hex(apart(W.tone('tone', rgb8(CLOTHTONE)), skin.tone)) };
+      W = Rd.ours(w, at);
+    }
+    const triangle = grownUp && k === 'top' && w.neck === 'triangle';
     const made = garmentOf(w), row = made && wordAt(made), cut9 = drapedOf(w), ended = (so) => { const ends = grownUp && so ? level(W, 'ends', null) : null; if (ends !== null) g.ends = ends; };
-    if (k === 'shoes') named(W, 'shoe'); else { const l = W.got('like'); if (l !== undefined && !made && !cut9 && !THING.test(WORDS[l]?.kind)) { const has = String(l).toLowerCase().split(/[^a-z]+/), of = (m) => m.split(' ').filter((x) => has.includes(x)).length, all = likes('wear'), most = Math.max(1, ...all.map(of)), near = all.filter((m) => of(m) === most); W.bad('like', l, ' is no made garment' + (near.length ? ': ' + near.join(', ') : '')); } } W.word('hang', HANGINGS); toned(W, ['tone3']); W.got('lapels');  const skirt9 = toBe?.much > 0 && k === 'top' && aThing(w.skirt) ? W.in('skirt') : null, opens9 = skirt9 ? skirt9.num('flare', 0, 0, 1.5) : 0, g = { kind: k, name: W.said('name', k), ...W.all(ROWS.wear, { tone: rgb8(CLOTHTONE), fit: k === 'legs' ? 0.25 : 0.4, flare: k === 'skirt' ? 0.5 : hers ? opens9 : 0, fabric: FABRICS.includes(w.matter) ? w.matter : 'none', ...(cut9 && !isHeld && { collar: cut9.draped.collar, close: cut9.draped.close }) }) };  if (skirt9 && hers) g.gowned = 1;  if (k === 'top' && hers?.figure) g.fine = true;
+    if (k === 'shoes') named(W, 'shoe'); else { const l = W.got('like'); if (l !== undefined && !made && !cut9 && !THING.test(WORDS[l]?.kind)) { const has = String(l).toLowerCase().split(/[^a-z]+/), of = (m) => m.split(' ').filter((x) => has.includes(x)).length, all = likes('wear'), most = Math.max(1, ...all.map(of)), near = all.filter((m) => of(m) === most); W.bad('like', l, ' is no made garment' + (near.length ? ': ' + near.join(', ') : '')); } } W.word('hang', HANGINGS); toned(W, ['tone3']); W.got('lapels');  const skirt9 = toBe?.much > 0 && k === 'top' && aThing(w.skirt) ? W.in('skirt') : null, opens9 = skirt9 ? skirt9.num('flare', 0, 0, 1.5) : 0, g = { kind: k, name: W.said('name', k), ...W.all(ROWS.wear, { tone: rgb8(CLOTHTONE), fit: k === 'legs' ? 0.25 : triangle ? 0 : 0.4, flare: k === 'skirt' ? 0.5 : hers ? opens9 : 0, fabric: FABRICS.includes(w.matter) ? w.matter : 'none', ...(cut9 && !isHeld && { collar: cut9.draped.collar, close: cut9.draped.close }) }) };  if (skirt9 && hers) g.gowned = 1;  if (k === 'top' && hers?.figure) g.fine = true;
+    if (patches) g.patches = true;
     if (k === 'gloves' && W.flag('mitten', /\bmitt(?:en)?s?\b/i.test(g.name))) g.mitten = true;
     if (W.thing('panel')) g.panel = W.in('panel').all(ROWS.panel, { tone: rgb8('#ffffff') });
     const Q = within(W, 'slit'); if (Q) g.slit = { at: Q.word('at', Object.keys(SLITS), 'left'), to: level(Q, 'to', 0.6) };
@@ -1120,7 +1167,7 @@ export function read(text, how, tabled = null) {
     
     if (g.matter === 'skin' && (COVERING.includes(k) || k === 'band') && (inSkin(t) || bodied(t))) { const near = (c) => c && toneGap(c, skin.tone) < APART; g.matter = FABMAT[w.fabric] ?? (k === 'plate' ? 'metal' : 'cloth'); say(at + '.matter', 'skin is no cloth: it is plain ' + g.matter); if (w.tone !== undefined && near(g.tone)) { g.tone = apart(g.tone, skin.tone); say(at + '.tone', `${w.tone} is held to ${hex(g.tone)}`); } for (const e of ['tone2', 'trim', 'print', 'panel']) if (near(g[e]?.tone ?? g[e])) { g[e] = null; say(at + '.' + e, 'it is of the tone of their skin'); } }
     g.holes = []; W.each('holes', (H) => { const p = H.nums('at', 2, 0, -0.4, 1.7), s = H.num('size', 0.04, 0.008, 0.2), sh = H.word('shape', HOLES, 'round'), wh = H.num('wide', 1, 0.2, 5), one = { limb: k === 'legs' ? 2 : 0, leg: 1, x: p[0], y: p[1] + (k === 'legs' ? 0.5 : 1.24), w: s * wh, h: s, side: H.word('side', ['front', 'back']) === 'back' ? -1 : 1, z: -0.02, shape: sh }; g.holes.push(one); if (H.flag('mirror')) g.holes.push({ ...one, leg: -1, x: -one.x }); });
-    if (k === 'top') { if (w.closeTo !== undefined) g.closeTo = level(W, 'closeTo', 0); const open = W.got('open'),  as = (cut9 ? { ...cut9.as, ...(!isHeld && cut9.draped) } : loose && row?.as) || {}; g.sleeve = W.named('sleeve', SLEEVES, as.sleeve ?? UNSAID.sleeve, -0.03, 0.62); if (g.sleeve > 0.5 && !isHeld) g.past = true; g.hem = level(W, 'hem', as.hem ?? (W.got('neck') === 'triangle' ? 1.17  : UNSAID.top)); g.neck = W.word('neck', NECKS, as.neck ?? 'crew'); if (g.neck === 'one' || g.neck === 'slid') { if (W.word('side', SIDED) === 'right') g.turned = true; if (g.neck === 'one' && W.flag('both')) g.both = true; } if (g.neck === 'tube' && w.top !== undefined) g.from = level(W, 'top', 1.288);  if (!isHeld && W.got('hem') === 'hip' && suited(g)) g.hem = LEVELS.crotch; g.open = open === true ? 0.5 : open === false ? 0 : W.num('open', as.open ?? 0, 0, isHeld ? 1 : 1.5); g.hood = W.word('hood', HOODS, null);  if (hers?.much > 0 && g.open > 0.3 && g.neck === 'high' && !g.collar && !g.hood) g.collar = 'stand'; if (loose || !row) tops.push(g); g.puff = W.num('puff', 0, 0, 1);  if (isHeld && g.collar === 'flared') g.collar = 'high';  ended(row?.on === 'coat'); }
+    if (k === 'top') { if (w.closeTo !== undefined) g.closeTo = level(W, 'closeTo', 0); const open = W.got('open'),  as = (cut9 ? { ...cut9.as, ...(!isHeld && cut9.draped) } : loose && row?.as) || {}; g.sleeve = W.named('sleeve', SLEEVES, as.sleeve ?? (triangle ? SLEEVES.none : UNSAID.sleeve), -0.03, 0.62); if (g.sleeve > 0.5 && !isHeld) g.past = true; g.hem = level(W, 'hem', as.hem ?? (W.got('neck') === 'triangle' ? 1.17  : UNSAID.top)); g.neck = W.word('neck', NECKS, as.neck ?? 'crew'); if (g.neck === 'one' || g.neck === 'slid') { if (W.word('side', SIDED) === 'right') g.turned = true; if (g.neck === 'one' && W.flag('both')) g.both = true; } if (g.neck === 'tube' && w.top !== undefined) g.from = level(W, 'top', 1.288);  if (!isHeld && W.got('hem') === 'hip' && suited(g)) g.hem = LEVELS.crotch; g.open = open === true ? 0.5 : open === false ? 0 : W.num('open', as.open ?? 0, 0, isHeld ? 1 : 1.5); g.hood = W.word('hood', HOODS, null);  if (hers?.much > 0 && g.open > 0.3 && g.neck === 'high' && !g.collar && !g.hood) g.collar = 'stand'; if (loose || !row) tops.push(g); g.puff = W.num('puff', 0, 0, 1);  if (isHeld && g.collar === 'flared') g.collar = 'high';  ended(row?.on === 'coat'); }
     { const l = W.got('leg'); g.leg = l === undefined ? null : SEWN.leg.includes(l) ? { cut: l === 'thong' ? 'brief' : l } : { to: level(W, 'leg', 0.1) }; }
      if (g.seams === 'cups' && (k !== 'top' || closeOf({ hers }, g, hangOf(g, w)[0]) <= 0.5)) { g.seams = null; say(at + '.seams', 'cups are sewn into a close top, fit under 0.1, of one whose body.figure is heroine'); }
      if (SEWN.pieces.includes(g.shape) && !grownUp) { g.shape = null; say(at + '.shape', GROWNWHY); }
@@ -1212,7 +1259,7 @@ export function read(text, how, tabled = null) {
   
   if (hers?.figure) for (const w of P.wear) if (w.kind === 'top' && w.neck === 'sweetheart' && w.sleeve > 0) Object.assign(w, w.strap > 0 ? { neck: 'square', heart: true, strap: 0 } : { neck: 'off', dips: true });
   
-  for (const w of P.wear) if (w.kind === 'top' && (w.cup?.triangle || (hers?.figure && w.neck === 'butterfly')) && !w.straps?.some((s) => s === 'halter' || s === 'crossed halter')) Object.assign(w, { straps: [...(w.straps ?? []), 'halter'], strapWide: 0.006, strapTone: w.strapTone ?? w.edgeTone });
+  if (!isHeld) for (const w of P.wear) if (w.kind === 'top' && (w.neck === 'triangle' || w.neck === 'butterfly') && !strung(w) && !w.straps?.some((s) => s === 'halter' || s === 'crossed halter')) Object.assign(w, { straps: [...(w.straps ?? []), 'halter'], strapWide: w.cup || hers?.figure ? 0.006 : 0.014, strapTone: w.strapTone ?? w.edgeTone });
   if (hers?.figure && laces(P.wear)) hers.laced = true;
   if (hers?.figure) seated(P.wear, (i, word, was, now) => { if (!P.wear[i].under) say(`wear[${t.wear.indexOf(worn[i])}].${word}`, `${was} is held to ${now}: what she wears covers her seat`); });
   
@@ -1315,8 +1362,8 @@ export function read(text, how, tabled = null) {
   
   if (P.hide.includes('head')) { for (const k of ['face', 'hair', 'beard', 'head']) if (t[k] != null && t[k] !== false) for (const at of t[k].age === undefined ? [k] : Object.keys(t[k]).filter((w) => w !== 'age').map((w) => k + '.' + w)) say(at, 'not made: they hide their head'); P.face = P.hair = P.beard = null; P.head = { ...PLAIN.head }; }
   P.child = childish(t);
-  if (isHeld) { const who = P.child ? 'a child' : 'one who may be a child'; formTold(t, say, `not made: ${who} has a plain body`); if (t.face?.mouth?.inside !== undefined) say('face.mouth.inside', `not made: ${who} has the mouth their art draws`); Object.assign(P.body, PLAIN.body, { belly: P.body.belly, cleavage: 0 }); }
-  if (P.child) { childTold(t, say); plainChild(P); } else if (isHeld && kin && t.face?.eyes?.lash > 0) say('face.eyes.lash', "not made: their animal's head has none");
+  if (isHeld) { const who = P.child ? 'a child' : 'one who may be a child'; let by; formTold(t, (at) => say(at, `not made: ${who} has a plain body${(by ??= heldBy(t))}`)); if (t.face?.mouth?.inside !== undefined) say('face.mouth.inside', `not made: ${who} has the mouth their art draws`); Object.assign(P.body, PLAIN.body, { belly: P.body.belly, cleavage: 0 }); }
+  if (P.child) { childTold(t, say); plainChild(P, kin); } else if (isHeld && kin && t.face?.eyes?.lash > 0) say('face.eyes.lash', "not made: their animal's head has none");
   const past = ['way', 'stand', 'acts'].filter((k) => has(T, k)).concat(['gait', 'bounce', 'swing', 'sway', 'mood'].filter((k) => has(mv, k)).map((k) => 'move.' + k)), tied = haired && has(T.in('hair'), 'tieLength') ? ['hair.tieLength'] : [];
   
   if (P.move.stand) { const s = styleOf({ ...P, raw: t })[0]; if (s === 0 || PLANS[P.body.plan] || (s > 0 && !((P.hers?.much ?? 0) >= 0.5))) { say('move.stand', 'it is for a grown man, or a grown woman to her middle fifties, whose own sentence says so, who stands on two legs, is no machine and goes neither as neutral nor, of a man, as feminine: this one stands as without it'); P.move.stand = null; } } if (!P.move.stand) delete P.move.stand;
@@ -1601,9 +1648,19 @@ export function figure(P, G) {
   const  said = wordsWorn(P).find(([, w]) => wordAt(w)?.far), as = said && saidAs(said[0], wordAt(said[1])), hat = said ? { tone: as[0] } : P.also.find((a) => wornHat(a, a.shapes)), legs = wear('legs') ?? (skirt || gown || suit ? undefined : lain('legs')), is = P.hide.includes('trunk') && stands.find((t) => LIMB.trunk.includes(BONES[t.b])), own = is ? is.shapes.find((x) => !x.carve).tone : s, hair = P.hair && !P.hide.includes('head') ? P.hair.tone : hat?.tone ?? s;
   const far = (w) => w && farTone(P, w), bottom = far(skirt ?? legs ?? gown ?? suit) ?? t9 ?? own, leg = to(pants) < 0.42 ? far(pants) : to(legs) < 0.42 ? far(legs) : far(low ?? wear('socks')) ?? t9 ?? s;
   const glance = { hand: far(gloves) ?? null, tones: [s, hair, far(top) ?? own, far(arms ?? gloves) ?? s, bottom, leg, far(shoes) ?? t9 ?? s, hat?.tone ?? hair],
-    bits: (P.hair?.falls > 0.3 && P.hair.tie === 'none' ? GLANCE.long : 0) | (skirt || gown ? GLANCE.skirt : 0) | (hat ? GLANCE.hat : 0) | (P.hide.includes('legs') ? 0 : GLANCE.legs) | (P.hide.includes('arms') ? 0 : GLANCE.arms) | (P.hide.includes('head') && !hat ? 0 : GLANCE.head) | (P.hide.includes('feet') && !P.hide.includes('legs') ? GLANCE.footless : 0) | giveBits(P),  mask: P.hide.includes('head') && !hat ? stoodTone(stands) : null,  worn: said ? { far: wornBack(said[0]) && headLike(P.raw ?? P) === null ? wordAt(said[1]).far.map((v, i, l) => (i < 2 || (i - 2) % 4 < 2 ? v : 2.5 - l[i % 4 ? i - 1 : i + 1])) : wordAt(said[1]).far, size: said[0].size ?? 1, matter: as[1] } : null };
+    bits: (P.hair?.falls > 0.3 && P.hair.tie === 'none' ? GLANCE.long : 0) | (skirt || gown ? GLANCE.skirt : 0) | (hat ? GLANCE.hat : 0) | (P.hide.includes('legs') ? 0 : GLANCE.legs) | (P.hide.includes('arms') ? 0 : GLANCE.arms) | (P.hide.includes('head') && !hat ? 0 : GLANCE.head) | (P.hide.includes('feet') && !P.hide.includes('legs') && !footed(sk, things) ? GLANCE.footless : 0) | giveBits(P),  mask: P.hide.includes('head') && !hat ? stoodTone(stands) : null,  worn: said ? { far: wornBack(said[0]) && headLike(P.raw ?? P) === null ? wordAt(said[1]).far.map((v, i, l) => (i < 2 || (i - 2) % 4 < 2 ? v : 2.5 - l[i % 4 ? i - 1 : i + 1])) : wordAt(said[1]).far, size: said[0].size ?? 1, matter: as[1] } : null };
   const hull0 = sk.S[BI.leftUpperArm][0] * (1 + (0.02 * Math.max(0, B.hips - PLAIN.body.hips) + 0.022 * Math.max(0, th) + 0.018 * B.belly + 0.008 * B.muscle) / 0.086);
   
   const girth = sk.out ? Math.max(...sk.out.wide.map((w) => (w[1] + w[2]) / 2)) / (0.17 * sk.u) : 0, hull1 = sk.out ? Math.max(hull0, clamp(1 + 2 * (girth - 1), hull0, 3.4)) : hull0;
-  return { sk, how: G, things, stands, joints, headC, headS: sk.S[BI.head][0], face: faceBlock(P), glance, unread, u: sk.u, carry: carryOf(P, sk), hull: [0, hull1, sk.S[BI.chest][2], 0] };   
+  
+  
+  let brim = 0;
+  if (!sk.stance) for (const { b, box } of things) if (b === BI.head && box[0][1] > sk.J[BI.leftUpperArm][1]) {
+    const extra = Math.max(-box[0][0], box[1][0]) - Math.abs(sk.J[BI.leftUpperArm][0]);
+    if (extra > 0) {
+      const x = extra + 0.04 * sk.u;
+      brim = Math.max(brim, x / Math.hypot(x, box[0][1] - sk.J[BI.leftUpperArm][1]));
+    }
+  }
+  return { sk, how: G, brim, things, stands, joints, headC, headS: sk.S[BI.head][0], face: faceBlock(P), glance, unread, u: sk.u, carry: carryOf(P, sk), hull: [0, hull1, sk.S[BI.chest][2], 0] };   
 }

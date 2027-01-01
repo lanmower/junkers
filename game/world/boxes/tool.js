@@ -1,10 +1,10 @@
-import{addEventListener,canvas,files,page,parsed,parser,pointer,pointers,storage,values}from"../../../spawn/device/device.mjs";import{Date,changedAt as $changedAt,destroy,drop as $drop,goneAt as $goneAt,havingAt as $havingAt,later as $later,madeBefore,module as $module,spawnAt as $spawnAt,time,within as $within,worldPosition}from"../../../spawn/core/world.mjs";import{gpu,mainCamera}from"../../../spawn/draw/gpu.mjs";import{me}from"../../../spawn/net/players.mjs";import{adds as $adds,run as $run,site as $site}from"../../../spawn/core/run.mjs";import{runs as $runs}from"../../../spawn/net/authority.mjs";import*as $m from"./tool.js";$run.rule=3;const $z=(v)=>{$run.add=0;return v};const $s0=$site("boxes/tool.js",50,0),$s1=$site("boxes/tool.js",116,1),$s2=$site("boxes/tool.js",125,2),$s3=$site("boxes/tool.js",125,3),$s4=$site("boxes/tool.js",200,4),$s5=$site("boxes/tool.js",201,5),$s6=$site("boxes/tool.js",203,6),$s7=$site("boxes/tool.js",204,7),$s8=$site("boxes/tool.js",205,8),$s9=$site("boxes/tool.js",206,9),$s10=$site("boxes/tool.js",207,10),$s11=$site("boxes/tool.js",208,11),$s12=$site("boxes/tool.js",209,12),$s13=$site("boxes/tool.js",210,13),$s14=$site("boxes/tool.js",211,14),$s15=$site("boxes/tool.js",211,15),$s16=$site("boxes/tool.js",211,16),$s17=$site("boxes/tool.js",212,17),$s18=$site("boxes/tool.js",213,18),$s19=$site("boxes/tool.js",214,19),$s20=$site("boxes/tool.js",214,20),$s21=$site("boxes/tool.js",214,21),$s22=$site("boxes/tool.js",215,22),$s23=$site("boxes/tool.js",216,23),$s24=$site("boxes/tool.js",216,24),$s25=$site("boxes/tool.js",216,25),$s26=$site("boxes/tool.js",217,26),$s27=$site("boxes/tool.js",217,27),$s28=$site("boxes/tool.js",217,28),$s29=$site("boxes/tool.js",217,29),$s30=$site("boxes/tool.js",231,30),$s31=$site("boxes/tool.js",233,31),$s32=$site("boxes/tool.js",235,32),$s33=$site("boxes/tool.js",236,33),$s34=$site("boxes/tool.js",237,34),$s35=$site("boxes/tool.js",237,35),$s36=$site("boxes/tool.js",237,36),$s37=$site("boxes/tool.js",240,37),$s38=$site("boxes/tool.js",241,38),$s39=$site("boxes/tool.js",242,39),$s40=$site("boxes/tool.js",243,40),$s41=$site("boxes/tool.js",244,41),$s42=$site("boxes/tool.js",244,42),$s43=$site("boxes/tool.js",245,43),$s44=$site("boxes/tool.js",247,44),$s45=$site("boxes/tool.js",247,45),$s46=$site("boxes/tool.js",247,46),$s47=$site("boxes/tool.js",254,47),$s48=$site("boxes/tool.js",256,48),$s49=$site("boxes/tool.js",262,49),$s50=$site("boxes/tool.js",263,50),$s51=$site("boxes/tool.js",264,51),$s52=$site("boxes/tool.js",266,52),$s53=$site("boxes/tool.js",324,53),$s54=$site("boxes/tool.js",355,54),$s55=$site("boxes/tool.js",600,55),$s56=$site("boxes/tool.js",1311,56),$s57=$site("boxes/tool.js",1348,57),$s58=$site("boxes/tool.js",1349,58);
+import{addEventListener,canvas,document,files,page,parsed,parser,pointer,pointers,storage,values}from"../../../spawn/device/device.mjs";import{Date,changedAt as $changedAt,destroy,drop as $drop,goneAt as $goneAt,havingAt as $havingAt,later as $later,madeBefore,module as $module,spawnAt as $spawnAt,time,within as $within,worldPosition}from"../../../spawn/core/world.mjs";import{gpu,mainCamera}from"../../../spawn/draw/gpu.mjs";import{me}from"../../../spawn/net/players.mjs";import{adds as $adds,run as $run,site as $site}from"../../../spawn/core/run.mjs";import{runs as $runs}from"../../../spawn/net/authority.mjs";import*as $m from"./tool.js";$run.rule=3;const $z=(v)=>{$run.add=0;return v};const $s0=$site("boxes/tool.js",51,0),$s1=$site("boxes/tool.js",118,1),$s2=$site("boxes/tool.js",127,2),$s3=$site("boxes/tool.js",127,3),$s4=$site("boxes/tool.js",202,4),$s5=$site("boxes/tool.js",203,5),$s6=$site("boxes/tool.js",205,6),$s7=$site("boxes/tool.js",206,7),$s8=$site("boxes/tool.js",207,8),$s9=$site("boxes/tool.js",208,9),$s10=$site("boxes/tool.js",208,10),$s11=$site("boxes/tool.js",209,11),$s12=$site("boxes/tool.js",210,12),$s13=$site("boxes/tool.js",211,13),$s14=$site("boxes/tool.js",212,14),$s15=$site("boxes/tool.js",213,15),$s16=$site("boxes/tool.js",213,16),$s17=$site("boxes/tool.js",213,17),$s18=$site("boxes/tool.js",214,18),$s19=$site("boxes/tool.js",215,19),$s20=$site("boxes/tool.js",216,20),$s21=$site("boxes/tool.js",216,21),$s22=$site("boxes/tool.js",216,22),$s23=$site("boxes/tool.js",217,23),$s24=$site("boxes/tool.js",218,24),$s25=$site("boxes/tool.js",218,25),$s26=$site("boxes/tool.js",218,26),$s27=$site("boxes/tool.js",219,27),$s28=$site("boxes/tool.js",219,28),$s29=$site("boxes/tool.js",219,29),$s30=$site("boxes/tool.js",219,30),$s31=$site("boxes/tool.js",233,31),$s32=$site("boxes/tool.js",235,32),$s33=$site("boxes/tool.js",237,33),$s34=$site("boxes/tool.js",238,34),$s35=$site("boxes/tool.js",239,35),$s36=$site("boxes/tool.js",239,36),$s37=$site("boxes/tool.js",239,37),$s38=$site("boxes/tool.js",242,38),$s39=$site("boxes/tool.js",243,39),$s40=$site("boxes/tool.js",244,40),$s41=$site("boxes/tool.js",245,41),$s42=$site("boxes/tool.js",246,42),$s43=$site("boxes/tool.js",246,43),$s44=$site("boxes/tool.js",247,44),$s45=$site("boxes/tool.js",249,45),$s46=$site("boxes/tool.js",249,46),$s47=$site("boxes/tool.js",249,47),$s48=$site("boxes/tool.js",256,48),$s49=$site("boxes/tool.js",258,49),$s50=$site("boxes/tool.js",264,50),$s51=$site("boxes/tool.js",264,51),$s52=$site("boxes/tool.js",265,52),$s53=$site("boxes/tool.js",266,53),$s54=$site("boxes/tool.js",268,54),$s55=$site("boxes/tool.js",326,55),$s56=$site("boxes/tool.js",357,56),$s57=$site("boxes/tool.js",608,57),$s58=$site("boxes/tool.js",1364,58),$s59=$site("boxes/tool.js",1400,59),$s60=$site("boxes/tool.js",1401,60);
 
 
 import { boxOf, styleIs, wordsAre, listIs, listGone, boxOver, namesAre, colorIs, settles, unsettled, unhung, taken, rulings, reroots, aways, framed, keysOf, tracksOf, tree, rowOf, rootOf, within, saying, GLASS_BOX, PLANES, KIND, LISTS, FLAGS, ROOTED, ENDED, PLACED, GLASSED, STATED, MADE, SAW, HOVERS, SCROLLS, TYPES } from "./hangs.mjs";
 import { GLASS, INKS as INK_ROWS, LAY, S, wrote as inkWrote, handed, KEPT, late, styled, headed, owns, frees as unowns, fromLab, holds as queried, room as grows, browsers, INHERITS, OF_GLASS, OF_FACE, pics as shown } from "./styles.mjs";
 import { BOX, ROW, ROW_WORDS, MARKS, SID, LAST, ASKW, NEVER, OWED, MARKED, WRITTEN, WAS, WAS_WORDS, RULED, LISTED, LAID, SHAPED, INKED, PAINTED, PENNED, FADED, HUED, SHOVED, LETTERED, SIZED, WALKED, WROTE, UNMARKED, SLID as SLIDES, HERS, marks, clears, OF, SAID, most, writes, sweeps, ends as rowEnds, draw, up as holderOf, first as firstIn, next as nextTo } from "./rows.mjs";
-import { BOX_WORDS, PIECE_WORDS, CH, INK_WORDS, LAY_WORDS, LAY_FACE, GLYPH_WORDS, W, H, INKS, INK_PARTS, INK_BITS, MOVES, BITS, SX, SY, P, GLASS_WIDE, GLASS_HIGH, GLASS_DENSE, BIT_CUTS, BIT_TURNS, BIT_SHAPED, BIT_ROUND, BIT_FIXED, BIT_PLACED, BIT_HOLDS, BIT_WILLS, sided, BIT_HIDDEN, INK, LETTERS, FADE, HUE, HAND, SIZE, FLOW, M_NEXT, ORDER, EVERY, HOLE, WORDS_N, DRAWN as KINDS, SEEN as LIT, longer, FRAME_PART } from "./form.mjs";
+import { BOX_WORDS, PIECE_WORDS, INK_WORDS, LAY_WORDS, LAY_FACE, GLYPH_WORDS, W, H, INKS, INK_PARTS, INK_BITS, MOVES, BITS, SX, SY, P, GLASS_WIDE, GLASS_HIGH, GLASS_DENSE, BIT_CUTS, BIT_TURNS, BIT_SHAPED, BIT_ROUND, BIT_FIXED, BIT_PLACED, BIT_HOLDS, BIT_WILLS, sided, BIT_HIDDEN, INK, LETTERS, FADE, HUE, HAND, SIZE, FLOW, M_NEXT, ORDER, EVERY, HOLE, WORDS_N, DRAWN as KINDS, SEEN as LIT, longer, FRAME_PART } from "./form.mjs";
 import { asks as sized, lays, turns, unplaced, kinds as ways } from "./layout.mjs";
 import { wants as flexWants, lays as flexLays, across as flexAcross } from "./flex.mjs";
 import { linesOf, lines, runWants, bidi, placeAt, rowsOf } from "./lines.mjs";
@@ -19,18 +19,19 @@ late.grids = ways.gridWants = ways.gridLays = () => {
   return 0;
 };
 import { GLYPH, GL, LETTER, LETTER_WORDS, L_CP, L_FACE, L_PX, cells, uncells, SOFT } from "./letters.mjs";
-import { besides, blocked as blocks } from "./beside.mjs";
-import { turnsBy, scrolling, lists, unlists, joins, leaves, changes, made, roomOf, spans, moved as moves, stops, placed, rests, bits, spotOf, asOf, zOf, stretch, nows, NOW as AT_NOW, MG, MO, MI, runOf, movesOf, cuts as cutsBox, uncuts, LIST, softs, tights, shrunk, ebbs, shown as displays, hands as inkHands } from "./paints.mjs";
+import { offCamera, blocked as blocks } from "./camera.mjs";
+import { KEPT as HELD_LAYERS, turnsBy, scrolling, lists, unlists, joins, leaves, changes, made, roomOf, spans, moved as moves, stops, placed, rests, bits, spotOf, asOf, zOf, stretch, nows, NOW as AT_NOW, MG, MO, MI, runOf, movesOf, cuts as cutsBox, uncuts, LIST, softs, tights, shrunk, ebbs, shown as displays, hands as inkHands } from "./paints.mjs";
 import { fonted, lettered, inked, letters, biding, pixelled, inHands, softens, unsoftens, unletters, begins, sheets, casters, recasts, back as cellsBack, landed as lettersBack, AWAY as lettersAway, larger as shownBy, reshows, reshown, outgrew, showing, comes as coming, AS, hands as atlasHands } from "./atlas.mjs";
 import { asks as pics, wants as wantsPicture, again as againPicture, decodes } from "./pics.mjs";
 import { faces, font, came as facesNew } from "./faces.mjs";
-import { points, coasts, hadBy, under, front, landsOn, slidNow, actOf, rolls, sight, scrolls, far, overBox, hovers, hoversOn, unbounds, ranked, glassOf, screen, stale, clock as pointClock, HIT, PT, SAYS, HOVER, UNHOVER, SCROLL, TYPE, DRAG, STILL, HAD } from "./point.mjs";
-import { R as DIRT, none as undirts, n as dirtN, adds, rooms as glassRooms } from "./dirt.mjs";
+import { points, coasts, handOn, hadBy, under, front, landsOn, slidNow, actOf, rolls, sight, scrolls, far, overBox, hovers, hoversOn, unbounds, ranked, glassOf, screen, stale, shelf, clock as pointClock, HIT, PT, SAYS, HOVER, UNHOVER, SCROLL, TYPE, DRAG, STILL, HAD } from "./point.mjs";
+import { R as DIRT, Z as dirtyZ, TOP as dirtyTop, tops, floors, none as undirts, n as dirtN, adds, rooms as glassRooms } from "./dirt.mjs";
 import { owes, laying, ridden, rode, loses, owesBox, owesOwn, owesWords, owed as piecesOwed, broken as glidesBroken, unsaid, LIED, laysOwed, ready, RELAYS, glides, reglides, rides, ticks, stops as unrides, BROKE, scrolled as slidOver, unslides, carried, bears, reposes, goes as slides, halts, drops, steps, fades, stirs, LOST, hues, rewrites, FROSTS, spans as spansOf, SPAN, rich, richest, stretches, packs } from "./lays.mjs";
 import { PIECES, ROWS_MOST, grown as larger } from "./pane.js";
+import { pipeline as FLAT } from "./flat.js";
 import { pipeline as MID } from "./mid.js";
 import { parse as named } from "./named.mjs";
-import { laid, box, aimed, covers as lain, sees, ahead, nth } from "../lib/box.mjs";
+import { laid, box, aimed, covers as lain, sees, ahead, here, nth } from "../lib/box.mjs";
 import { along, ALONG } from "../lib/raybox.mjs";
 import { BOXES, MODE, mended } from "./words.js";
 import { away } from "./boxes.js";
@@ -40,17 +41,17 @@ import { turned } from "../lib/turn.mjs";
 const thenWakes = (asked, f) => asked.then((m) => { f(m); drawn?.wake?.(); });
 const NONE = [], AT = new Float64Array(5), CM = 0.01;
 
-let clockWas = 0, clock = null; const edges = []; let coasting = true; const XS = new Float64Array(16), YS = new Float64Array(16), FELL = new Float64Array(64); let wasDown = 0, fell = 0, rose = 0, rolled = 0, hearing = 0, placedN = 0; const placedBare = new Set(); let lastX = NaN, lastY = NaN, aligned = false, stirred = true, calm = "tick", drawn;
+let clockWas = 0, clock = null; const edges = []; let coasting = true; const XS = new Float64Array(16), YS = new Float64Array(16), FELL = new Float64Array(64); let wasDown = 0, fell = 0, rose = 0, rolled = 0, placedN = 0; const placedBare = new Set(); let lastX = NaN, lastY = NaN, aligned = false, stirred = true, calm = "tick", drawn;
 let standing = true, lost = NONE, asksWas = 0, nz, woke = true, took, reading = false; const planes = new Map(); let longs = null, wide = 0, high = 0, sharp = 0, safeSaid = null, news = false, fontCame = false, bidiCame = false, dropped = null;
-let toPlantN = 0, soonest = Infinity; const movers = []; let dueAt = 0, gliders = 0, heldN = 0; const helds = []; let cooling = false, frostWaits = false; const sizing = new Map(); let joinedN = 0; const owedPlanes = new Set(); let picturedN = 0, listedOnce = false;
-const asked = []; let owedBack = [], sitesOwed = false, linesOwed = false, flags = 0, typed = null; const went = [], unheard = new Set(); let rolesOwed = false;
+let toPlantN = 0, soonest = Infinity; const movers = { length: 0 }, motions = [], waitingMotion = new Set(); movers.next = movers.prev = movers; let dueAt = 0, gliders = 0, heldN = 0; const helds = []; let cooling = false, frostWaits = false; const sizing = new Map(); let joinedN = 0; const owedPlanes = new Set(); let picturedN = 0, listedOnce = false;
+const asked = new Map(); let sitesOwed = false, linesOwed = false, flags = 0, typed = null; const went = [], unheard = new Set(); let rolesOwed = false;
 const toPlant = [], joined = [], pictured = [];
 clock = 0;
 
 const draws = canvas.getContext !== undefined, undrawn = (says) =>{const $r=$run.rule,$t=$run.thing;try{$run.rule=2;return  (draws ? $spawnAt($s0, { "boxes/undrawn": says }) : null);}finally{$run.rule=$r;$run.thing=$t}};
 GLASS.blind = !draws;
 
-tree.where = (t, b) => { if (away(t)) return 3; const a = t.at; return a !== undefined && a.space !== 0 ? 1 : t.scissor !== undefined || depthOf(b) !== 0 ? 2 : 0; };
+tree.where = (t, b) => { if (away(t) || boxless(t)) return 3; const a = t.at; return a !== undefined && a.space !== 0 ? 1 : t.scissor !== undefined || depthOf(b) !== 0 ? 2 : 0; };
 tree.back = (t) => { if (away(t) && !AWAYS.has(t)) $drop(t, "children/out"); };
 tree.before = (a, b) => madeBefore(a, b);
 tree.unlaid = (t) => madeBefore(t);
@@ -73,11 +74,11 @@ tree.lacked = (shape, by) => {
 };
 
 
-const stood = new Set(), waiters = new Set(); let plans = null, plansAsked = null, fullAsked = null, cutAsked = null, kept = 0;
+const stood = new Map(), waiters = new Set(); let plans = null, plansAsked = null, fullAsked = null, cutAsked = null, kept = 0;
 tree.planted = (b, top) => {
   if (FLAGS[b] & GLASSED) { glassed(b, top); return; }
-  stood.add(b); toPlant[toPlantN++] = b; owedPlanes.add(top);
-  if (!hearers.has(top)) hearers.set(top, false); unheard.add(top);
+  stood.set(top, b); toPlant[toPlantN++] = b; owedPlanes.add(top);
+  unheard.add(top);
 };
 
 
@@ -85,26 +86,27 @@ tree.planted = (b, top) => {
 const unboxed = (r) => firstIn(r) === 0;
 tree.felled = (b, top) => {
   const g = glasses.get(top), R = glassRoots; let none = 0;
-  if (g === undefined) { unlists(top); stood.delete(b); { const p = planes.get(top); if (p !== undefined) unplane(p); planes.delete(top); nears.delete(top); rooms.delete(top); pasts.delete(top); wholes.delete(top); owedPlanes.delete(top); waiters.delete(top); } planted.delete(top); if (hearers.get(top)) hearing--; hearers.delete(top); return; }
+  if (g === undefined) { unlists(top); stood.delete(top); { const p = planes.get(top); if (p !== undefined) unplane(p); planes.delete(top); nears.delete(top); rooms.delete(top); pasts.delete(top); owedPlanes.delete(top); waiters.delete(top); } planted.delete(top); hearers.delete(b); return; }
   seqs.delete(b); if (g.own !== 0) return unglassed(top);
   for (let i = 1; i < R.length; i++) if (unboxed(R[i])) none++; if (2 * none <= R.length) return false;
   for (let i = R.length - 1; i > 0; i--) { const r = R[i]; if (unboxed(r)) { unglassed(r); if (r !== top) rowEnds(r); } }
 };
 
 
-const hearers = new Map();
-const restirs = (b) => { if (hearers.size !== 0) { const top = rootOf(b); if (hearers.has(top)) { unheard.add(top); if (laid.placed !== null && OF[b]?.press !== undefined) laid.placed(); } } };
+const hearers = new Set();
+const restirs = (b) => { if (stood.size !== 0) { const top = rootOf(b); if (stood.has(top)) { unheard.add(top); if (laid.placed !== null && OF[b]?.press !== undefined) laid.placed(); } } };
 function hears(b) {
   if ((KIND[b] & (HOVERS | SCROLLS | TYPES)) !== 0 || (FLAGS[b] & STATED) !== 0 || scrolling(b) || INK_ROWS.u[BOX.u[b * BOX_WORDS + INKS] * INK_WORDS + CURSOR] !== 0) return true;
   for (let k = firstIn(b); k !== 0; k = nextTo(k)) if (hears(k)) return true;
   return false;
 }
-function hearkens() {
-  for (const top of unheard) { const was = hearers.get(top); if (was === undefined) continue; const is = hears(top); if (is !== was) { hearers.set(top, is); hearing += is ? 1 : -1; } }
+function hearkens() {const $r=$run.rule,$t=$run.thing;try{
+  for (const top of unheard) { const b = stood.get(top); if (b !== undefined) { if (hears(top)) hearers.add(b); else hearers.delete(b); } }
   unheard.clear();
   
-  if (hearing !== 0) sees();
-}
+  
+  $run.rule=2;if (hearers.size && !pointer.touch) sees();;$run.rule=$r;
+}finally{$run.rule=$r;$run.thing=$t}}
 
 
 
@@ -141,7 +143,7 @@ function styles(t) {
   }
   return shape !== undefined ? styleIs(t, shape, VALS, values(t.style, VALS)) : styleIs(t, t.style);
 }
-const kinds = (t, bit, on) => { const b = boxOf(t); if (b !== 0 && !(KIND[b] & bit) === on) { KIND[b] ^= bit; $z(stale.n += $adds(1)); restirs(b); } };
+const kinds = (t, bit, on) => { const b = boxOf(t); if (b !== 0 && !(KIND[b] & bit) === on) { KIND[b] ^= bit; $z(stale.n += $adds(1)); restirs(b); if (bit === TYPES) marks(b, SHAPED); } };
 const ABSOLUTE = P.position.words.indexOf("absolute");
 
 
@@ -186,7 +188,7 @@ const hearLost = () => { try { for (let i = 0, m; i < lost.length; i += m + 2) {
 const hearClass = (t) => { if (t.class !== undefined) namesAre(t, named(t.class)); };
 const hearAway = (t) => { const b = boxOf(t); if (b !== 0 && t["children/out"] !== undefined) aways(b); };
 const hearHover = (t) => { if (t.hover !== undefined) kinds(t, HOVERS, true); };
-const hearScroll = (t) => { if (t.scroll === undefined) return; kinds(t, SCROLLS, true); asked.push(t); if (longsAsked === null && t.scroll.rows > 0) longsAsked = thenWakes($later("boxes/longs.js", () => import("./longs.js")), (m) => { m.begins(kinds, scrolled, undrawn); longs = m; }); };
+const hearScroll = (t) => { if (t.scroll === undefined) return; kinds(t, SCROLLS, true); if (!asked.has(t)) asked.set(t, null); if (longsAsked === null && t.scroll.rows > 0) longsAsked = thenWakes($later("boxes/longs.js", () => import("./longs.js")), (m) => { m.begins(kinds, scrolled, undrawn); longs = m; }); };
 const hearTyped = (t) => { if (t.textInput === undefined) return; kinds(t, TYPES, true); spaced(rowOf(t)); if (typed !== null) typed.keyboards(t); else typedAsks(); };
 
 
@@ -203,18 +205,18 @@ function wents() {const $r=$run.rule,$t=$run.thing;try{
   for (const t of $changedAt($s6, "children/out")) { woke = true; AWAYS.add(t); }
   for (const t of $goneAt($s7, "children"));
   for (const t of $goneAt($s8, "class")) {let $g4=$run.rule=$runs($run.thing=t);WENT.push(unnamed, t);;};$run.rule=$r;$run.thing=$t;
-  if (reading) for (const t of $goneAt($s9, "press")) rolesOwed = true;
-  for (const t of $goneAt($s10, "hover")) {let $g5=$run.rule=$runs($run.thing=t);WENT.push(unhovered, t);;};$run.rule=$r;$run.thing=$t;
-  for (const t of $goneAt($s11, "scroll")) {let $g6=$run.rule=$runs($run.thing=t); woke = true; WENT.push(unscrolled, t); };$run.rule=$r;$run.thing=$t;
-  for (const t of $goneAt($s12, "textInput")) {let $g7=$run.rule=$runs($run.thing=t); woke = true; const s = t.textInput; if (s !== undefined && s.focused) { handing = handHeld = true; dropped = t; lefts(s.start, s.end, s.backward); } WENT.push(untyped, t); };$run.rule=$r;$run.thing=$t;
-  for (const t of $goneAt($s13, "color", "text")) {let $g8=$run.rule=$runs($run.thing=t);WENT.push(colors, t);;};$run.rule=$r;$run.thing=$t;
-  for (const t of $goneAt($s14, "size", "style")) {let $g9=$run.rule=$runs($run.thing=t);WENT.push(unsited, t);;};$run.rule=$r;$run.thing=$t; for (const t of $goneAt($s15, "size", "text")) {let $g10=$run.rule=$runs($run.thing=t);WENT.push(unsited, t);;};$run.rule=$r;$run.thing=$t; for (const t of $goneAt($s16, "size", "children")) {let $g11=$run.rule=$runs($run.thing=t);WENT.push(unsited, t);;};$run.rule=$r;$run.thing=$t;
-  for (const t of $goneAt($s17, "scissor")) {let $g12=$run.rule=$runs($run.thing=t);WENT.push(cuts, t);;};$run.rule=$r;$run.thing=$t;
-  for (const t of $goneAt($s18, "boxes/hand")) { woke = true; byHand.push(t); }
-  if (planes.size !== 0) { for (const t of $goneAt($s19, "rotation", "style")) {let $g13=$run.rule=$runs($run.thing=t);WENT.push(facing, t);;};$run.rule=$r;$run.thing=$t; for (const t of $goneAt($s20, "rotation", "text")) {let $g14=$run.rule=$runs($run.thing=t);WENT.push(facing, t);;};$run.rule=$r;$run.thing=$t; for (const t of $goneAt($s21, "rotation", "children")) {let $g15=$run.rule=$runs($run.thing=t);WENT.push(facing, t);;};$run.rule=$r;$run.thing=$t; }
-  if (placedN !== 0) for (const t of $goneAt($s22, "rotation", "hover")) if (placedBare.has(t)) stirred = woke = true;
-  for (const t of $goneAt($s23, "at", "style")) {let $g16=$run.rule=$runs($run.thing=t);WENT.push(places, t);;};$run.rule=$r;$run.thing=$t; for (const t of $goneAt($s24, "at", "text")) {let $g17=$run.rule=$runs($run.thing=t);WENT.push(places, t);;};$run.rule=$r;$run.thing=$t; for (const t of $goneAt($s25, "at", "children")) {let $g18=$run.rule=$runs($run.thing=t);WENT.push(places, t);;};$run.rule=$r;$run.thing=$t;
-  mended($goneAt($s26, "boxes/asks")); mended($goneAt($s27, "boxes/flat")); mended($goneAt($s28, "boxes/mid")); mended($goneAt($s29, "boxes/frost"));
+  if (reading) { for (const t of $goneAt($s9, "press")) rolesOwed = true; for (const t of $goneAt($s10, "screenReader")) rolesOwed = true; }
+  for (const t of $goneAt($s11, "hover")) {let $g5=$run.rule=$runs($run.thing=t);WENT.push(unhovered, t);;};$run.rule=$r;$run.thing=$t;
+  for (const t of $goneAt($s12, "scroll")) {let $g6=$run.rule=$runs($run.thing=t); woke = true; WENT.push(unscrolled, t); };$run.rule=$r;$run.thing=$t;
+  for (const t of $goneAt($s13, "textInput")) {let $g7=$run.rule=$runs($run.thing=t); woke = true; const s = t.textInput; if (s !== undefined && s.focused) { handing = handHeld = true; dropped = t; lefts(s.start, s.end, s.backward); } WENT.push(untyped, t); };$run.rule=$r;$run.thing=$t;
+  for (const t of $goneAt($s14, "color", "text")) {let $g8=$run.rule=$runs($run.thing=t);WENT.push(colors, t);;};$run.rule=$r;$run.thing=$t;
+  for (const t of $goneAt($s15, "size", "style")) {let $g9=$run.rule=$runs($run.thing=t);WENT.push(unsited, t);;};$run.rule=$r;$run.thing=$t; for (const t of $goneAt($s16, "size", "text")) {let $g10=$run.rule=$runs($run.thing=t);WENT.push(unsited, t);;};$run.rule=$r;$run.thing=$t; for (const t of $goneAt($s17, "size", "children")) {let $g11=$run.rule=$runs($run.thing=t);WENT.push(unsited, t);;};$run.rule=$r;$run.thing=$t;
+  for (const t of $goneAt($s18, "scissor")) {let $g12=$run.rule=$runs($run.thing=t);WENT.push(cuts, t);;};$run.rule=$r;$run.thing=$t;
+  for (const t of $goneAt($s19, "boxes/hand")) { woke = true; byHand.push(t); }
+  if (planes.size !== 0) { for (const t of $goneAt($s20, "rotation", "style")) {let $g13=$run.rule=$runs($run.thing=t);WENT.push(facing, t);;};$run.rule=$r;$run.thing=$t; for (const t of $goneAt($s21, "rotation", "text")) {let $g14=$run.rule=$runs($run.thing=t);WENT.push(facing, t);;};$run.rule=$r;$run.thing=$t; for (const t of $goneAt($s22, "rotation", "children")) {let $g15=$run.rule=$runs($run.thing=t);WENT.push(facing, t);;};$run.rule=$r;$run.thing=$t; }
+  if (placedN !== 0) for (const t of $goneAt($s23, "rotation", "hover")) if (placedBare.has(t)) stirred = woke = true;
+  for (const t of $goneAt($s24, "at", "style")) {let $g16=$run.rule=$runs($run.thing=t);WENT.push(places, t);;};$run.rule=$r;$run.thing=$t; for (const t of $goneAt($s25, "at", "text")) {let $g17=$run.rule=$runs($run.thing=t);WENT.push(places, t);;};$run.rule=$r;$run.thing=$t; for (const t of $goneAt($s26, "at", "children")) {let $g18=$run.rule=$runs($run.thing=t);WENT.push(places, t);;};$run.rule=$r;$run.thing=$t;
+  mended($goneAt($s27, "boxes/asks")); mended($goneAt($s28, "boxes/flat")); mended($goneAt($s29, "boxes/mid")); mended($goneAt($s30, "boxes/frost"));
   if ((wasDown | fell) !== 0 || overBox() !== 0 || (typed === null ? pressed !== null : typed.typing())) for (let i = 0; i < WENT.length && !handHeld; i += 2) { const t = WENT[i + 1], b = WENT[i] === unstyled ? boxOf(t) : 0, h = b !== 0 ? handsOn(b) : 0; if (h !== 0) { handing = true; if (h === 2) handHeld = true; } }
 }finally{$run.rule=$r;$run.thing=$t}}
 
@@ -228,42 +230,42 @@ function toHear(of, t) {const $r=$run.rule,$t=$run.thing;try{
 }finally{$run.rule=$r;$run.thing=$t}}
 const HEARS = [
   [hearStyle, STYLED], [hearText, WORDED],
-  [hearList, HOLDS, () => { for (const t of $changedAt($s30, "children")) { woke = true; HOLDS.add(t); } }],
+  [hearList, HOLDS, () => { for (const t of $changedAt($s31, "children")) { woke = true; HOLDS.add(t); } }],
   [hearWent, WENTS, () => { if (WENT.length !== 0) WENTS.add(WENT); }],
-  [seats, SEATED, () => { for (const t of $changedAt($s31, 0, "text", "at")) SEATED.add(t); }],
+  [seats, SEATED, () => { for (const t of $changedAt($s32, 0, "text", "at")) SEATED.add(t); }],
   [hearLost, LOSTS, () => { if (lost.length !== 0) { woke = true; LOSTS.add(lost); } }],
-  [bares, BARED, () => { for (const t of $changedAt($s32, 0, "hover.on", "at", "size")) BARED.add(t); }],
-  [hearClass, NAMED, () => { for (const t of $changedAt($s33, "class")) NAMED.add(t); }],
-  [places, SPACED, () => { for (const t of $changedAt($s34, "at.space", "style")) SPACED.add(t); for (const t of $changedAt($s35, "at.space", "text")) SPACED.add(t); for (const t of $changedAt($s36, "at.space", "children")) SPACED.add(t); }],
+  [bares, BARED, () => { for (const t of $changedAt($s33, 0, "hover.on", "at", "size")) BARED.add(t); }],
+  [hearClass, NAMED, () => { for (const t of $changedAt($s34, "class")) NAMED.add(t); }],
+  [places, SPACED, () => { for (const t of $changedAt($s35, "at.space", "style")) SPACED.add(t); for (const t of $changedAt($s36, "at.space", "text")) SPACED.add(t); for (const t of $changedAt($s37, "at.space", "children")) SPACED.add(t); }],
   
   [hearAway, AWAYS, () => {}],
-  [hearHover, HOVERED, () => { for (const t of $changedAt($s37, "hover")) { woke = true; HOVERED.add(t); } }],
-  [hearScroll, SCROLLED, () => { for (const t of $changedAt($s38, "scroll")) { woke = true; SCROLLED.add(t); } }],
-  [hearTyped, TYPING, () => { for (const t of $changedAt($s39, "textInput")) { woke = true; TYPING.add(t); } }],
-  [colors, COLORED, () => { for (const t of $changedAt($s40, "color", "text")) COLORED.add(t); }],
-  [sites, SITED, () => { for (const t of $changedAt($s41, "style", "at", "size")) SITED.add(t); for (const t of $changedAt($s42, "text", "at", "size")) SITED.add(t); }],
-  [cuts, CUT, () => { for (const t of $changedAt($s43, "scissor")) CUT.add(t); }],
+  [hearHover, HOVERED, () => { for (const t of $changedAt($s38, "hover")) { woke = true; HOVERED.add(t); } }],
+  [hearScroll, SCROLLED, () => { for (const t of $changedAt($s39, "scroll")) { woke = true; SCROLLED.add(t); } }],
+  [hearTyped, TYPING, () => { for (const t of $changedAt($s40, "textInput")) { woke = true; TYPING.add(t); } }],
+  [colors, COLORED, () => { for (const t of $changedAt($s41, "color", "text")) COLORED.add(t); }],
+  [sites, SITED, () => { for (const t of $changedAt($s42, "style", "at", "size")) SITED.add(t); for (const t of $changedAt($s43, "text", "at", "size")) SITED.add(t); }],
+  [cuts, CUT, () => { for (const t of $changedAt($s44, "scissor")) CUT.add(t); }],
   
-  [facing, FACED, () => { if (planes.size === 0) return; for (const t of $changedAt($s44, "rotation", "style")) FACED.add(t); for (const t of $changedAt($s45, "rotation", "text")) FACED.add(t); for (const t of $changedAt($s46, "rotation", "children")) FACED.add(t); }],
+  [facing, FACED, () => { if (planes.size === 0) return; for (const t of $changedAt($s45, "rotation", "style")) FACED.add(t); for (const t of $changedAt($s46, "rotation", "text")) FACED.add(t); for (const t of $changedAt($s47, "rotation", "children")) FACED.add(t); }],
 ];
 
 function heard(was, late) {const $r=$run.rule,$t=$run.thing;try{
   const last = toldN; toldN = againN = 0; wents();
   
   
-  for (const t of $changedAt($s47, "style")) {let $g19=$run.rule=$runs($run.thing=t);toHear(STYLED, t);;};$run.rule=$r;$run.thing=$t;
+  for (const t of $changedAt($s48, "style")) {let $g19=$run.rule=$runs($run.thing=t);toHear(STYLED, t);;};$run.rule=$r;$run.thing=$t;
   if (handHeld) { let n = unhung(); if (n <= REMAKE_MOST) for (const t of STYLED) if (rowOf(t) === 0 && ++n > REMAKE_MOST) break; if (n > REMAKE_MOST) handHeld = false; }
-  for (const t of $changedAt($s48, "text")) {let $g20=$run.rule=$runs($run.thing=t); woke = true; toHear(WORDED, t); };$run.rule=$r;$run.thing=$t;
+  for (const t of $changedAt($s49, "text")) {let $g20=$run.rule=$runs($run.thing=t); woke = true; toHear(WORDED, t); };$run.rule=$r;$run.thing=$t;
   if (was === Infinity && !handing) {
     if (toldN >= 2 * last) over = false;
     if (late && !over) return (HEARS.length + 1) * 2 ** 24;
   }
   for (let k = 0; k < HEARS.length; k++) { const [hears, of, comes] = HEARS[k]; comes?.(); for (const t of of) { let read = true; try { read = hears(t) !== false; } finally { if (read) of.delete(t); } const left = (HEARS.length - k) * 2 ** 24 + of.size; if (!read || (left < was && draw.ends())) return left; } }
-  if (reading) { for (const t of $changedAt($s49, 0, "press", "at", "size")) rolesOwed = true; }
-  for (const t of $changedAt($s50, "boxes/hand")) { woke = true; byHand.push(t); }
-  for (const t of $changedAt($s51, "boxes/began")) if (t["boxes/began"].page !== PAGE) { woke = true; told.push(t); }
+  if (reading) { for (const t of $changedAt($s50, 0, "press", "at", "size")) rolesOwed = true; for (const t of $changedAt($s51, "screenReader")) rolesOwed = true; }
+  for (const t of $changedAt($s52, "boxes/hand")) { woke = true; byHand.push(t); }
+  for (const t of $changedAt($s53, "boxes/began")) if (t["boxes/began"].page !== PAGE) { woke = true; told.push(t); }
   
-  if (placedN !== 0) { for (const t of $changedAt($s52, "hover", "rotation")) if (placedBare.has(t)) stirred = woke = true; }
+  if (placedN !== 0) { for (const t of $changedAt($s54, "hover", "rotation")) if (placedBare.has(t)) stirred = woke = true; }
   return 0;
 }finally{$run.rule=$r;$run.thing=$t}}
 
@@ -321,7 +323,7 @@ function tellsSite(t, b, was) {
 
 
 
-const stands = () => $spawnAt($s53, { at: [0, 0, 0, 0], "boxes/asks": 0 });
+const stands = () => $spawnAt($s55, { at: [0, 0, 0, 0], "boxes/asks": 0 });
 let stage = stands();
 
 const FOUR = new Float64Array(4);
@@ -338,7 +340,7 @@ function linesUnder(b) { if (reading) rolesOwed = true; if (watched) { if (LSEEN
 const ASKED = 0x3ffff, LINING = 0x80000, READ = 0x400000;
 let counted = 0, countOwed = false, census = null, censusAsked = null;
 
-const going = (b) => { const i = movers.indexOf(b); return i >= 0 && until[i] !== Infinity; };
+const going = (b) => { const motion = motions[b]; return motion !== undefined && motion.until !== Infinity; };
 function counts() { if (census !== null) { countOwed = false; census(counted, glassRoots, going); } else censusAsked ??= thenWakes($later("boxes/census.js", () => import("./census.js")), (m) => { census = m.census; linesOwed = true; }); }
 
 const LOOKS = 0x200000, LENS = 0x100000;
@@ -352,7 +354,7 @@ function tellsRoles() { if (roles !== null) { rolesOwed = false; if (roles.roles
 function lineIs(b, k, x, y, w, h) {
   const all = (LINED[b] ??= []), t = all[k];
   if (!(w > 0 && h > 0)) { if (t) { destroy(t); all[k] = null; lined--; } return; }
-  if (!t) { all[k] = $spawnAt($s54, { "boxes/line": { x, y, width: w, height: h } }); lined++; return; }
+  if (!t) { all[k] = $spawnAt($s56, { "boxes/line": { x, y, width: w, height: h } }); lined++; return; }
   const l = t["boxes/line"]; if (l.x !== x) l.x = x; if (l.y !== y) l.y = y; if (l.width !== w) l.width = w; if (l.height !== h) l.height = h;
 }
 
@@ -463,10 +465,16 @@ function meets(b, space, ox, oy, oz, dx, dy, dz) {
 
 let BARE = null; const fits = (t) => { const z = t.size; if (z === undefined || !worldPosition(t, AT)) return false; BX[2] = z.x; BX[3] = z.y; return true; };
 function rayed() {const $r=$run.rule,$t=$run.thing;try{ $run.rule=2;pointer.ray(RAY); if (RAY[0] !== -1) RAY[7] = Infinity;;$run.rule=$r; }finally{$run.rule=$r;$run.thing=$t}}
+function crosses(finger, least) {const $r=$run.rule,$t=$run.thing;try{
+  for (const b of hearers) {$run.rule=2;if ((FLAGS[b] & (PLACED | ENDED)) === PLACED && meets(b, RAY[0], RAY[1], RAY[2], RAY[3], RAY[4], RAY[5], RAY[6]) >= 0 && actOf(under(holderOf(b), RX, RY), finger) >= least) return true;;$run.rule=$r;};$run.rule=$r;
+  return false;
+}finally{$run.rule=$r;$run.thing=$t}}
 function sighted() {const $r=$run.rule,$t=$run.thing;try{
   BARE = null; rayed(); if (!(RAY[0] > 0)) return 0;
-  $run.rule=2;const seen = ahead(RAY); let best = 0, plane = false, least = Infinity, hx = 0, hy = 0;
-  const all = draws ? null : [...stood];
+  
+  $run.rule=2;if (draws && !here()) { if (hearers.size && (!pointer.touch || crosses(true, 1))) sees(); return 0; }
+  const seen = ahead(RAY); let best = 0, plane = false, least = Infinity, hx = 0, hy = 0;
+  const all = draws ? null : [...stood.values()];
   for (let i = draws ? 1 : all.length; i-- > 0; ) {
     const b = !draws ? all[i] : seen === null || seen === undefined ? 0 : rowOf(seen);
     if (b === 0 || (draws && OF[b] !== seen) || (FLAGS[b] & (PLACED | ENDED)) !== PLACED) continue;
@@ -490,7 +498,7 @@ let wasSeen = null; const PLANE_WAS = new Float64Array(13).fill(NaN);
 function resighted() {const $r=$run.rule,$t=$run.thing;try{
   rayed(); const seen = ahead(RAY); let is = seen !== wasSeen; wasSeen = seen;
   for (let i = 0; i < 8; i++) if (RAYED[i] !== RAY[i] && RAY[i] === RAY[i]) { RAYED[i] = RAY[i]; is = true; }
-  if (hearing !== 0) {
+  if (hearers.size !== 0) {
     $run.rule=2;if (draws) {
       const b = seen === null || seen === undefined ? 0 : rowOf(seen);
       if (b !== 0 && OF[b] === seen && (FLAGS[b] & (PLACED | ENDED)) === PLACED && planeOf(seen)) {
@@ -499,13 +507,13 @@ function resighted() {const $r=$run.rule,$t=$run.thing;try{
       }
     } else if (stood.size !== 0) {
       let s0 = 0, s1 = 0, s2 = 0;
-      for (const b of stood) if ((FLAGS[b] & (PLACED | ENDED)) === PLACED && planeOf(OF[b])) { s0 += WP[0] + WP[1] * 3 + WP[2] * 7 + WP[3] * 11; s1 += TN[0] + TN[1] * 3 + TN[2] * 7 + TN[3] * 11 + TN[4] * 13; s2 += TN[5] + TN[6] * 3 + TN[7] * 7 + TN[8] * 11; }
+      for (const b of stood.values()) if ((FLAGS[b] & (PLACED | ENDED)) === PLACED && planeOf(OF[b])) { s0 += WP[0] + WP[1] * 3 + WP[2] * 7 + WP[3] * 11; s1 += TN[0] + TN[1] * 3 + TN[2] * 7 + TN[3] * 11 + TN[4] * 13; s2 += TN[5] + TN[6] * 3 + TN[7] * 7 + TN[8] * 11; }
       if (PLANE_WAS[0] !== s0 || PLANE_WAS[1] !== s1 || PLANE_WAS[2] !== s2) { PLANE_WAS[0] = s0; PLANE_WAS[1] = s1; PLANE_WAS[2] = s2; is = true; }
     };$run.rule=$r;
   }
   return is;
 }finally{$run.rule=$r;$run.thing=$t}}
-const ray = () => (hearing === 0 && placedN === 0 ? null : rays);
+const ray = () => (hearers.size === 0 && placedN === 0 ? null : rays);
 
 const lies = (b) => { const g = glasses.get(rootOf(b)); return g === undefined ? undefined : g.deep + spotOf(b) / 16777216; };
 
@@ -521,11 +529,11 @@ function bareAt(x, y) {const $r=$run.rule,$t=$run.thing;try{
 }finally{$run.rule=$r;$run.thing=$t}}
 
 function baresOver(down) {const $r=$run.rule,$t=$run.thing;try{
-  const touch = pointer.touch; let veil = 0; rayed();
+  const none = pointer.touch || isGone(down); let veil = 0; rayed();
   for (let p = 0; p <= 16; p++) { bareWas[p] = bareNow[p]; bareNow[p] = null; }
   for (let p = 0; p < 16; p++) {$run.rule=$r;
     
-    if (p === 0 ? touch && (down & 1) === 0 : ((down >>> p) & 1) === 0) continue;
+    if (p === 0 ? none && (down & 1) === 0 : ((down >>> p) & 1) === 0) continue;
     $run.rule=2;const best = bareAt(XS[p], YS[p]); if (best !== null) { bareNow[p] = best; veil |= 1 << p; };$run.rule=$r;
   };$run.rule=$r;
   return veil;
@@ -554,7 +562,7 @@ function baresTell(lands, lifts) {
 
 
 
-laid.where = (t) => { const b = boxOf(t); if (!listedOnce || b === 0) return -1; const top = rootOf(b); return glasses.has(top) ? 0 : hearers.has(top) ? 1 : 2; };
+laid.where = (t) => { const b = boxOf(t); if (!listedOnce || b === 0) return -1; const top = rootOf(b); return glasses.has(top) ? 0 : stood.has(top) ? 1 : 2; };
 
 laid.middle = (t, out) => {
   const b = boxOf(t); if (b === 0) return t.at === undefined && (t.style !== undefined || t.text !== undefined || t.children !== undefined) ? LATE : -1;
@@ -597,7 +605,7 @@ laid.deaf = (t) => {
   for (; b !== 0; b = holderOf(b)) { const is = saying(b, "pointer-events"); if (is !== undefined && is !== "inherit" && is !== "unset") return OF[b] ?? 0; }
   return 0;
 };
-laid.deafs = (f) => {const $r=$run.rule,$t=$run.thing;try{ for (const t of $havingAt($s55, "press")) {let $g21=$run.rule=$runs($run.thing=t); const by = laid.deaf(t); if (by !== 0 && by !== t && !unseen(rowOf(t))) f(t, by); };$run.rule=$r;$run.thing=$t; }finally{$run.rule=$r;$run.thing=$t}};
+laid.deafs = (f) => {const $r=$run.rule,$t=$run.thing;try{ for (const t of $havingAt($s57, "press")) {let $g21=$run.rule=$runs($run.thing=t); const by = laid.deaf(t); if (by !== 0 && by !== t && !unseen(rowOf(t))) f(t, by); };$run.rule=$r;$run.thing=$t; }finally{$run.rule=$r;$run.thing=$t}};
 
 laid.of = (t, x, y) => {const $r=$run.rule,$t=$run.thing;try{
   const b = boxOf(t); if (b === 0) return undefined;
@@ -618,31 +626,34 @@ laid.along = (t, r) => {const $r=$run.rule,$t=$run.thing;try{
   r[7] = s; fore = rank; return true;
 }finally{$run.rule=$r;$run.thing=$t}};
 laid.lands = (t, k, x, y) => { const b = rowOf(t); return b !== 0 && landsOn(b, k, x, y); };
+laid.shelf = shelf;
 laid.slid = slidNow;
 laid.typing = () => typed !== null && typed.typing();
 laid.at = (x, y, finger) => {const $r=$run.rule,$t=$run.thing;try{ sights(); $run.rule=2;return bare.length !== 0 && bareAt(x, y) !== null ? 1 : listedOnce ? actOf(under(GLASS_BOX, x, y), finger) : 0; }finally{$run.rule=$r;$run.thing=$t}};
 laid.midway = () => aside;
 laid.ended = (t) => { const b = boxOf(t); return b !== 0 && fallen(b); };
 laid.over = (finger, any) => {const $r=$run.rule,$t=$run.thing;try{
-  if (hearing === 0) return 0;
+  if (hearers.size === 0) return 0;
   if (!any) {$run.rule=2;return actOf(sighted(), finger);}
   $run.rule=2;rayed();
-  for (const b of stood) if ((FLAGS[b] & (PLACED | ENDED)) === PLACED && meets(b, RAY[0], RAY[1], RAY[2], RAY[3], RAY[4], RAY[5], RAY[6]) >= 0 && actOf(under(holderOf(b), RX, RY), finger) === 2) return 2;
-  return 0;
+  return crosses(finger, 2) ? 2 : 0;
 }finally{$run.rule=$r;$run.thing=$t}};
 
 $run.rule=2;addEventListener("wheel", (e) => {const $r=$run.rule,$t=$run.thing;try{
   sights(); const x = sight.on ? pointer.x : e.clientX, y = sight.on ? pointer.y : e.clientY;
   $run.rule=2;if (bare.length !== 0 && bareAt(x, y) !== null) return;
-  let b = under(GLASS_BOX, x, y); if (b === 0 && hearing !== 0) b = sighted();
+  let b = under(GLASS_BOX, x, y); if (b === 0 && hearers.size !== 0) b = sighted();
   if (b !== 0 && rolls(b, 1)) rolled += page.wheel();;$run.rule=$r;
 }finally{$run.rule=$r;$run.thing=$t}}, true);
+
+let left = false;;$run.rule=3; for (const type of ["mouseout", "mouseover"]) addEventListener(type, () => { left = type === "mouseout"; stirred = woke = true; drawn?.wake?.(); }, true);
+const isGone = (down) => left && down === 0 && !pointer.touch && !document.pointerLockElement;
 function tells() {
   for (let i = 0; i < SAYS.length; i += 4) {
     const b = SAYS[i], what = SAYS[i + 1];
     if (what === TYPE || what === STILL) { types(b, SAYS[i + 2], SAYS[i + 3], what === STILL); continue; }
     const t = OF[b]; if (t === undefined) continue;
-    if (what === HAD) { saysHad(t, b, SAYS[i + 2]); continue; }
+    if (what === HAD) { saysHad(t, b, handOn(b)); continue; }
     if (what === DRAG) { typed?.drags(t, b, SAYS[i + 2], SAYS[i + 3]); continue; }
     if (what === HOVER) { const h = t.hover; if (h === undefined) continue; if (!h.on) h.on = true; const x = SAYS[i + 2]; if (x === x) { h.x = x; h.y = SAYS[i + 3]; } }
     else if (what === UNHOVER) { const h = t.hover; if (h !== undefined && h.on) h.on = false; }
@@ -693,13 +704,14 @@ export function hand(now, late) {const $r=$run.rule,$t=$run.thing;try{
   }
   const wheel = god === null ? rolled : god.wheel(), touch = god === null ? pointer.touch : god.touch(); rolled = 0;
   
-  if (down !== 0 || !touch) if ((hearing !== 0 || placedN !== 0) && resighted()) stirred = true;
+  if (down !== 0 || !touch) if ((hearers.size !== 0 || placedN !== 0) && resighted()) stirred = true;
   
-  if (down === wasDown && wheel === 0 && (down === 0 ? touch || (x !== x && lastX !== lastX && hearing === 0 && placedN === 0) || (x === lastX && y === lastY && !stirred) : down === 1 && god === null && XS[0] === lastX && YS[0] === lastY && !stirred && pointClock.busy === 0 && movers.length === 0)) return (down !== 0 || !touch ? hearing : 0) + placedN + coasting || rests;
+  if (down === wasDown && wheel === 0 && (down === 0 ? touch || (x !== x && lastX !== lastX && hearers.size === 0 && placedN === 0) || (x === lastX && y === lastY && !stirred) : down === 1 && god === null && XS[0] === lastX && YS[0] === lastY && !stirred && pointClock.busy === 0 && movers.length === 0)) return (down !== 0 || !touch ? hearers.size : 0) + placedN + coasting || rests;
   if (!held) sights();
   const lands = down & ~wasDown, lifts = wasDown & ~down; wasDown = down; lastX = XS[0]; lastY = YS[0]; aligned = true; stirred = false;
   const some = god === null && bare.length !== 0; let veil = some ? baresOver(down) : 0;
   if (god !== null) veil = veils(down, lands);
+  if (isGone(down)) veil |= 1;
   
   points(GLASS_BOX, XS, YS, down, lands, lifts, 0, wheel, touch, now, (lands & 1) !== 0 && (pointers[0].buttons & 1792) !== 0 && pointers[0].taken ? null : ray(), veil, lifts === 0 ? 0 : page.canceled());
   if (some) baresTell(lands, lifts);
@@ -709,7 +721,7 @@ export function hand(now, late) {const $r=$run.rule,$t=$run.thing;try{
   const over = overBox(), says = over === 0 ? "" : KEPT[INK_ROWS.u[BOX.u[over * BOX_WORDS + INKS] * INK_WORDS + CURSOR]] ?? "";
   
   if (says !== cursor) { cursor = says; if (cursors !== null) cursors(says); else if (says !== "") cursorAsked ??= thenWakes($later("boxes/cursor.js", () => import("./cursor.js")), (m) => {const $r=$run.rule,$t=$run.thing;try{ cursors = m.shows; $run.rule=2;cursors(cursor);;$run.rule=$r; }finally{$run.rule=$r;$run.thing=$t}}); }
-  return (fell !== 0 && late) || down + hearing + edges.length + placedN + coasting + MARKED.n || rests;
+  return (fell !== 0 && late) || down + hearers.size + edges.length + placedN + coasting + MARKED.n || rests;
 }finally{$run.rule=$r;$run.thing=$t}}
 
 
@@ -766,17 +778,19 @@ let early = false; const pieces = (word, n) => { n = Math.min(n, PIECES.u.length
 
 let INK_HALF = new Uint16Array(INK_ROWS.u.buffer); const positive = (V, w) => V[w + 1] <= 0x7f80 && (V[w + 1] | V[w]) !== 0;
 larger.tool = (s) => { if (s === INK_ROWS) { INK_HALF = new Uint16Array(s.u.buffer); flags |= 2; } else if (s === PIECES) flags |= 8; else return; hides_(s.u); };
-function resoils() { const R = glassRooms(glassRoots.length); glassRoots.forEach((root, i) => { const r = rooms.get(root); R[i * 2] = r?.[0] ?? 0; R[i * 2 + 1] = r?.[1] ?? 0; }); }
-inkHands.wrote = wrote;;$run.rule=3; inkHands.under = owesUnder; inkHands.moved = remoted;
+
+
+
+const gapAt = (z) => 2 ** Math.max(-12, 8 - Math.clz32(Math.abs(z) + 2));
+function repaint(z) {const $r=$run.rule,$t=$run.thing;try{ if (!whole) {$run.rule=2;adds(0, 0, wide, high, Math.fround(z - 2 * gapAt(z)), Math.fround(z));;$run.rule=$r;} }finally{$run.rule=$r;$run.thing=$t}}
+function resoils() { const R = glassRooms(glassRoots.length); glassRoots.forEach((root, i) => { const r = rooms.get(root); const z = glasses.get(root).deep; tops[i] = Math.fround(z); floors[i] = Math.fround(z - 2 * gapAt(z)); R[i * 2] = r?.[0] ?? 0; R[i * 2 + 1] = r?.[1] ?? 0; }); }
+inkHands.wrote = wrote; inkHands.under = owesUnder; inkHands.moved = remoted;
 
 const ORIGIN = [0, 0, 0], EXTENT = [0, 0, 1];
-
-let unhanded = true;
-atlasHands.letter = (x, y, wide, high) => {const $r=$run.rule,$t=$run.thing;try{ if (unhanded) { unhanded = false; $run.rule=2;return atlasHands.whole(); } ORIGIN[0] = x; ORIGIN[1] = y; EXTENT[0] = wide; EXTENT[1] = high; $run.rule=2;gpu.writeTexture(sheets[0], ORIGIN, EXTENT); hides_(sheets[0]); flags |= 16;;$run.rule=$r; }finally{$run.rule=$r;$run.thing=$t}};
-
-atlasHands.whole = () => { gpu.writeTexture(sheets[0]); hides_(sheets[0]); flags |= 16; };
-
-atlasHands.picture = (x, y, wide, high, texels) => { ORIGIN[0] = x; ORIGIN[1] = y; EXTENT[0] = wide; EXTENT[1] = high; gpu.writeTexture(sheets[1], ORIGIN, EXTENT, texels); hides_(sheets[1]); flags |= 32; };
+atlasHands.picture = (x, y, wide, high, texels, which) => {
+  ORIGIN[0] = x; ORIGIN[1] = y; EXTENT[0] = wide; EXTENT[1] = high;
+  gpu.writeTexture(sheets[which], ORIGIN, EXTENT, texels); hides_(sheets[which]); flags |= 16 << which;
+};
 
 const onGlass = (b) => glasses.has(rootOf(b));
 
@@ -817,13 +831,13 @@ function flush(all) {
   if (!all && WRITTEN.n === 0 && flags === 0 && piecesOwed === 0 && unsaid + LIED.length + RESTING.size === 0 && (shoved.size === 0 || clock - shovesAt <= TICKED)) return;
   pastSays(); inked();
   
-  if (listed) { listed = false; for (let i = 0; gliders !== 0 && i < movers.length; i++) if (gaits[i] >= 2) { const b = movers[i], n = ridden(b); if (n >= 0 && ridesStill(b, b, 0) !== n) loses(b); } }
+  if (listed) { listed = false; for (let motion = movers.next; gliders !== 0 && motion !== movers; motion = motion.next) if (motion.gait >= 2) { const b = motion.box, n = ridden(b); if (n >= 0 && ridesStill(b, b, 0) !== n) loses(b); } }
   if (inkWrote.n !== 0) handed(inkWrote, INK_ROWS, INK_WORDS, wrote);
   dues(); if (piecesOwed !== 0 || glidesBroken !== 0 || unsaid + LIED.length !== 0) laysOwed(clock, pieces, !whole); stamp++; if (FROSTS.owed) frosts();
   
-  while (BROKE.length !== 0) { const said = BROKE.pop(), b = Math.abs(said), i = movers.indexOf(b), at = BEGAN[b]; if (i < 0 || gaits[i] < 2) continue; nows(b, clock, 2); gaits[i] = 0; gliders--; dueAt = 0; if (said < 0 || at < clockWas) GLIDED[b] = -1; else if (at === clockWas) BEGAN[b] = -1; if (said > 0 && at !== clockWas) lasts[i] = 0; }
+  while (BROKE.length !== 0) { const said = BROKE.pop(), b = Math.abs(said), motion = motions[b], at = BEGAN[b]; if (motion === undefined || motion.gait < 2) continue; nows(b, clock, 2); motion.gait = 0; gliders--; dueAt = 0; if (said < 0 || at < clockWas) GLIDED[b] = -1; else if (at === clockWas) BEGAN[b] = -1; deadline(motion, said > 0 && at !== clockWas ? 0 : motion.last); }
   
-  while (LOST.length !== 0) { const i = movers.indexOf(LOST.pop()); if (i >= 0) unglides(i); }
+  while (LOST.length !== 0) { const motion = motions[LOST.pop()]; if (motion !== undefined) unglides(motion); }
   housed();
   
   tellsWhere(true);
@@ -834,14 +848,14 @@ function tellsWhere(done) {
   if (done && (whole || dirtN !== 0) && (flags & 8) === 0) pieces(0, 1);
   if ((flags & 8) !== 0) {
     const all = done && whole, k = all ? 0 : dirtN; if (k === 0) gpu.dirty(PIECES.u, 0, 0, all ? Infinity : 0, all ? Infinity : 0);
-    for (let i = 0; i < k; i++) gpu.dirty(PIECES.u, DIRT[4 * i], DIRT[4 * i + 1], DIRT[4 * i + 2] - DIRT[4 * i], DIRT[4 * i + 3] - DIRT[4 * i + 1]);
+    for (let i = 0; i < k; i++) gpu.dirty(PIECES.u, DIRT[4 * i], DIRT[4 * i + 1], DIRT[4 * i + 2] - DIRT[4 * i], DIRT[4 * i + 3] - DIRT[4 * i + 1], dirtyZ[i], dirtyTop[i]);
   }
   if (done) { flags = 0; whole = false; undirts(); } else flags &= ~8;
 }
 
 
 
-const TRANSITION = P["transition"].w, ANIMATION = P["animation"].w, until = [], LAYS = /^(width|height|top|right|bottom|left|margin|padding|min-|max-|flex|gap|inset)/;
+const TRANSITION = P["transition"].w, ANIMATION = P["animation"].w, LAYS = /^(width|height|top|right|bottom|left|margin|padding|min-|max-|flex|gap|inset)/;
 
 function rebits(b) { const o = b * BOX_WORDS, was = BOX.u[o + BITS], is = bits(b); BOX.u[o + BITS] = is; if (((was ^ is) & BIT_TURNS) !== 0) turnsOver(b); }
 const holdsOf = (b) => { const is = BOX.u[b * BOX_WORDS + BITS]; return (is & BIT_WILLS) !== 0 ? 2 : (is & BIT_HOLDS) !== 0 ? 1 : 0; };
@@ -851,20 +865,49 @@ function looses(b, held) { for (let k = held === 2 ? 0 : firstIn(b); k !== 0; k 
 
 function relisted(b) { const root = rootOf(b); if (rooms.has(root)) { changes(b); made(); roomed(root); } }
 function retold(b) { rebits(b); remoted(b); relisted(b); unbounds(b); sitesUnder(b); }
-function unmover(i) { unglides(i); movers.splice(i, 1); until.splice(i, 1); lasts.splice(i, 1); gaits.splice(i, 1); reasks(); }
-function unmoves(b) { const i = movers.indexOf(b); if (i >= 0) { unmover(i); remoted(b); } }
-function mover(b, ends) { let i = movers.indexOf(b); if (i < 0) { i = movers.push(b) - 1; until.push(ends); lasts.push(0); gaits.push(0); GLIDED[b] = 0; } else { if (ends > until[i]) until[i] = ends; unglides(i); } if (ends < soonest) soonest = ends; reasks(); }
 
 
-const lasts = [], gaits = [], STRETCH = new Float64Array(8), RUNS = new Uint32Array(4), GLIDED = [], BEGAN = [];
+function unmover(motion) {
+  unglides(motion);
+  motion.prev.next = motion.next; motion.next.prev = motion.prev;
+  motions[motion.box] = undefined; movers.length--;
+  reasks();
+}
+function unmoves(b) { const motion = motions[b]; if (motion) { unmover(motion); remoted(b); } }
+function mover(b, ends) {
+  const motion = motions[b];
+  if (motion) { if (ends > motion.until) motion.until = ends; unglides(motion); }
+  else {
+    const m = { box: b, until: ends, last: 0, gait: 0, prev: movers.prev, next: movers };
+    movers.prev.next = m; movers.prev = motions[b] = m;
+    movers.length++; GLIDED[b] = 0;
+  }
+  if (ends < soonest) soonest = ends;
+  reasks();
+}
+
+
+const STRETCH = new Float64Array(8), RUNS = new Uint32Array(4), GLIDED = [], BEGAN = [];
 let zero = 0, hid = 0;
-function unglides(i) { if (gaits[i] >= 2) unrides(movers[i]); if (gaits[i] >= 2 || gaits[i] < 0) gliders--; halts(movers[i]); gaits[i] = 0; lasts[i] = 0; dueAt = 0; }
-function reasks() { for (let j = 0; j < movers.length; j++) if (gaits[j] === 0 || lasts[j] === Infinity) lasts[j] = 0; dueAt = 0; }
+function unglides(motion) { if (motion.gait >= 2) unrides(motion.box); if (motion.gait >= 2 || motion.gait < 0) gliders--; halts(motion.box); motion.gait = 0; motion.last = 0; dueAt = 0; }
+
+
+function deadline(motion, at) {
+  motion.last = at;
+  if (at === Infinity || (at !== 0 && motion.gait === 0)) waitingMotion.add(motion);
+}
+function reasks() {
+  if (waitingMotion.size) {
+    for (const motion of waitingMotion) if (motion.gait === 0 || motion.last === Infinity) motion.last = 0;
+    waitingMotion.clear();
+  }
+  dueAt = 0;
+}
 
 let MOVING = new Uint32Array(256), HOLDING = new Uint32Array(256), asking = 0;
 function moving() {
   asking++; if (most > MOVING.length) { const n = Math.max(most, MOVING.length * 2); MOVING = longer(MOVING, n); HOLDING = longer(HOLDING, n); }
-  for (let j = 0; j < movers.length; j++) if (gaits[j] !== 1 && gaits[j] !== -1) { const m = movers[j]; MOVING[m] = asking; for (let k = holderOf(m); k !== 0 && HOLDING[k] !== asking; k = holderOf(k)) HOLDING[k] = asking; }
+  for (let motion = movers.next; motion !== movers; motion = motion.next) if (motion.gait !== 1 && motion.gait !== -1) { const m = motion.box; MOVING[m] = asking; for (let k = holderOf(m); k !== 0 && HOLDING[k] !== asking; k = holderOf(k)) HOLDING[k] = asking; }
 }
 function alone(b) {
   if (HOLDING[b] === asking) return false;
@@ -881,35 +924,34 @@ function ridesStill(top, b, k) {
   for (let c = firstIn(b); c !== 0 && k >= 0; c = nextTo(c)) k = ridesStill(top, c, k);
   return k;
 }
-function continues(i, b, how, now = clock) {
+function continues(motion, b, how, now = clock) {
   const d = STRETCH[7] - GLIDED[b], w = (d === 0) - (d * d === 2.25);
-  if (gaits[i] >= 2 && how === 2 && STRETCH[0] > now && w && reglides(b, (1 - w) / 2 + w * (STRETCH[1] - (now - zero) * STRETCH[2]), w * STRETCH[2])) { lasts[i] = STRETCH[0]; return true; }
+  if (motion.gait >= 2 && how === 2 && STRETCH[0] > now && w && reglides(b, (1 - w) / 2 + w * (STRETCH[1] - (now - zero) * STRETCH[2]), w * STRETCH[2])) { deadline(motion, STRETCH[0]); return true; }
   return false;
 }
 
-function borne(i, how) {
-  const b = movers[i], had = carried(b), is = bears(b, clock, how, STRETCH); if (is === 0) { if (had) owesUnder(b); return false; }
-  if (is === 2) owesUnder(b); if (gaits[i] >= 2) unrides(b); const was = gaits[i] >= 2 || gaits[i] < 0; gaits[i] = how === 1 ? 1 : -1; lasts[i] = STRETCH[0]; if (STRETCH[0] < dueAt) dueAt = STRETCH[0];
-  if (gaits[i] < 0 && !was) { if (gliders++ === 0) zero = clock; } else if (gaits[i] > 0 && was) gliders--;
+function borne(motion, how) {
+  const b = motion.box, had = carried(b), is = bears(b, clock, how, STRETCH); if (is === 0) { if (had) owesUnder(b); return false; }
+  if (is === 2) owesUnder(b); if (motion.gait >= 2) unrides(b); const was = motion.gait >= 2 || motion.gait < 0; motion.gait = how === 1 ? 1 : -1; deadline(motion, STRETCH[0]); if (STRETCH[0] < dueAt) dueAt = STRETCH[0];
+  if (motion.gait < 0 && !was) { if (gliders++ === 0) zero = clock; } else if (motion.gait > 0 && was) gliders--;
   return true;
 }
-function glide(i) {
-  const b = movers[i]; if (lasts[i] > clock && gaits[i] !== 0) return;
-  if (!shows(b)) { unglides(i); gaits[i] = hid = 1; lasts[i] = Infinity; return; }
+function glide(motion) {
+  const b = motion.box; if (motion.last > clock && motion.gait !== 0) return;
+  if (!shows(b)) { unglides(motion); motion.gait = hid = 1; deadline(motion, Infinity); return; }
   if (LAYING[b] !== undefined) laysNow(b);
-  if (lasts[i] > clock) { nows(b, clock, 2); const r = AT_NOW.moved ?? -1; if (r & ~(INK | ORDER | LETTERS | HUE)) owesUnder(b); else { if (r & (INK | HUE)) owesOwn(b); if (r & (LETTERS | HUE)) owesWords(b); } return; }
+  if (motion.last > clock) { nows(b, clock, 2); const r = AT_NOW.moved ?? -1; if (r & ~(INK | ORDER | LETTERS | HUE)) owesUnder(b); else { if (r & (INK | HUE)) owesOwn(b); if (r & (LETTERS | HUE)) owesWords(b); } return; }
   STRETCH[0] = Infinity; let how = LAYING[b] === undefined ? stretch(b, clock, STRETCH) : 0;
-  if (borne(i, LAYING[b] === undefined ? how : -1)) return;
+  if (borne(motion, LAYING[b] === undefined ? how : -1)) return;
   if (how === 2) { const n = -STRETCH[3], r = STRETCH[2] * n; if (n <= 0) how = 2 * alone(b); else if (!alone(b) || GLIDED[b] * (GLIDED[b] - STRETCH[7])) GLIDED[b] = -1, how = 1, STRETCH[0] = Math.min(STRETCH[0], clock + ((r > 0) - ((STRETCH[1] * n) % 1)) / r - clock / 4e6); }
-  if (continues(i, b, how)) return;
-  if (gaits[i] < 2) owesUnder(b); unglides(i); nows(b, clock, 2);
-  if (how === 0) { lasts[i] = STRETCH[0]; return; }
+  if (continues(motion, b, how)) return;
+  if (motion.gait < 2) owesUnder(b); unglides(motion); nows(b, clock, 2);
+  if (how === 0) { deadline(motion, STRETCH[0]); return; }
   if (!(STRETCH[0] > clock)) return;
-  lasts[i] = STRETCH[0];
   
-  if (how === 2 && (STRETCH[4] < 0 || STRETCH[4] > 1 || STRETCH[6] < 0 || STRETCH[6] > 1)) return;
-  gaits[i] = how; if (how === 1) return;
-  if (!onGlass(b)) gaits[i] = 3;
+  if (how === 2 && (STRETCH[4] < 0 || STRETCH[4] > 1 || STRETCH[6] < 0 || STRETCH[6] > 1)) how = 0;
+  motion.gait = how; deadline(motion, STRETCH[0]); if (how === 0 || how === 1) return;
+  if (!onGlass(b)) motion.gait = 3;
   if (gliders++ === 0) zero = clock;
   GLIDED[b] = STRETCH[7]; BEGAN[b] = STRETCH[3] < 0 && BEGAN[b] < 0 ? -clock : clock; ridesUnder(b, glides(b, piecesUnder(b), STRETCH[1] - (clock - zero) * STRETCH[2], STRETCH[2], STRETCH[3], STRETCH[4], STRETCH[5], STRETCH[6]));
 }
@@ -1013,8 +1055,8 @@ function ranOf(b, k) {
 function winds() {
   unwinds = false; const now = watch();
   for (let b = 1; b < most; b++) {
-    const sid = HERS[b] || ROW.i[b * ROW_WORDS + SID], runs = runsOf(sid), i = movers.indexOf(b); if (holderOf(b) === 0 || sid === 0 || (i < 0 && HELD[b] === undefined && !runs)) continue;
-    if (i >= 0 && !(BEGUN[1][b] > now) && (!runs || (ANIMATED[b] && BEGUN[0][b] <= now))) { unglides(i); continue; }
+    const sid = HERS[b] || ROW.i[b * ROW_WORDS + SID], runs = runsOf(sid), motion = motions[b]; if (holderOf(b) === 0 || sid === 0 || (motion === undefined && HELD[b] === undefined && !runs)) continue;
+    if (motion !== undefined && !(BEGUN[1][b] > now) && (!runs || (ANIMATED[b] && BEGUN[0][b] <= now))) { unglides(motion); continue; }
     reruns(b, sid);
   }
 }
@@ -1038,7 +1080,7 @@ function follows() {
 let strayed = 0;
 function strays() {
   const by = clock - watch() - strayed; if (Math.abs(by) < NEAR) return; strayed += by;
-  for (const b of movers) { const is = OF[b] === undefined || boxless(OF[b]) ? undefined : OF[b]["boxes/began"]; if (is === undefined || is.page !== PAGE) continue; for (const at of BEGUN) if (at[b] !== undefined) at[b] -= by; is.since = BEGUN[0][b] ?? is.since - by; is.turned = BEGUN[1][b] ?? is.turned - by; }
+  for (let motion = movers.next; motion !== movers; motion = motion.next) { const b = motion.box; const is = OF[b] === undefined || boxless(OF[b]) ? undefined : OF[b]["boxes/began"]; if (is === undefined || is.page !== PAGE) continue; for (const at of BEGUN) if (at[b] !== undefined) at[b] -= by; is.since = BEGUN[0][b] ?? is.since - by; is.turned = BEGUN[1][b] ?? is.turned - by; }
 }
 
 const byHand = [];
@@ -1085,7 +1127,7 @@ function transits(b, from, to, lay, turns, runs, sid, fromL) {
   
   let back = 0, placedOne = false, at = NaN;
   if (movesOf(b) !== 0) {
-    const i = movers.indexOf(b); if (i >= 0 && until[i] !== Infinity && until[i] > clock) back = until[i] - clock;
+    const motion = motions[b]; if (motion !== undefined && motion.until !== Infinity && motion.until > clock) back = motion.until - clock;
     rest(b); unmoves(b); unlends(b);
     
     if (ANIMATED[b] && runs !== undefined && runs !== null) for (let k = 0; k < runs.length; k++) animates(b, sid, runs[k], ANIMATED[b]);
@@ -1156,37 +1198,46 @@ function animates(b, sid, run, at) {
 }
 function rested(now) {
   soonest = Infinity;
-  for (let i = movers.length - 1; i >= 0; i--) {
-    const b = movers[i];
-    if (until[i] > now) { if (until[i] < soonest) soonest = until[i]; continue; }
-    unmover(i);
+  for (let motion = movers.prev; motion !== movers; motion = motion.prev) {
+    const b = motion.box;
+    if (motion.until > now) { if (motion.until < soonest) soonest = motion.until; continue; }
+    unmover(motion);
     if (OF[b] === undefined && SAID[b] === undefined && holderOf(b) === 0) continue;
     rest(b); relines(b); unlends(b); ANIMATED[b] = 0; if (HELD[b] !== undefined) holds(b); relays(b); retold(b);
   }
 }
 
 
-
-
-
-
-const FILES = [null, null, null, null], DRAWN = [{}, MID, {}, {}]; let fresh = false, waits = 0;
-const ranAs = (part) => DRAWN[part].ran && DRAWN[0].ran;
-const came = () => DRAWN.some((p, k) => ((waits >> k) & 1) !== 0 && p.ran === true) || ((waits & 16) !== 0 && plans.ran());
+const FILES = [null, null, null, null], DRAWN = [FLAT, MID, {}, {}]; let fresh = false, waits = 0;
+const startsPaint = (g) => { g.part = 0; cooling = fresh = true; };
+const came = () => DRAWN.some((p, k) => ((waits >> k) & 1) !== 0 && p.ran === true);
 
 const costly = new Map();
 const unwaits = () => { for (const top of waiters) owedPlanes.add(top); waiters.clear(); };
 function warms() {
   if (!fresh && !came()) return;
-  fresh = false; if ((waits & 16) !== 0) unwaits(); waits = 0;
+  fresh = false; waits = 0;
+  for (const g of glasses.values()) g.asks = Math.min(g.asks, 1);
+  for (const [b, part] of costly) { const g = glasses.get(rootOf(b)); if (g) g.asks = Math.max(g.asks, part); }
+  let needed = 0, ready = 0;
+  for (const g of glasses.values()) if (g.part >= 0) needed |= 1 | (1 << g.asks) | (1 << g.part);
+  
+  for (let k = 0; k < DRAWN.length; k++) if ((needed & (1 << k)) && DRAWN[k].ran) ready |= 1 << k;
   for (const [root, g] of glasses) {
-    g.asks = Math.min(g.asks, 1); for (const [b, part] of costly) if (part > g.asks && rootOf(b) === root) g.asks = part;
-    if (g.part < 0 || g.part === g.asks) continue;
-    let part = g.asks; while (part !== g.part && !ranAs(part)) part += part < g.part ? 1 : -1;
+    if (g.part < 0) continue;
     
-    if (part !== g.part) { g.part = part; whole = true; pieces(0, 1); }
-    panes(root);
-    for (let k = Math.min(part, g.asks); k <= Math.max(part, g.asks); k++) if (DRAWN[k].ran !== true && g.things[k] !== null) waits |= 1 << k;
+    
+    
+    let part = g.asks;
+    if (ready >> part) { while (!(ready & (1 << part))) part++; }
+    else part = ready && g.part < part ? 31 - Math.clz32(ready) : g.part;
+    const spread = part > 0 && !(ready & 1);
+    if (g.part !== part || g.spread !== spread) {
+      g.part = part; g.spread = spread;
+      repaint(g.deep); pieces(0, 1); panes(root);
+    } else if (g.things[g.asks] === null) panes(root);
+    if (spread) waits |= 1;
+    if (g.asks !== part && g.things[g.asks] !== null) waits |= 1 << g.asks;
   }
   cooling = waits !== 0;
 }
@@ -1200,7 +1251,7 @@ function warms() {
 
 const rooms = new Map(), glasses = new Map(), glassRoots = [GLASS_BOX], depths = new Map();
 tree.shares = (b) => (OF[b].scissor !== undefined ? 0 : depths.get(depthOf(b)) ?? 0);
-const glass = (deep, own) => ({ things: [null, null, null, null, null], frosts: [null, null], deep, own, asks: 0, part: -1, lo: Infinity, hi: 0 });
+const glass = (deep, own) => ({ things: [null, null, null, null, null], frost: null, deep, own, asks: 0, part: -1, lo: Infinity, hi: 0 });
 
 
 
@@ -1211,8 +1262,6 @@ const glass = (deep, own) => ({ things: [null, null, null, null, null], frosts: 
 const CLIPPED = P["clip-path"].w, LINES = ["top", "right", "bottom", "left"].flatMap((s) => [P[`border-${s}-style`].w, P[`border-${s}-width`].w * 2]); let riched = 0;
 const filed = (part, m) => { FILES[part] = m; DRAWN[part] = m.pipeline; cooling = fresh = true; };
 const fulled = () => (fullAsked ??= thenWakes($later("boxes/full.js", () => import("./full.js")), (m) => filed(3, m))), cutted = () => (cutAsked ??= thenWakes($later("boxes/cut.js", () => import("./cut.js")), (m) => filed(2, m)));
-
-thenWakes($later("boxes/flat.js", () => import("./flat.js")), (m) => filed(0, m));
 const planed = () => (plansAsked ??= thenWakes($later("boxes/planes.js", () => import("./planes.js")), (m) => { plans = m; m.looks(nearest); unwaits(); }));
 const puts = () =>{const $r=$run.rule,$t=$run.thing;try{$run.rule=2;return  storage.write("lib/boxes", Uint8Array.of(kept));}finally{$run.rule=$r;$run.thing=$t}};
 const keeps = () => {const $r=$run.rule,$t=$run.thing;try{ if (kept === 0) { kept = 2; $run.rule=2;puts();;$run.rule=$r; } }finally{$run.rule=$r;$run.thing=$t}};
@@ -1241,13 +1290,14 @@ function fulls() {
 const costs = (inkHands.costs = (b, is) => {
   const asks = is ? partOf(b) : 0, had = costly.get(b);
   if (asks === 0) { if (had !== undefined) { costly.delete(b); cooling = fresh = true; } return; }
-  const root = rootOf(b), g = glasses.get(root); if (g === undefined) { if (hearers.has(root) && !wholes.has(root)) { wholes.add(root); owedPlanes.add(root); } }
-  else if (had !== asks || asks > g.asks) { costly.set(b, asks); g.asks = Math.max(g.asks, asks); if (asks === 2) cutted(); else if (asks === 3) fulled(); cooling = fresh = true; }
+  const g = glasses.get(rootOf(b));
+  if (g && (had !== asks || asks > g.asks)) { costly.set(b, asks); g.asks = Math.max(g.asks, asks); if (asks === 2) cutted(); else if (asks === 3) fulled(); cooling = fresh = true; }
 });
 glasses.set(GLASS_BOX, glass(0, 0));;$run.rule=3;
 
 if (laying.length !== 0) owesAll();
 screen.main = GLASS_BOX;
+inkHands.screen = (root) => glasses.get(root);
 inkHands.glass = (root) => { const g = glasses.get(root); return g === undefined || g.own === 0 || OF[g.own] === undefined ? undefined : OF[g.own].scissor; };
 const comes = (u) => { for (let k = firstIn(u); k !== 0; k = nextTo(k)) { writes(k, 0); comes(k); } };
 const again = (b) => { AGAIN[b] = false; const sid = HERS[b] || ROW.i[b * ROW_WORDS + SID], runs = runsOf(sid); if (runs !== undefined && runs !== null) { acts(b, sid, runs); rebits(b); remoted(b); } relays(b); };
@@ -1266,6 +1316,8 @@ function rooming(root) {
   
   const drawn = r[2] || firstIn(root) !== 0;
   if (r[0] === at && r[1] === n && r[2] === drawn) return false;
+  
+  if (r[0] !== at && glasses.has(root)) repaint(glasses.get(root).deep);
   r[0] = at; r[1] = n; r[2] = drawn; if (r[0] + r[1] > ROWS_MOST) pasts.add(root); else if (pasts.size !== 0) pasts.delete(root); if (glasses.has(root)) resoils(); return true;
 }
 function roomed(root) { if (rooming(root)) { if (glasses.has(root)) panes(root); else owedPlanes.add(root); } }
@@ -1278,8 +1330,7 @@ function pastSays() {const $r=$run.rule,$t=$run.thing;try{ let is = tights.size 
 
 
 
-
-let frost = null, frostAsked = null, frostCut = null, frostCutAsked = null, frostless = null; const FROSTED = P["backdrop-filter"].w, frostBy = new Map(), frostRuns = [], FROST_DEEP = -(2 ** 23), FROSTLESS = "backdrop-filter: a box in a place, and any box in a headset, blurs nothing behind it";
+let frost = null, frostAsked = null, frostless = null; const FROSTED = P["backdrop-filter"].w, frostBy = new Map(), FROST_DEEP = -(2 ** 23), FROSTLESS = "backdrop-filter: a box in a place, and any box in a headset, blurs nothing behind it";
 
 function sits(t, sc) {
   const c = t.scissor;
@@ -1295,22 +1346,25 @@ function frosts() {const $r=$run.rule,$t=$run.thing;try{
   if (off !== 0 || (n !== 0 && !can)) {$run.rule=2;frostless ??= undrawn(FROSTLESS);;$run.rule=$r;} else {$run.rule=2;if (frostless !== null) { destroy(frostless); frostless = null; };$run.rule=$r;}
   if (frost === null) { if (can) frostAsked ??= thenWakes($later("boxes/frost.js", () => import("./frost.js")), (m) => { frost = m; frostWaits = true; }); return; }
   const U = frost.rows(n), F = frost.levels(), dense = BOX.f[GLASS_DENSE], V = PIECES.f; let at = 0, widest = 0, covers = 0; const wide = BOX.f[GLASS_WIDE], high = BOX.f[GLASS_HIGH];
-  for (let i = 0; i < glassRoots.length * 2; i++) {
-    const l = frostBy.get(glassRoots[i >> 1]); frostRuns[i * 2] = at;
-    
-    for (let j = 0; l !== undefined && j < l.length; j++) { const row = l[j] * PIECE_WORDS + CH, walked = +(V[row] < 0 || V[row + 2] < 0); if (walked !== (i & 1)) continue; const b = LIST.u[l[j] * 2] & 0xffffff, list = INK_ROWS.u[BOX.u[b * BOX_WORDS + INKS] * INK_WORDS + FROSTED], lv = frost.level((list !== 0 ? INK_ROWS.f[list + 3] : 0) * dense); U[at * 4] = l[j]; F[at * 4 + 1] = lv; if (lv > widest) widest = lv; at++; if (V[l[j] * PIECE_WORDS + LIT] > 0 && spansOf(l[j] * PIECE_WORDS)) covers += Math.max(0, Math.min(wide, SPAN[2]) - Math.max(0, SPAN[0])) * Math.max(0, Math.min(high, SPAN[3]) - Math.max(0, SPAN[1])); }
-    frostRuns[i * 2 + 1] = at - frostRuns[i * 2];
+  for (const root of glassRoots) {
+    const slots = frostBy.get(root); if (!slots) continue;
+    for (const slot of slots) {
+      const b = LIST.u[slot * 2] & 0xffffff, list = INK_ROWS.u[BOX.u[b * BOX_WORDS + INKS] * INK_WORDS + FROSTED];
+      const level = frost.level((list ? INK_ROWS.f[list + 3] : 0) * dense);
+      U[at * 4] = slot; F[at * 4 + 1] = level; at++; widest = Math.max(widest, level);
+      const row = slot * PIECE_WORDS;
+      if (V[row + LIT] > 0 && spansOf(row)) covers += Math.max(0, Math.min(wide, SPAN[2]) - Math.max(0, SPAN[0])) * Math.max(0, Math.min(high, SPAN[3]) - Math.max(0, SPAN[1]));
+    }
   }
   frost.said(can ? n : 0, widest, covers * dense * dense); const shown = can && frost.ran(); if (can && !shown) frostWaits = true;
-  for (let i = 0; i < glassRoots.length * 2; i++) {$run.rule=$r;
-    const root = glassRoots[i >> 1], has = can ? frostRuns[i * 2 + 1] : 0, count = shown ? has : 0, first = frostRuns[i * 2], part = i & 1, things = glasses.get(root).frosts;
-    $run.rule=2;if (things[part]?.at === undefined) {
-      if (has === 0 || !draws) continue; const sc = inkHands.glass(root), z = FROST_DEEP;
-      if (part === 1 && frostCut === null) { frostCutAsked ??= thenWakes($later("boxes/frostcut.js", () => import("./frostcut.js")), (m) => { frostCut = m; frostWaits = true; }); continue; }
-      
-      sits(things[part] = part === 1 ? frostCut.stands(z, first, count) : $spawnAt($s56, { at: [0, 0, 0, z], "boxes/frost": { first, count } }), sc); continue;
+  at = 0;
+  for (const root of glassRoots) {$run.rule=$r;
+    const g = glasses.get(root), first = at, has = frostBy.get(root)?.length || 0, count = shown ? has : 0; at += has;
+    $run.rule=2;if (g.frost?.at === undefined) {
+      if (can && has > 0 && draws) sits(g.frost = $spawnAt($s58, { at: [0, 0, 0, FROST_DEEP], "boxes/frost": { first, count } }), inkHands.glass(root));
+      continue;
     }
-    const p = part === 0 ? things[0]["boxes/frost"] : frostCut.of(things[1]); if (p.first !== first) p.first = first; if (p.count !== count) p.count = count;;$run.rule=$r;
+    const p = g.frost["boxes/frost"]; if (p.first !== first) p.first = first; if (p.count !== count) p.count = count;;$run.rule=$r;
   };$run.rule=$r;
 }finally{$run.rule=$r;$run.thing=$t}}
 
@@ -1322,9 +1376,9 @@ function housed() {
   for (const [root, g] of glasses) {
     const r = rooms.get(root); if (r === undefined) continue; const at = r[0], end = at + slotsDrawn(r); richest(g, at, end);
     if (g.asks === 0 && g.hi) { g.asks = 1; fresh = true; }
-    if (g.part < 0 && r[2]) { let part = g.asks; while (part > 0 && !ranAs(part)) part--; g.part = part; if (part !== g.asks) cooling = fresh = true; }
+    if (g.part < 0 && r[2]) startsPaint(g);
     if (fresh) warms();
-    const hi = g.part < 1 ? at : Math.max(at, Math.min(g.hi, end)), lo = Math.min(g.lo, hi);
+    const hi = g.spread ? end : g.part < 1 ? at : Math.max(at, Math.min(g.hi, end)), lo = g.spread ? at : Math.min(g.lo, hi);
     const E = [end, hi, lo, at]; g.runs.forEach((s, k) => { const from = E[k + 1], n = E[k] - from; if (s.at !== from || s.n !== n) { s.at = from; s.n = n; s.k = -1; } housing.push(s); });
   }
   if (packs(housing, wrote)) glassRoots.forEach(panes);
@@ -1333,30 +1387,30 @@ function housed() {
 
 function panes(root) {const $r=$run.rule,$t=$run.thing;try{
   const g = glasses.get(root), r = rooms.get(root); if (g === undefined || r === undefined) return;
-  const sc = inkHands.glass(root), step = 2 ** -12 + Math.abs(g.deep) * 2 ** -23;
+  const sc = inkHands.glass(root), step = gapAt(g.deep);
+  if (g.part < 0) { if (!r[2]) return; startsPaint(g); }
   
-  
-  if (g.part < 0) { if (!r[2]) return; let part = g.asks; while (part > 0 && !ranAs(part)) part--; g.part = part; if (part !== g.asks) cooling = fresh = true; }
-  
-  for (let k = g.asks === 0 ? 0 : 4; k >= 0; k--) {$run.rule=$r;
+  for (let k = g.asks || g.part || g.things[4] ? 4 : 0; k >= 0; k--) {$run.rule=$r;
     const part = k & 3, run = k && (k >> 2) + 1, s = stretches(g)[run], n = part === 0 || part === g.part ? s.most : 0, z = g.deep - run * step;
     let t = g.things[k]; if (t?.at === undefined) t = g.things[k] = null;
     $run.rule=2;if (t === null) {
       if ((part !== 0 && part !== g.part && part !== g.asks) || !draws) continue;
       
       
-      if (part === 0) t = $spawnAt($s57, { at: [0, 0, 0, z], "boxes/flat": { first: s.from, count: n } });
-      else if (part === 1) t = $spawnAt($s58, { at: [0, 0, 0, z], "boxes/mid": { first: s.from, count: n } });
+      if (part === 0) t = $spawnAt($s59, { at: [0, 0, 0, z], "boxes/flat": { first: s.from, count: n } });
+      else if (part === 1) t = $spawnAt($s60, { at: [0, 0, 0, z], "boxes/mid": { first: s.from, count: n } });
       else if (FILES[part] === null) { if (part === 2) cutted(); else if (part === 3) fulled(); continue; }
       else t = FILES[part].stands(z, s.from, n);
-      g.things[k] = t; whole = true;
+      g.things[k] = t; if (n) repaint(g.deep);
     }
-    const p = part === 0 ? t["boxes/flat"] : part === 1 ? t["boxes/mid"] : FILES[part].of(t); if (sits(t, sc)) whole = true;
-    if (p.first !== s.from) { p.first = s.from; whole = true; }
-    if (p.count !== n) { p.count = n; whole = true; }
-    if (t.at.z !== z) { t.at.z = z; whole = true; };$run.rule=$r;
+    const p = part === 0 ? t["boxes/flat"] : part === 1 ? t["boxes/mid"] : FILES[part].of(t); if (sits(t, sc)) repaint(g.deep);
+    if (n && p.first !== s.from) { p.first = s.from; repaint(g.deep); }
+    
+    
+    if (p.count !== n) { if (p.count > n) repaint(g.deep); p.count = n; }
+    if (t.at.z !== z) { repaint(t.at.z); t.at.z = z; repaint(g.deep); };$run.rule=$r;
   };$run.rule=$r;
-  for (const t of g.frosts) if (t?.at !== undefined) sits(t, sc);
+  if (g.frost?.at !== undefined) sits(g.frost, sc);
 }finally{$run.rule=$r;$run.thing=$t}}
 
 function glassed(b, top) {const $r=$run.rule,$t=$run.thing;try{
@@ -1366,8 +1420,8 @@ function glassed(b, top) {const $r=$run.rule,$t=$run.thing;try{
 }finally{$run.rule=$r;$run.thing=$t}}
 function unglassed(top) {
   unlists(top);
-  const g = glasses.get(top); if (g.own === 0) depths.delete(g.deep); for (const t of [...g.things, ...g.frosts]) if (t !== null) destroy(t);
-  glasses.delete(top); rooms.delete(top); pasts.delete(top); glassRoots.splice(glassRoots.indexOf(top), 1); resoils(); orders(); whole = true;
+  const g = glasses.get(top); if (g.own === 0) depths.delete(g.deep); for (const t of [...g.things, g.frost]) if (t !== null) destroy(t);
+  glasses.delete(top); rooms.delete(top); pasts.delete(top); glassRoots.splice(glassRoots.indexOf(top), 1); resoils(); orders(); repaint(g.deep);
 }
 function orders() {
   screen.fronts.length = screen.backs.length = 0;
@@ -1383,19 +1437,19 @@ function deepens() {
       const top = holderOf(b), g = glasses.get(top); if (g === undefined) continue;
       
       if ((g.own !== 0) !== (OF[b].scissor !== undefined) || (g.deep !== z && g.own === 0 && (firstIn(top) !== ROW.i[top * ROW_WORDS + LAST] || depths.has(z)))) { reroots(b); continue; }
-      if (g.deep !== z) { if (g.own === 0) { depths.delete(g.deep); depths.set(z, top); } g.deep = z; orders(); } else if (g.own === 0) continue; panes(top);
+      if (g.deep !== z) { if (g.own === 0) { depths.delete(g.deep); depths.set(z, top); } g.deep = z; resoils(); orders(); } else if (g.own === 0) continue; panes(top);
     }
   }
 }
 
 
-const ended = (t) => t !== null && t.at === undefined, mends = () => { if (torn()) { remakes(); woke = true; drawn?.wake?.(); } }, torn = () => { if (ended(stage)) return true; for (const g of glasses.values()) if ([...g.things, ...g.frosts].some(ended)) return true; for (const p of planes.values()) if (p.things.some(ended)) return true; return false; };
+const ended = (t) => t !== null && t.at === undefined, mends = () => { if (torn()) { remakes(); woke = true; drawn?.wake?.(); } }, torn = () => { if (ended(stage)) return true; for (const g of glasses.values()) if (g.things.some(ended) || ended(g.frost)) return true; for (const p of planes.values()) if (ended(p.thing)) return true; return false; };
 BOXES.mends = mends;
 const still = (t, says) =>{const $r=$run.rule,$t=$run.thing;try{$run.rule=2;return  (t !== null && t["boxes/undrawn"] === undefined ? undrawn(says) : t);}finally{$run.rule=$r;$run.thing=$t}};
 function remakes() {const $r=$run.rule,$t=$run.thing;try{
   if (stage["boxes/asks"] == null) stage = stands();
   for (const root of glasses.keys()) panes(root); $run.rule=2;frostless = still(frostless, FROSTLESS); frostWaits = FROSTS.at.size !== 0;
-  for (const b of stood) owedPlanes.add(holderOf(b));;$run.rule=$r;
+  for (const top of stood.keys()) owedPlanes.add(top);;$run.rule=$r;
   longs?.remade(); typed?.remade();
   LINED.forEach((all) => all.forEach((t, k) => { if (t !== null && t["boxes/line"] === undefined) { all[k] = null; lined--; } })); $run.rule=2;pastIs = still(pastIs, PAST);;$run.rule=$r;
   for (const [word, l] of lacking) {$run.rule=2;l[1] = still(l[1], word);;$run.rule=$r;};$run.rule=$r;
@@ -1404,7 +1458,7 @@ function remakes() {const $r=$run.rule,$t=$run.thing;try{
 
 
 
-const wholes = new Set(), unplane = (p) => { p.part = 2; plans.says(p, 0, 0, 0); };
+const unplane = (p) => plans.ends(p);
 function facing(t) { const b = boxOf(t), top = b === 0 ? 0 : holderOf(b), p = planes.get(top); if (p !== undefined && (t.rotation === undefined ? 1 : 0) !== p.how) owedPlanes.add(top); }
 function replants(ends) {const $r=$run.rule,$t=$run.thing;try{
   for (const top of owedPlanes) {$run.rule=$r;
@@ -1418,13 +1472,12 @@ function replants(ends) {const $r=$run.rule,$t=$run.thing;try{
     rooming(top); if (!rooms.has(top)) { owedPlanes.delete(top); continue; }
     $run.rule=2;if (!draws) { owedPlanes.delete(top); continue; }
     if (plans === null) { waiters.add(top); planed(); owedPlanes.delete(top); continue; }
-    const r = rooms.get(top), sz = t.size, how = t.rotation === undefined ? 1 : 0, deep = sz === undefined ? 0 : sz.z / 2, asks = wholes.has(top) ? 1 : 0; let p = planes.get(top);
+    const r = rooms.get(top), sz = t.size, how = t.rotation === undefined ? 1 : 0, deep = sz === undefined ? 0 : sz.z / 2; let p = planes.get(top);
     
     if (p !== undefined && p.on !== t) { unplane(p); p = undefined; }
-    if (p === undefined) { planes.set(top, (p = { on: t, things: [null, null], part: asks, how })); keeps(); }
+    if (p === undefined) { planes.set(top, (p = { on: t, thing: null, how })); keeps(); }
     p.how = how; p.deep = deep;
-    if (p.part < asks) { if (plans.ran()) p.part = asks; else { waits |= 16; cooling = true; waiters.add(top); } }
-    plans.says(p, r[0], slotsDrawn(r), asks);
+    plans.says(p, r[0], slotsDrawn(r));
     planeSpan(top, p);
     owedPlanes.delete(top);
     if (owedPlanes.size !== 0 && ends?.()) { nz = NaN; return false; };$run.rule=$r;
@@ -1434,7 +1487,7 @@ function replants(ends) {const $r=$run.rule,$t=$run.thing;try{
 
 function planeSpan(top, p) {
   const w = Math.fround(BOX.f[top * BOX_WORDS + W] * CM), h = Math.fround(BOX.f[top * BOX_WORDS + H] * CM), sz = p.on.size, z = p.on.rotation === undefined ? w : sz === undefined ? 0 : sz.z;
-  for (let i = 0; i < 2; i++) { const s = p.things[i]?.size; if (s === undefined) continue; if (s.x !== w) s.x = w; if (s.y !== h) s.y = h; if (s.z !== z) s.z = z; }
+  const s = p.thing?.size; if (s !== undefined) { if (s.x !== w) s.x = w; if (s.y !== h) s.y = h; if (s.z !== z) s.z = z; }
   nearer(top);
 }
 
@@ -1511,7 +1564,6 @@ let wholeAt = NaN; canvas.pending((whole, at, waits) => { tellsLacked(); let n =
 
 
 
-
 const goes = (atlasHands.goes = (b) => { const w = AS[1], h = AS[2], s = sizing.get(b); if (s === undefined) sizing.set(b, [clock, w, h, TICKED, 0]); else if (s[1] !== w || s[2] !== h) { s[3] = Math.max(s[3], clock - s[0]); s[0] = clock; s[1] = w; s[2] = h; s[4] = 0; } });
 
 
@@ -1536,26 +1588,32 @@ function reshapes(of = null) {const $r=$run.rule,$t=$run.thing;try{
 
 
 
-const TOLD = []; let owedThen = [];
+const TOLD = [];
 function asks() {
   if (byHand.length !== 0) { for (const t of byHand) { const b = boxOf(t); if (b !== 0 && (KIND[b] & SCROLLS) === 0 && scrolls(b, t["boxes/hand"]?.x ?? 0, t["boxes/hand"]?.y ?? 0)) scrolled(b); } byHand.length = SAYS.length = 0; }
-  if (asked.length + owedBack.length === 0) return;
-  const back = owedBack; owedBack = owedThen; owedThen = back; owedBack.length = 0;
-  for (let pass = 0; pass < 2; pass++) {
-    const L = pass === 0 ? asked : back;
-    for (let i = 0; i < L.length; i++) {
-      const t = L[i], sc = t.scroll, b = boxOf(t); if (sc === undefined || b === 0 || (pass === 1 && asked.includes(t))) continue;
-      if (longs !== null && (sc.rows !== 0 || longs.LONG.has(t))) moved.push(t);
-      const x = sc.x, y = sc.y, o = b * BOX_WORDS;
-      
-      if (y === Infinity) KIND[b] |= STAYS; else if (y !== BOX.f[o + SY]) KIND[b] &= ~STAYS;
-      if (scrolls(b, x, y)) scrolled(b);
-      const hx = BOX.f[o + SX], hy = BOX.f[o + SY]; ends(b);
-      if (hx === x && hy === y) continue;
-      if (pass === 0 && !(KIND[b] & STAYS)) owedBack.push(t); else { if (hx !== x) sc.x = hx; if (hy !== y) sc.y = hy; }
-    }
+  if (asked.size === 0) return;
+  for (const [t, pending] of asked) {
+    const sc = t.scroll, b = boxOf(t);
+    if (sc === undefined || b === 0) { asked.delete(t); continue; }
+    if (longs !== null && (sc.rows !== 0 || longs.LONG.has(t))) moved.push(t);
+    let x = sc.x, y = sc.y; const o = b * BOX_WORDS;
+    
+    if (y === Infinity) KIND[b] |= STAYS; else if (y !== BOX.f[o + SY]) KIND[b] &= ~STAYS;
+    if (scrolls(b, x, y)) scrolled(b);
+    const hx = BOX.f[o + SX], hy = BOX.f[o + SY]; ends(b);
+    
+    if (noWord(x)) x = sc.x = hx; if (noWord(y)) y = sc.y = hy;
+    
+    
+    const hold = !(KIND[b] & STAYS);
+    const dx = hx !== x && hold && !Object.is(pending?.x, x);
+    const dy = hy !== y && hold && !Object.is(pending?.y, y);
+    if (!dx && hx !== x) sc.x = hx;
+    if (!dy && hy !== y) sc.y = hy;
+    if (dx || dy) asked.set(t, { x: dx ? x : undefined, y: dy ? y : undefined });
+    else asked.delete(t);
   }
-  asked.length = 0; SAYS.length = 0;
+  SAYS.length = 0;
 }
 
 
@@ -1563,20 +1621,22 @@ function asks() {
 
 const heldBy = (t) => { let by = laid.holds?.(t) ?? 0; if (buttoned.size !== 0) for (const [p, b] of buttoned) if (b === t) by |= 1 << p; return by; };
 const spanned = (b) => { const root = rootOf(b); return spans(b, glasses.has(root) ? 0 : root, MIDST, false, true); }, apart = (x, y, x0, y0, x1, y1) => Math.max(x0 - x, x - x1, 0) + Math.max(y0 - y, y - y1, 0);
+
+const noWord = (at) => at < 0 && at > -1e-8;
 function retakes() {
   for (let i = 0; i < taken.length; i += 2) {
     const e = taken[i], t = OF[e]; if (t === undefined) continue;
     if (t.scissor !== undefined || cutBy(e)) cuts(t);
     
     if (runsOf(HERS[e] || ROW.i[e * ROW_WORDS + SID]) && !boxless(t)) saysBegun(t, e);
-    const was = taken[i + 1], by = heldBy(was); if (was?.["boxes/hand"] !== undefined) saysHad(t, e, was["boxes/hand"].on); if (by !== 0 || ((KIND[e] & HOVERS) !== 0 && hovers(e) !== 0)) { const is = spanned(e); went.push(e, was, by, is ? MIDST[0] : NaN, is ? MIDST[1] : NaN, is ? MIDST[2] : NaN, is ? MIDST[3] : NaN); }
+    const was = taken[i + 1], by = heldBy(was); if (was?.["boxes/hand"] !== undefined) saysHad(t, e, handOn(e)); if (by !== 0 || ((KIND[e] & HOVERS) !== 0 && hovers(e) !== 0)) { const is = spanned(e); went.push(e, was, by, is ? MIDST[0] : NaN, is ? MIDST[1] : NaN, is ? MIDST[2] : NaN, is ? MIDST[3] : NaN); }
     if (t.textInput !== undefined && was !== undefined && (was === dropped || was.textInput?.focused)) typesOn(e, t, t.textInput, was);
     if ((KIND[e] & SCROLLS) === 0) continue;
     const sc = t.scroll; if (sc === undefined) continue;
     TOLD[e] = NaN;
-    if (sc.x !== 0 || sc.y !== 0) continue;
-    const at = asked.indexOf(t); if (at >= 0) asked.splice(at, 1);
-    const o = e * BOX_WORDS; if (BOX.f[o + SX] !== 0) sc.x = BOX.f[o + SX]; if (BOX.f[o + SY] !== 0) sc.y = BOX.f[o + SY]; ends(e);
+    if (!noWord(sc.x) || !noWord(sc.y)) continue;
+    asked.delete(t);
+    const o = e * BOX_WORDS; sc.x = BOX.f[o + SX]; sc.y = BOX.f[o + SY]; ends(e);
   }
 }
 function goesOn() {const $r=$run.rule,$t=$run.thing;try{
@@ -1617,7 +1677,7 @@ function sheetsAnew(again) {
   if ((again & 2) !== 0) for (let i = 1; i < shown.length; i++) gets(shown[i]);
   if (fontCame || (again & 1) !== 0) { fontCame = false; reshapes((again & 1) !== 0 ? null : facesNew); facesNew.clear(); }
 }
-function strides() { dueAt = Infinity; strays(); moving(); for (let i = 0; i < movers.length; i++) { glide(i); const l = gaits[i] === 0 ? 0 : lasts[i]; if (l < dueAt) dueAt = l; } }
+function strides() { dueAt = Infinity; strays(); moving(); for (let motion = movers.next; motion !== movers; motion = motion.next) { glide(motion); const l = motion.gait === 0 ? 0 : motion.last; if (l < dueAt) dueAt = l; } }
 
 
 
@@ -1637,8 +1697,8 @@ function pauses(left, now) {
   if (now !== undefined && gliders !== 0) {
     
     
-    if (now >= dueAt) for (let i = 0; i < movers.length; i++) {
-      const b = movers[i]; if (gaits[i] >= 2 && now >= lasts[i] && LAYING[b] === undefined) { STRETCH[0] = Infinity; continues(i, b, stretch(b, now, STRETCH), now); }
+    if (now >= dueAt) for (let motion = movers.next; motion !== movers; motion = motion.next) {
+      const b = motion.box; if (motion.gait >= 2 && now >= motion.last && LAYING[b] === undefined) { STRETCH[0] = Infinity; continues(motion, b, stretch(b, now, STRETCH), now); }
     }
     
     
@@ -1683,16 +1743,17 @@ export function frame(left, now = clock, k = NaN, e, d) {const $r=$run.rule,$t=$
     news = false;
     
     if (dn > dense) { if (dense !== 0) reshapes(); dense = GLASS.dense = dn; GLASS.parts = dn < 1.5 ? 4 : dn < 2.5 ? 2 : 1; }
-    const stepped = dn !== sharp; wide = canvas.width; high = canvas.height; sharp = dn; safeSaid = safe; GLASS.wide = wide; GLASS.high = high; $z(GLASS.round += $adds(1));
+    const stepped = dn !== sharp; wide = canvas.width; high = canvas.height; sharp = dn; safeSaid = safe; GLASS.wide = wide; GLASS.high = high; $z(GLASS.round += $adds(1)); wholeAt = NaN;
     
     const s = GLASS.safe; s[0] = s[1] = s[2] = s[3] = 0;
     if (safe) { s[0] = Math.max(0, safe[1]); s[1] = Math.max(0, wide - safe[0] - safe[2]); s[2] = Math.max(0, high - safe[1] - safe[3]); s[3] = Math.max(0, safe[0]); }
-    blocks(canvas.cutouts, wide - s[1], wide);
+    blocks(canvas.cutouts, s);
     GLASS.coarse = browsers("(pointer: coarse)");
     if (blocked.size !== 0) for (const [shape, r] of blocked) { const B = shape.blocks; for (let i = 0; i < B.length; i++) { const now = queried(B[i].q); if (now !== (((r[1] >> i) & 1) === 1)) { lacks(B[i].lacks, now ? r[0] : -r[0]); r[1] ^= 1 << i; } } }
     
     for (let b = 1; b < most; b++) if ((SAW[b] & OF_GLASS) !== 0) marks(b, RULED);
     BOX.f[GLASS_WIDE] = wide; BOX.f[GLASS_HIGH] = high; BOX.f[GLASS_DENSE] = dn; pieces(0, 1); if (stepped) owesAll();
+    if (FROSTS.at.size) FROSTS.owed = true;
     for (const g of glassRoots) { BOX.f[g * BOX_WORDS + W] = wide; BOX.f[g * BOX_WORDS + H] = high; sized(g, wide * 64, high * 64, wide * 64, high * 64); }
     nearest();
     whole = true;
@@ -1703,7 +1764,7 @@ export function frame(left, now = clock, k = NaN, e, d) {const $r=$run.rule,$t=$
   if (bidiCame) { bidiCame = false; for (const b of unturned) if (OF[b] !== undefined || SAID[b] !== undefined) marks(b, SHAPED | LAID); unturned.clear(); }
   took = settles(owed > 5 * STAGE ? draw.ends : undefined); if (took === null) { took = true; return pauses(5 * STAGE + 1, now); } if (took) { stirred = true; if (taken.length !== 0) retakes(); } dropped = null; if (!amid) { handing = false; if (went.length === 0) handHeld = false; }
   if (took && owed > 5 * STAGE && draw.ends()) return pauses(5 * STAGE, now);
-  if (toPlantN !== 0) { for (let i = 0; i < toPlantN; i++) { const b = toPlant[i], top = holderOf(b); if (top !== 0 && stood.has(b) && !planted.has(top)) plants(b, top); } toPlantN = 0; }
+  if (toPlantN !== 0) { for (let i = 0; i < toPlantN; i++) { const b = toPlant[i], top = holderOf(b); if (top !== 0 && stood.get(top) === b && !planted.has(top)) plants(b, top); } toPlantN = 0; }
   if (unwinds) winds();
   if (told.length !== 0) follows();
   if (byHand.length !== 0) hads();
@@ -1719,14 +1780,14 @@ export function frame(left, now = clock, k = NaN, e, d) {const $r=$run.rule,$t=$
   
   if (vast.length !== 0 && $within("covered" , gpu)) covers_();
   if (lay) {
-    took = 1; if ((woke = MARKED.n + joinedN + owedPlanes.size + picturedN + biding.size + placedN + owedBack.length + moved.length + cooling + frostWaits + sizing.size + refar.length + sitesOwed + linesOwed + rolesOwed + unsettled()) !== 0) return 1;
+    took = 1; if ((woke = MARKED.n + joinedN + owedPlanes.size + picturedN + biding.size + placedN + asked.size + moved.length + cooling + frostWaits + sizing.size + refar.length + sitesOwed + linesOwed + rolesOwed + unsettled()) !== 0) return 1;
   }
   asks(); if (sitesOwed) tellsSites(); if (unheard.size !== 0) hearkens(); if (reading && WRITTEN.n + unsaid !== 0) rolesOwed = true; flush(); if (linesOwed) tellsLines();
   if (typed !== null) typed.shows(now, false, onGlass, undrawn, slid);
   if (went.length !== 0) goesOn(); if (rolesOwed) tellsRoles();
   
   
-  return (woke = owedBack.length + coasting + RELAYS.size + unsettled() + amid + cooling + frostWaits + moved.length) + movers.length + shoved.size || (wound === 0 && owesNone() ? dozes(d, e) : "rest");
+  return (woke = asked.size + coasting + RELAYS.size + unsettled() + amid + cooling + frostWaits + moved.length) + movers.length + shoved.size || (wound === 0 && owesNone() ? dozes(d, e) : "rest");
   }
   runs(); flush(); return 1;
 }finally{$run.rule=$r;$run.thing=$t}}
@@ -1739,8 +1800,8 @@ function laysOut(now) {const $r=$run.rule,$t=$run.thing;try{
   if (hid !== 0) { hid = 0; reasks(); strides(); }
   deepens();
   const unlaid = lays(owed < 4 * STAGE, owed - 3 * STAGE); if (unlaid !== 0) { owed = 3 * STAGE + unlaid; return false; }
-  besides(glasses);
-  if (placing.length !== 0 && placeMoved()) { const again = lays(true, STAGE - 1); if (again !== 0) { owed = 3 * STAGE + again; return false; } besides(glasses); }
+  offCamera(glasses);
+  if (placing.length !== 0 && placeMoved()) { const again = lays(true, STAGE - 1); if (again !== 0) { owed = 3 * STAGE + again; return false; } offCamera(glasses); }
   if (draw.ends()) { owed = 3 * STAGE; return false; }
   return finishes(now);
 }finally{$run.rule=$r;$run.thing=$t}}
@@ -1750,7 +1811,7 @@ function placeMoved() {
   for (let i = 0; i < placing.length; i += 4) {
     const b = placing[i], m = placing[i + 1], at = placing[i + 2], n = placing[i + 3], o = b * BOX_WORDS, u = holderOf(b); let mine = -1, others = false;
     
-    const g = movers.indexOf(b); if (g < 0) continue; unglides(g);
+    const g = motions[b]; if (g === undefined) continue; unglides(g);
     
     for (let k = 0; k < WAS.n; k++) { const c = WAS.u[k * WAS_WORDS]; if (c === b) mine = k; else if (u === 0 || within(c, u) || within(u, c)) others = true; }
     
@@ -1786,14 +1847,14 @@ function laidSo() {
 
 function finishes(now) {const $r=$run.rule,$t=$run.thing;try{
   
-  $run.rule=2;if (owed >= 3 * STAGE) { laidSo(); if (went.length !== 0) goesOn(); if (dueAt <= clock) for (let i = 0; i < movers.length; i++) { const b = movers[i]; if (gaits[i] !== 0 || lasts[i] > clock || LAYING[b] !== undefined || !shows(b)) continue; STRETCH[0] = Infinity; borne(i, stretch(b, clock, STRETCH)); } }
+  $run.rule=2;if (owed >= 3 * STAGE) { laidSo(); if (went.length !== 0) goesOn(); if (dueAt <= clock) for (let motion = movers.next; motion !== movers; motion = motion.next) { const b = motion.box; if (motion.gait !== 0 || motion.last > clock || LAYING[b] !== undefined || !shows(b)) continue; STRETCH[0] = Infinity; borne(motion, stretch(b, clock, STRETCH)); } }
   
-  if (owed >= 2.5 * STAGE) for (const root of glassRoots) { if (roomOf(root) === undefined) { lists(root); whole = true; } if (!made(draw.ends)) { owed = 2.5 * STAGE; return false; } }
+  if (owed >= 2.5 * STAGE) for (const root of glassRoots) { if (roomOf(root) === undefined) { lists(root); repaint(glasses.get(root).deep); } if (!made(draw.ends)) { owed = 2.5 * STAGE; return false; } }
   for (let i = 0, n = MARKED.n, was = owed - 2 * STAGE; i < n; i++) {
     const b = MARKED.u[i], m = ROW.u[b * ROW_WORDS + MARKS]; if ((m & WALKED) !== 0) continue;
     if (listing === 0) {
       if (watched) linesUnder(b);
-      if (hearers.size !== 0 && (m & (RULED | INKED | SHOVED | PAINTED | PENNED | LISTED)) !== 0) restirs(b);
+      if (stood.size !== 0 && (m & (RULED | INKED | SHOVED | PAINTED | PENNED | LISTED)) !== 0) restirs(b);
       if (!stirred && (m & (INKED | SHOVED | LISTED)) !== 0 && met(b)) stirred = true;
       if ((m & (INKED | SHOVED | LAID | LISTED)) !== 0) unbounds(b);
       
@@ -1804,20 +1865,20 @@ function finishes(now) {const $r=$run.rule,$t=$run.thing;try{
     ROW.u[b * ROW_WORDS + MARKS] |= WALKED;
     if ((m & (INKED | SHOVED | LETTERED)) !== 0 && (FLAGS[b] & PLACED) !== 0) roomed(holderOf(b));
     
-    if ((m & INKED) !== 0) owesUnder(b); else { if ((m & SHOVED) !== 0) { const again = shoved.has(b); shoved.set(b, clock); if (!slides(b, again, clock)) owesUnder(b); } if ((m & PAINTED) !== 0) owesOwn(b); if ((m & PENNED) !== 0) owesWords(b); if ((m & FADED) !== 0 && !fades(b, clock)) owesUnder(b); if ((m & HUED) !== 0) tinted[tintedN++] = b; if ((m & LETTERED) !== 0) reworded[rewordedN++] = b; if ((m & SIZED) !== 0) resized[resizedN++] = b; } if ((m & (INKED | SIZED)) !== 0 && carried(b)) { RESTING.add(b); const i = movers.indexOf(b); if (i >= 0 && gaits[i] < 0) lasts[i] = dueAt = 0; } if ((m & (INKED | SIZED | SHOVED)) !== 0) { const is = turnsBy(b); if (is !== (scales[b] ?? 1)) { scales[b] = is; rescales(b); } else if (reshows(b)) goes(b); }
+    if ((m & INKED) !== 0) owesUnder(b); else { if ((m & SHOVED) !== 0) { const again = shoved.has(b); shoved.set(b, clock); if (!slides(b, again, clock)) owesUnder(b); } if ((m & PAINTED) !== 0) owesOwn(b); if ((m & PENNED) !== 0) owesWords(b); if ((m & FADED) !== 0 && !fades(b, clock)) owesUnder(b); if ((m & HUED) !== 0) tinted[tintedN++] = b; if ((m & LETTERED) !== 0) reworded[rewordedN++] = b; if ((m & SIZED) !== 0) resized[resizedN++] = b; } if ((m & (INKED | SIZED)) !== 0 && carried(b)) { RESTING.add(b); const motion = motions[b]; if (motion !== undefined && motion.gait < 0) motion.last = dueAt = 0; } if ((m & (INKED | SIZED | SHOVED)) !== 0) { const is = turnsBy(b); if (is !== (scales[b] ?? 1)) { scales[b] = is; rescales(b); } else if (reshows(b)) goes(b); }
     ends(b); if (KIND[b] & TYPES) spaced(b);
     if (--was > 0 && i + 1 < n && draw.ends()) { owed = 2 * STAGE + Math.min(n - i - 1, was); return false; }
   }
   for (let i = 0; i < joinedN; i++) {
     const b = joined[i]; if (b === 0 || holderOf(b) === 0 || ROW.i[b * ROW_WORDS + SID] === 0) continue;
-    const root = rootOf(b); if (listing === 0) { if (hearers.has(root)) unheard.add(root); if (!rooms.has(root)) { joined[i] = 0; continue; } softens(b, fontOf); ready(b); listing = root; joins(b); }
+    const root = rootOf(b); if (listing === 0) { if (stood.has(root)) unheard.add(root); if (!rooms.has(root)) { joined[i] = 0; continue; } softens(b, fontOf); ready(b); listing = root; joins(b); }
     if (!made(draw.ends)) { owed = 2 * STAGE; return false; }
     listing = joined[i] = 0; roomed(root); unbounds(b); owesUnder(b); sitesUnder(b);
   }
   joinedN = 0;
   for (const root of glassRoots) if (!rooms.has(root)) roomed(root);
   for (const root of shrunk) {
-    if (listing === 0 && rooms.has(root)) { listing = root; lists(root, glasses.has(root)); whole = true; }
+    if (listing === 0 && rooms.has(root)) { listing = root; lists(root, glasses.has(root)); if (glasses.has(root)) repaint(glasses.get(root).deep); }
     if (!made(draw.ends)) { owed = 2 * STAGE; return false; }
     if (listing !== 0) roomed(root); listing = 0; shrunk.delete(root);
   }
@@ -1835,7 +1896,16 @@ function finishes(now) {const $r=$run.rule,$t=$run.thing;try{
   }
   if (owed > -2 && biding.size + picturedN !== 0 && draw.ends()) { owed = -2; return false; }
   biding.forEach(gets); biding.clear();
-  for (let i = 0; i < picturedN; i++) { const b = pictured[i]; if ((OF[b] !== undefined || SAID[b] !== undefined) && holderOf(b) !== 0) { owesBox(b, true); relisted(b); owesBox(b); } }
+  for (let i = 0; i < picturedN; i++) {
+    const b = pictured[i]; if ((OF[b] === undefined && SAID[b] === undefined) || !holderOf(b)) continue;
+    
+    
+    
+    if (gliders && ridden(b) >= 0) owesBox(b, true);
+    const held = HELD_LAYERS.has(b);
+    relisted(b);
+    if (held || HELD_LAYERS.has(b)) owesOwn(b);
+  }
   picturedN = 0;
   flush(true);
   if (linesOwed) tellsLines();

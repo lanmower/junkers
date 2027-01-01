@@ -48,7 +48,8 @@ export const stacks = (fp, at) => { ST[fp] = RI[at]; ST[fp + 1] = RI[at + 1]; ST
 let sp = 0, forced = 0;
 
 const HALT = {}; let may = 0, ON = 0, ONM = 0; export const drops = [];
-export const pause = () => { if (may > 1 && draw.ends()) throw HALT; };
+const ends = () => may > 1 && draw.ends();
+export const pause = () => { if (ends()) throw HALT; };
 
 
 
@@ -472,21 +473,25 @@ export function lay(b, mode) {
   const o = b * RW, bo = b * BW, sid = RI[o + SID], kn = kept(sid), bits = NUM[kn + N_BITS];
   const aw = A[0], ah = (bits & B_RH) !== 0 || BU[bo + UP] === 0 ? A[1] : -1, fw = A[2], fh = A[3];
   let kf = mode & 15; if ((kf & LOOSE) !== 0 && (fh < 0 || (RU[o + KNOWS] & KP) === 0)) kf &= ~LOOSE;
-  const late = b < PF.length ? PF[b] : 0, asked = forced === b, mine = asked || late !== 0, from = asked ? (late !== 0 ? 0 : goFrom) : late >> 2, l = S.lay[sid] * LW, dry = (mode & DRY) !== 0;
+  const late = b < PF.length ? PF[b] : 0, asked = forced === b, mine = asked || late !== 0, dry = (mode & DRY) !== 0;
   const dirty = (RU[o + MARKS] & (LAID | SHAPED | CUT)) !== 0 || mine, same = RI[o + ASKW] === aw && RI[o + ASKH] === ah && RI[o + ASKFW] === fw && RI[o + ASKFH] === fh && RI[o + ASKM] === kf;
+  const from = asked ? (late !== 0 ? 0 : goFrom) : late >> 2, l = S.lay[sid] * LW;
   if (asked) { forced = 0; goFrom = 0; }
   
   let stand = false, dryRow = false, dryGrid = false;
   
   const own = (RU[o + MARKS] & LAID) !== 0;
   if (!dry && (RI[o + ASKW] === NEVER || own || (!same && (bits & B_INL) !== 0))) { roles(b); adopts(b); }
+  if (same && !dirty && !dry) {
+    const p = (mode & PROBE) !== 0 ? PROBED : 0; if ((RU[o + KNOWS] & PROBED) !== p) RU[o + KNOWS] ^= PROBED;
+    O[0] = wide(b); O[1] = high(b); O[2] = RI[o + FB]; O[3] = RI[o + LB]; return;
+  }
   const turned_ = mine && from === -2 && same;
   
   const but = !dirty && RI[o + ASKW] === aw && RI[o + ASKH] === ah && RI[o + ASKFW] === fw && RI[o + ASKM] === kf && RI[o + ASKFH] !== fh && (RU[o + KNOWS] & (KP | HASOUT)) === 0;
   if (turned_) stand = true;
   else if (dry) { dried = false; if (dirty) return; if (fits(o, l, aw, fw, kf)) stand = true; else if (rowFits(o, l, aw, fw, kf)) stand = dryRow = true; else if (fh < 0 && gridFits(o, l, aw, fw, kf)) stand = dryGrid = true; else return; }
   else if (!dirty) {
-    if (same) { if ((mode & PROBE) === 0) RU[o + KNOWS] &= ~PROBED; else RU[o + KNOWS] |= PROBED; O[0] = wide(b); O[1] = high(b); O[2] = RI[o + FB]; O[3] = RI[o + LB]; return; }
     if ((mode & PROBE) !== 0 && RI[o + PW] === aw && RI[o + PH] === ah && RI[o + PFW] === fw && RI[o + PFH] === fh && RI[o + PM] === kf) { O[0] = RI[o + PRW]; O[1] = RI[o + PRH]; O[2] = O[3] = RI[o + PRB]; return; }
     pause();
     
@@ -925,18 +930,22 @@ const held = (t, m) => { const u = BU[t * BW + UP]; return u !== 0 && (RU[u * RW
 function rounds() {
   
   for (;;) {
-    ON = 0; pause();
+    
+    
+    ON = 0;
+    if (ends()) return true;
     const n0 = OWES.n; let live = 0, one = 0, depth = -1;
     
     for (let pass = n0 > 1 ? 0 : 1; pass < 2; pass++) for (let i = 0; i < n0; i++) {
       const b = OWES.u[i], m = RU[b * RW + MARKS], bits = m & LAYS;
       if (!bits || (n0 > 1 && (bits === OUTS) !== (pass === 0))) continue;
+      const skip = n0 > 1 && held(b, m), u = BU[b * BW + UP];
+      let d = 0, seen = true;
+      if (!skip || (RU[u * RW + MARKS] & Q_KNEW)) for (let a = u; a !== 0; a = BU[a * BW + UP]) { if (!(m & Q_KNEW)) RU[a * RW + MARKS] &= ~Q_KNEW; if (LU[layOf(a) + DISPLAY] === 0) seen = false; d++; }
+      
+      if (!skip && !seen) { forgets(b); continue; }
       if (++live === 1) one = b;
       else if (live === 2 && depth >= 0) queues(depth, one, 0);
-      const skip = n0 > 1 && held(b, m), u = BU[b * BW + UP];
-      if (skip && !(RU[u * RW + MARKS] & Q_KNEW)) continue;
-      let d = 0;
-      for (let a = u; a !== 0; a = BU[a * BW + UP]) { if (!(m & Q_KNEW)) RU[a * RW + MARKS] &= ~Q_KNEW; d++; }
       if (skip) continue;
       if (live === 1) depth = d; else queues(d, b, 0);
     }
@@ -971,15 +980,15 @@ function rounds() {
   }
 }
 
-function halts(was) {
+function halts() {
   for (let f = 0; f < sp; f += 8) if (ST[f + 4] !== 0) marks(ST[f + 4], LAID);
   if (ON < 0) owes(-ON); else if (ON !== 0) marks(ON, ONM | LAID | SLID);
   for (let d = qtop; d >= 0; d--) for (let e = QD[d]; e !== 0; e = QE[e + 1]) { const t = QE[e] >> 2, how = QE[e] & 3, o = t * RW + MARKS, m = RU[o]; RU[o] = m & ~(Q_FROM | Q_WANTS | Q_SLID | Q_WHOLE | Q_ALL); if (how !== 0) marks(t, how === 2 ? LAID | SLID : (m & Q_SLID) !== 0 ? SLID | GONE : SLID); }
-  QD.fill(0); qn = 2; qtop = -1; sp = op = pp = forced = goFrom = goSlid = goAll = placeBox = 0; keepWants = false; for (const f of drops) f();
+  if (qtop >= 0) QD.fill(0, 0, qtop + 1); qn = 2; qtop = -1; sp = op = pp = forced = goFrom = goSlid = goAll = placeBox = 0; keepWants = false; for (const f of drops) f();
   waits_();
   let n = 0; for (let i = 0; i < OWES.n; i++) { const b = OWES.u[i], o = b * RW + MARKS; if ((RU[o] & LAYS) !== 0 && (RU[o] & Q_NEXT) === 0) { RU[o] |= Q_NEXT; OWES.u[n++] = b; } }
   for (let i = 0; i < n; i++) RU[OWES.u[i] * RW + MARKS] &= ~Q_NEXT;
-  OWES.n = n; return min(most, was - 1);
+  OWES.n = n;
 }
 
 function waits_() { for (let i = 0; i < PL.n; i++) { const t = PL.u[i]; if (PF[t] !== 0) { PF[t] = 0; marks(t, LAID); } } PL.n = 0; }
@@ -991,7 +1000,12 @@ export function lays(again = false, was = 0) {
   fresh();
   if (!again) { for (let i = 0; i < WAS.n; i++) RU[WAS.u[i * WAS_WORDS] * RW + MARKS] &= ~MOVED; WAS.n = 0; }
   if (OWES.n === 0 && TODO.n === 0) return 0;
-  may = was; try { rounds(); } catch (e) { may = 0; if (e !== HALT) throw e; return halts(was); } may = 0;
+  may = was;
+  let pending;
+  try { pending = rounds(); }
+  catch (e) { if (e !== HALT) throw e; pending = true; may = 0; halts(); }
+  finally { may = 0; }
+  if (pending) return min(most, was - 1);
   let kept = 0;
   for (let i = 0; i < WAS.n; i++) {
     const r = i * WAS_WORDS, b = WAS.u[r], o = b * BW, elsewhere = BF[o + X] !== WAS.f[r + 1] || BF[o + Y] !== WAS.f[r + 2], as = BF[o + W] === WAS.f[r + 3] && BF[o + H] === WAS.f[r + 4];

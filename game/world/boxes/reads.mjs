@@ -82,7 +82,19 @@ const NAMES = new Map(); for (let i = 0; i < NAMED.length; i += 2) NAMES.set(NAM
 const byte = (v) => (v !== v ? 0 : v <= 0 ? 0 : v >= 1 ? 255 : Math.round(v * 255));
 
 export const rgba = (r, g, b, a = 1) => (byte(r) | (byte(g) << 8) | (byte(b) << 16) | (byte(a) << 24)) >>> 0;
-const hex = (h) => { const n = h.length, d = (i) => parseInt(n < 6 ? h[i] + h[i] : h.slice(2 * i, 2 * i + 2), 16) / 255; return /^[0-9a-f]+$/i.test(h) && (n === 3 || n === 4 || n === 6 || n === 8) ? rgba(d(0), d(1), d(2), n === 4 || n === 8 ? d(3) : 1) : null; };
+function hex(h, first = 0) {
+  const n = h.length - first;
+  if (n !== 3 && n !== 4 && n !== 6 && n !== 8) return null;
+  let rgba = n === 3 || n === 6 ? 0xff000000 : 0;
+  for (let i = 0; i < n; i++) {
+    const c = h.charCodeAt(first + i), letter = (c | 32) - 97;
+    const digit = c >= 48 && c <= 57 ? c - 48 : letter >= 0 && letter < 6 ? letter + 10 : -1;
+    if (digit < 0) return null;
+    
+    rgba |= n < 6 ? digit * 17 << (8 * i) : digit << (4 * (i ^ 1));
+  }
+  return rgba >>> 0;
+}
 const unlin = (v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055), lin = (v) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
 const TURN_OF = { __proto__: null, deg: Math.PI / 180, rad: 1, grad: Math.PI / 200, turn: 2 * Math.PI };
 
@@ -147,8 +159,8 @@ function ramp(space, hue, x, y) {
 
 export function color(s) {
   if (!s) return null;
+  if (s[0] === "#") return hex(s, 1);
   s = s.toLowerCase();
-  if (s[0] === "#") return hex(s.slice(1));
   if (s === "transparent") return 0; if (s === "currentcolor") return CURRENT;
   const named = NAMES.get(s); if (named) return hex(named);
   const f = fn(s); if (!f) return null;
@@ -522,7 +534,9 @@ export const WAY = {
 
 const SAID = new Map(), READ_MOST = 4096;
 
-let anew = 0;
+
+
+let anew = 0, left = null, leftAt = 0;
 function kept(text, reads, ends) {
   let is = SAID.get(text);
   if (is === undefined) {
@@ -605,8 +619,8 @@ function query(s) {
 
 
 export function reads(text, digits, ends) {
-  const shape = { d: [], rules: [], keys: {}, lacks: [] }; owned = false; anew = 0;
-  if (block(text.includes("/*") ? text.replace(/\/\*[^]*?\*\//g, " ") : text, shape, shape, null, ends)) return false;
+  const go = left !== null && left.text === text ? left : null, shape = go?.shape ?? { d: [], rules: [], keys: {}, lacks: [] }, css = go?.css ?? (text.includes("/*") ? text.replace(/\/\*[^]*?\*\//g, " ") : text); owned = go !== null && go.owned; anew = 0;
+  if (block(css, shape, shape, null, ends)) { left = { text, css: css.slice(leftAt), shape, owned }; return false; } if (go !== null) left = null;
   
   if (waits(shape.d) || shape.rules.some((r) => waits(r.says)) || Object.values(shape.keys).some((stops) => stops.some((stop) => waits(stop[1]))) || owned) shape.needs = true;
   
@@ -621,11 +635,11 @@ export const parse = reads;
 
 function block(css, into, top, under, ends) {
   return cuts(css, (from, to) => {
-    const d = css.slice(from, to).trim(); if (!d) return false; const is = kept(d, (is) => read(d, is.d, is.lacks), ends); if (is === null) return true;
+    const d = css.slice(from, to).trim(); if (!d) return false; const is = kept(d, (is) => read(d, is.d, is.lacks), ends); if (is === null) { leftAt = from; return true; }
     into.d.push(...is.d); top.lacks.push(...is.lacks); return false;
   }, (from, open, close, end) => {
     const nests = (into, top) => nest(css.slice(from, open).trim(), css.slice(open + 1, close), into, top, under); if (under !== null) { nests(into, top); return false; }
-    const is = kept(css.slice(from, end), (is) => nests(is, is), ends); if (is === null) return true;
+    const is = kept(css.slice(from, end), (is) => nests(is, is), ends); if (is === null) { leftAt = from; return true; }
     into.d.push(...is.d); top.rules.push(...is.rules); Object.assign(top.keys, is.keys); top.lacks.push(...is.lacks); if (is.blocks) (top.blocks ??= []).push(...is.blocks); return false;
   });
 }

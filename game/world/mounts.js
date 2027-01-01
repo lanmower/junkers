@@ -1,4 +1,4 @@
-import{destroy,havingAt as $havingAt,module as $module,on,spawnAt as $spawnAt,time}from"../../spawn/core/world.mjs";import{gpu,mainCamera}from"../../spawn/draw/gpu.mjs";import{me}from"../../spawn/net/players.mjs";import{run as $run,site as $site}from"../../spawn/core/run.mjs";import*as $m from"./mounts.js";$run.rule=3;const $s0=$site("mounts.js",25,0),$s1=$site("mounts.js",50,1),$s2=$site("mounts.js",99,2);import {banks} from "./batteries.js"
+import{destroy,havingAt as $havingAt,module as $module,on,spawnAt as $spawnAt,time}from"../../spawn/core/world.mjs";import{gpu,mainCamera}from"../../spawn/draw/gpu.mjs";import{me}from"../../spawn/net/players.mjs";import{run as $run,site as $site}from"../../spawn/core/run.mjs";import*as $m from"./mounts.js";$run.rule=3;const $s0=$site("mounts.js",25,0),$s1=$site("mounts.js",51,1);import {banks} from "./batteries.js"
 import {toolsheds} from "./mountStock.js"
 import {heldView} from "./heldView.js"
 export const local=true
@@ -6,11 +6,11 @@ export const schema={view:'u16',first:'u32',bankSlot:'u16',stockKey:'u32',cells:
 export const vertexCount=6
 export const instances='mounts_cells'
 
-const pitch=88*88, slots=40
+const pitch=88*88, slots=130
 
 function assembleStock(dies){
  const packed=[],offsets=new Map();let longest=0
- for(const stock of Object.values(dies)){
+ for(const stock of [dies.sunhammer,...Object.values(dies).filter(s=>s!==dies.sunhammer)]){
  offsets.set(stock,packed.length/12);longest=Math.max(longest,stock.rods.length)
  for(const [x,y,z,X,Y,Z,r,c,m] of stock.rods)packed.push(x,y,z,r,X,Y,Z,0,c,m,0,0)
  }
@@ -19,10 +19,10 @@ function assembleStock(dies){
 const dies2026=assembleStock(toolsheds)
 const batch=new Float32Array(slots*12),requests=new Map()
 let plates={}
-export const buffers={dieRods:dies2026.words,attachmentJobs:batch,attachmentLines:()=>slots*dies2026.longest*48,attachmentDepth:()=>slots*pitch*16,attachmentCells:()=>slots*pitch*16,attachmentFinish:()=>slots*pitch*8,attachmentCounts:()=>{plates={};return slots*16},attachmentSizes:()=>slots*4}
+export const buffers={sunCastRods:dies2026.words,attachmentJobs:batch,attachmentLines:()=>slots*dies2026.longest*48,attachmentDepth:()=>slots*pitch*16,attachmentCells:()=>slots*pitch*16,attachmentFinish:()=>slots*pitch*8,attachmentCounts:()=>{plates={};return slots*16},attachmentSizes:()=>slots*4}
 let ready=false
 const dispatch={pixels:0,lines:0}
-on('gpu',()=>{ready=true;requests.clear();for(const p of $havingAt($s0, 'mounts'))p.fittingSheet=null})
+on('gpu',()=>{gpu.writeBuffer(dies2026.words);ready=true;requests.clear();for(const p of $havingAt($s0, 'mounts'))p.fittingSheet=null})
 function queue(first,stock,n,view,size,height){requests.set(first,[first,stock,n,view,size,height])}
 function prepare(){
  let j=0,work=0,lines=0
@@ -39,23 +39,24 @@ export const attachmentPasses=[{label:'Project changed fitting stock',shader:'pr
 const {sin,cos,atan2,hypot}=Math
 function rot(x,y,z,a,b,c){let X=x*cos(c)-y*sin(c),Y=x*sin(c)+y*cos(c),Z=z*cos(b)+Y*sin(b);return [X*cos(a)+Z*sin(a),Y*cos(b)-z*sin(b),Z*cos(a)-X*sin(a)]}
 export function mounts(t,body,facing,tip,list,shell,pads){const $r=$run.rule,$t=$run.thing;try{
- if(t.at.space!==2)return
+ const baseSlot=t.at.space===1?t.fleetSlot*13+(t.bike?11:t.trike?12:0):0
+ if(baseSlot>=130)return
  const space=t.at.space,m=t.drive,parts=t.motorFittings??=[],cam=mainCamera?.at
  let staticCount=0,i=0,effects=null,transient=false
  function put(name,pos,a=facing,b=tip,c=list,s=1,fire=0,length=s){const $r=$run.rule,$t=$run.thing;try{
-  const index=transient?39-i:i
+  const index=space===1?baseSlot+(transient?10-i:i):i
   const [x,y,z]=pos,stock=toolsheds[name],first=index*pitch
   if(!stock||i>=40)return
   let p=parts[transient?staticCount+i:i]
   $run.rule=2;if(!p?.mounts)p=parts[transient?staticCount+i:i]=$spawnAt($s1, {at:[space,x,y,z],rotation:[b,a,c],size:[1,1,1],mounts:{first},passable:true})
   i++
   p.at.x=x;p.at.y=y;p.at.z=z;p.rotation.x=b;p.rotation.y=a;p.rotation.z=c
-  const aboard=space===1&&(m.driver===me||m.passenger===me)
+  const aboard=!t.trike&&!t.bike&&space===1&&(m.driver===me||m.passenger===me)
   if(!!p.localCoach!==aboard)p.localCoach=aboard
   p.mounts.bankSlot=first/pitch;p.mounts.stockKey=dies2026.offsets.get(stock)
   if(p.mounts.first!==first){p.mounts.first=first;p.die=null;p.fittingSheet=null}
   p.size.x=p.size.z=stock.size*s;p.size.y=stock.size*length
-  if(p.ms===s&&p.die===stock&&p.captureVersion===14&&p.fittingSheet===plates&&p.mx===cam.x-x&&p.my===cam.y-y&&p.mz===cam.z-z&&p.ma===a&&p.mb===b&&p.mc===c&&p.ratio===s/length){if(p.mounts.fire!==fire)p.mounts.fire=fire;return}
+  if(!p.prime&&p.ms===s&&p.die===stock&&p.captureVersion===14&&p.fittingSheet===plates&&p.mx===cam.x-x&&p.my===cam.y-y&&p.mz===cam.z-z&&p.ma===a&&p.mb===b&&p.mc===c&&p.ratio===s/length){if(p.mounts.fire!==fire)p.mounts.fire=fire;return}
   const A=cos(a),B=sin(a),C=cos(b),D=sin(b),E=cos(c),F=sin(c)
   const dx=cam.x-x,dy=cam.y-y,dz=cam.z-z,r=dx*A-dz*B,q=dx*B+dz*A,f=q*D+dy*C
   p.mx=dx;p.my=dy;p.mz=dz;p.ma=a;p.mb=b;p.mc=c;p.ratio=s/length
@@ -65,53 +66,40 @@ export function mounts(t,body,facing,tip,list,shell,pads){const $r=$run.rule,$t=
   const band=d2<(prev===1?90:81)?1:d2<(prev>=.76?576:529)?.76:d2<(prev>=.54?2916:2704)?.54:.36
   p.mountBand=band
   const n=Math.max(32,Math.min(88,Math.ceil(stock.size*44*band/8)*8))
-  if(p.captureVersion!==14||p.ms!==s||p.ml!==length||p.die!==stock||p.mounts.n!==n||p.mounts.view!==view||p.fittingSheet!==plates){
-   p.captureVersion=14;p.ms=s;p.ml=length;queue(first,stock,n,view,p.size.x,p.size.y);p.mounts.cells=n*n;p.mounts.view=view;p.mounts.n=n;p.die=stock;p.fittingSheet=plates
+  if(p.die!==stock||p.fittingSheet!==plates)p.prime=4
+  if(p.prime||p.captureVersion!==14||p.ms!==s||p.ml!==length||p.die!==stock||p.mounts.n!==n||p.mounts.view!==view||p.fittingSheet!==plates){
+   if(p.prime)p.prime--;p.captureVersion=14;p.ms=s;p.ml=length;queue(first,stock,n,view,p.size.x,p.size.y);p.mounts.cells=n*n;p.mounts.view=view;p.mounts.n=n;p.die=stock;p.fittingSheet=plates
   }
   p.mounts.fire=fire;$run.rule=$r;
  }finally{$run.rule=$r;$run.thing=$t}}
  function span(name,P,Q,s=1){const $r=$run.rule,$t=$run.thing;try{const x=Q[0]-P[0],y=Q[1]-P[1],z=Q[2]-P[2],d=hypot(x,y,z);if(d>.01){$run.rule=2;put(name,[P[0]+x*.5,P[1]+y*.5,P[2]+z*.5],atan2(x,z),atan2(hypot(x,z),y),0,s,name==='boom'||name==='rope'||name==='hose'?0:1.7,d);$run.rule=$r;}}finally{$run.rule=$r;$run.thing=$t}}
  $run.rule=2;if(ready&&cam&&(cam.space===space||cam.space==null)){
+ if(t.trike){put('dustwing',[t.at.x,t.at.y+1.03,t.at.z],facing,tip,list);return}
+ if(t.bike){put('jackrabbit',[t.at.x,t.at.y+.91,t.at.z],facing,tip,list);return}
  const id=m.model,now=time.now,k=id===2?1.19:1
  const at=(x,y,z)=>shell(x*.5,y*.5,z*.5)
  const roof=[1.56,1.04,2.36,2.54][id],side=[1.02,1.02,2.35,1.94][id],height=[1.51,1.53,1.91,2.79][id],aft=[-.74,-.74,0,0][id]
  if(space===1){
  const boom=m.blastAt?now-m.blastAt:10,pull=m.pullAt?now-m.pullAt:10
- const x=side+1.03,y=roof+.82,z=id===1?1.11:.36
- const horn=at(-x,y,z-.33*Math.max(0,1-boom*3)),mag=at(x,y,z+.36*Math.max(0,1-pull*2))
- for(const g of [-1,1]){
-  const base=at(g*(side-.28),roof-.46,-.36),pivot=at(g*x,y-.4,z-.3)
-  span('boom',base,pivot,2.1);put('joint',pivot,facing,tip,list,1.05)
-  span('boom',at(g*(side-.23),roof-.81,.31),at(g*x,y-.42,z+.21),1.44)
-  const fire=g<0?Math.max(0,1-boom*1.8):Math.max(0,1-pull*1.36)
-  put('trunnion',at(g*x,y-.18,z-.19),facing,tip,list,1.38,fire)
-  put('inductor',at(g*(x-.5),y+.33,z-.84),facing,tip,list-g*.21,.98,fire*2.4)
- }
- const pair=banks[id],roll=id===0?Math.min(1,boom*2)*Math.PI*2:0
- put(pair[0][1],horn,facing,tip,list+roll,1.32,boom<.4?3:0)
- put(pair[1][1],mag,facing+(id===1||id===3?now*.8+Math.min(1,pull*2)*6.283:0),tip,list,1.27,pull<.65?2:0)
- effects=()=>{const $q=$run.rule,$t=$run.thing;let $r=$q;try{
- for(let i=0;i<2;i++){$run.rule=$r;
- const age=i?pull:boom,duration=pair[i][7],src=i?mag:horn,dest=i?[m.px,m.py,m.pz]:[m.bx,m.by,m.bz]
- const burst=id===0&&!i,beam=id===3&&!i,arc=id===0&&i,cold=id===3||!!i&&id!==2
- if(age<0||age>duration+(burst?.23:beam||arc?.09:0))continue
- const target=i?m.arcVictim:m.boltVictim
- if(target)for(const rival of $havingAt($s2, 'drive'))if(rival.player===target&&rival.contactFrame){const b=rival.contactFrame.body;dest[0]=b.x;dest[1]=b.y+.4;dest[2]=b.z;break}
- const reach=(i?[1.58,1.55,2.36,1.58]:[2,2.54,2.1,3.44])[id]
- $run.rule=2;const f=rot(0,0,reach,facing,tip,list),muzzle=src.map((q,j)=>q+f[j])
- const flash=burst?age%.115:age
- if(flash<.095&&(!burst||age<.33))put(cold?'coilFlash':'flare',muzzle,facing,tip,list,(id===2?1.52:1.03)*(1-.62*flash/.095),1.55)
- const point=u=>muzzle.map((v,k)=>v+(dest[k]-v)*u+(i&&id===3&&k===1?29*u*(1-u):0))
- if(beam||arc){
- const w=1-Math.max(0,age-duration)/.09,head=Math.min(1,age/duration*1.85)
- if(beam)span('sunray',muzzle,point(head),1.1+1.45*w)
- else{let prev=muzzle;for(let j=1;j<=5;j++){let end=point(head*j/5);if(j<5)end[1]+=(j%2?1:-1)*.27*w;span('fluxArc',prev,end,2.1+1.3*w);prev=end}}
- }else for(let j=0;j<(burst?3:1);j++){
- const u=(age-j*.115)/duration
- if(u>0&&u<=1)span(cold?'ionDart':'slagDart',point(Math.max(0,u-(i&&id===3?.075:.26))),point(u),id===2?1.98:1.43)
+ const w=banks[id][0],scale=[1.42,1.16,1.16,1.22][id],nshots=id===0?3:1
+ const age=m.blastKind===id?boom:10,beat=age-.115*Math.min(nshots-1,Math.floor(age/.115))
+ const x=side+(id===1?1.49:1.03),y=roof+(id===1?1.22:1),z=id===1?1.11:.36
+ const horn=at(-x,y,z-[.21,.17,.48,.25][id]*Math.max(0,1-beat*4))
+ const pivot=at(-x,y-.46,z-.3)
+ span('boom',at(-side+.28,roof-.46,-.36),pivot,2.4)
+ span('boom',at(-side+.23,roof-.81,.31),at(-x,y-.42,z+.21),1.7)
+ put('trunnion',pivot,facing,tip,list,id===1?.88:1.28)
+ put(w[1],horn,facing,tip,list,scale,Math.max(0,1-beat*5))
+ effects=()=>{const $r=$run.rule,$t=$run.thing;try{
+ if(age<0||age>w[7]+.115*(nshots-1))return
+ $run.rule=2;const f=rot(0,id===1?.22:0,scale*[1.52,1.91,2.3,2.58][id],facing,tip,list),muzzle=horn.map((q,j)=>q+f[j]),dest=[m.bx,m.by,m.bz]
+ if(beat<.11)put(id===3?'coilFlash':'flare',muzzle,facing,tip,list,[.88,.61,1.68,1.26][id]*(1-.6*beat/.11),1.6)
+ const point=u=>muzzle.map((v,k)=>v+(dest[k]-v)*u)
+ for(let j=0;j<nshots;j++){
+ const u=(age-j*.115)/w[7];if(u<0||u>1)continue
+ span(['slagDart','boltTrail','slagDart','ionDart'][id],point(id===3?0:Math.max(0,u-.21)),point(u),id===2?2:1.25)
  };$run.rule=$r;
- };$run.rule=$r;
- }finally{$run.rule=$q;$run.thing=$t}}
+ }finally{$run.rule=$r;$run.thing=$t}}
  }
  if(space===1&&m.hitAt){
  const a=now-m.hitAt,ko=m.downUntil>now,power=ko?1.65:.68+m.hitPower*.009
@@ -178,7 +166,7 @@ export const shader=`
 struct RodJob{bank:vec4f,scale:vec4f,starts:vec4f}
 struct DieLine{a:vec4f,b:vec4f,finish:vec4f}
 var<storage,read> attachmentJobs:array<RodJob>;
-var<storage,read> dieRods:array<DieLine>;
+var<storage,read> sunCastRods:array<DieLine>;
 var<storage,read_write> attachmentLines:array<DieLine>;
 var<storage,read_write> attachmentDepth:array<vec4u>;
 var<storage,read_write> attachmentCells:array<vec4u>;
@@ -202,7 +190,7 @@ fn rodJob(i:u32,l:u32)->RodJob{
 fn lineTransform(i:u32){
  let j=rodJob(i,1u);let r=i-u32(j.starts.y);if(r>=u32(j.bank.z)){return;}
  if(r==0u){atomicStore(&attachmentSizes[u32(j.bank.x)],0u);}
- let line=dieRods[u32(j.bank.y)+r];let mat=groveAxes[u32(j.scale.x)];let k=j.scale.y;
+ let line=sunCastRods[u32(j.bank.y)+r];let mat=groveAxes[u32(j.scale.x)];let k=j.scale.y;
  let a=(line.a.xyz*mat)*k+vec3f(vec2f((j.bank.w-1.)*.5),0.);let d=((line.b.xyz-line.a.xyz)*mat)*k;
  let inv=1./max(dot(d.xy,d.xy),1.e-12);let bias=d.z*sqrt(inv/max(dot(d,d),1.e-12));
  attachmentLines[i]=DieLine(vec4f(a,line.a.w*k),vec4f(d,inv),vec4f(line.finish.xy,bias,0.));

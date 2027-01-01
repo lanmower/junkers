@@ -67,7 +67,7 @@ export function sewing(C) {
      const idx = grid(R, R); net(pts, by, idx, { ...o, ao });  if (!((o.flag ?? 0) > 63) && !o.adds) hides(pts, by, R, R, 2); if (o.deep < 0.012) C.raises(rows.flat().map((q) => ({ on: q[3] })), o.deep); return b0;
   }
   
-  function dome(q, r, high, o) { const n = lo ? 5 : 8, pts = [v3.add(q[0], v3.mul(q[1], high))], by = [q[2]], idx = [], up = q[1], x = v3.norm(v3.cross(Math.abs(up[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], up)), y = v3.cross(up, x); for (let j = 0; j < 2; j++) for (let k = 0; k < n; k++) { const a = (k / n) * 6.2832, rr = j ? r : r * 0.8, hh = j ? -0.001 : high * 0.9; pts.push(v3.add(q[0], v3.add(v3.mul(x, Math.cos(a) * rr), v3.add(v3.mul(y, Math.sin(a) * rr), v3.mul(up, hh))))); by.push(q[2]); } for (let k = 0; k < n; k++) { const b = (k + 1) % n; idx.push(0, 1 + k, 1 + b, 1 + k, 1 + n + k, 1 + n + b, 1 + k, 1 + n + b, 1 + b); } net(pts, by, idx, o); }
+  function dome(q, r, high, o) { const n = lo ? 5 : 8, pts = [v3.add(q[0], v3.mul(q[1], high))], by = [q[2]], idx = [], up = q[1], x = v3.norm(v3.cross(Math.abs(up[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], up)), y = v3.cross(up, x); for (let j = 0; j < 2; j++) for (let k = 0; k < n; k++) { const a = (k / n) * 6.2832, rr = j ? r : r * 0.8, hh = j ? -Math.max(0.001, r * 0.6) : high * 0.9; pts.push(v3.add(q[0], v3.add(v3.mul(x, Math.cos(a) * rr), v3.add(v3.mul(y, Math.sin(a) * rr), v3.mul(up, hh))))); by.push(q[2]); } for (let k = 0; k < n; k++) { const b = (k + 1) % n; idx.push(0, 1 + k, 1 + b, 1 + k, 1 + n + k, 1 + n + b, 1 + k, 1 + n + b, 1 + b); } net(pts, by, idx, o); }
   
   function buckle(q, d, a, b, o, round = false) {
     const n = q[1], x = v3.norm(v3.sub(d, v3.mul(n, v3.dot(d, n)))), y = v3.cross(n, x), t = Math.max(0.0018, 0.2 * Math.min(a, b)),  flat = Math.min(1, a / 0.01), at = (u, v, h) => v3.add(q[0], v3.add(v3.mul(x, u), v3.add(v3.mul(y, v), v3.mul(n, h * flat)))), pts = [], by = [], ring = lo ? [[-t, 0.008], [t, 0.008], [t, 0.001]] : [[-t, 0.003], [-t, 0.0085], [-t * 0.5, 0.0105], [t * 0.5, 0.0105], [t, 0.0085], [t, 0.001]];
@@ -167,7 +167,7 @@ export function sewing(C) {
   
   
   
-  function attachment(lines, [p, x, n], across, width, back, scale) {
+  function attachment(lines, [p, x, n], across, width, back, scale, span) {
     const t = v3.mul(v3.cross(n, x), back ? -1 : 1);
     const tuck = v3.mul(t, 0.009 * scale), start = v3.add(p, tuck);
     const offset = across.map((u) => {
@@ -186,17 +186,18 @@ export function sewing(C) {
       return v3.sub(best, eye);
     });
     return (distance) => {
-      const amount = smooth(0.045 * scale + 1.5 * width, 0, distance);
+      const amount = smooth(Math.max(width, span), 0, distance);
       return amount > 0 ? (q, j) => v3.add(q, v3.mul(offset[j], amount)) : null;
     };
   }
 
   function band(run, w, t, o) {
     if (run.length < 2) return;
+    const clearance = lo ? 2 * t : t;
     if (o.ends) {
       run = tension(run);
       
-      for (const q of run) q[0][1] += 2.25 * t * smooth(1.32, 1.381, q[0][1]) * smooth(0.06, 0.13, Math.abs(q[0][0]));
+      for (const q of run) q[0][1] += clearance * smooth(1.32, 1.381, q[0][1]) * smooth(0.06, 0.13, Math.abs(q[0][0]));
     }
     
     
@@ -204,8 +205,11 @@ export function sewing(C) {
     const pts = [], by = [], ao = [], strip = [],  w9 = typeof w === "function" ? w(0) : w, M9 = C.held === false && w9 > 0.018 ? 2 * Math.ceil(w9 / 0.012) : 2, U9 = simple ? [-1, 1] : o.binding ? [-1, -0.72, 0, 0.72, 1] : Array.from({ length: M9 + 1 }, (_, j) => (2 * j) / M9 - 1);
     const frame = o.ends && elastic(run.map((q) => q[0]), run.map((q) => q[1]));
     const end = run.length - 1, width = (u) => Math.max(simple ? 0.01 : 0, typeof w === "function" ? w(u) : w);
-    const first = frame && attachment(o.ends, frame[0], U9, width(0), false, 1);
-    const last = frame && attachment(o.ends, frame[end], U9, width(1), true, 1);
+    
+    
+    const span = (e) => v3.len(v3.sub(frame[e][0], frame[end >> 1][0]));
+    const first = frame && attachment(o.ends, frame[0], U9, width(0), false, 1, span(0));
+    const last = frame && attachment(o.ends, frame[end], U9, width(1), true, 1, span(end));
     let s = 0;
     run.forEach((q, k) => {
       const a = run[Math.max(0, k - 1)], b = run[Math.min(end, k + 1)];
@@ -225,20 +229,56 @@ export function sewing(C) {
         if (!frame) return near;
         
         
+        
         const gap = v3.dot(v3.sub(p, near[0]), near[1]);
-        const h = Math.max(0, (lo ? 2 : 0.5) * t - gap) * seated;
-        return [v3.add(p, v3.mul(normal, h)), normal, q[2]];
+        const h = Math.max(0, clearance - gap) * seated;
+        
+        
+        const contact = Math.max(smooth(0.5, -0.5, normal[2]), smooth(0, 1, normal[1]));
+        let ride = q[2];
+        if (contact === 1) ride = near[2];
+        else if (contact > 0) {
+          const on = v => ({ on: [v.b, v.w] });
+          const [b, w] = C.between1(on(ride), on(near[2]), contact);
+          ride = { i: ride.i, b, w };
+        }
+        return [v3.add(p, v3.mul(near[1], h)), normal, ride];
       });
+      
+      
+      if (frame && foot) {
+        const mid = v3.mix(R9[0][0], R9[R9.length - 1][0], 0.5);
+        R9.forEach((r, j) => {
+          r[0] = v3.add(r[0], v3.mul(x, U9[j] * W - v3.dot(v3.sub(r[0], mid), x)));
+        });
+      }
       if (o.trimAt) {
         const mid = R9[(R9.length - 1) / 2];
         o.trimAt.push([v3.add(mid[0], v3.mul(normal, t9)), normal, mid[2], x, W]);
       }
-      for (const [P, h, sh] of simple ? R9.map((p) => [p, t9, 1]) : [[R9[0], Math.min(-0.001, t9), 0.4], ...R9.map((P, j) => [P, t9 * (1.15 - 0.15 * Math.abs(U9[j])), 1 - 0.15 * Math.abs(U9[j])]), [R9[U9.length - 1], Math.min(-0.001, t9), 0.4]]) {
+      const underside = Math.min(frame ? -t : -0.001, t9);
+      for (const [P, h, sh] of simple ? R9.map((p) => [p, t9, 1]) : [[R9[0], underside, 0.4], ...R9.map((P, j) => [P, t9 * (1.15 - 0.15 * Math.abs(U9[j])), 1 - 0.15 * Math.abs(U9[j])]), [R9[U9.length - 1], underside, 0.4]]) {
         pts.push(v3.add(P[0], v3.mul(P[1], h))); by.push(P[2]); ao.push(sh);
       }
       for (const u of simple ? U9 : [-1, ...U9.map((u) => 0.8 * u), 1]) strip.push([u * W, s]);
     });
     const rows = simple ? 2 : U9.length + 2, tones = !simple && o.binding ? pts.map((_, i) => i % rows < 2 || i % rows >= rows - 2 ? o.binding : o.tone) : undefined;
+    
+    
+    if (frame && !lo) {
+      const original = pts.slice(), anchors = by.slice();
+      const on = i => ({ on: [anchors[i].b, anchors[i].w] });
+      for (let k = 1; k < end; k++) {
+        const g = smooth(0, 1, frame[k][2][1]);
+        if (!g) continue;
+        for (let i = k * rows; i < (k + 1) * rows; i++) {
+          const a = i - rows, b = i + rows;
+          pts[i] = v3.mix(original[i], v3.mix(original[a], original[b], 0.5), g * 0.5);
+          const [ids, weights] = C.between1(on(i), { on: C.between1(on(a), on(b), 0.5) }, g * 0.5);
+          by[i] = { i: anchors[i].i, b: ids, w: weights };
+        }
+      }
+    }
     net(pts, by, grid(run.length, rows), { ...o, tones, ao, strip, flip: true });
   }
   
@@ -270,9 +310,9 @@ export function sewing(C) {
       strip( plain ? 2 : rows9, (q, l, v, k) => { const w = wide * v * (q.long ?? 1) * (kind === "lace" && !plain ? 1 - 0.18 * v * Math.abs(Math.sin(w0(k) * 0.5)) : 1), y = (q.calm ? 0 : amp) * v * (q.long ?? 1) *  (o.round && !C.held ? 0.5 + 0.5 * Math.sin(w0(k)) : Math.sin(w0(k)));  if (o.falls) { const s = panel(k), at = v * (0.89 + 0.11 * s) * (rows9 - 1), r = Math.min(rows9 - 2, Math.floor(at)), on = (r) => (r ? fall[r - 1][k] : v3.add(q.p, v3.mul(q.n, 0.004))); return [v3.add(v3.mix(on(r), on(r + 1), at - r), v3.mul(v3.norm(v3.mix(q.n, outs[k], v)), 0.005 * v + (o.over ?? 0) * Math.min(1, 2 * v) + (0.01 + 2.2 * amp * s) * v)), again((0.3 + 0.7 * s) * (o.beneath ? 0.3 + 0.7 * smooth(o.beneath - 0.05, o.beneath + 0.3, v) : 1), pale)]; } if (ends) { const h = o.lain(v3.mix(q.p, ends[k], v * (1 - 0.16 * v * (1 - Math.abs(Math.sin(w0(k) * 0.5)))))); return [v ? v3.add(h[0], v3.mul(v3.norm(v3.mix(q.n, outs[k], v)), 0.003 + 0.5 * y + 0.003 * v)) : v3.add(q.p, v3.sub(v3.mul(q.in, 0.004), v3.mul(q.n, 0.001))), 0.75 + 0.25 * smooth(-1, 1, Math.sin(w0(k)))]; } const p = P(q, (v ? 0 : o.onto1 ?? 0) - w, (plain ? (o.onto1 ? 0.015 : 0.009) : 0.003) + y + (plain ? 0.01 : o.lift ?? 0.006) * v); return [[p[0], p[1] - 0.12 * w * v * Math.abs(q.in[1]), p[2]], plain ? 0.8 : 0.62 + 0.38 * smooth(-1, 1, Math.sin(w0(k)))]; }, kind === "lace" ? { cell: o.lace } : o.falls ? {  tones: (_, k) => { const v = (o.beneath ? 0.6 : 1) * (0.35 + 0.65 * Math.min(panel(k), panel(Math.min(k + 1, K.length - 1)))); return o.tone.map((c) => c * again(v, c / 255)); } } : null, K, len); return; }
     if (kind === "fringe") {  const goesDown = (p, q, L, rows, down) => {  const aside = o.over ? v3.norm( o.tiered ? [p[2] / 0.0144, 0, -p[0] / 0.0256] : [(p[2] / 0.12) ** 3, 0, -((p[0] / 0.16) ** 3)]) : null, back = (a) => v3.sub(a, v3.mul(aside, v3.dot(v3.sub(a, p), aside))); let c = p, n9 = q.n, i9 = q.i, lies = false; return Array.from({ length: rows + 1 }, (_, r) => { let s = (L * r) / rows; if (r && o.over) { const in9 = v3.dot(down, n9), way = in9 < 0 || o.over !== "plumb" ? v3.norm(v3.add(down, v3.mul(n9, -in9))) : down, to = back(v3.add(c, v3.mul(way, o.tiered ? L / rows / Math.max(0.6, -way[1]) : L / rows))), h = onto(back(onto(to, i9)[0]), i9); lies = o.over !== "plumb" || v3.dot(v3.sub(h[0], to), h[1]) >= 0; c = lies ? back(h[0]) : to; if (lies) { n9 = h[1]; i9 = h[2]; } s = 0; } else if (r && q.under) { const h = q.under(s, down, i9), to = v3.add(p, v3.mul(down, s)), in9 = v3.dot(v3.sub(h[0], to), h[1]); c = o.tiered ? h[0] : in9 > 0 ? v3.add(to, v3.mul(h[1], in9)) : to; if (o.tiered || in9 > 0) n9 = h[1]; i9 = (o.tiered && h[2]()) || (q.lowers ? q.lowers(s, h) : q.i); s = 0; } return [c, n9, i9, lies, s]; }); };
       
-      if (o.tiered) { let n = Math.max(8, Math.round(total / (lo ? 0.02 :  o.strips ? 0.0068 : 0.0085))), rows = lo ? 4 : o.ends ? 9 : 6,  whole = o.loose ? Math.round(rows * (o.strips ? 0.89 : 0.67)) : rows, pts = [], by = [], idx = [], ao = []; let k = 0; let cols = Array.from({ length: n + 1 }, (_, j) => { const l = ((j + (o.strips && j % 2 ? 0.5 : 0)) / n) * total; while (k + 1 < K.length - 1 && len[k + 1] < l) k++; const q = K[k], q2 = K[Math.min(K.length - 1, k + 1)], u = clamp((l - len[k]) / (len[Math.min(K.length - 1, k + 1)] - len[k] || 1)), p = v3.mix(q.p, q2.p, u), g = { ...(u < 0.5 ? q : q2), n: v3.norm(v3.mix(q.n, q2.n, u)),  under: q.under && q2.under && ((...s) => { const a = q.under(...s), b = q2.under(...s); return [v3.mix(a[0], b[0], u), v3.norm(v3.mix(a[1], b[1], u)), u < 0.5 ? a[2] : b[2]]; }) }; return goesDown(p, g, (o.ends ? o.ends(p) : wide) * (0.97 + 0.06 * Math.abs(Math.sin(j * 7.3))), rows, o.over ? [0, -1, 0] : v3.norm(v3.add(v3.mul(g.in, -0.5), [0, -0.8, 0]))).map(([c, n9, i9, , s]) => [v3.add(c, [0, -s, 0]), i9, n9]); });  if (o.strips) { let best = [0, 0], from = 0; for (let j = 0; j <= n + 1; j++) if (j > n || cols[j].some(([, q]) => C.armW[own(q) ? q.i : q] > 0.44)) { if (j - from > best[1] - best[0]) best = [from, j]; from = j + 1; } cols = cols.slice(best[0] + (best[0] % 2), best[1]); n = cols.length - 1; if (n < 2) return; }  const closed = v3.len(v3.sub(cols[0][0][0], cols[n][0][0])) < 0.002; for (let t = 0; t < (o.over ? 8 : 14); t++) cols = cols.map((col, j) => { const a = cols[j ? j - 1 : closed ? n - 1 : 0], b = cols[j < n ? j + 1 : closed ? 1 : n]; return col.map((q, r) => (r ? [v3.mix(q[0], v3.mix(a[r][0], b[r][0], 0.5), 0.5), q[1], q[2]] : q)); });  const lift = (r) => (o.ends ? 0.005 + (0.013 * r) / rows : 0.0015 + (0.0145 * r) / rows); cols = cols.map((col, j) => col.map(([c, i9, n9], r) => [v3.add(c, v3.mul(n9, lift(r) + 0.0012 * (j % 2))), i9,  (o.ends ? 1 : 0.68 + 0.32 * smooth(0.1, 0.36, r / rows)) * (o.strips ? (j % 2 ? 0.1 + 0.3 * (r / whole) ** 3 : 1) :  j % 2 ? 1 : 0.87) * (0.92 + 0.08 * Math.sin(j * 2.4))])); cols.forEach((col, j) => { for (let r = 0; r < whole; r++) { pts.push(col[r][0]); by.push(col[r][1]); ao.push(col[r][2]); if (j && r) { const a = (j - 1) * whole + r, b = j * whole + r; idx.push(a - 1, a, b, a - 1, b, b - 1); } } });  const up9 = pts.map((_, k) => lift(k % whole)), steps = o.strips ? rows - whole + 1 : 1, thin = o.strips ? 0.12 : 0.25; for (let j = 0; j < n; j++) { if (o.strips && j % 2 === 1) continue; let x = j * whole + whole - 1, y = x + whole; for (let t = 1; t <= steps; t++) { const r = whole - 1 + ((rows - whole + 1) * t) / steps, a = cols[j][r], b = cols[j + 1][r], at = pts.length; for (const u of [(thin * t) / steps, 1 - (thin * t) / steps]) { pts.push(v3.mix(a[0], b[0], u)); by.push(u < 0.5 ? a[1] : b[1]); ao.push(o.strips ? a[2] + (b[2] - a[2]) * u : 1); up9.push(lift(r)); } idx.push(x, at, at + 1, x, at + 1, y); x = at; y = at + 1; } } net(pts, by, idx, { ...o, ao,  tones: ao.map((v) => o.tone.map((c, e) => c * (1 - (1 - v) * (o.strips ? [0.62, 0.66, 0.7] : [0.6, 0.7, 0.85])[e]))), clears: o.over ? up9 : null }); return; }
-       const beads = o.beaded && !lo, every = lo ?  (C.held === false ? clamp(0.5 * wide, 0.007, 0.02) : 0.02) : beads ? 0.0075 :  o.strips ? 0.015 : (o.every ?? 0.011), n = Math.max(4, Math.floor(total / every)), pts = [], by = [], idx = [], ao = []; let k = 0; for (let j = 0; j < n; j++) { const l = ((j + 0.5) / n) * total; while (k + 1 < K.length - 1 && len[k + 1] < l) k++; const q = K[k];  if (o.fine && !o.over && Math.abs(q.in[1]) < 0.75) continue; const q2 = K[Math.min(K.length - 1, k + 1)], u = clamp((l - len[k]) / (len[Math.min(K.length - 1, k + 1)] - len[k] || 1)), p = v3.mix(q.p, q2.p, u), d = v3.norm(v3.sub(q2.p, q.p)), L = wide * (0.85 + 0.3 * Math.abs(Math.sin(j * 7.3))), b = pts.length, hw = every * (o.strips ? 0.45 : 0.4), rows = beads ? 2 * Math.max(2, Math.round(L / 0.011)) : o.over || q.under ? 6 : 2, down = o.over ? [0, -1, 0] : v3.norm(v3.add(v3.mul(q.in, -0.5), [0, -0.8, 0]));   const d8 = o.strips ? v3.norm(v3.sub(d, v3.mul(down, v3.dot(d, down)))) : d; goesDown(p, q, L, rows, down).forEach(([c, n9, i9, lies, s], r) => { const v = r / rows; for (const e of [-1, 1]) { pts.push(v3.add(v3.add(v3.add(c, v3.mul(d8, e * hw * (beads ? (r % 2 ? 1 : 0.22) : 1 - 0.4 * v))), v3.mul(down, s)), v3.mul(n9, o.strips ? 0.004 + (0.009 + 0.003 * Math.sin(j * 3.1)) * v : 0.003 + (lies ? 0.004 : 0) + 0.004 * v * Math.sin(j * 3.1)))); by.push(i9); ao.push(beads ? (r % 2 ? 1 : 0.7) : o.strips ? 0.55 + 0.45 * smooth(0, 0.6, v) : 1 - 0.4 * v); } if (r) idx.push(b + 2 * r - 2, b + 2 * r, b + 2 * r + 1, b + 2 * r - 2, b + 2 * r + 1, b + 2 * r - 1); }); } net(pts, by, idx, { ...o, ao }); return; }
-    if (kind === "coins" || kind === "pearls") { const every = kind === "coins" ? 0.024 : 0.013, n = Math.min(150, Math.max(3, Math.floor(total / every))); let k = 0; for (let j = 0; j < n && !lo; j++) { const l = ((j + 0.5) / n) * total; while (k + 1 < K.length - 1 && len[k + 1] < l) k++;  const a = K[k], b = K[Math.min(K.length - 1, k + 1)], u = clamp((l - len[k]) / (v3.len(v3.sub(b.p, a.p)) || 1)), q = { ...(u < 0.5 ? a : b), p: v3.mix(a.p, b.p, u), n: v3.norm(v3.mix(a.n, b.n, u)) }, p = P(q, kind === "coins" ? -0.006 : 0.002, 0.004); dome([kind === "coins" ? [p[0], p[1] - 0.008, p[2]] : p, q.n, q.i], kind === "coins" ? 0.01 : 0.0055, kind === "coins" ? 0.003 : 0.006, { ...o, matter: kind === "coins" ? M.metal : M.plastic }); } return; }
+      if (o.tiered) { let n = Math.max(8, Math.round(total / (lo ? 0.02 :  o.strips ? 0.0068 : 0.0085))), rows = lo ? 4 : o.ends ? 9 : 6,  whole = o.loose ? Math.round(rows * (o.strips ? 0.89 : 0.67)) : rows, pts = [], by = [], idx = [], ao = []; let k = 0; let cols = Array.from({ length: n + 1 }, (_, j) => { const l = ((j + (o.strips && j % 2 ? 0.5 : 0)) / n) * total; while (k + 1 < K.length - 1 && len[k + 1] < l) k++; const q = K[k], q2 = K[Math.min(K.length - 1, k + 1)], u = clamp((l - len[k]) / (len[Math.min(K.length - 1, k + 1)] - len[k] || 1)), p = v3.mix(q.p, q2.p, u), g = { ...(u < 0.5 ? q : q2), n: v3.norm(v3.mix(q.n, q2.n, u)),  under: q.under && q2.under && ((...s) => { const a = q.under(...s), b = q2.under(...s); return [v3.mix(a[0], b[0], u), v3.norm(v3.mix(a[1], b[1], u)), u < 0.5 ? a[2] : b[2]]; }) }; return goesDown(p, g, (o.ends ? o.ends(p) : wide) * (0.97 + 0.06 * Math.abs(Math.sin(j * 7.3))), rows, o.over ? [0, -1, 0] : v3.norm(v3.add(v3.mul(g.in, -0.5), [0, -0.8, 0]))).map(([c, n9, i9, , s]) => [v3.add(c, [0, -s, 0]), i9, n9]); });  if (o.strips) { let best = [0, 0], from = 0; for (let j = 0; j <= n + 1; j++) if (j > n || cols[j].some(([, q]) => C.armW[own(q) ? q.i : q] > 0.44)) { if (j - from > best[1] - best[0]) best = [from, j]; from = j + 1; } cols = cols.slice(best[0] + (best[0] % 2), best[1]); n = cols.length - 1; if (n < 2) return; }  const closed = v3.len(v3.sub(cols[0][0][0], cols[n][0][0])) < 0.002; for (let t = 0; t < (o.over ? 8 : 14); t++) cols = cols.map((col, j) => { const a = cols[j ? j - 1 : closed ? n - 1 : 0], b = cols[j < n ? j + 1 : closed ? 1 : n]; return col.map((q, r) => (r ? [v3.mix(q[0], v3.mix(a[r][0], b[r][0], 0.5), 0.5), q[1], q[2]] : q)); });  const lift = (r) => (!r ? -0.001 : o.ends ? 0.005 + (0.013 * r) / rows : 0.0015 + (0.0145 * r) / rows); cols = cols.map((col, j) => col.map(([c, i9, n9], r) => [v3.add(c, v3.mul(n9, lift(r) + 0.0012 * (j % 2))), i9,  (o.ends ? 1 : 0.68 + 0.32 * smooth(0.1, 0.36, r / rows)) * (o.strips ? (j % 2 ? 0.1 + 0.3 * (r / whole) ** 3 : 1) :  j % 2 ? 1 : 0.87) * (0.92 + 0.08 * Math.sin(j * 2.4))])); cols.forEach((col, j) => { for (let r = 0; r < whole; r++) { pts.push(col[r][0]); by.push(col[r][1]); ao.push(col[r][2]); if (j && r) { const a = (j - 1) * whole + r, b = j * whole + r; idx.push(a - 1, a, b, a - 1, b, b - 1); } } });  const up9 = pts.map((_, k) => lift(k % whole)), steps = o.strips ? rows - whole + 1 : 1, thin = o.strips ? 0.12 : 0.25; for (let j = 0; j < n; j++) { if (o.strips && j % 2 === 1) continue; let x = j * whole + whole - 1, y = x + whole; for (let t = 1; t <= steps; t++) { const r = whole - 1 + ((rows - whole + 1) * t) / steps, a = cols[j][r], b = cols[j + 1][r], at = pts.length; for (const u of [(thin * t) / steps, 1 - (thin * t) / steps]) { pts.push(v3.mix(a[0], b[0], u)); by.push(u < 0.5 ? a[1] : b[1]); ao.push(o.strips ? a[2] + (b[2] - a[2]) * u : 1); up9.push(lift(r)); } idx.push(x, at, at + 1, x, at + 1, y); x = at; y = at + 1; } } net(pts, by, idx, { ...o, ao,  tones: ao.map((v) => o.tone.map((c, e) => c * (1 - (1 - v) * (o.strips ? [0.62, 0.66, 0.7] : [0.6, 0.7, 0.85])[e]))), clears: o.over ? up9 : null }); return; }
+       const beads = o.beaded && !lo, every = lo ?  (C.held === false ? clamp(0.5 * wide, 0.007, 0.02) : 0.02) : beads ? 0.0075 :  o.strips ? 0.015 : (o.every ?? 0.011), n = Math.max(4, Math.floor(total / every)), pts = [], by = [], idx = [], ao = []; let k = 0; for (let j = 0; j < n; j++) { const l = ((j + 0.5) / n) * total; while (k + 1 < K.length - 1 && len[k + 1] < l) k++; const q = K[k];  if (o.fine && !o.over && Math.abs(q.in[1]) < 0.75) continue; const q2 = K[Math.min(K.length - 1, k + 1)], u = clamp((l - len[k]) / (len[Math.min(K.length - 1, k + 1)] - len[k] || 1)), p = v3.mix(q.p, q2.p, u), d = v3.norm(v3.sub(q2.p, q.p)), L = wide * (0.85 + 0.3 * Math.abs(Math.sin(j * 7.3))), b = pts.length, hw = every * (o.strips ? 0.45 : 0.4), rows = beads ? 2 * Math.max(2, Math.round(L / 0.011)) : o.over || q.under ? 6 : 2, down = o.over ? [0, -1, 0] : v3.norm(v3.add(v3.mul(q.in, -0.5), [0, -0.8, 0]));   const d8 = o.strips ? v3.norm(v3.sub(d, v3.mul(down, v3.dot(d, down)))) : d; goesDown(p, q, L, rows, down).forEach(([c, n9, i9, lies, s], r) => { const v = r / rows; for (const e of [-1, 1]) { pts.push(v3.add(v3.add(v3.add(c, v3.mul(d8, e * hw * (beads ? (r % 2 ? 1 : 0.22) : 1 - 0.4 * v))), v3.mul(down, s)), v3.mul(n9, r === 0 ? -1.5 * hw : o.strips ? 0.004 + (0.009 + 0.003 * Math.sin(j * 3.1)) * v : 0.003 + (lies ? 0.004 : 0) + 0.004 * v * Math.sin(j * 3.1)))); by.push(i9); ao.push(beads ? (r % 2 ? 1 : 0.7) : o.strips ? 0.55 + 0.45 * smooth(0, 0.6, v) : 1 - 0.4 * v); } if (r) idx.push(b + 2 * r - 2, b + 2 * r, b + 2 * r + 1, b + 2 * r - 2, b + 2 * r + 1, b + 2 * r - 1); }); } net(pts, by, idx, { ...o, ao }); return; }
+    if (kind === "coins" || kind === "pearls") { const every = kind === "coins" ? 0.024 : 0.013, n = Math.min(150, Math.max(3, Math.floor(total / every))); let k = 0; for (let j = 0; j < n && !lo; j++) { const l = ((j + 0.5) / n) * total; while (k + 1 < K.length - 1 && len[k + 1] < l) k++;  const a = K[k], b = K[Math.min(K.length - 1, k + 1)], u = clamp((l - len[k]) / (v3.len(v3.sub(b.p, a.p)) || 1)), q = { ...(u < 0.5 ? a : b), p: v3.mix(a.p, b.p, u), n: v3.norm(v3.mix(a.n, b.n, u)) }, p = P(q, kind === "coins" ? -0.006 : 0.002, 0.004); dome([kind === "coins" ? [p[0], p[1] - 0.003, p[2]] : p, q.n, q.i], kind === "coins" ? 0.01 : 0.0055, kind === "coins" ? 0.003 : 0.006, { ...o, matter: kind === "coins" ? M.metal : M.plastic }); } return; }
     if (kind === "studs") {  const rows = o.lines ?? 1, every = rows > 1 ? 0.024 : 0.03, r9 = rows > 1 ? 0.0046 : 0.0055, n = Math.min(60, Math.max(2, Math.floor(total / every))); for (let r = 0; r < rows && !lo; r++) { let k = 0; for (let j = 0; j < n - (r % 2); j++) { const l = ((j + 0.5 + 0.5 * (r % 2)) / n) * total; while (k + 1 < K.length - 1 && len[k + 1] < l) k++; const q = K[k]; dome([P(q, 0.014 + 0.018 * r, 0.001), q.n, q.i], r9, r9, { ...o, matter: M.metal }); } } }
   }
   return { net, grid, unrolled, onto, seen, patch, dome, buckle, band, path, finish, near, elastic, attachment };
@@ -371,11 +411,13 @@ export function finished(S, C, w, g, runs, o) {
   
   
   
-  const crownAt = (lines, s) => {
+  const crownAt = (lines, s, halter) => {
     let best, high = -Infinity;
     for (const run of lines) for (const p of run) {
       if (p[2] <= 0.035 || s * p[0] <= 0) continue;
-      const h = p[1] + 1.56 * s * p[0] + 0.24 * p[2];
+      
+      
+      const h = w.cup?.triangle ? p[1] : p[1] + (halter ? 0.5 * p[2] : 1.56 * s * p[0] + 0.24 * p[2]);
       if (h > high) { best = p; high = h; }
     }
     return best;
@@ -426,11 +468,10 @@ export function finished(S, C, w, g, runs, o) {
     const own8 = w.strapTone ? { ...plain, tone: w.strapTone } : plain, run8 = a[1] < 1.36 ? S.path([a, [s * (X9 - 0.002), 1.375, "front"], [s * (X9 - 0.004), 1.375, "back"], b],  lo ? 0.005 : 0.011) : [];
     if (run8.length > 1) {
       const t = wide9 || C.lod > 2 ? 0.0036 : 0.0026;
-      const width = w.cup ? (u) => half * (1 + 0.11 * smooth(0.005, 0.014, half) * smooth(0.10, 0, u)) : half;
       const binding = w.cup && !w.strapTone && w.strap >= 0.02 && w.edge === "band" ? w.edgeTone : null;
       const frill = C.lod <= 2 && w.straps?.includes("ruffled"), buckle = !lo && w.straps?.includes("buckled");
       const trimAt = frill || buckle ? [] : null;
-      const lay = () => S.band(run8, width, t, { ...own8, binding, ends: paths, trimAt });
+      const lay = () => S.band(run8, half, t, { ...own8, binding, ends: paths, trimAt });
       if (C.lod > 2) C.whole(lay, 9); else lay();
       C.raises(run8.map((q) => ({ on: q[3] })), 1.3 * t);
       
@@ -452,7 +493,6 @@ export function finished(S, C, w, g, runs, o) {
     const x9 = top9 ? () => (w.strapWide < 0.012 ? 0.006 : 0.026) : crossed ? (y) => 0.03 + 0.45 * Math.max(0, 1.36 - y) : w.cup && !w.deep ? () => w.cup?.peak ?? 0.05 : cup9 ? (y) => 0.078 - 0.23 * Math.max(0, y - 1.31) : (y) => (C.heroine && half > 0.012 ? 0.067 : 0.052) + 0.19 * Math.max(0, 1.41 - y), bare = { ...w, strap: 0 }; let y = top9 ? (w.strapWide < 0.012 ? 1.385 : 1.415) : cup9 ? (w.fine ? 1.352 : 1.368) : 1.36; while (y > 1.15 && cuts.neckIn(bare, 0, x9(y), y, 0.1) < (C.held ? 0.012 : 0)) y -= C.held ? 0.004 : 0.002;
     if (!C.held) C.haltered?.(w, crossed, half, x9, y, o9, rims, crownAt);  else for (const s of [1, -1]) { const e = crossed ? -s : s; S.band(S.path([[s * x9(y), y, "front"], ...(crossed ? [[0, 1.385, "front"]] : []), [e * 0.05, 1.415, "front"], [e * 0.045, 1.425, "back"], [0, 1.43, "back"]]), half, 0.003 + (s > 0 ? 0.0015 : 0), o9); }
   };
-  if (cup9 && !C.held && !w.straps?.some((k) => /halter/.test(k))) halter(false, 0.014, cloth);
    if (top9) halter(false, w.strapWide, cloth);
   for (const k of w.straps ?? []) {
     const B = { tone: w.strapTone ?? t2, matter: w.strapMatter ?? M.leather, flag: 0 }, wd = w.strapWide ?? 0.014, over1 = (x0, x1, x2, y0, y2) => S.path([[x0, y0, "front"], [x1, 1.3, "front"], [x1 * 0.98, 1.375, "front"], [x1 * 0.95, 1.375, "back"], [x1 * 0.9, 1.3, "back"], [x2, y2, "back"]]), buckle = (x, y, s, d = [0, 1, 0], legs = false) => { const q = S.seen(x, y, s ?? "front", legs); if (q) S.buckle([v3.add(q[0], v3.mul(q[1], 0.006)), q[1], q[2]], d, wd * 0.95, wd * 1.3, { ...metal, tone: w.closeTone ?? [172, 176, 184] }); };

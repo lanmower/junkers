@@ -3,7 +3,7 @@ const burst='cdn/sfx-rapid-triple-metallic-cannon-fire-clattering-brass-casings.
 export const banks=[
  [['HORNET','revolver',72,.22,1.65,10,0,.17,burst],['TANGLE','lodestar',30,.58,4,14,1.4,.08,zap]],
  [['QUILL','bowgun',56,.31,.81,15,0,.13,dart],['FLYBY','cyclone',19,2,3,19,.45,.11,burst]],
- [['FURNACE','blunder',35,.52,2.2,29,0,.22,boom],['PILEDRIVER','maul',15,.95,4.6,25,1.3,.16,boom]],
+ [['SUNHAMMER','sunhammer',35,.52,2.2,29,0,.22,boom],['PILEDRIVER','maul',15,.95,4.6,25,1.3,.16,boom]],
  [['SUNLANCE','prism',145,.093,2.45,36,0,.09,ray],['STARFALL','orrery',91,.22,4.9,21,.72,.65,dart]]
 ]
 

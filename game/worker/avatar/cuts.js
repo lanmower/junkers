@@ -57,9 +57,11 @@ const LEG = {
 export const LEGS = Object.keys(LEG);
 export const gusset = (k) => !!LEG[k]?.joined;
 export const legBottom = (k, hip) => gusset(k) ? hip.join - SKIN : LEG[k].low;
-export function legIn(k, x, y, z, hip, top, leg, waist = top) {
-  const { rise, front, back, inset, joined: fitted } = LEG[k], low = legBottom(k, hip), f = smooth(-0.065, 0.085, z);
-  const high = k === "high";
+export function legIn(k, x, y, z, hip, top, leg, waist = top, stitch = 0) {
+  const { rise, front, back, inset: band, joined: fitted } = LEG[k], low = legBottom(k, hip), f = smooth(-0.065, 0.085, z);
+  
+  
+  const high = k === "high", inset = fitted ? Math.max(band, 4 * stitch) : band;
   const w = fitted ? mix(high ? 0.018 : 0.025, 0.033, f) : hip.grown ? mix(0.088, 0.046, f) : mix(back, front, f);
   const side = Math.max(low, Math.min(rise, (fitted ? mix(top, waist, f) : top) - inset));
   const ax = Math.abs(x), span = hip.width * mix(0.98, fitted ? 0.843 : 0.83, smooth(0.8, 1, side));
@@ -214,7 +216,9 @@ export function bodice(g, body, tip, swims) {
   const single = over1(g);
   const wire = g.neck === "triangle" ? 1 : single ? smooth(0.049, 0.024, strap) : strap ? smooth(0.031, 0.017, strap) : 0;
   const high = rise * mix(0.18, 1, wire), limit = mix(1.138, 1.164, wire);
-  const demi = !g.deep && strap > 0 ? rise * wire : 0;
+  
+  
+  const demi = !g.deep && strap > 0 ? rise * wire * (g.strap ? 1 : 0.5) : 0;
   const reach = 0.077 + 0.013 * body.bustWide, plunge = !!g.deep;
   const triangle = g.neck === "triangle";
   
@@ -231,7 +235,7 @@ export function bodice(g, body, tip, swims) {
     const u = clamp((Math.hypot(tip[0], radius) - radius) / width);
     crest = Math.max(crest, dip + (landmark + 0.005 - dip) / riseAt(u, p));
   }
-  return { high, limit, reach, peak, triangle, dip, crest, radius, width, p, wrap: !!g.wrap, wing: triangle ? 1.195 : mix(1.218, 1.211, high) };
+  return { high, limit, reach, peak, triangle, dip, crest, radius, width, p, wrap: !!g.wrap, wing: triangle ? 1.181 : g.seams === "corset" ? 1.262 : mix(1.218, 1.211, high) };
 }
 const riseAt = (u, p) => u * (1 + p * (1 - u));
 function cupRim({ dip, peak, crest, wing, radius, width, p, triangle }, x, z, y, tie) {
@@ -247,7 +251,12 @@ function cupRim({ dip, peak, crest, wing, radius, width, p, triangle }, x, z, y,
     const a = -0.09, half = 0.72 * tie;
     const inner = (x - (peak - half) * (1 - b) * (1 + b * a)) / Math.hypot(1, ((peak - half) / lift) * (1 + (2 * b - 1) * a));
     const arc = smooth(0.54, 1.68, angle) + Math.max(0, angle - Math.PI / 2) ** 2;
-    const over = 0.8, outer = (peak + half - x - 0.081 * arc + t * (over - t)) / Math.hypot(1, over - 2 * t);
+    
+    
+    const start = peak + half - x - 0.012 * arc + t * (0.68 + 0.95 * b);
+    const v = clamp((crest - y) / (crest - wing));
+    const side = z - (0.066 + 0.245 * v * (0.77 - v));
+    const outer = Math.min(start, side) - Math.max(0, 0.060 - Math.abs(side - start)) ** 2 / 0.24;
     const tip = Math.min(crest - y, 0.5 * (inner + outer - Math.hypot(inner - outer, 0.002)));
     const cord = wing - y;
     return 0.5 * (tip + cord + Math.hypot(tip - cord, 0.012));
@@ -260,9 +269,11 @@ export function underCup({ high, reach, triangle, wrap, dip }, x, y, z, hem) {
     const overlap = (dip - hem) * 0.4;
     return y - hem - smooth(-0.006, 0.11, z) * Math.max(0, overlap - (Math.hypot(x, 0.023) - 0.023) * 0.46);
   }
+  
+  if (triangle) return y - hem;
   const u = (Math.hypot(x, 0.012) - reach) / reach;
   const curve = 1 - Math.sqrt(Math.max(0, 1 - Math.min(1, u * u) * 0.97));
-  const height = mix(triangle ? 0.019 : 0.020, 0.003 + (triangle ? 0.032 : u < 0 ? 0.058 : 0.043) * curve, smooth(0.004, 0.084, z));
+  const height = mix(0.020, 0.003 + (u < 0 ? 0.058 : 0.043) * curve, smooth(0.004, 0.084, z));
   return y - hem - high * height;
 }
 export function neckIn(g, nth, x, y, z, under, cut, nearer = 0) {

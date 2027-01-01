@@ -8,7 +8,7 @@ export function houseSweep(t,range=28){
  const walls=[]
  for(const h of $nearAt($s0, t.at,range,'wreck'))if(h.wreck.kind===22||h.wreck.kind===23)walls.push({x:h.at.x,z:h.at.z,c:Math.cos(h.rotation.y),s:Math.sin(h.rotation.y),scale:h.size.x})
  if(!walls.length)return null
- const radius=[4.55,3.52,5.92,5.08][t.drive.model]
+ const radius=t.trike?1.21:t.bike?.52:[4.55,3.52,5.92,5.08][t.drive.model]
  return (x,z,dx,dz)=>{
   for(const h of walls){
    const X=x-h.x,Z=z-h.z,u=(X*h.c-Z*h.s)/h.scale,v=(X*h.s+Z*h.c)/h.scale

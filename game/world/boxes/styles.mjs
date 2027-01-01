@@ -146,9 +146,11 @@ export const GLASS = { wide: 0, high: 0, safe: [0, 0, 0, 0], coarse: false, dens
 
 
 
-export const beside = { at: 0, asks: 0, read: 0 };
+
+export const CLEAR = 65536;
+export const beside = { at: 0, off: 0, asks: 0, read: 0 };
 const SAFE = [0, 0, 0, 0], PADDING = P["padding-right"]; let padding = false;
-const asks = (side) => { READ |= OF_GLASS; if (side === 1) beside.asks |= padding ? 1 : 2; };
+const asks = (side) => { READ |= OF_GLASS; beside.asks |= (4096 << side) | (side !== 1 ? 0 : padding ? 1 : 2); };
 
 const SIDES = ["", "margin-", "padding-"].map((by) => [P[by + "left"], P[by + "right"]]), CENTER = P["text-align"].words.indexOf("center"), MIDDLE = P["align-items"].words.indexOf("center"), ACROSS = ["inline-flex", "grid"].map((word) => P.display.words.indexOf(word));
 const centers = (U) => { const d = U[P.display.w]; return U[P["text-align"].w] === CENTER || (d > ACROSS[0] ? d < ACROSS[1] + 2 && (U[P["justify-items"].w] === MIDDLE || U[P["justify-content"].w] === MIDDLE) : d > ACROSS[0] - 2 && U[P[U[P["flex-direction"].w] < 2 ? "justify-content" : "align-items"].w] === MIDDLE); };
@@ -216,7 +218,19 @@ function lays(d, lacks, holes) {
   }
 }
 const TL = store(LAY_WORDS), TI = store(INK_WORDS);
-const hash = (u, n) => { let h = 0x811c9dc5; for (let i = 0; i < n; i++) h = Math.imul(h ^ u[i], 0x01000193); return h >>> 0; };
+
+function hash(u, n) {
+  let a = 0x811c9dc5, b = a, c = a, d = a, i=0;
+  const m = 16777619;
+  for (; i+4<=n; i+=4) {
+    a=Math.imul(a^u[i],m); b=Math.imul(b^u[i+1],m);
+    c=Math.imul(c^u[i+2],m); d=Math.imul(d^u[i+3],m);
+  }
+  a ^= a>>>16; b ^= b>>>16; c ^= c>>>16; d ^= d>>>16;
+  let v = Math.imul(Math.imul(Math.imul(a,m)^b,m)^c,m)^d;
+  for (; i<n; i++) v=Math.imul(v^u[i],m);
+  return v>>>0;
+}
 
 
 const GIVEN = [0, 1].map((where) => EVERY.filter((p) => p.where === where && p.inherits).flatMap((p) => Array.from({ length: p.wide }, (_, i) => p.w + i))), INH_LINE = GIVEN[0].length + GIVEN[1].length, INH_CASTS = INH_LINE + 2, INH_VARS = INH_LINE + 3, INH_WORDS = INH_LINE + 4;
@@ -402,7 +416,7 @@ export function styled(shapes, up, holes = null, lacks = null) {
 
 const BITS_F = new Float64Array(1), BITS_I = new Int32Array(BITS_F.buffer);
 function keyOf(shapes, inh, holes) {
-  let key = Math.imul(inh ^ beside.at, 0x9e3779b1);
+  let key = Math.imul(inh ^ beside.at ^ (beside.off << 3), 0x9e3779b1);
   for (let i = 0; i < shapes.length; i++) key = Math.imul(key ^ (shapes[i].nth ??= ++lists), 0x01000193);
   if (holes !== null) for (let i = 0; i < holes.length; i++) { BITS_F[0] = holes[i]; key = Math.imul(key ^ BITS_I[0], 0x01000193); key = Math.imul(key ^ (key >>> 15) ^ BITS_I[1], 0x01000193); }
   return key;
@@ -410,14 +424,14 @@ function keyOf(shapes, inh, holes) {
 
 function stands(key, shapes, inh, holes) {
   const had = found.get(key), n = shapes.length, m = holes === null ? 0 : holes.length;
-  if (had === undefined || had.length !== n + m + 7 || had[1] !== inh || (had[5] !== 0 && had[2] !== GLASS.round) || had[3] !== beside.at || had[6] !== late.reads) return undefined;
+  if (had === undefined || had.length !== n + m + 7 || had[1] !== inh || (had[5] !== 0 && had[2] !== GLASS.round) || had[3] !== beside.at + beside.off * CLEAR || had[6] !== late.reads) return undefined;
   for (let i = 0; i < n; i++) if (had[i + 7] !== shapes[i]) return undefined;
   for (let i = 0; i < m; i++) if (had[i + n + 7] !== holes[i]) return undefined;
   beside.asks = had[4]; beside.read = had[5]; return had;
 }
 function stays(key, sid, shapes, inh, holes) {
   if (TOOK) return false; if (found.size >= 8192) found.clear();
-  const is = [sid, inh, GLASS.round, beside.at, beside.asks, beside.read, late.reads, ...shapes]; if (holes !== null) for (let i = 0; i < holes.length; i++) is.push(holes[i]);
+  const is = [sid, inh, GLASS.round, beside.at + beside.off * CLEAR, beside.asks, beside.read, late.reads, ...shapes]; if (holes !== null) for (let i = 0; i < holes.length; i++) is.push(holes[i]);
   found.set(key, is); return true;
 }
 const found = new Map(); let lists = 0;
@@ -551,7 +565,7 @@ const PLANS = [], FULL = -1, spare = [], KEYS = [], parts = (sid) => { const key
 
 function holey(val, into) { if (!Array.isArray(val)) { if (val !== null && typeof val === "object") for (const k in val) holey(val[k], into); return; } if (val[0] === HOLE) { if (!into.includes(val[1])) into.push(val[1]); return; } for (let i = 0; i < val.length; i++) holey(val[i], into); }
 
-const PLAIN = EVERY.map((p) => ((p.how === "L" || p.how === "N" || p.how === "T") && !/^(font-size|font-weight|line-height|letter-spacing|border-(top|right|bottom|left)-width)$/.test(p.name) && p.starts !== null ? (p.name === "scale" ? 2 : p.y !== 0 ? p.y - p.w + 2 : p.wide) : 0));
+const PLAIN = EVERY.map((p) => ("LNTC".includes(p.how) && !p.inherits && p.name !== "text-decoration-color" && !/^border-(top|right|bottom|left)-width$/.test(p.name) && p.starts !== null ? (p.name === "scale" ? 2 : p.y !== 0 ? p.y - p.w + 2 : p.wide) : 0));
 export function owns() {
   const sid = spare.length ? spare.pop() : S.n++, lay = (LAY.n ||= 1), ink = (INKS.n ||= 1);
   if (S.own[sid] !== 1) { $z(LAY.n += $adds(1)); $z(INKS.n += $adds(1)); room(LAY, (lay + 1) * LAY_WORDS); room(INKS, (ink + 1) * INK_WORDS); S.lay[sid] = lay; S.ink[sid] = ink; }
@@ -577,7 +591,7 @@ function lies(into, L, l, I, i, inh, vs, plan) {
 
 
 export function values(sid, holes, up, which = -1) {
-  const plan = PLANS[sid]; if (plan === null || plan === undefined || plan === FULL || beside.at !== 0 || (plan[0] & which) !== 0) return FULL;
+  const plan = PLANS[sid]; if (plan === null || plan === undefined || plan === FULL || beside.at !== 0 || beside.off !== 0 || (plan[0] & which) !== 0) return FULL;
   parts(sid);
   const lo = S.lay[sid] * LAY_WORDS, io = S.ink[sid] * INK_WORDS, uL = S.lay[up] * LAY_WORDS, uI = S.ink[up] * INK_WORDS;
   CX.holes = holes; CX.vw = GLASS.wide; CX.vh = GLASS.high; CX.safe = safes(); CX.em = LAY.f[lo + FONT_SIZE];
@@ -596,8 +610,8 @@ export function values(sid, holes, up, which = -1) {
   }
   
   if (inked) {
-    const was = INKS.u[io + INK_BITS], bits = bitsOf(INKS.f, INKS.u, io) | (was & PLACES);
-    if (bits !== was) { late.wrote?.(sid); if (((bits ^ was) & ~(BIT_TURNS | BIT_FADES)) !== 0) r |= INK | UNDER; if (((bits ^ was) & (BIT_TURNS | BIT_FADES | BIT_SHAPED | BIT_CASTS)) !== 0) r |= ORDER; if (((bits ^ was) & BIT_TURNS) !== 0) r |= PLACED; INKS.u[io + INK_BITS] = bits; }
+    const was = INKS.u[io + INK_BITS], bits = bitsOf(INKS.f, INKS.u, io) | (was & PLACES), wasP = INKS.u[io + INK_PARTS], parts = partsOf(INKS.f, INKS.u, io);
+    if (bits !== was || parts !== wasP) { late.wrote?.(sid); r |= heads(was, bits, wasP, parts); INKS.u[io + INK_BITS] = bits; INKS.u[io + INK_PARTS] = parts; }
   }
   return r;
 }
@@ -662,6 +676,18 @@ const GIVES = 1 << 20, FACES = 1 << 21, MADE = [
   ["backdrop-filter", () => G_("backdrop-filter", (val) => { if (!val || typeof val !== "object") return null; const blur = Math.hypot(...val.blur.map(px)); return blur > 0 || val.hues.length !== 0 ? [blur, ...val.hues.map(([name, k]) => hueOf(name, k))] : null; }, (list, k) => { const o = laysHues([list.length - 1, ...list.slice(1)], k); INKS.f[o + 3] = list[0]; return o; })],
 ];
 const heeds = (name) => MADE.reduce((is, [names], k) => (names.split(" ").includes(name) ? is | (1 << k) | (k === 8 ? GIVES : 0) : is), (P[name]?.inherits ? GIVES : 0) | (/^font-(family|weight|style)$/.test(name) ? FACES : 0));
+
+
+const OFFS = [["right", "left", "width"], ["top", "bottom", "height"], ["left", "right", "width"]].map(([near, far, long]) => [P[near], P[far], P[long], P["padding-" + near]]);
+const sideOf = (p) => (TL.f[p.w] === TL.f[p.w] ? 1 : TL.u[p.w + 1] >= EXPR ? NaN : 0), atEdge = (p) => TL.f[p.w] <= 0 && TL.f[p.w + 1] === 0, isAll = (p) => TL.f[p.w] === 0 && TL.f[p.w + 1] === 1;
+function unread() {
+  READ |= OF_GLASS; const s = GLASS.safe; if (s[0] + s[1] + s[3] === 0) return;
+  for (let e = 0; e < 3; e++) {
+    const [near, far, long, pad] = OFFS[e], n = sideOf(near), f = sideOf(far); if ((beside.asks & (4096 << (e === 0 ? 1 : e === 1 ? 0 : 3))) !== 0 || !(n + f > 0) || (e === 1 && n === 0)) continue;
+    const at = n === 1 ? near : far, fills = atEdge(at) && (n + f === 2 ? atEdge(far) : isAll(long)), p = fills ? pad : at; if (TL.f[p.w] !== TL.f[p.w]) continue;
+    if (((beside.off / CLEAR) | 0) === e + 1) TL.f[p.w] += (beside.off % CLEAR) * (p === far ? -1 : 1); beside.asks |= (fills ? 1 : n + f === 2 ? 2 : 6) << (3 + 3 * e);
+  }
+}
 const NTH = new Map(EVERY.map((p) => [p.name, p.nth])), VAL = EVERY.map(() => null), ON = EVERY.map(() => 0), LISTED = EVERY.map(() => 0), HEED = EVERY.map((p) => heeds(p.name));
 
 
@@ -711,12 +737,13 @@ function cascade(shapes, up, holes, lacks, into = 0) {
   
   if (up !== 0 && INKS.u[UI + DLINE] !== 0) { const pos = TL.u[POSITION], d = TL.u[DISPLAY]; if (pos < 2 && d !== 3 && d !== 5 && d !== 7) { if (TI.u[DLINE] === 0) TI.u[DTONE] = INKS.u[UI + DTONE]; TI.u[DLINE] |= INKS.u[UI + DLINE]; } }
   
-  if (beside.at !== 0 && beside.asks !== 0 && (centers(TL.u) || !bare(TI.u, TI.f, 0))) for (const [l, r] of SIDES) {
+  if (beside.at !== 0 && (beside.asks & 3) !== 0 && (centers(TL.u) || !bare(TI.u, TI.f, 0))) for (const [l, r] of SIDES) {
     const u = TL.u, n = l.wide; let as = true; for (let i = 0; i < n; i++) { WAS[i] = u[l.w + i]; WAS[n + i] = u[r.w + i]; }
     CX.safe = GLASS.safe; if (ON[l.nth] === turn) one(l); if (ON[r.nth] === turn) one(r); CX.safe = safes();
     for (let i = 0; i < n; i++) if (u[l.w + i] !== u[r.w + i]) as = false;
     for (let i = 0; i < n; i++) { u[l.w + i] = WAS[as ? n + i : i]; u[r.w + i] = WAS[n + i]; }
   }
+  if (TL.u[POSITION] > 1) unread(); beside.asks &= 4095;
   TI.u[INK_BITS] = bitsOf(TI.f, TI.u, 0) | placesOf(TL.u[POSITION], TL.i[WILL]); TI.u[INK_PARTS] = partsOf(TI.f, TI.u, 0);
   if ((heed & FACES) !== 0) TL.u[LAY_FACE] = pick(KEPT[TL.u[FAMILY]], TL.f[WEIGHT], TL.u[SLANT]);
   if (late.grids !== null && (TL.u[DISPLAY] | 1) === 7) { late.grids(); TL.u[DISPLAY] = 0; READ |= OF_GLASS; }
@@ -731,7 +758,7 @@ function cascade(shapes, up, holes, lacks, into = 0) {
   const vs = own ?? OVER;
   if (into !== 0) {
     let plan = marked ? FULL : [0]; const marks = [];
-    if (plan !== FULL) for (let k = 0; k < many; k++) { const i = LISTED[k], val = VAL[i]; marks.length = 0; holey(val, marks); if (marks.length === 0) continue; let mask = 0; for (const h of marks) mask |= h < 31 ? 1 << h : -1; if (i >= EVERY.length || PLAIN[i] === 0) plan[0] |= mask; else plan.push(i, val, mask); }
+    if (plan !== FULL) for (let k = 0; k < many; k++) { const i = LISTED[k], val = VAL[i]; marks.length = 0; holey(val, marks); if (marks.length === 0) continue; let mask = 0; for (const h of marks) mask |= h < 31 ? 1 << h : -1; if (i >= EVERY.length || PLAIN[i] === 0 || (EVERY[i].how === "C" && (!(val[0] >= 0) || (EVERY[i].w === GROUND && TI.u[FILTER] !== 0)))) plan[0] |= mask; else plan.push(i, val, mask); }
     return lies(into, TL.u, 0, TI.u, 0, inh, vs, plan);
   }
   const lay = keep(LAY, TL, LAY_WORDS, 0), ink = keep(INKS, TI, INK_WORDS, 1), key = varsOf === 0 ? lay * 0x4000000 + ink : lay + ":" + ink + ":" + varsOf; let sid = stylesAt.get(key);

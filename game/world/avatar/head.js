@@ -10,7 +10,7 @@ import { neckMan, neckSlim, young } from "./necks.js";
 import { backOf, rootOf } from "./built.js";
 import { sinks } from "./neckend.js";
 import { closesEnd, ringsIn } from "./stumps.js";
-import { bodyOf, headOf as headAt, read, faceBlock, place, smooth, BI, TALL, LID, FI as F, FACE_BIT, MATTER, STD, heavyOf, neckAxis, heft, held, childish, NECKZ, tintedLens } from "./person.js";
+import { bodyOf, headOf as headAt, read, faceBlock, place, smooth, BI, TALL, LID, FI as F, FACE_BIT, MATTER, STD, heavyOf, neckAxis, heft, surely, held, childish, NECKZ, tintedLens } from "./person.js";
 
 import { SENDS } from "./corner.js";
 import { marked } from "./marks.js";
@@ -24,13 +24,13 @@ import { avatarHash } from "./prints.js";
 import * as art from "./art.js";
 import { BASE } from "./homes.js";
 import { worn, specs, FIT, raised } from "./wears.js";
-import { toneOf, facesOf, jawWide } from "./faces.js";
+import { headLipTint, toneOf, facesOf, jawWide } from "./faces.js";
 import { S, K, MARK, parts, headOf, faceOf, facing, shaped, markedAt } from "./headnet.js";
 import { rested } from "./ownface.js";
 import { netShown, shellShown, throat, wholeFace } from "./shell.js";
 import { grownOn } from "./beards.js";
 import { irised, rimLines } from "./rims.js";
-import { shuts, tucked, headRim, lashes, eyes } from "./eyes.js";
+import { shuts, tucked, headRim, lashes, eyes, IRIS } from "./eyes.js";
 import { offBall } from "./farlids.js";
 import { fanged, mouthed, mouth } from "./mouth.js";
 import { lidsOf, lipsOf, mouthOf, movesOf } from "./muzzle.js";
@@ -52,7 +52,7 @@ import { rounded } from "./skull.js";
 import { paired, lensPaint } from "./glasses.js";
 import { hangsOn, softens, softOf, softRow } from "./soft.js";
 import { posing } from "./plans.js";
-import { listed as skinned } from "./skins.js";
+import { listed as skinned, glints, headInk } from "./skins.js";
 import { listed as made_, stuffMatters } from "./stuffs.js";
 void made_;
 void skinned;
@@ -66,7 +66,23 @@ const MOVE = 0.03, KIN = 2;
 
 const HAIR = F.hairTone ?? F.browTone, BEARD = F.beardTone ?? HAIR;
 
-function lowOf(p, chin, hc, hs) { let low = chin[1]; const x = hc[0], w = 0.014 * hs, a = chin[2] - w, b = chin[2] + 0.02 * hs, c = low - 0.02 * hs, n = p.length; for (let o = 0; o < n; o += 3) { const d = p[o] - x; if (d < w && d > -w && p[o + 2] > a && p[o + 2] < b && p[o + 1] < low && p[o + 1] > c) low = p[o + 1]; } return (low - hc[1]) / hs - 0.005; }
+function chinSurface(p, chin, hc, hs, lip, below) {
+  let low = chin[1], outer = -Infinity, tip = -1;
+  const w = 0.014 * hs, a = chin[2] - w, b = chin[2] + 0.02 * hs, c = low - 0.02 * hs;
+  
+  
+  for (let o = 0; o < p.length; o += 3) {
+    const x = Math.abs(p[o] - hc[0]);
+    if (x >= w) continue;
+    const y = p[o + 1], z = p[o + 2];
+    if (z > a && z < b && y < low && y > c) low = y;
+    if (lip && x <= 0.008 * hs && y < below && z >= chin[2] && !lip[o / 3] && z - y > outer) {
+      outer = z - y;
+      tip = o;
+    }
+  }
+  return [(low - hc[1]) / hs - 0.005, tip < 0 ? 0 : (p[tip + 1] - hc[1]) / hs, tip < 0 ? 0 : (p[tip + 2] - hc[2]) / hs];
+}
 
 if (art.heads) painted(art.heads.list);
 export const textures = art.heads ? { headSkin: { source: art.heads.sheet, cell: art.heads.cell } } : {};
@@ -76,10 +92,11 @@ const headPaint = art.heads ? art.headPaint : null;
 const cellOf = (P, f) => 1 + (headPaint && f >= FIRST ? art.heads.easel(f) : 0) + (P.hair ? 64 : 0);
 
 faceSaid.of = (t, text, P, W = worn(P, art.lacks), two = W && facesOf(P, W, art.heads)) => { if (!art.head) return; const a = t.avatar, own = W && cellOf(P, two[0]), cells = W && (a.home || !tableHome(specs(P), two[0], two[1])) ? own : 128; if (a.cells !== cells) a.cells = cells; };
-for (const [t, all] of known) { const text = t.avatar?.drawn, k = text && all.find((k) => k.drawn === text); if (k) faceSaid.of(t, text, k.P); }
-export const pipeline = { cullMode: "back" };
 
-export const ahead = art.head ? "place" : undefined;
+
+export const pipeline = { depthWriteEnabled: true, cullMode: "back" };
+
+export const ahead = art.head ? art.ahead ?? "place" : undefined;
 
 
 const DOWN = 3;
@@ -119,7 +136,7 @@ export const lods = sizes, detailRange = [0.2, 1], netOf = (lod) => (lod > 2 ? l
 function furtherOf(B, H, whole) { let last = H.own?.rows ?? H.farFaces, two = null; for (let i = whole ? 0 : 1; i < 2; i++) { const at = (last.byteOffset + last.byteLength + 3) & ~3; if (at >= B.byteLength) break; const part = parts(B, at), [a, b] = part(Uint32Array, 2); two = [part(Uint16Array, a), (last = part(Uint16Array, b))]; } return two; }
 
 export const stands = true;
-export const mesh = (m, lod, thing) => { const a = thing.avatar; return a === undefined || a.paint || (!a.home && a.cells === 128) ? (m.none?.(), 0) : byHead(m, lod, a); };
+export const mesh = (m, lod, thing) => { const a = thing.avatar; return a === undefined || (a.paint && thing["avatar/headcoat"] !== undefined) || (!a.home && a.cells === 128) ? (m.none?.(), 0) : byHead(m, lod, a); };
 export const byHead = (m, lod, a) => headed(m, lod, a.headed || a.drawn, a.home, a.home && a.head, a.cells, () => a.drawn);
 
 const looks = new Map(), LOOKS = 16;
@@ -162,9 +179,10 @@ export function headed(m, lod, text, home, come, cells, whole) {
   for (let e = 0; e < 2; e++) { for (let k = 0; k < 3; k++) balls[e][k] = hc[k] + hs * balls[e][k]; balls[e][3] *= hs; irises[e][0] = balls[e][0] + hs * irises[e][0]; irises[e][1] = balls[e][1] + hs * irises[e][1]; }
   if (lip && !Q9) tucked(p, balls, H, hs * 0.001, P.face.own > 0);
   
-  const reach = [0, 1].map((e) => A.rows[(2 + e) * 4 + 3] / 0.12), hersR = 1.18 - 0.28 * (P.hers?.much ?? 0); if (lip && !Q9) irised(p, irises, reach, H, 0.12 * M * said.size, hersR);
+  const reach = [0, 1].map((e) => A.rows[(2 + e) * 4 + 3] / 0.12), hersR = IRIS[0] + (IRIS[1] - IRIS[0]) * (P.hers?.much ?? 0); if (lip && !Q9) irised(p, irises, reach, H, 0.12 * M * said.size, hersR);
   
-  const nb = BI.neck, axis = sharesOf(bodied, P).map((f) => neckAxis(sk, f, f.goes)), yTop = axis[0].y(1.45), yLow = axis[0].y(1.36), cap = sk.stance ? 1 / 0 : Math.max(...[BI.chest, nb, hb].map((b) => place(sk, b, [0, 1.413, NECKZ])[1])), side = neckOf(neckMan(P), heavyOf(P), neckSlim(P, sk, hs, jawWide(P, two, A, Bf)), heft(P), young(P), rootOf(P)), q4 = [0, 0, 0, 0, 0, 0, 0],  in9 = held(P) && P.wear.some((w) => w.kind === "top" && w.neck === "high" && !(w.open > 0) && !w.clear) ? 0.012 : P.hers?.figure ||  rootOf(P) > 0 ? 0.018 : 0.03, Etmp = [0, 0, 0, 0], endsAt = (s, n, out) => { const E = out ?? [s, 0, 0]; E[0] = s; E[1] = axis[0].y(s - in9); E[2] = axis[1].y(s - in9); if (!n) E[3] = axis[2].y(s - in9); return E; }, endOf = (c) => (side(0, c, 1.4, q4, true), endsAt(q4[6])), ends = [endOf(1), endOf(-1)], q = [0, 0, 0, 0, 0, 0, 0, 0, 0], qs = q.slice(), stands = standsOn(axis, side), goes = new Float32Array(N3), lies = new Float32Array(NV * 4), lit = new Float32Array(NV), ease = new Float32Array(NV), low = new Uint8Array(NV), joins = new Float32Array(NV).fill(1), chinAt = throat9 ?? markedAt(H, p)[MARK.chin], chinZ = (chinAt[2] - hc[2]) / hs, under = lowOf(p, chinAt, hc, hs);
+  const nb = BI.neck, axis = sharesOf(bodied, P).map((f) => neckAxis(sk, f, f.goes)), yTop = axis[0].y(1.45), yLow = axis[0].y(1.36), cap = sk.stance ? 1 / 0 : Math.max(...[BI.chest, nb, hb].map((b) => place(sk, b, [0, 1.413, NECKZ])[1])), side = neckOf(neckMan(P), heavyOf(P), neckSlim(P, sk, hs, jawWide(P, two, A, Bf)), heft(P), young(P), rootOf(P)), q4 = [0, 0, 0, 0, 0, 0, 0],  in9 = held(P) && P.wear.some((w) => w.kind === "top" && w.neck === "high" && !(w.open > 0) && !w.clear) ? 0.012 : P.hers?.figure ||  rootOf(P) > 0 ? 0.018 : 0.03, Etmp = [0, 0, 0, 0], endsAt = (s, n, out) => { const E = out ?? [s, 0, 0]; E[0] = s; E[1] = axis[0].y(s - in9); E[2] = axis[1].y(s - in9); if (!n) E[3] = axis[2].y(s - in9); return E; }, endOf = (c) => (side(0, c, 1.4, q4, true), endsAt(q4[6])), ends = [endOf(1), endOf(-1)], q = [0, 0, 0, 0, 0, 0, 0, 0, 0], qs = q.slice(), stands = standsOn(axis, side), goes = new Float32Array(N3), lies = new Float32Array(NV * 4), lit = new Float32Array(NV), ease = new Float32Array(NV), low = new Uint8Array(NV), joins = new Float32Array(NV).fill(1), chinAt = throat9 ?? markedAt(H, p)[MARK.chin], chinZ = (chinAt[2] - hc[2]) / hs;
+  const [under, frontY, frontZ] = chinSurface(p, chinAt, hc, hs, !Q9 && surely(P) && lip, hc[1] + hs * P.head.long * mk[MARK.lipLow][1]);
   
   
   const child9 = childish(P), nape9 = backOf(P), neck9 = (p, o, v, t9, top9, low9) => {
@@ -179,7 +197,18 @@ export function headed(m, lod, text, home, come, cells, whole) {
       if (off && !low[v]) return;
       const l = stands(p[o], high, p[o + 2], q, q4), sx = p[o] / q[3];
       const in_ = Math.min(0.03, Math.max(0.014, (0.3 * (l - q4[0]) * q[3]) / hs)), wide = 0.06 * smooth(1.45, 1.412, q[1]), s9 = top - (p[o + 1] - hc[1]) / hs, t = v < 0 ? t9 : low[v] ? 1 : Math.max(smooth(hc[1] + top * hs, hc[1] + (top - in_) * hs, y), smooth(yTop + 0.03 * hs, yTop, y) * smooth(0.03 + wide, 0.008 + wide, l - q4[0]));
-      if (v >= 0) { ease[v] = Math.max(0, 1 - (((p[o + 1] - hc[1]) / hs - top + in_ / 2) / (in_ / 2 + 0.01)) ** 2);  joins[v] = smooth(seam + 0.009, seam + 0.046, q[1]); lit[v] = neckShade(P, c) * (1 - joins[v]) * smooth(seam - 0.05, seam - 0.005, q[1]) + smooth(-0.6, 0.15, c) * smooth(-0.016, 0.004, s9) * (1 - 0.55 * smooth(0.014, 0.1, s9)) * joins[v]; } if (!(t > 0)) return;
+      if (v >= 0) { ease[v] = Math.max(0, 1 - (((p[o + 1] - hc[1]) / hs - top + in_ / 2) / (in_ / 2 + 0.01)) ** 2);  joins[v] = smooth(seam + 0.009, seam + 0.046, q[1]);
+        
+        
+        let below = s9, cover = 1;
+        if (frontZ > 0) {
+          below = frontY + (-0.06 - frontY) * Math.min(1, Math.max(0, 1 - ahead / frontZ)) ** 1.3 - (p[o + 1] - hc[1]) / hs;
+          cover = (q4[0] / Math.max(q4[0], l - (l - q4[0]) * t)) ** 2;
+        }
+        lit[v] = neckShade(P, c) * (1 - joins[v]) * smooth(seam - 0.05, seam - 0.005, q[1]) +
+          cover * smooth(-0.6, 0.15, c) * smooth(-0.016, 0.004, below) * (1 - 0.55 * smooth(0.014, 0.1, s9)) * joins[v];
+      }
+      if (!(t > 0)) return;
       const g = 1 + ((v < 0 ? q4[0] + 0.0025 - 0.0155 * smooth(seam - 0.024, seam - 0.03, q[1]) : q4[0] + 0.0002 + 0.001 * smooth(seam, seam + 0.012, q[1]) - sinks(q4, c, q[1], child9, nape9)) / l - 1) * t, nx = (Math.sign(sx) * q4[2]) / q[3], ny = -q4[1] / q[8], nz = q4[3] / q[4], nl = Math.sqrt(nx * nx + ny * ny + nz * nz), w = v * 4;
       p[o] *= g; p[o + 2] = q[2] + (p[o + 2] - q[2]) * g; if (v < 0) return; lies[w] = nx / nl; lies[w + 1] = ny / nl; lies[w + 2] = nz / nl; lies[w + 3] = t;
       goes[o] = q[5] * t; goes[o + 1] = q[6] * t; goes[o + 2] = 1 - (q[5] + q[6]) * t;
@@ -238,12 +267,14 @@ export function headed(m, lod, text, home, come, cells, whole) {
     }
     hems9 = X9.hems;
   }
-  const litOwn = P.face.own ? lit.map((d) => (d < 1 ? d : 0)) : lit, spot = lip && spotsOf(H, p, lip);
+  const litOwn = P.face.own && H.webs ? lit.slice() : lit, spot = lip && spotsOf(H, p, lip);
+  if (litOwn !== lit) for (const v of H.webs) litOwn[v] = 0;
   look = { of, dye, fn: headed, lays(m0, lod, cast = false, sc = { d: new Float32Array(0), r64: new Float64Array(37) }) {
   const W0 = writer(m0, xform, sc.r64);
   const far = lod > 1, few = lod > 2, k9 = far ? lod - 1 : 0, C = far ? H.farCorners : H.corners, teeth = P.face.mouth.teeth ? 1 : 0, lipY = hc[1] + hs * P.head.long * (mk[MARK.lipUp][1] + mk[MARK.lipLow][1]) / 2;
   
   let faces = far ? (few && !q9 && furtherOf(B, H, P.face.own > 0)?.[lod - 3]) || H.farFaces : H.faces; if (q9) faces = netShown(faces, C, A.cover, P, M9);
+  
   
   const lower = lip && !q9 ? lowersOf(H) : null, less = P.face.own ? 0 : 0.3, calm = P.face.kind === "man" && !held(P) ? 0.75 : 0, laid9 = (nr, only, cTab) => {
     const one = (v) => {
@@ -260,12 +291,12 @@ export function headed(m, lod, text, home, come, cells, whole) {
     }
   };
   
-  const says = few && !q9 && meant(H, A.pos, p, C, faces, bare, litOwn); if (says) laid9(says.nr, faces, C);
-  if ((!says || P.marks.length) && (!nr || nf > k9)) { let on; if ((nf = k9)) { on = new Uint8Array(N3); for (const F of [faces, ...(furtherOf(B, H, P.face.own > 0)?.slice(k9 - 1) ?? [])]) for (let i = 0; i < F.length; i++) on[C[F[i] * 3] * 3] = 1; } laid9((nr = facing(p, NV, H.faces, H.corners, 3, on, H.own === null))); }
+  const says = far && !q9 && meant(H, A.pos, p, C, faces, bare, litOwn); if (says) laid9(says.nr, faces, C);
+  if (!says && (!nr || nf > k9)) { let on; if ((nf = k9)) { on = new Uint8Array(N3); for (const F of [faces, ...(furtherOf(B, H, P.face.own > 0)?.slice(k9 - 1) ?? [])]) for (let i = 0; i < F.length; i++) on[C[F[i] * 3] * 3] = 1; } laid9((nr = facing(p, NV, H.faces, H.corners, 3, on, H.own === null))); }
   
   
   const [p8, move8] = far && lip && !q9 && !painted ? offBall(p, move, MOVE, balls, C, faces, ROUND(few), hs * 0.001) : [p, move];
-  const net = { faces, C, p: p8, ...(says || { nr: far && lip && !q9 ? lipWays(nr, p, faces, C, kind, lip, H.own === null) : nr, bare, lit }), cheek: said.cheek, kind, lip, hairy, move: move8, rise, way, goes, lies, low }, skin9 = far || wg >= 0 || painted || q9 ? net : (bald ??= rounded(net, EACH, hc, hs));
+  const net = { faces, C, p: p8, ...(says || { nr, bare, lit }), cheek: said.cheek, kind, lip, hairy, move: move8, rise, way, goes, lies, low }, skin9 = far || wg >= 0 || painted || q9 ? net : (bald ??= rounded(net, EACH, hc, hs));
   
   
   const pair9 = worn2?.at(lod), RG = few ? 4 : far ? 7 : 14, SG = few ? 6 : far ? 10 : 20, wide = 0.12 * M * said.size, NC = (2 * skin9.C.length) / 3, EY = (RG + 1) * (SG + 1), F9 = q9 ? shellShown(A.more, k9, P) : [], keyBase = 3 * pair9?.np | 0, R = rows(m0, xform, NC + 2 * EY + keyBase + F9.length, keyBase + (q9 ? 16 * A.more.n : 0), cast ? SINKS : 0, sc), sees = worn2 && tintedLens(P) ? behind(worn2.lenses) : null;
@@ -279,13 +310,19 @@ export function headed(m, lod, text, home, come, cells, whole) {
     for (const { tooth, shapes } of bites ? P.also : []) if (tooth) { const one = pieceOf(shapes[0].tone, 1, 6); fanged((x, y, z, nx, ny, nz) => layPiece(W0, x, y, z, nx, ny, nz, one), tooth, up, ends, hs, lod, (x, y) => { let z = -9; const lim = 0.006 * hs, lim2 = lim * lim; for (let o = 0; o < N3; o += 3) { const dx = p[o] - x, dy = p[o + 1] - y, d2 = dx * dx + dy * dy; if (d2 < lim2) { const v = p[o + 2] - 0.5 * Math.sqrt(d2); if (v > z) z = v; } } return z; }); }
     if (lip) mouthed((x, y, z, nx, ny, nz, tooth, tongue, drop, u, v) => { piece[2] = tooth; piece[3] = tongue; piece[27] = (drop * jaw) / MOVE; piece[28] = -0.3 * piece[27]; piece[13] = u; piece[14] = v; layPiece(W0, x, y + drop * laid * jaw, z + 0.3 * drop * laid * jaw, nx, ny, nz, piece); }, up, low, ends, hs, lod);
   }
-  if (lip && !q9 && !few && !(P.face.own > 0) && who.face[F.wing] >= 0.02) { const piece = pieceOf([28, 24, 22], 1, 3); piece[26] = LEAF; lashes((x, y, z, nx, ny, nz, mx, my, mz, v) => {  if (v >= 0) { nx = nr[v * 3]; ny = nr[v * 3 + 1]; nz = nr[v * 3 + 2]; } const ov = over(x); piece[7] = ov[0]; piece[6] = ov[1]; piece[9] = -mx / MOVE; piece[10] = my / MOVE; piece[11] = -mz / MOVE; layPiece(W0, x, y, z, nx, ny, nz, piece); }, p, balls, H, shut9, who.face[F.wing], hs * 0.001, lod); }
+  if (lip && !q9 && !few && !(P.face.own > 0) && who.face[F.wing] >= 0.02) { const piece = pieceOf([28, 24, 22], 1, 3); piece[26] = LEAF; lashes((x, y, z, nx, ny, nz, mx, my, mz, v) => {
+    
+    const i = 3 * (net.own?.[v] ?? v);
+    if (i >= 0) { nx = net.nr[i]; ny = net.nr[i + 1]; nz = net.nr[i + 2]; }
+    const ov = over(x); piece[7] = ov[0]; piece[6] = ov[1]; piece[9] = -mx / MOVE; piece[10] = my / MOVE; piece[11] = -mz / MOVE; layPiece(W0, x, y, z, nx, ny, nz, piece); }, p, balls, H, shut9, who.face[F.wing], hs * 0.001, lod); }
   
   if (P.marks.length) { const sc = STD.headCentre, piece = pieceOf([0, 0, 0], 1); piece[16] = nb; piece[17] = BI.chest; marked(sk, sk.u, P.marks, (o) => [sc[0] + (o[0] - sc[0]) * FIT.narrow, o[1] + raised(o[1] - sc[1]), o[2]], skin9.p, skin9.nr, skin9.C, skin9.faces, (x, y, z, nx, ny, nz, tone, chest, neck, head) => { piece[1] = tone[0] / 255; piece[2] = tone[1] / 255; piece[3] = tone[2] / 255; piece[19] = head; piece[20] = neck; piece[21] = chest; layPiece(W0, x, y, z, nx, ny, nz, piece); }, skin9.goes, skin9.lies); }
   
   
   if (!painted) for (let e = 0; e < 2; e++) eyeball(R, NC + e * EY, balls[e], irises[e], RG, SG, wide, Math.min(1, reach[e]), overs[e], fc * 2 + e, sees);
-  skinned9(R, { ...skin9, sees, spot, tones, lipY, teeth, skin: painted ? 5 : 1, fc, dots: dotted + (W.own >= 0 ? 4 : 0) + (headPaint ? 8 : 0), scalp: (cells >> 6) * combed, nb, eyes: lip && !q9 && !painted ? { balls, mid: hc[0], times: 1000 / hs, lines: P.face.own > 0 && rimLines(p, balls, H, hc[0], 1000 / hs) } : null, over });
+  
+  
+  skinned9(R, { ...skin9, sees, spot, tones: painted ? tones : headLipTint(tones), lipY, teeth, skin: painted ? 5 : 1, fc, dots: dotted + (W.own >= 0 ? 4 : 0) + (headPaint ? 8 : 0), scalp: (cells >> 6) * combed, nb, eyes: lip && !q9 && !painted ? { balls, mid: hc[0], times: 1000 / hs, lines: P.face.own > 0 && rimLines(p, balls, H, hc[0], 1000 / hs) } : null, over });
   
   if (P.hide.includes("neck") && !q9) {
     const { faces, C, p, goes, low, lit } = skin9, edges = new Map(), next = new Map(), from = new Map(), at = (v) => [p[v * 3], p[v * 3 + 1], p[v * 3 + 2]];
@@ -417,8 +454,8 @@ function behind(lenses) {
 }
 
 const tinted = `if (v.bones.w > 0u && v.weights.w == 0.0 && (v.more.x == 1u || v.more.x == 2u)) { let lens = avatar_face(k, ${F.lens}); if (lens > 0.0) {
-  let r = avatarFacesAt(k); let ahead = avatarFaces[r + ${AT.ahead}u].xyz; let up = avatarFaces[r + ${AT.up}u].xyz; let to = camera.at - c.at; let w = vec3f(dot(to, cross(up, ahead)), dot(to, up), dot(to, ahead));
-  if (w.z > 0.1 * length(to)) { let x = c.rest.x - avatar_face(k, ${F.headX}); let side = sign(select(x, w.x, abs(x) < 0.004)); let q = vec2f(v.bones.yz) / 32.0 - 4.0 + vec2f(side * w.x, w.y) / w.z * (f32(v.bones.w) - 1.0) / 63.0; let q2 = q * q;
+  let r = avatarFacesAt(k); let ahead = avatarFaces[r + ${AT.ahead}u].xyz; let up = avatarFaces[r + ${AT.up}u].xyz; let to = -eyeWay_(c.at); let w = vec3f(dot(to, cross(up, ahead)), dot(to, up), dot(to, ahead));
+  if (w.z > 0.1) { let x = c.rest.x - avatar_face(k, ${F.headX}); let side = sign(select(x, w.x, abs(x) < 0.004)); let q = vec2f(v.bones.yz) / 32.0 - 4.0 + vec2f(side * w.x, w.y) / w.z * (f32(v.bones.w) - 1.0) / 63.0; let q2 = q * q;
     let of = avatarTone(lens); let hue = 0.1 * (of - min(of.r, min(of.g, of.b))) / max(select(vec3f(1.0), avatarTone(avatar_face(k, ${F.skinTone})), v.more.x == 1u), vec3f(0.02));
     c.form = vec4f(c.form.rgb * mix(0.28 + 0.72 * of + hue, vec3f(1.0), smoothstep(0.94, 1.12, sqrt(sqrt(dot(q2, q2))))), c.form.w); } } }`;
 
@@ -488,19 +525,6 @@ function spotsOf(H, p, lip) {
   const at = (i, k) => p[marks[i] * 3 + k], half = Math.abs(at(MARK.cornerB, 0) - at(MARK.cornerA, 0)) / 2, mid = (at(MARK.lipUp, 1) + at(MARK.lipLow, 1)) / 2, tall = at(MARK.lipTop, 1) - mid, x = at(MARK.lipUp, 0), out = [0, 0, 0, 0];
   const fill = (a, b) => { const q = Math.min(1, Math.max(0, a / 4 + 0.5)) * 255, r = Math.min(1, Math.max(0, b / 4 + 0.5)) * 255, h = Math.min(254, Math.floor(q)), k = Math.min(254, Math.floor(r)); out[0] = h / 255; out[1] = q - h; out[2] = k / 255; out[3] = r - k; return out; };
   return (v) => { const e = edge.get(v); if (e) return fill(e[0], e[1]); if (kind[v] & 8) { const y = (0.39 * (p[v * 3 + 1] - mid)) / tall; return fill((p[v * 3] - x) / half, lip[v] & 2 ? Math.min(y, 0) - 1 : Math.max(y, 0) + 0.1); } return fill(-2, -2); };
-}
-
-function lipWays(nr, p, faces, C, kind, lip, even) {
-  const on = new Uint8Array(nr.length), F = [], to = nr.slice();
-  for (let i = 0; i < faces.length; i += 3) {
-    const f0 = faces[i], f1 = faces[i + 1], f2 = faces[i + 2], v0 = C[f0 * 3], v1 = C[f1 * 3], v2 = C[f2 * 3];
-    if ((lip[v0] | lip[v1] | lip[v2]) & 4) continue;
-    const l0 = (kind[v0] & 7) === 3, l1 = (kind[v1] & 7) === 3, l2 = (kind[v2] & 7) === 3;
-    if (!(l0 || l1 || l2)) continue;
-    if (l0) on[v0 * 3] = 1; if (l1) on[v1 * 3] = 1; if (l2) on[v2 * 3] = 1;
-    F.push(f0, f1, f2);
-  }
-  const own = facing(p, nr.length / 3, F, C, 3, on, even); for (let o = 0; o < on.length; o += 3) if (on[o]) { to[o] = own[o]; to[o + 1] = own[o + 1]; to[o + 2] = own[o + 2]; } return to;
 }
 
 
@@ -587,13 +611,6 @@ function egg(W, c, r, RG, SG, piece) {
 const LEAF = 1, EDGE = 9;
 function pieceOf(tone, shade, kind = 3) { return [shade, tone[0] / 255, tone[1] / 255, tone[2] / 255, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, BI.head, 0, 0, 0, 1, 0, 0, 0, kind, 0, 0, 0]; }
 
-const FACECOAT = `    if (avatarCoat(k, 0.0) != 0u) {
-      let bare_ = clamp(c.shade, 0.0, 1.0); avatarTurns(n, v, sunDirection()); /* (a head faces as it is round its middle, and its neck as it stands) */ avatarLies_(c.rest, vec3f(hh.x, hh.y * smoothstep(-0.12, -0.08, hh.y), hh.z), vec2f(0.0)); let at9 = avatarOfHead(k, hh, c.rest); let o = avatarSkinned(tone, k, at9.x, at9.y, at9.z, at9.w, 0.0006, select(select(0.0, -1.0, avatar_face(k, ${F.lined}) > 0.0), 2.0, (c.what.z & 4u) != 0u)); var t = mix(tone, o.tone, 1.0 - lip * select(0.5, 1.0, kin9));
-      let f = avatarPainted(t, k, (0.4484 - c.uv.y) * 532.0, (0.306 - c.uv.x) * 347.0, 1.0); t = mix(t, f.rgb, bare_ * (1.0 - lip * select(0.0, 1.0, kin9))); let keep_ = (1.0 - scalp) * (1.0 - stub) * (1.0 - lip * select(0.0, 1.0, kin9)); n = avatarBump(n, c.at, o.dh * keep_ * select(1.0, 0.0, kin9)); tone = mix(tone, t, keep_); let lights = max(o.glow, f.a) * keep_ * 0.9; let g = o.much * saturate(1.0 + o.gloss.y) * keep_; rough = mix(rough, o.gloss.x, g); metal = mix(metal, o.gloss.z, g); sheen = mix(sheen, o.gloss.w, g); soft *= 1.0 - 0.8 * g;
-      glows = tone * 1.5 * lights; tone *= 1.0 - lights;
-    }
-`;
-
 const corners = (says = "", more = "") => `
 diagnostic(off, derivative_uniformity);
 struct VertexOutput { at: vec3f, normal: vec3f, tone: vec4f, tint: vec4f, uv: vec2f, rest: vec3f, shade: f32, beard: f32, lid: f32, @interpolate(flat, either) felt: vec4f, @interpolate(flat, either) what: vec4u${says} }
@@ -602,9 +619,9 @@ ${avatarHash.wgsl}${moods}
 // (stares.js works that out for each of them; who looks on is each view's own). One with no body's rows (a picture at rest) looks ahead, and at who stands there. What a game says of it (mood.js look, eyes) goes over all that by how far it is meant.
 fn headGaze(v: VertexInput, k: Thing) -> vec3f {
   let r = avatarFacesAt(k); let own = avatarFaces[r + ${AT.own}u]; let ahead = avatarFaces[r + ${AT.ahead}u].xyz; let up = avatarFaces[r + ${AT.up}u]; let eye = avatarFaces[r + ${AT.eye}u]; let says = avatarFaces[r + ${AT.says}u].xy; let side = sign(v.at.x);
-  let to = select(camera.at, avatarFaces[r + ${AT.sought}u].xyz, up.w > 0.0) - eye.xyz; let far = max(length(to), 1.0e-3); let w = to / far; let aim = vec2f(dot(w, cross(up.xyz, ahead)), -dot(w, up.xyz)); let roams = own.xy * vec2f(1.7, 0.7); /* (a plainly grown woman's own ball is larger behind her lids than an eye is, so its iris goes as far from their corners as an eye's would, and not as far as its own turn) */ let turns = mix(2.0, 1.2, ${hersIn(F.hers)});
+  let to = select(camera.at, avatarFaces[r + ${AT.sought}u].xyz, up.w > 0.0) - eye.xyz; let far = max(length(to), 1.0e-3); let w = to / far; let aim = vec2f(dot(w, cross(up.xyz, ahead)), -dot(w, up.xyz)); let roams = own.xy * vec2f(1.18, 0.52); /* (a plainly grown woman's own ball is larger behind her lids than an eye is, so its iris goes as far from their corners as an eye's would, and not as far as its own turn) */ let turns = mix(1.35, 1.12, ${hersIn(F.hers)});
   // (a ball is two irises from its middle to its front, so that is how far one goes for a place it is turned to, and the rest of the way is the head's)
-  if (up.w > 0.0) { return vec3f(clamp(mix(roams, aim * turns + vec2f(side * 0.04 / far, 0.0) + says, up.w), vec2f(-1.05, -0.6), vec2f(1.05, 0.6)), 1.0); }
+  if (up.w > 0.0) { return vec3f(clamp(mix(roams, aim * turns + vec2f(side * 0.032 / max(far, 0.25), 0.0) + says, up.w), vec2f(-1.05, -0.6), vec2f(1.05, 0.6)), 1.0); }
   // (both eyes look one way from between them, and turn in toward the nose as a person's do at that distance: parallel past 1.5 m)
   let near = smoothstep(select(0.35, 0.74, abs(avatar_move(k, 0u)) > 7.5), select(0.6, 0.9, abs(avatar_move(k, 0u)) > 7.5), dot(w, ahead)) /* (who says how she stands turns her head to who looks, pass.js herSeen, and where it does not go her eyes do not either) */ * (1.0 - smoothstep(8.0, 13.0, far)); let verge = side * max(0.0, 0.032 / max(far, 0.25) - 0.0213) * 0.9;
   return vec3f(clamp(mix(mix(roams, aim * turns + vec2f(verge, 0.0) + own.xy * 0.16, near * own.z), says, eye.w), vec2f(-1.05, -0.6), vec2f(1.05, 0.6)), near);
@@ -614,7 +631,7 @@ fn headShut(v: VertexInput, y: f32, f: Feels, k: Thing) -> f32 {
   let rests = (avatar_face(k, ${F.lid}) - ${LID}) * ${(1 / (1 - LID)).toFixed(3)} + 0.2 * step(1.5, avatar_face(k, ${F.eyeShape})) * step(avatar_face(k, ${F.eyeShape}), 2.5);
   let least = -0.6 * step(0.5, avatar_face(k, ${F.own})); /* (a whole head's own lid may rest above where she was made with it: HEADS' lid) */
   if (avatar_mood_on(k) > 1.5) { let say = f.brow.w + 0.5 * sign(0.4484 - v.uv.y) * f.odd.y * f32(v.more.x == 1u); let from_ = clamp(rests, least, 1.0); return clamp(from_ + select(0.5, 1.0 - from_, say > 0.0) * say, least - 0.15, 1.0); }
-  let goes_ = 0.3 * max(y, 0.0) + max(f.brow.w, mix(0.38, 0.06, saturate(f.jaw.y)) * f.brow.z); let s = max(avatarFaces[avatarFacesAt(k) + ${AT.own}u].w, clamp(goes_ + rests * select(1.0 - 0.55 * smoothstep(0.85, 1.25, f.jaw.y), 1.0 - saturate(goes_), rests < 0.0), least, 1.0)); let goes = 2.0 - 2.0 * select(v.tint.z, v.tint.a, v.more.x == 2u); /* (and it goes down with the iris's top: over, where a head is laid. Of an animal's none is said, its 1) */ return max(s - (0.16 * max(f.brow.x, 0.0) * (1.0 - s) - 0.2 * min(f.brow.w, 0.0)), goes * ${DOWN.toFixed(1)} * max(y, 0.0) - v.tint.y - step(goes, 0.0));
+  let goes_ = mix(0.19, 0.055, step(0.5, avatar_face(k, ${F.own}))) + 0.3 * max(y, 0.0) + max(f.brow.w, 0.25 * f.brow.z + 0.105 * saturate(f.jaw.y)); let s = max(avatarFaces[avatarFacesAt(k) + ${AT.own}u].w, clamp(goes_ + rests * select(1.0 - 0.55 * smoothstep(0.85, 1.25, f.jaw.y), 1.0 - saturate(goes_), rests < 0.0), least, 1.0)); let goes = 2.0 - 2.0 * select(v.tint.z, v.tint.a, v.more.x == 2u); /* (and it goes down with the iris's top: over, where a head is laid. Of an animal's none is said, its 1) */ return max(s - (0.16 * max(f.brow.x, 0.0) * (1.0 - s) - 0.2 * min(f.brow.w, 0.0)), goes * ${DOWN.toFixed(1)} * max(y, 0.0) - v.tint.y - step(goes, 0.0));
 }
 fn vertex(v: VertexInput, k: Thing) -> VertexOutput {
   // (a lid rides a little out as it shuts, over the ball; the brows rise a little with a look up and as they attend. WHERE THEY LOOK AND HOW FAR A LID IS SHUT ARE ASKED HERE, ONCE FOR EVERY CORNER, A BALL'S TOO: asked again for the ball's paint behind its place, an Adreno 620 and a 650 lost the thing's number k, and the paint read none of the face's numbers)
@@ -627,7 +644,7 @@ fn vertex(v: VertexInput, k: Thing) -> VertexOutput {
   if (lidded || browed || v.more.x == 2u || (v.more.x == 5u && v.uv.x < 0.625 && abs(v.uv.y - 0.25) < 0.12)) { look = headGaze(v, k); }
   if (lid || v.more.x == 2u || (v.more.x == 1u && abs(abs(v.uv.y - 0.4484) - 0.12) < 0.05 && abs(v.uv.x - 0.316) < 0.045)) { lids = headShut(v, look.y, feels, k); }
   }
-  var at = v.at + select(vec3f(0.0, v.way.xy * (avatar_face(k, ${F.open}) + feels.jaw.x - v.way.z)), v.move.xyz * lids * select(1.0, 4.0 * v.tint.x, lids < 0.0 && !beast), lid) * select(${MOVE / TALL}, ${(KIN * MOVE) / TALL}, beast) + v.normal.xyz * (max(lids, 0.0) * (1.0 - lids) * f32(lidded) * select(${0.006 / TALL}, dot(v.move.xyz, v.move.xyz) * ${(KIN * MOVE) ** 2 / 0.044 / TALL}, beast)) + vec3f(0.0, select(0.0, (0.0035 * max(-look.y, 0.0) + 0.0012 * look.z) / avatarTall, browed), 0.0);
+  var at = v.at + select(vec3f(0.0, v.way.xy * (avatar_face(k, ${F.open}) + feels.jaw.x - v.way.z)), v.move.xyz * lids * select(1.0, 4.0 * v.tint.x, (lids < 0.0) & !beast), lid) * select(${MOVE / TALL}, ${(KIN * MOVE) / TALL}, beast) + v.normal.xyz * (max(lids, 0.0) * (1.0 - lids) * f32(lidded) * select(${0.006 / TALL}, dot(v.move.xyz, v.move.xyz) * ${(KIN * MOVE) ** 2 / 0.044 / TALL}, beast)) + vec3f(0.0, select(0.0, (0.0035 * max(-look.y, 0.0) + 0.0012 * look.z) / avatarTall, browed), 0.0);
   // (what their face does: a skin's corner, and one in the mouth, whose tone says where about it that lies. A tooth is the skull's, a tongue the jaw's; an animal's outside has its own layout. A lid that shuts ends where its eye ends, whatever the brows do: over the eye each corner leaves their way by as much as it goes with the lid, and the crease none)
   if (!isDepth_) {
   if (feels.on && (v.more.x == 1u || (v.more.x == 4u && v.tone.g + v.tone.b < 0.5)) && (v.more.z & 4u) == 0u) {
@@ -643,7 +660,7 @@ fn vertex(v: VertexInput, k: Thing) -> VertexOutput {
   var faces = v.normal.xyz;
   if (!isDepth_) { if (lidded && !beast) { let go = v.move.yz; let long = length(go); let mid = vec2f(-go.y, go.x) / long; let half_ = asin(min(1.0, long * ${(MOVE / 0.0464).toFixed(5)} / max(avatar_face(k, ${F.headS}), 1.0e-4))); let sn = sin(half_); let cs = cos(half_);
     faces = normalize(mix(faces, vec3f(faces.x, sqrt(max(0.0, 1.0 - faces.x * faces.x)) * vec2f(mid.x * cs + mid.y * sn, mid.y * cs - mid.x * sn)), lids * smoothstep(0.03, 0.3, long))); } }
-  let s = motionSkin(at, faces, v.bones, v.weights, k); c.rest = avatarRest(v.at + select(vec3f(0.0), v.move.xyz * ${(KIN * MOVE) / TALL}, beast && lid)); c.at = avatarAt(toWorld(s.at, k), k, c.rest, step(5.5, f32(v.more.x))); c.normal = rotate(s.normal, k);
+  let s = motionSkin(at, faces, v.bones, v.weights, k); c.rest = avatarRest(v.at + select(vec3f(0.0), v.move.xyz * ${(KIN * MOVE) / TALL}, beast & lid)); c.at = avatarAt(toWorld(s.at, k), k, c.rest, step(5.5, f32(v.more.x))); c.normal = rotate(s.normal, k);
   let gaze = look; let shut = lids;
   c.tone = v.tone; c.tint = v.tint;
   c.uv = v.uv; c.shade = v.normal.w; let edged = v.more.x == 1u && v.more.w == ${EDGE}u; if (edged) { c.shade = 2.0; }
@@ -657,51 +674,76 @@ fn vertex(v: VertexInput, k: Thing) -> VertexOutput {
 
 const SCALP = (ear, at = "hh") => `headScalp(${at}, c.uv, c.what.w, ${ear})`;
 const EAR_LAID = "smoothstep(0.62, 0.86, length(vec2f((abs(c.uv.y - 0.4484) * 532.0 - 138.0) / 21.0, ((0.306 - c.uv.x) * 347.0 + 33.0) / 27.0)))", EAR_OUT = "(1.0 - smoothstep(0.0735, 0.0765, abs(hh.x)))";
-const SCALPED = `${avatarScalp.wgsl}
+const SCALPED = `${glints}
+${avatarScalp.wgsl}
 // (a grain, 0 to 1, easy from each whole place of q to the next)
 fn headGrain(q: vec2f) -> f32 { let i = floor(q); let f = q - i; let u = f * f * (3.0 - 2.0 * f); return mix(mix(avatarHash(i), avatarHash(i + vec2f(1.0, 0.0)), u.x), mix(avatarHash(i + vec2f(0.0, 1.0)), avatarHash(i + vec2f(1.0, 1.0)), u.x), u.y); }
 // (the same along one line)
 fn headHair(q: f32) -> f32 { let i = floor(q); return mix(avatarHash(vec2f(i, 5.0)), avatarHash(vec2f(i + 1.0, 5.0)), smoothstep(0.0, 1.0, q - i)); }
 fn headScalp(hh: vec3f, uv: vec2f, how: u32, ear: f32) -> f32 {
-  if (how > 2u) { let p = vec3f(hh.x, hh.y - 0.015, hh.z + 0.005); /* (which hair it is: how far round the crown, from where they all go out to the hairline) */ let q = atan2(p.x, 0.45 * p.y + 0.89 * p.z) * 150.0; var dots = 0.5; if (how == 4u) { let d = p * 950.0; dots = mix(avatarHash(floor(d.xy + d.z)), 0.5, smoothstep(0.6, 1.6, length(fwidth(d)))); }
+  if (how > 2u) { let p = vec3f(hh.x, hh.y - 0.015, hh.z + 0.005); /* (which hair it is: how far round the crown, from where they all go out to the hairline) */ if (!avatarGlints()) { return ear * avatarScalp(p.x, p.y, p.z, f32(how == 4u), 0.5, 0.5); }
+    let q = atan2(p.x, 0.45 * p.y + 0.89 * p.z) * 150.0; var dots = 0.5; if (how == 4u) { let d = p * 950.0; dots = mix(avatarHash(floor(d.xy + d.z)), 0.5, smoothstep(0.6, 1.6, length(fwidth(d)))); }
     return ear * avatarScalp(p.x, p.y, p.z, f32(how == 4u), 0.62 * mix(headHair(q), 0.5, smoothstep(0.5, 1.3, fwidth(q))) + 0.38 * headHair(q * 0.21), dots); }
   return smoothstep(0.0, 0.03, hh.y - (0.078 + 0.045 * f32(how > 1u) - 0.9 * (0.085 - hh.z))) * ear * f32(min(how, 1u));
 }`;
 
 
 const handed = (says, more) => corners(says, `c.lid = shut; if (v.more.x == 2u) { c.tone = vec4f(gaze, shut); } if (v.more.x == 1u || v.more.x == 5u) { c.tint = vec4f(max(select(avatarSaid(avatar_face(k, select(${HAIR}u, ${BEARD}u, v.way.w > 0.5))), vec3f(), v.way.w < -0.5), vec3f(1.0 / 255.0)), v.tint.a); } ${more}`);
-const paint = (coat) => (headPaint ? headPaint(handed, SCALP(EAR_OUT), coat) + SCALPED : `${overWgsl}${handed(", form: vec4f, hers: f32, under: f32", `if (v.more.x == 4u) { c.hers = ${hersIn(F.hers)}; } if (v.more.x == 1u) { c.under = max(select(-v.move.w, (1.0 - v.way.w) / 0.49, v.move.w > 0.0), ${overWgsl ? "headUnder(k, c.rest)" : "0.0"}); c.tone = vec4f(v.tone.r, headLipTint(v.tone.gba)); let hers = ${hersIn(F.hers)}; c.hers = hers; let own = avatarTone(avatar_face(k, ${F.skinTone})); c.form = vec4f(vec3f(1.0), avatarSkinSays(own, (u32(avatar_face(k, ${F.bits}) + 0.5) & ${FACE_BIT.grown}u) != 0u, hers)); c.form = vec4f(herBlood(v.uv, own, hers), c.form.w - 0.1 * headSpot((v.uv.y - 0.4484) * 14.8, (v.uv.x * 347.0 - 168.0) / 18.0)); if (hers > 0.0) { c.form.w += (0.05 - 0.2 * herGlow(v.uv)) * hers; } } if (v.more.x == 2u) { c.form = vec4f(1.0); } ${tinted}`)}
+
+
+const paint = (coat) => (headPaint ? headPaint(handed, SCALP(EAR_OUT), coat) + SCALPED : `${overWgsl}${handed(", form: vec4f, hers: f32, under: f32", `if (v.more.x == 4u) { c.hers = ${hersIn(F.hers)}; } if (v.more.x == 1u) { c.what.x |= u32(avatar_face(k, ${F.skinTone}) + 0.25) << 8u; c.what.y = (u32(avatar_face(k, ${F.bits}) + 0.5) << 2u) | ${headInk}; c.under = max(select(-v.move.w, (1.0 - v.way.w) / 0.49, v.move.w > 0.0), ${overWgsl ? "headUnder(k, c.rest)" : "0.0"}); let hers = ${hersIn(F.hers)}; c.hers = hers; let own = avatarTone(avatar_face(k, ${F.skinTone})); c.form = vec4f(vec3f(1.0), avatarSkinSays(own, (u32(avatar_face(k, ${F.bits}) + 0.5) & ${FACE_BIT.grown}u) != 0u, hers)); c.form = vec4f(herBlood(v.uv, own, hers), c.form.w - 0.1 * headSpot((v.uv.y - 0.4484) * 14.8, (v.uv.x * 347.0 - 168.0) / 18.0)); if (avatarGlints() && hers > 0.0) { c.form.w += (0.05 - 0.2 * herGlow(v.uv)) * hers; } } if (v.more.x == 2u) { c.form = vec4f(1.0); } ${tinted}`)}
 ${SCALPED}
 ${eyes}${mouth}${lensPaint}${FACEPAINT}${HERSKIN}${FOLDS}${AGED}// THE PAINT SAYS WHAT A PIXEL OF A HEAD IS, AND LIGHTS NOTHING: the world's one light falls on what shows. A kind is its triangle's, so each reads its own and no more.
 ${SENDS}fn fragment(c: VertexOutput) -> Painted_ {
-  let k = c.thing; let kind = c.what.x; var n = normalize(c.normal);
-  let toEye = camera.at - c.at; let v = toEye / max(length(toEye), 1.0e-4); let nv = saturate(dot(n, v));
+  let k = c.thing; let kind = c.what.x & 255u; var n = normalize(c.normal);
+  let v = -eyeWay_(c.at); let nv = saturate(dot(n, v));
   var tone = avatarLinear(c.tone.rgb); var soft = 0.45; var rough = 0.8; var sheen = 0.18; var open = 1.0; var metal = 0.0; var glows = vec3f(0.0);
   if (kind == 1u) {
-    let own = avatarTone(avatar_face(k, ${F.skinTone}));
+    let own = avatarTone(f32(c.what.x >> 8u)); let bits = c.what.y >> 2u;
     // (their made hair's scalp: where it says hair, the skin is their hair's tone, which a skin's corner says, by the paint's light)
     let hh = (c.rest - vec3f(avatar_face(k, ${F.headX}), avatar_face(k, ${F.headY}), avatar_face(k, ${F.headZ}))) / max(avatar_face(k, ${F.headS}), 1.0e-4); let laid9 = ${EAR_LAID}; var scalp = ${SCALP("laid9", "hh + vec3f(0.0, 0.015 * c.hers * (1.0 - smoothstep(0.35, 0.7, c.tint.g)) * headSpot((abs(hh.x) - 0.05) / 0.02, min(hh.z, 0.0) * 40.0), 0.0)")}; /* (hair that falls has the head's and the neck's back behind it, as low as it hangs (rows.js: falls): between two locks one sees hair, and skin under its ends. Told by the place, from the neck's middle back, and an ear is skin. Told by which way each face looks, the corner of a jaw was hair in stripes, and far out in a wide world in grains) */ if (c.what.w > 9u) { scalp = max(scalp, laid9 * smoothstep(0.015, 0.032, min(-hh.z, hh.y + 0.01 * f32(c.what.w) - 0.075))); } /* (under a hair of locks it is their tone in their shade, which is deep in dark hair and next to none in white, whose stubble was a gray patch, and none on a cut one (4), whose scalp no lock stands over: brown hair cut short began at a black band, with the little of the sky's light their paint has, in its own hue: strands.js avatarTressTone) */ let own9 = avatarLinear(min(vec3f(1.0), c.tint.xyz * 0.82)); let most9 = max(max(own9.r, own9.g), max(own9.b, 0.004)); let lock = own9 * select(0.45, mix(select(0.32, 0.9, c.what.w == 4u), 1.05, smoothstep(0.02, 0.6, most9)) + 0.004 / most9, c.what.w > 2u);
-    let grownTone_ = (u32(avatar_face(k, ${F.bits}) + 0.5) & ${FACE_BIT.grown}u) != 0u; let said9 = u32(avatar_face(k, ${F.bits}) + 0.5) >> 7u; let lawed9 = said9 < 32u && ((avatarLaw >> (said9 & 31u)) & 1u) != 0u;
+    let grownTone_ = (bits & ${FACE_BIT.grown}u) != 0u; let said9 = bits >> 7u; let lawed9 = said9 < 32u && ((avatarLaw >> (said9 & 31u)) & 1u) != 0u;
     let du = dpdx(c.uv); let dv = dpdy(c.uv); let across9 = vec4f(du, dv) * vec4f(347.0, 532.0, 347.0, 532.0); let ay = min(173.5 * length(vec2f(du.x, dv.x)), 2.8 * abs(across9.x * across9.w - across9.y * across9.z) / max(length(across9), 1.0e-4)) + 0.08; /* (a face seen on its edge goes by many millimeters in one pixel and is not far off: what a pixel goes by along that edge (the smaller of its two ways over the face) says how near it is. Told by its height alone, the line of the lashes, never thinner than a pixel, lay on the fold over an old lid as a dark dash) */ let aa = max(ay, 266.0 * length(vec2f(du.y, dv.y)) + 0.08); let far = smoothstep(0.35, 1.3, aa);
     // (AN ANIMAL'S HEAD IS ITS HIDE, and its nose and its lips in their one tone: nothing of a person's face is worked out where one stands. A skin of fur lies on it as on the body, by that stuff's own picture (stuffs.js), so the head, its neck, the body and a tail are one coat and no line is seen where the head's own neck ends on the body's; a skin of leather has no picture here: on a face its lumps read as noise over the nostrils, the mouth and the eyes)
     let kin9 = (c.what.z & 4u) != 0u; var lip = 0.0; var smooth_ = 0.0; var painted = own; var edge9 = 0.0; var dull9 = 0.0;
     if (kin9) { lip = smoothstep(mix(0.55, 0.5, far), mix(0.75, 0.6, far), c.tint.a); painted = mix(own, avatarTone(avatar_face(k, ${F.mouthTone})), lip); if (said9 == ${MATTER.fur}u) { painted *= mix(1.0, avatarStuff(${stuffMatters.find(([w]) => w === "fur")[1]}u, c.rest, normalize(cross(dpdx(c.rest), dpdy(c.rest))), 0.0).light, 1.0 - lip); } }
-    else { let flesh9 = select(1.0, 0.0, lawed9); var skin9 = headFace(own, k, c.uv, c.tint.a, c.tone.r, flesh9, grownTone_, ay, aa, far); /* (a plainly grown woman's form, hers.js; of flesh alone) */ if (!lawed9) { skin9.tone *= c.form.rgb; } let face = headLips(skin9, own, k, c.uv, c.tint.a, c.tone.gba, flesh9, grownTone_, ay, aa, far); lip = face.lip; smooth_ = face.smooth_; avatarFaceAt = vec2f((c.uv.y - 0.4484) * 532.0, (0.306 - c.uv.x) * 347.0); let fold9 = headFolded(avatarFaceAt, du, dv, avatar_face(k, ${F.lined}), c.felt, 2.0 * ay, avatar_face(k, ${F.own})) * (1.0 - lip); avatarCrease = fold9.x; n = avatarBump(n, c.at, -0.0007 * fold9.yz); /* (OF AN EYE OPENED WIDE THE UPPER LID'S OWN EDGE COMES OUT under the line of its lashes, which is as thick as at rest: it is painted as the lid is six millimeters over its rim, shadow and all, lies in the lid's shade, and neither it nor the line over it shows the sky. Where lashes stand on the rim it is in their shade too, deepest right under them: lit as the lid, it let their line float over the eye) */ let aside9 = abs(avatarFaceAt.x) - 51.0; let side9 = max(aside9, 0.0); let whole9 = step(0.5, avatar_face(k, ${F.own})); dull9 = smoothstep(0.0, 0.1, -c.lid) * smoothstep(1.0, 1.15, c.shade); edge9 = dull9 * smoothstep(1.2, 1.5, c.shade) * (1.0 - whole9 * (1.0 - smoothstep(-4.8, -2.0, aside9))); painted = headBrows(face.tone * (1.0 - 0.34 * fold9.x * vec3f(0.77, 1.04, 1.16)), own, k, c.uv - vec2f(edge9 * (1.0 - whole9) * (6.0 - 0.02 * side9 * side9 - avatarFaceAt.y) / 347.0, 0.0), ay, aa, far, c.lid, grownTone_) * (1.0 - edge9 * select(0.28, mix(0.93, 0.75, smoothstep(1.25, 1.95, c.shade)), avatar_face(k, ${F.wing}) >= 0.02)); if (whole9 > 0.0 && avatarFaceAt.y < -165.0 && abs(aside9 - 90.5) < 22.0) { let ball9 = avatar_face(k, ${F.ball}); painted = select(vec3f(1.05, 0.95, 0.9), 1.2 * avatarTone(max(ball9, 0.0)), ball9 >= 0.0); edge9 = 0.0; /* (what the eyeball lies in is seen beside it at her lids' edges and in the corner by the nose, where the ball ends before her opening does: white as it is) */ } /* (what is painted black on her, the line and a black brow, is as black as her lashes: it mirrors the sky in its own tone alone) */ metal = 1.8 * c.hers * (1.0 - smoothstep(0.035, 0.09, avatarLuma(painted) / max(avatarLuma(own), 0.35))) * (1.0 - smoothstep(6.0, 8.0, avatarFaceAt.y)) * (1.0 - lip); }
+    else { let flesh9 = select(1.0, 0.0, lawed9); var skin9 = headFace(own, k, c.uv, c.tint.a, c.tone.r, flesh9, grownTone_, ay, aa, far); /* (a plainly grown woman's form, hers.js; of flesh alone) */ if (!lawed9) { skin9.tone *= c.form.rgb; } let face = headLips(skin9, own, k, c.uv, c.tint.a, c.tone.gba, flesh9, grownTone_, ay, aa, far); lip = face.lip; smooth_ = face.smooth_; avatarFaceAt = vec2f((c.uv.y - 0.4484) * 532.0, (0.306 - c.uv.x) * 347.0); let years9 = avatar_face(k, ${F.lined});
+      var crease9 = 0.0;
+      if (avatarGlints()) {
+        let folds = headFolded(avatarFaceAt, du, dv, years9, c.felt, 2.0 * ay, avatar_face(k, ${F.own})) * (1.0 - lip);
+        n = avatarBump(n, c.at, -0.0007 * folds.yz); crease9 = folds.x;
+      } else {
+        // Retain age and expression without the fine normal gradients.
+        crease9 = headFolds(abs(avatarFaceAt.x), avatarFaceAt.y, years9, c.felt, 2.0 * ay) * (1.0 - lip);
+      }
+      avatarCrease = crease9; /* (OF AN EYE OPENED WIDE THE UPPER LID'S OWN EDGE COMES OUT under the line of its lashes, which is as thick as at rest: it is painted as the lid is six millimeters over its rim, shadow and all, lies in the lid's shade, and neither it nor the line over it shows the sky. Where lashes stand on the rim it is in their shade too, deepest right under them: lit as the lid, it let their line float over the eye) */ let aside9 = abs(avatarFaceAt.x) - 51.0; let side9 = max(aside9, 0.0); let whole9 = step(0.5, avatar_face(k, ${F.own})); dull9 = smoothstep(0.0, 0.1, -c.lid) * smoothstep(1.0, 1.15, c.shade); edge9 = dull9 * smoothstep(1.2, 1.5, c.shade) * (1.0 - whole9 * (1.0 - smoothstep(-4.8, -2.0, aside9))); painted = headBrows(face.tone * (1.0 - 0.34 * crease9 * vec3f(0.77, 1.04, 1.16)), own, k, c.uv - vec2f(edge9 * (1.0 - whole9) * (6.0 - 0.02 * side9 * side9 - avatarFaceAt.y) / 347.0, 0.0), ay, aa, far, c.lid, grownTone_) * (1.0 - edge9 * select(0.28, mix(0.93, 0.75, smoothstep(1.25, 1.95, c.shade)), avatar_face(k, ${F.wing}) >= 0.02)); if (whole9 > 0.0 && avatarFaceAt.y < -165.0 && abs(aside9 - 90.5) < 22.0) { let ball9 = avatar_face(k, ${F.ball}); painted = select(vec3f(1.05, 0.95, 0.9), 1.2 * avatarTone(max(ball9, 0.0)), ball9 >= 0.0); edge9 = 0.0; /* (what the eyeball lies in is seen beside it at her lids' edges and in the corner by the nose, where the ball ends before her opening does: white as it is) */ } /* (what is painted black on her, the line and a black brow, is as black as her lashes: it mirrors the sky in its own tone alone) */ metal = 1.8 * c.hers * (1.0 - smoothstep(0.035, 0.09, avatarLuma(painted) / max(avatarLuma(own), 0.35))) * (1.0 - smoothstep(6.0, 8.0, avatarFaceAt.y)) * (1.0 - lip); }
     // (the neck under the made faces' own necks is the person's plain skin tone)
     let grown_ = clamp(c.beard, 0.0, 1.0); let dots_ = select(0.0, grown_, c.what.z == 1u); var stub = grown_ - dots_; tone = mix(own, painted, clamp(c.shade, 0.0, 1.0)); /* (where hairs stand thin they darken the skin in its own hue, and it is skin still: half hair in light is a gray patch before the ear) */ tone = mix(tone * pow(min(lock / max(tone, vec3f(1.0e-4)), vec3f(1.0)), vec3f(scalp)), lock, scalp * scalp);
     // (and its neck folds with age, as the body's under it does: aged.js)
-    let old9 = avatar_face(k, ${F.lined}); if (old9 > 0.0 && !kin9) { let o9 = avatarOldNeck(hh, dpdx(hh), dpdy(hh), old9) * (1.0 - clamp(c.beard, 0.0, 1.0)); tone *= 1.0 - 0.3 * max(o9.x, 0.0) * vec3f(0.77, 1.04, 1.16); n = avatarBump(n, c.at, -0.0011 * o9.yz); }
+    if (avatarGlints()) { let old9 = avatar_face(k, ${F.lined}); if (old9 > 0.0 && !kin9) { let o9 = avatarOldNeck(hh, dpdx(hh), dpdy(hh), old9) * (1.0 - clamp(c.beard, 0.0, 1.0)); tone *= 1.0 - 0.3 * max(o9.x, 0.0) * vec3f(0.77, 1.04, 1.16); n = avatarBump(n, c.at, -0.0011 * o9.yz); } }
     // (stubble: its hair's tone through the skin, close hairs in it as fine as the glass shows. A beard's roots: its hair's own under tone, whose locks lie over it (beards.js))
-    if (dots_ > 0.0) { let way = vec2f(hh.x / (abs(hh.x) + max(hh.z + 0.02, 0.0)) * 190.0, hh.y * 1100.0); tone = mix(tone, avatarLinear(c.tint.xyz) * 0.75, dots_ * (1.0 - lip) * (0.92 + 0.7 * (headGrain(way) - 0.5) * (1.0 - smoothstep(0.35, 1.0, length(fwidth(way)))))); }
+    if (dots_ > 0.0) {
+      var density = 0.92;
+      if (avatarGlints()) {
+        let way = vec2f(hh.x / (abs(hh.x) + max(hh.z + 0.02, 0.0)) * 190.0, hh.y * 1100.0);
+        density += 0.7 * (headGrain(way) - 0.5) * (1.0 - smoothstep(0.35, 1.0, length(fwidth(way))));
+      }
+      tone = mix(tone, avatarLinear(c.tint.xyz) * 0.75, dots_ * (1.0 - lip) * density);
+    }
     stub = smoothstep(0.25, 1.0, stub) * (1.0 - lip); let root_ = avatarLinear(c.tint.xyz); tone = mix(tone, root_ * mix(0.3, 0.56, sqrt(avatarLuma(root_))), stub);
     // (the head's underside is in its own shade: a jaw's edge is seen by it)
     let says9 = avatarSkinSaid(c.form.w); soft = mix(says9.y, 0.45, stub); /* (and the hair on a scalp is seen on their skin and lit as it: told a lock's law from a share of it on, it ended at the nape, fair on dark, in a dark line and a step) */ rough = mix(says9.x - 0.25 * smooth_, 1.0, max(max(smoothstep(0.0, 0.3, scalp), stub), dull9)); /* (a skin as dark as its stubble shows the sky in it, gray, where it is as smooth as skin) */
     // (WHAT A SKIN IS SAID TO BE, metal, glass, ice, slime: the matter's own law, where no hair lies; none said: flesh, lit as it is. The bits over the face's own: person.js faceBlock)
-    if (lawed9) { let on9 = (1.0 - scalp) * (1.0 - stub); let a9 = avatarMatter(said9, vec4f(rough, metal, sheen, 0.0)); tone = mix(tone, avatarMatterTone(said9, tone, n, v), on9); rough = mix(rough, a9.x, on9); metal = mix(metal, a9.y, on9); sheen = mix(sheen, a9.z, on9); soft = mix(soft, select(0.45, 1.0, said9 == ${MATTER.slime}u), on9); glows = tone * 1.1 * a9.w * on9; tone *= 1.0 - 0.9 * a9.w * on9; }
+    if (lawed9) { let on9 = (1.0 - scalp) * (1.0 - stub); let a9 = avatarMatter(said9, vec4f(rough, metal, sheen, 0.0)); if (avatarGlints()) { tone = mix(tone, avatarMatterTone(said9, tone, n, v), on9); } rough = mix(rough, a9.x, on9); metal = mix(metal, a9.y, on9); sheen = mix(sheen, a9.z, on9); soft = mix(soft, select(0.45, 1.0, said9 == ${MATTER.slime}u), on9); glows = tone * 1.1 * a9.w * on9; tone *= 1.0 - 0.9 * a9.w * on9; }
     // (what an ear shades of itself is of their own hue, deeper: light comes through its rim. eardeep.js)
     let deep9 = clamp(c.under, 0.0, 1.0); if (deep9 > 0.0 && !lawed9) { tone *= mix(vec3f(1.0), 0.5 * pow(own / max(max(own.r, max(own.g, own.b)), 0.001), vec3f(0.17)), deep9); }
     occlusion(1.0 - 0.5 * max(deep9, 0.5 * edge9)); if (grownTone_) { glows += headGlow(k, c.uv) * tone; }
-${coat ? FACECOAT : ""}  }
+    if ((c.what.y & 3u) != 0u) {
+      let bare_ = clamp(c.shade, 0.0, 1.0); avatarTurns(n, v, sunDirection()); /* (a head faces as it is round its middle, and its neck as it stands) */ avatarLies_(c.rest, vec3f(hh.x, hh.y * smoothstep(-0.12, -0.08, hh.y), hh.z), vec2f(0.0)); let at9 = avatarOfHead(k, hh, c.rest); let o = avatarSkinned(tone, k, at9.x, at9.y, at9.z, at9.w, 0.0006, select(select(0.0, -1.0, avatar_face(k, ${F.lined}) > 0.0), 2.0, (c.what.z & 4u) != 0u)); var t = mix(tone, o.tone, 1.0 - lip * select(0.5, 1.0, kin9));
+      let f = avatarPainted(t, k, (0.4484 - c.uv.y) * 532.0, (0.306 - c.uv.x) * 347.0, 1.0); t = mix(t, f.rgb, bare_ * (1.0 - lip * select(0.0, 1.0, kin9))); let keep_ = (1.0 - scalp) * (1.0 - stub) * (1.0 - lip * select(0.0, 1.0, kin9)); if (avatarGlints() && !kin9) { n = avatarBump(n, c.at, o.dh * keep_); } tone = mix(tone, t, keep_); let lights = max(o.glow, f.a) * keep_ * 0.9; let g = o.much * saturate(1.0 + o.gloss.y) * keep_; rough = mix(rough, o.gloss.x, g); metal = mix(metal, o.gloss.z, g); sheen = mix(sheen, o.gloss.w, g); soft *= 1.0 - 0.8 * g;
+      glows = tone * 1.5 * lights; tone *= 1.0 - lights;
+    }
+  }
   else if (kind == 2u) {
     let eye = headEye(k, c.uv - vec2f(0.5), c.tone, c.tint.r, (c.what.y & 1u) == 0u); tone = eye.rgb * c.form.rgb * (1.0 - eye.a); glows = eye.rgb * c.form.rgb * eye.a; rough = 1.0; sheen = 0.0;
   }
@@ -716,7 +758,12 @@ ${coat ? FACECOAT : ""}  }
   return avatarPixel(color, glows, c.at, n, rough, metal, k, c.rest, nv, c.pixel.xy);
 }
 `);
+
+
 export const shader = paint(false);
-export const coat = paint(true);
+export const coat = headPaint ? paint(true) : shader;
+faceSaid.common = shader === coat;
+export const listed = faceSaid.common ? [] : undefined;
+for (const [t, all] of known) { const text = t.avatar?.drawn, k = text && all.find((k) => k.drawn === text); if (k) faceSaid.of(t, text, k.P); }
 
 ;$run.rule=2;$module("avatar/head.js",$m,{});

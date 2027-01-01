@@ -13,7 +13,7 @@ import { neckMan, neckSlim, womanOf, young } from "./necks.js";
 import { sinks } from "./neckend.js";
 import { HIGHS, alongOf, bandOf, roundBy } from "./girths.js";
 import { closesEnd, ringsIn } from "./stumps.js";
-import { asDressed, bodyOf, dice, handAt, unplace, placeIn, KNUCKLE, TIPS, headMarked, soleOf, marksOf, eyesAt, faceBlock, read, figure, shares, slightOf, SLIGHTLEG, held, madeWorn, surely, legSaid, mixedOf, measured, trunkDip, trunkSays, manly, heavyOf, heft, NECKZ, neckAxis, skeleton, place, carries, spectacled, STD, BI, BONES, LIMB, HANGS as BONE_UNDER9, J0, A45, TALL, ANCHORS, MATTER as M, FI as F, v3, clamp, mix, mix8, smooth, rgb8, saidAs, pack8, unpack8, unplated, PLATE, PRINT as PRN, PRINTS, FABRIC, TRIM, chestOf, wornHat, asStored, hashStr, childish } from "./person.js";
+import { asDressed, bodyOf, dice, handAt, unplace, placeIn, KNUCKLE, TIPS, headMarked, soleOf, marksOf, eyesAt, faceBlock, read, figure, shares, slightOf, SLIGHTLEG, held, madeWorn, surely, legSaid, mixedOf, measured, trunkDip, trunkSays, manly, heavyOf, heft, NECKZ, neckAxis, skeleton, place, carries, spectacled, STD, BI, BONES, HANDS, LIMB, HANGS as BONE_UNDER9, J0, A45, TALL, ANCHORS, MATTER as M, FI as F, v3, clamp, mix, mix8, smooth, rgb8, saidAs, pack8, unpack8, unplated, PLATE, PRINT as PRN, PRINTS, FABRIC, TRIM, chestOf, wornHat, asStored, hashStr, childish } from "./person.js";
 import { decals, markFill, markInSquares, marksAgain } from "./marks.js";
 import { bellied } from "./belly.js";
 import { blended, farLattice, finely, HOW, latticeOf, placeOf, reliefOf, farForm } from "./relief.js";
@@ -56,7 +56,7 @@ import { inShoe } from "./inshoe.js";
 import { pressedBy } from "./press.js";
 import { LID, SPIN_AT, slotOf, spunOf } from "./spun.js";
 import { HIDE, LIT, MARK, STEP, goesTo, jawed, marked, wentAt } from "./jaws.js";
-import { ALONG, ENDS, SAG, TIED, VENT, tiedAt, along, downs, tieEnds, foldOf, fy, hangsOf, hinged, joined, longCoat, opensBy, opensRound, riding, sleeveOf, sleevesOf, yf } from "./hangs.js";
+import { easeOf, ALONG, ENDS, SAG, TIED, VENT, tiedAt, along, downs, tieEnds, foldOf, fy, hangsOf, hinged, joined, longCoat, opensBy, opensRound, riding, sleeveOf, sleevesOf, yf } from "./hangs.js";
 import { besideIt, lineOf, posed } from "./tails.js";
 import { asWorn, closedBy, darkIn, hairRead, linedIn, mailed, outOfHood, overFace, ringOf, seatBand, seatGrown, seatMask, seatPins, seatShapes, seatShut, seatWord, seatWrap, stoodOn, underHat, wallsIn, wallsOf, wordRead } from "./headwear.js";
 import { isBand, isLoop } from "./tiara.js";
@@ -171,7 +171,7 @@ const SEAMED = 1 / 2550;
 export const SAYS = 32, HAIRM = Math.fround(M.hair / 255);
 
 const dyed9 = (share, streak = 0) => 1 + Math.round(62 * clamp(share)) + 63 * streak;
-const KEYS = 6, longer = (a, n) => { const b = new a.constructor(n); b.set(a); a.buffer.transfer?.(0); return b; },  blank = (a, n, l = a.length) => (l < n ? longer(a, n).fill(NaN, l) : a);
+const WELD = 2e4, KEYS = 6, longer = (a, n) => { const b = new a.constructor(n); b.set(a); a.buffer.transfer?.(0); return b; },  blank = (a, n, l = a.length) => (l < n ? longer(a, n).fill(NaN, l) : a);
 const works = []; let ran = [], was = [], age = [], loans = []; const loan = (a) => (loans.push(a), a), back = (...all) => { for (const a of [...all, ...loans.splice(0)]) if (a.byteLength) a.buffer.transfer?.(0); else if (!a.buffer) a.length = 0; }, F32 = (n) => loan(new Float32Array(n)), U8 = (n) => loan(new Uint8Array(n)), I32 = (n) => loan(new Int32Array(n)), U32 = (n) => loan(new Uint32Array(n)), U16 = (n) => loan(new Uint16Array(n)), F64 = (n) => loan(new Float64Array(n));  const lasts = []; function undressed(but) { while (lasts.length > but) forgets(lasts.shift().kept); } function idles() { undressed(0); was = (ran = ran.map((f, i) => age[i] < 4 && f)).slice(); webs.clear(); }
 
 const amid = (a, b, t) => { const o = a.slice(); for (let k = o.length; k--; ) o[k] = mix(a[k], b[k], t); return o; }, three = (a, o) => [a[o], a[o + 1], a[o + 2]],  by3 = (V, f) => [f(V[0]), f(V[1]), f(V[2])], fourOf = (a, i) => [a[i * 4], a[i * 4 + 1], a[i * 4 + 2], a[i * 4 + 3]],  TAU = 2 * Math.PI, wayRound = (x, z) => Math.atan2(x, z) / TAU, bin = (x, z) => inRound(Math.floor((Math.atan2(x, z) / TURN) * 72), 72), fore9 = (a) => Math.abs(inRound(a + 0.5, 1) - 0.5), turnAt = (x, z) => (wayRound(x, z) + 1) % 1, span3 = (p, a, b) => Math.hypot(p[a] - p[b], p[a + 1] - p[b + 1], p[a + 2] - p[b + 2]);
@@ -191,6 +191,8 @@ function parted(kept, from, all = false, much = 1) { const A = (kept.apart ??= [
 const sizeOf = (at, G) => { let s = 0; for (let i = 0; i < G.length; i += 3) { const p = 3 * G[i], q = 3 * G[i + 1], r = 3 * G[i + 2], a = at[q] - at[p], b = at[q + 1] - at[p + 1], c = at[q + 2] - at[p + 2], x = at[r] - at[p], y = at[r + 1] - at[p + 1], z = at[r + 2] - at[p + 2]; s += Math.sqrt(sq3(b * z - c * y, c * x - a * z, a * y - b * x)); } return s; };
 
 const OWNFORM = [160, 0, 30, 16];
+
+const FEET9 = [BI.leftFoot, BI.rightFoot], FOOTS = 0.09;
 function formKept(F, kept, least, thins, beside) { for (let k = 0; k < kept.hung.length; k += 2) { const a = kept.hung[k], G = kept.F.slice(a, kept.hung[k + 1]), mine = new Set(G), its = (f) => mine.has(F[f]) && mine.has(F[f + 1]) && mine.has(F[f + 2]); let left = 0, o = 0; for (let f = 0; f < F.length; f += 3) if (its(f)) left += 3; if (left >= Math.min(3 * least, beside ? G.length : G.length / 5)) continue;
   const H = thins(G, F.ids ? upTo(G.length / 3).map((i) => i + a / 3) : null, least), all = new Uint32Array(F.length - (beside ? 0 : left) + H.length); if (F.ids) all.ids = new Uint32Array(all.length / 3); for (let f = 0; f < F.length; f += 3) if (beside || !its(f)) { all.set(F.subarray(f, f + 3), o); if (F.ids) all.ids[o / 3] = F.ids[f / 3]; o += 3; } all.set(H, o); if (F.ids) all.ids.set(H.ids, o / 3); F = all; } return F; }
 function apartParts(F, n, apart, whole, ids, at, much) {
@@ -208,10 +210,10 @@ function thinParts(P0, most, thins, ids, allowWhole = false, child = false) {
   const keepWhole = allowWhole === true || (allowWhole && rawMade <= most / 2);
   const made = keepWhole ? rawMade : 0;
   const total = child ? (size || 1) : (size + own.reduce((t, [, , all, k, s]) => t + ((keepWhole && all) || k.of ? 0 : s), 0) || 1);
-  const share = (s) => (most * s) / total, has = (G, k, s) => (k.of ? Math.min(k.of * most, G.length / 3) : k * share(s));
+  const share = (s) => (most * s) / total, has = (G, k, s, m = k.pays ?? k) => (k.of ? Math.min(k.of * most, G.length / 3) : m * share(s));
   const more = own.reduce((t, [G, , all, k, s]) => t + ((keepWhole && all) || (child && k === 1) ? 0 : has(G, k, s)), 0);
   const O1 = thins(others, nums, Math.max(Math.round(most - made - more), most >> 1));
-  const nextOwn = own.map(([G, I, all, k, s]) => { const H = keepWhole && all ? G : thins(G, I, Math.ceil(has(G, k, s))); return [H, H.ids ?? null, all, k, s]; });
+  const nextOwn = own.map(([G, I, all, k, s]) => { const H = keepWhole && all ? G : thins(G, I, Math.ceil(has(G, k, s, k.has))); return [H, H.ids ?? null, all, k, s]; });
   const done = [O1, ...nextOwn.map((e) => e[0])];
   const all = new Uint32Array(done.reduce((s, G) => s + G.length, 0)); if (ids) all.ids = new Uint32Array(all.length / 3); let i = 0; for (const G of done) { all.set(G, i); if (ids) all.ids.set(G.ids, i / 3); i += G.length; }
   return { F: all, parts: { others: O1, nums: O1.ids ?? null, own: nextOwn, size } };
@@ -286,8 +288,8 @@ function gathers(layers, lod, toned, through, multi = false) {
 
 function rowOf(G, lod) {
   const u = G.u, { d } = G, o = u * SAYS, k = u * KEYS; if (k === G.K.length) { G.tab.buffer.transfer?.(0); const K = (G.K = longer(G.K, 2 * k || KEYS << 10)), T = (G.tab = new Int32Array((4 * K.length) / KEYS)), to = T.length - 1; for (let e = 1; e <= u; e++) { let a = K[e * KEYS - 1] & to; while (T[a] !== 0) a = (a + 1) & to; T[a] = e; } }
-  const { K, tab } = G, to = tab.length - 1, x = Math.round(d[o] * 2e4), y = Math.round(d[o + 1] * 2e4), z = Math.round(d[o + 2] * 2e4), c = d[o + 27], w = ((lod > 1 && lod < 4 && c > 0 && c < 100) || (lod === 1 && c > 0) ? Math.round(d[o + 15] * 2048) * 4096 + Math.round(d[o + 16] * 2048) : 0) ^ ((lod < 3 && c >= 107) || (lod < (G.kid ? 5 : 4) && striped9(d[o + 14])) ? Math.round(d[o + 17] * 400) * 8192 + Math.round(d[o + 18] * 400) : 0) ^ (d[o + 16] > 3.5 && d[o + 10] === HAIRM ? (1 + Math.floor(d[o + 15] / 2 + 0.01)) * 4096 : 0), f = (lod === 1 ? Math.round(d[o + 3] * 8) * 1024 + Math.round(d[o + 4] * 8) * 32 + Math.round(d[o + 5] * 8) : 0) ^ (d[o + 20] > MARK ? (d[o + 20] - MARK) * 65536 + d[o + 21] * 256 + d[o + 22] : 0);
-  let h = Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791) ^ Math.imul(w, 2654435761) ^ Math.imul(f, 40503) ^ Math.imul((d[o + 7] * 255) | 0, 97) ^ Math.imul(c | 0, 7919); h ^= h >>> 15;
+  const { K, tab } = G, to = tab.length - 1, x = Math.round(d[o] * WELD), y = Math.round(d[o + 1] * WELD), z = Math.round(d[o + 2] * WELD), c = d[o + 27], w = ((lod > 1 && lod < 4 && c > 0 && c < 100) || (lod === 1 && c > 0) ? Math.round(d[o + 15] * 2048) * 4096 + Math.round(d[o + 16] * 2048) : 0) ^ ((lod < 3 && c >= 107) || (lod < (G.kid ? 5 : 4) && striped9(d[o + 14])) ? Math.round(d[o + 17] * 400) * 8192 + Math.round(d[o + 18] * 400) : 0) ^ (d[o + 16] > 3.5 && d[o + 10] === HAIRM ? (1 + Math.floor(d[o + 15] / 2 + 0.01)) * 4096 : 0), f = (lod === 1 ? Math.round(d[o + 3] * 8) * 1024 + Math.round(d[o + 4] * 8) * 32 + Math.round(d[o + 5] * 8) : 0) ^ (d[o + 20] > MARK ? (d[o + 20] - MARK) * 65536 + d[o + 21] * 256 + d[o + 22] : 0);
+  let h = Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791) ^ Math.imul(c | 0, 7919); h ^= h >>> 15;
   for (let a = h & to; ; a = (a + 1) & to) {
     const q = tab[a] - 1; if (q < 0) { K[k] = x; K[k + 1] = y; K[k + 2] = z; K[k + 3] = w; K[k + 4] = f; K[k + 5] = h; return (tab[a] = $z(G.u += $adds(1))) - 1; }
     const p = q * SAYS, j = q * KEYS;
@@ -296,6 +298,11 @@ function rowOf(G, lod) {
     const same = !G.kid && onDrape(c)
       ? d[p] === d[o] && d[p + 1] === d[o + 1] && d[p + 2] === d[o + 2]
       : K[j] === x && K[j + 1] === y && K[j + 2] === z;
+    
+    
+    if (same && c >= 100 && d[p + 27] === c) {
+      d[o] = d[p]; d[o + 1] = d[p + 1]; d[o + 2] = d[p + 2];
+    }
     if (same && K[j + 3] === w && K[j + 4] === f && d[p + 7] === d[o + 7] && d[p + 8] === d[o + 8] && d[p + 9] === d[o + 9] && d[p + 10] === d[o + 10] && d[p + 14] === d[o + 14] && d[p + 27] === c && d[p + 28] === d[o + 28]) return q;
   }
 }
@@ -387,6 +394,7 @@ const across = (s) => { if (s.shape === "curve") return false; const e = endsOf(
 for (let b = 0; b < 4; b++) MIRROR[WINGS + b] = WINGS + (b ^ 2);
 const bonesOf = (named) => new Set(BONES.flatMap((b, i) => (named.test(b) ? [i] : []))), ARMS = bonesOf(/Arm$|Hand$|Thumb|Index|Middle|Ring|Little/), LEGS = bonesOf(/Leg$|Foot$/);
 
+const HANG_ROOT = 1.54; 
 const LAYER9 = 0.68, LIMB9 = Uint8Array.from(BONES, (_, b) => (ARMS.has(b) ? 1 : LEGS.has(b) ? 2 : 0));
 function adds9(to, a, k, n, of) { if (of === null) laps(179, n * 3, (i, e) => { for (; i < e; i++) to[i] += a[i] * k; }); else for (let i = 0; i < n; i++) for (let e = 0; e < 3; e++) to[i * 3 + e] += a[of[i] * 3 + e] * k; }
 const shared9 = (w) => { const to = F32(w.length); laps(173, w.length, (i, e) => { for (; i < e; i++) to[i] = w[i] / 255; }); return to; };
@@ -432,7 +440,7 @@ const paced = (n, f, k = 1) => { for (let i = 0; i < n; i += k) f(i, i + k < n ?
 
 
 const NETTED = { lace: 1, tulle: 1, fishnet: 1 }, ONSKIN = new Set(["top", "legs", "gloves", "socks"]), meshed = (w, i, wear) => NETTED[w.fabric] && !w.clear && ONSKIN.has(w.kind) && !wear.some((v, j) => j < i && v.kind === w.kind), netsShut = (P) => (!P.wear.some(meshed) ? P : { ...P, wear: P.wear.map((w, i, wear) => (meshed(w, i, wear) ? { ...w, fabric: "none" } : w)) });
-function DressCtx() { this.B=void 0;this.B1=void 0;this.BELL6=void 0;this.BELLED=void 0;this.CF=void 0;this.CU=void 0;this.CX=void 0;this.E=void 0;this.E9=void 0;this.EK=void 0;this.FIRST=void 0;this.FREE9=void 0;this.HALFCORD=void 0;this.HANGS=void 0;this.HUNGBY=void 0;this.K=void 0;this.K1=void 0;this.KNUCKLES=void 0;this.M9=void 0;this.NECKR=void 0;this.NO=void 0;this.NOKIND=void 0;this.NONE9=void 0;this.NP=void 0;this.ONE9=void 0;this.P=void 0;this.REACH=void 0;this.SECOND=void 0;this.SEW=void 0;this.STEEP=void 0;this.SUNK=void 0;this.T=void 0;this.TIES=void 0;this.W_=void 0;this.X=void 0;this.ahead=void 0;this.alsoWord=void 0;this.amid1=void 0;this.ankleY=void 0;this.armAlong=void 0;this.armRadius=void 0;this.armS=void 0;this.armTo=void 0;this.armW=void 0;this.armsBehind9=void 0;this.armsHung=void 0;this.armsUnder9=void 0;this.asCloth=void 0;this.asHair=void 0;this.asStood=void 0;this.asWere=void 0;this.asks=void 0;this.asksAt=void 0;this.at1=void 0;this.backs9=void 0;this.bags=void 0;this.bandsOf=void 0;this.bare8=void 0;this.bed9=void 0;this.before9=void 0;this.behind=void 0;this.bellFar9=void 0;this.bells=void 0;this.bells9=void 0;this.beltTop=void 0;this.beltsOver=void 0;this.bends=void 0;this.bentLegs=void 0;this.beside=void 0;this.beside9=void 0;this.between1=void 0;this.bodies9=void 0;this.bodyStays=void 0;this.bone9=void 0;this.bones=void 0;this.boot9=void 0;this.bootArm=void 0;this.borne9=void 0;this.borneIn=void 0;this.brim8=void 0;this.brim9=void 0;this.brims=void 0;this.browFree=void 0;this.btri=void 0;this.built=void 0;this.bw=void 0;this.byArm9=void 0;this.byIt=void 0;this.calm9=void 0;this.capeStood=void 0;this.capes9=void 0;this.capesSaid=void 0;this.caps8=void 0;this.cellOf=void 0;this.celled=void 0;this.cellsOut=void 0;this.chest9=void 0;this.choker9=void 0;this.clad=void 0;this.clasped=void 0;this.clear9=void 0;this.clip1=void 0;this.clipTri=void 0;this.close=void 0;this.close9=void 0;this.closed=void 0;this.clothOf=void 0;this.clothStays=void 0;this.coats9=void 0;this.collared=void 0;this.comesTo=void 0;this.coming=void 0;this.cornered=void 0;this.covered=void 0;this.covers=void 0;this.coversM=void 0;this.cowls9=void 0;this.ctri=void 0;this.cubed=void 0;this.cupLine=void 0;this.cutCape=void 0;this.cutRound=void 0;this.cutY=void 0;this.drawnOf=void 0;this.dressedAs=void 0;this.dressedAt=void 0;this.dyes=void 0;this.ear9=void 0;this.earAt=void 0;this.edge9=void 0;this.edgeN=void 0;this.edges9=void 0;this.endsIn=void 0;this.evenAt=void 0;this.faced=void 0;this.facesOff=void 0;this.facing=void 0;this.fan1=void 0;this.far=void 0;this.farAt=void 0;this.farMeta=void 0;this.farOr=void 0;this.fast=void 0;this.fell=void 0;this.few=void 0;this.few9=void 0;this.fewHangs=void 0;this.fit9=void 0;this.fits=void 0;this.fits9=void 0;this.flagOf=void 0;this.flare=void 0;this.flat8=void 0;this.flat9=void 0;this.flatLegs=void 0;this.flatTo=void 0;this.fold9=void 0;this.footSewn=void 0;this.footWorn=void 0;this.footed9=void 0;this.form9=void 0;this.formAt=void 0;this.freed9=void 0;this.freeing=void 0;this.fromEdge8=void 0;this.furOf=void 0;this.girdled=void 0;this.girt=void 0;this.gloveTop=void 0;this.gloves9=void 0;this.goes9=void 0;this.goesAs=void 0;this.goesBy=void 0;this.goesIn9=void 0;this.goesOn=void 0;this.grain=void 0;this.ground=void 0;this.ground9=void 0;this.grown=void 0;this.grown9=void 0;this.hairW=void 0;this.half9=void 0;this.hand2=void 0;this.handed=void 0;this.hanging=void 0;this.hangs8=void 0;this.hangs9=void 0;this.hangsBy=void 0;this.hangsOf9=void 0;this.hangsOver=void 0;this.hangsPast=void 0;this.hatOn=void 0;this.headDy=void 0;this.headWord=void 0;this.headless=void 0;this.heel9=void 0;this.heft9=void 0;this.heldBy=void 0;this.her9=void 0;this.hers9=void 0;this.hers9c=void 0;this.hid=void 0;this.hidden=void 0;this.hide=void 0;this.hides9=void 0;this.highest=void 0;this.hipSpan=void 0;this.hood=void 0;this.hooded9=void 0;this.hose=void 0;this.human=void 0;this.hung=void 0;this.hungAt=void 0;this.hungOn9=void 0;this.inBell=void 0;this.inBoot9=void 0;this.inFace=void 0;this.inFlat=void 0;this.inShaft9=void 0;this.inShoe=void 0;this.inStay=void 0;this.inner9=void 0;this.insideOf=void 0;this.intoHead=void 0;this.intoNeck=void 0;this.jacket9=void 0;this.jewel=void 0;this.joins9=void 0;this.keeps8=void 0;this.kept=void 0;this.lacks=void 0;this.laid9=void 0;this.laidFlat=void 0;this.laidOn=void 0;this.lainBy=void 0;this.lainOf9=void 0;this.laps9=void 0;this.lastGrown=void 0;this.lastOver=void 0;this.late9=void 0;this.later=void 0;this.lates9=void 0;this.lay=void 0;this.layers=void 0;this.laysOn9=void 0;this.leaves9=void 0;this.leg3=void 0;this.legEnds=void 0;this.legW=void 0;this.lids9=void 0;this.lidsOf=void 0;this.lies9=void 0;this.limbs9=void 0;this.lined9=void 0;this.lines9=void 0;this.linesOf=void 0;this.list=void 0;this.lo=void 0;this.lockedAt=void 0;this.lod=void 0;this.lost9=void 0;this.losts=void 0;this.lowShod=void 0;this.lower=void 0;this.m=void 0;this.m0=void 0;this.m1=void 0;this.made9=void 0;this.madeNets9=void 0;this.madeOf=void 0;this.madeOver9=void 0;this.maker9=void 0;this.memos=void 0;this.midAt=void 0;this.mitted=void 0;this.moved=void 0;this.n=void 0;this.navel9=void 0;this.near9=void 0;this.nearBy=void 0;this.neck1=void 0;this.neck9=void 0;this.neckEnd=void 0;this.neckShown=void 0;this.neckSide=void 0;this.necks8=void 0;this.necks9=void 0;this.netOf=void 0;this.of9=void 0;this.ofTop=void 0;this.ofTopAt=void 0;this.offArm9=void 0;this.offNeck=void 0;this.offs9=void 0;this.onArm=void 0;this.onChoker=void 0;this.onFace=void 0;this.onHand=void 0;this.onIt=void 0;this.onLimb=void 0;this.onM=void 0;this.onNeck=void 0;this.onOwn=void 0;this.one8=void 0;this.onesUnder=void 0;this.ontoOwn=void 0;this.open8=void 0;this.order9=void 0;this.other=void 0;this.outAt=void 0;this.outBy=void 0;this.outTo=void 0;this.outer9=void 0;this.outmost=void 0;this.outs9=void 0;this.over=void 0;this.overBack=void 0;this.overBells=void 0;this.overSeat=void 0;this.ow=void 0;this.ownSkull=void 0;this.pairDone=void 0;this.pairLaid=void 0;this.pairSaid=void 0;this.past9=void 0;this.paunch9=void 0;this.pawShod=void 0;this.pend9=void 0;this.pieces9=void 0;this.pit9=void 0;this.pitOf=void 0;this.pits9=void 0;this.pitted9=void 0;this.placedBy=void 0;this.plain=void 0;this.plain9=void 0;this.points=void 0;this.pressing=void 0;this.prone=void 0;this.pushes=void 0;this.put=void 0;this.raised9=void 0;this.raw=void 0;this.reach9=void 0;this.rearOf=void 0;this.rest9=void 0;this.rides=void 0;this.rides3=void 0;this.ring=void 0;this.ringAt=void 0;this.ringIn=void 0;this.ringOn=void 0;this.ringsOn=void 0;this.rolled9=void 0;this.roofed9=void 0;this.roofs9=void 0;this.room=void 0;this.roundLimb=void 0;this.roundNeck=void 0;this.rounded=void 0;this.rounds9=void 0;this.sat9=void 0;this.says9=void 0;this.saysOver=void 0;this.sc=void 0;this.scarved9=void 0;this.seat9=void 0;this.seatOf=void 0;this.seatOf9=void 0;this.seats9=void 0;this.sew=void 0;this.sewnAt=void 0;this.sewnAt9=void 0;this.shafted=void 0;this.shaped9=void 0;this.shares3=void 0;this.sheer=void 0;this.shirt9=void 0;this.shod=void 0;this.shoe1=void 0;this.shoe8=void 0;this.shoeEnds=void 0;this.shoeHid=void 0;this.shoeSkin=void 0;this.shoeStands=void 0;this.shoeTop=void 0;this.shows=void 0;this.shows9=void 0;this.shutAt=void 0;this.shutBy=void 0;this.shutBy9=void 0;this.shy8=void 0;this.sk=void 0;this.skM=void 0;this.skin8=void 0;this.skinAs=void 0;this.skinFar9=void 0;this.skinIn=void 0;this.skinOn=void 0;this.skuc9=void 0;this.sky9=void 0;this.sleeveEase=void 0;this.sleeved9=void 0;this.sleeves9=void 0;this.sn=void 0;this.snug8=void 0;this.snugIn=void 0;this.snugOf=void 0;this.softly=void 0;this.soilOf=void 0;this.spans9=void 0;this.spreads=void 0;this.spun=void 0;this.squares=void 0;this.stainsOf=void 0;this.starts=void 0;this.stayed=void 0;this.std=void 0;this.std9=void 0;this.stdX=void 0;this.stdY=void 0;this.stdZ=void 0;this.stocking=void 0;this.stood=void 0;this.stood8=void 0;this.stood9=void 0;this.stoodBy=void 0;this.strands9=void 0;this.straps9=void 0;this.strapsAt=void 0;this.stri=void 0;this.stumped=void 0;this.stumps=void 0;this.sunkBy=void 0;this.sure9=void 0;this.sways=void 0;this.sways9=void 0;this.t3=void 0;this.tailed=void 0;this.tails=void 0;this.taller9=void 0;this.thickOf=void 0;this.throat=void 0;this.through=void 0;this.tiesOn=void 0;this.tiny=void 0;this.told9=void 0;this.toldTo9=void 0;this.toned=void 0;this.top1=void 0;this.tops9=void 0;this.trims=void 0;this.trunkless=void 0;this.tube9=void 0;this.tubeH=void 0;this.tucks=void 0;this.tufted=void 0;this.turnsDown=void 0;this.under=void 0;this.underArm=void 0;this.underBorne=void 0;this.underHats=void 0;this.unders=void 0;this.unlaid=void 0;this.unseen=void 0;this.vault9=void 0;this.veiled=void 0;this.waistMade=void 0;this.waisted9=void 0;this.was9=void 0;this.wayOf=void 0;this.waysOf=void 0;this.webbed9=void 0;this.who=void 0;this.wider9=void 0;this.winged=void 0;this.within9=void 0;this.wordNets=void 0;this.worn=void 0;this.worn9=void 0;this.wornAt=void 0;this.wornLosts=void 0;this.wound=void 0;this.wraps9=void 0; }
+function DressCtx() { this.adhesive=null;this.B=void 0;this.B1=void 0;this.BELL6=void 0;this.BELLED=void 0;this.CF=void 0;this.CU=void 0;this.CX=void 0;this.E=void 0;this.E9=void 0;this.EK=void 0;this.FIRST=void 0;this.FREE9=void 0;this.HALFCORD=void 0;this.HANGS=void 0;this.HUNGBY=void 0;this.K=void 0;this.K1=void 0;this.KNUCKLES=void 0;this.M9=void 0;this.NECKR=void 0;this.NO=void 0;this.NOKIND=void 0;this.NONE9=void 0;this.NP=void 0;this.ONE9=void 0;this.P=void 0;this.REACH=void 0;this.SECOND=void 0;this.SEW=void 0;this.STEEP=void 0;this.SUNK=void 0;this.T=void 0;this.TIES=void 0;this.W_=void 0;this.X=void 0;this.ahead=void 0;this.alsoWord=void 0;this.amid1=void 0;this.ankleY=void 0;this.armAlong=void 0;this.armRadius=void 0;this.armS=void 0;this.armTo=void 0;this.armW=void 0;this.armsBehind9=void 0;this.armsHung=void 0;this.armsUnder9=void 0;this.asCloth=void 0;this.asHair=void 0;this.asStood=void 0;this.asWere=void 0;this.asks=void 0;this.asksAt=void 0;this.at1=void 0;this.backs9=void 0;this.bags=void 0;this.bandsOf=void 0;this.bare8=void 0;this.bed9=void 0;this.before9=void 0;this.behind=void 0;this.bellFar9=void 0;this.bells=void 0;this.bells9=void 0;this.beltTop=void 0;this.beltsOver=void 0;this.bends=void 0;this.bentLegs=void 0;this.beside=void 0;this.beside9=void 0;this.between1=void 0;this.bodies9=void 0;this.bodyStays=void 0;this.bone9=void 0;this.bones=void 0;this.boot9=void 0;this.bootArm=void 0;this.borne9=void 0;this.borneIn=void 0;this.brim8=void 0;this.brim9=void 0;this.brims=void 0;this.browFree=void 0;this.btri=void 0;this.built=void 0;this.bw=void 0;this.byArm9=void 0;this.byIt=void 0;this.calm9=void 0;this.capeStood=void 0;this.capes9=void 0;this.capesSaid=void 0;this.caps8=void 0;this.cellOf=void 0;this.celled=void 0;this.cellsOut=void 0;this.chest9=void 0;this.choker9=void 0;this.clad=void 0;this.clasped=void 0;this.clear9=void 0;this.clip1=void 0;this.clipTri=void 0;this.close=void 0;this.close9=void 0;this.closed=void 0;this.clothOf=void 0;this.clothStays=void 0;this.coats9=void 0;this.collared=void 0;this.comesTo=void 0;this.coming=void 0;this.cornered=void 0;this.covered=void 0;this.covers=void 0;this.coversM=void 0;this.cowls9=void 0;this.ctri=void 0;this.cubed=void 0;this.cupLine=void 0;this.cutCape=void 0;this.cutRound=void 0;this.cutY=void 0;this.drawnOf=void 0;this.dressedAs=void 0;this.dressedAt=void 0;this.dyes=void 0;this.ear9=void 0;this.earAt=void 0;this.edge9=void 0;this.edgeN=void 0;this.edges9=void 0;this.endsIn=void 0;this.evenAt=void 0;this.faced=void 0;this.facesOff=void 0;this.facing=void 0;this.fan1=void 0;this.far=void 0;this.farAt=void 0;this.farMeta=void 0;this.farOr=void 0;this.fast=void 0;this.fell=void 0;this.few=void 0;this.few9=void 0;this.fewHangs=void 0;this.fit9=void 0;this.fits=void 0;this.fits9=void 0;this.flagOf=void 0;this.flare=void 0;this.flat8=void 0;this.flat9=void 0;this.flatLegs=void 0;this.flatTo=void 0;this.fold9=void 0;this.footSewn=void 0;this.footWorn=void 0;this.footed9=void 0;this.form9=void 0;this.formAt=void 0;this.freed9=void 0;this.freeing=void 0;this.fromEdge8=void 0;this.furOf=void 0;this.girdled=void 0;this.girt=void 0;this.gloveTop=void 0;this.gloves9=void 0;this.goes9=void 0;this.goesAs=void 0;this.goesBy=void 0;this.goesIn9=void 0;this.goesOn=void 0;this.grain=void 0;this.ground=void 0;this.ground9=void 0;this.grown=void 0;this.grown9=void 0;this.hairW=void 0;this.half9=void 0;this.hand2=void 0;this.handed=void 0;this.hanging=void 0;this.hangs8=void 0;this.hangs9=void 0;this.hangsBy=void 0;this.hangsOf9=void 0;this.hangsOver=void 0;this.hangsPast=void 0;this.hatOn=void 0;this.headDy=void 0;this.headWord=void 0;this.headless=void 0;this.heel9=void 0;this.heft9=void 0;this.heldBy=void 0;this.her9=void 0;this.hers9=void 0;this.hers9c=void 0;this.hid=void 0;this.hidden=void 0;this.hide=void 0;this.hides9=void 0;this.highest=void 0;this.hipSpan=void 0;this.hood=void 0;this.hooded9=void 0;this.hose=void 0;this.human=void 0;this.hung=void 0;this.hungAt=void 0;this.hungOn9=void 0;this.inBell=void 0;this.inBoot9=void 0;this.inFace=void 0;this.inFlat=void 0;this.inShaft9=void 0;this.inShoe=void 0;this.inStay=void 0;this.inner9=void 0;this.insideOf=void 0;this.intoHead=void 0;this.intoNeck=void 0;this.jacket9=void 0;this.jewel=void 0;this.joins9=void 0;this.keeps8=void 0;this.kept=void 0;this.lacks=void 0;this.laid9=void 0;this.laidFlat=void 0;this.laidOn=void 0;this.lainBy=void 0;this.lainOf9=void 0;this.laps9=void 0;this.lastGrown=void 0;this.lastOver=void 0;this.late9=void 0;this.later=void 0;this.lates9=void 0;this.lay=void 0;this.layers=void 0;this.laysOn9=void 0;this.leaves9=void 0;this.leg3=void 0;this.legEnds=void 0;this.legW=void 0;this.lids9=void 0;this.lidsOf=void 0;this.lies9=void 0;this.limbs9=void 0;this.lined9=void 0;this.lines9=void 0;this.linesOf=void 0;this.list=void 0;this.lo=void 0;this.lockedAt=void 0;this.lod=void 0;this.lost9=void 0;this.losts=void 0;this.lowShod=void 0;this.lower=void 0;this.m=void 0;this.m0=void 0;this.m1=void 0;this.made9=void 0;this.madeNets9=void 0;this.madeOf=void 0;this.madeOver9=void 0;this.maker9=void 0;this.memos=void 0;this.midAt=void 0;this.mitted=void 0;this.moved=void 0;this.n=void 0;this.navel9=void 0;this.near9=void 0;this.nearBy=void 0;this.neck1=void 0;this.neck9=void 0;this.neckEnd=void 0;this.neckShown=void 0;this.neckSide=void 0;this.necks8=void 0;this.necks9=void 0;this.netOf=void 0;this.of9=void 0;this.ofTop=void 0;this.ofTopAt=void 0;this.offArm9=void 0;this.offNeck=void 0;this.offs9=void 0;this.onArm=void 0;this.onChoker=void 0;this.onFace=void 0;this.onHand=void 0;this.onIt=void 0;this.onLimb=void 0;this.onM=void 0;this.onNeck=void 0;this.onOwn=void 0;this.one8=void 0;this.onesUnder=void 0;this.ontoOwn=void 0;this.open8=void 0;this.order9=void 0;this.other=void 0;this.outAt=void 0;this.outBy=void 0;this.outTo=void 0;this.outer9=void 0;this.outmost=void 0;this.outs9=void 0;this.over=void 0;this.overBack=void 0;this.overBells=void 0;this.overSeat=void 0;this.ow=void 0;this.ownSkull=void 0;this.pairDone=void 0;this.pairLaid=void 0;this.pairSaid=void 0;this.past9=void 0;this.paunch9=void 0;this.pawShod=void 0;this.pend9=void 0;this.pieces9=void 0;this.pit9=void 0;this.pitOf=void 0;this.pits9=void 0;this.pitted9=void 0;this.placedBy=void 0;this.plain=void 0;this.plain9=void 0;this.points=void 0;this.pressing=void 0;this.prone=void 0;this.pushes=void 0;this.put=void 0;this.raised9=void 0;this.raw=void 0;this.reach9=void 0;this.rearOf=void 0;this.rest9=void 0;this.rides=void 0;this.rides3=void 0;this.ring=void 0;this.ringAt=void 0;this.ringIn=void 0;this.ringOn=void 0;this.ringsOn=void 0;this.rolled9=void 0;this.roofed9=void 0;this.roofs9=void 0;this.room=void 0;this.roundLimb=void 0;this.roundNeck=void 0;this.rounded=void 0;this.rounds9=void 0;this.sat9=void 0;this.says9=void 0;this.saysOver=void 0;this.sc=void 0;this.scarved9=void 0;this.seat9=void 0;this.seatOf=void 0;this.seatOf9=void 0;this.seats9=void 0;this.sew=void 0;this.sewnAt=void 0;this.sewnAt9=void 0;this.shafted=void 0;this.shaped9=void 0;this.shares3=void 0;this.sheer=void 0;this.shirt9=void 0;this.shod=void 0;this.shoe1=void 0;this.shoe8=void 0;this.shoeEnds=void 0;this.shoeHid=void 0;this.shoeSkin=void 0;this.shoeStands=void 0;this.shoeTop=void 0;this.shows=void 0;this.shows9=void 0;this.shutAt=void 0;this.shutBy=void 0;this.shutBy9=void 0;this.shy8=void 0;this.sk=void 0;this.skM=void 0;this.skin8=void 0;this.skinAs=void 0;this.skinFar9=void 0;this.skinIn=void 0;this.skinOn=void 0;this.skuc9=void 0;this.sky9=void 0;this.sleeveEase=void 0;this.sleeved9=void 0;this.sleeves9=void 0;this.sn=void 0;this.snug8=void 0;this.snugIn=void 0;this.snugOf=void 0;this.softly=void 0;this.soilOf=void 0;this.spans9=void 0;this.spreads=void 0;this.spun=void 0;this.squares=void 0;this.stainsOf=void 0;this.starts=void 0;this.stayed=void 0;this.std=void 0;this.std9=void 0;this.stdX=void 0;this.stdY=void 0;this.stdZ=void 0;this.stocking=void 0;this.stood=void 0;this.stood8=void 0;this.stood9=void 0;this.stoodBy=void 0;this.strands9=void 0;this.straps9=void 0;this.strapsAt=void 0;this.stri=void 0;this.stumped=void 0;this.stumps=void 0;this.sunkBy=void 0;this.sure9=void 0;this.sways=void 0;this.sways9=void 0;this.t3=void 0;this.tailed=void 0;this.tails=void 0;this.taller9=void 0;this.thickOf=void 0;this.throat=void 0;this.through=void 0;this.tiesOn=void 0;this.tiny=void 0;this.told9=void 0;this.toldTo9=void 0;this.toned=void 0;this.top1=void 0;this.tops9=void 0;this.trims=void 0;this.trunkless=void 0;this.tube9=void 0;this.tubeH=void 0;this.tucks=void 0;this.tufted=void 0;this.turnsDown=void 0;this.under=void 0;this.underArm=void 0;this.underBorne=void 0;this.underHats=void 0;this.unders=void 0;this.unlaid=void 0;this.unseen=void 0;this.vault9=void 0;this.veiled=void 0;this.waistMade=void 0;this.waisted9=void 0;this.was9=void 0;this.wayOf=void 0;this.waysOf=void 0;this.webbed9=void 0;this.who=void 0;this.wider9=void 0;this.winged=void 0;this.within9=void 0;this.wordNets=void 0;this.worn=void 0;this.worn9=void 0;this.wornAt=void 0;this.wornLosts=void 0;this.wound=void 0;this.wraps9=void 0; }
 function ears1(o) { const r = [], ar = (a, b, c) => (b.w[1] - a.w[1]) * (c.w[2] - a.w[2]) - (c.w[1] - a.w[1]) * (b.w[2] - a.w[2]); while (o.length > 3) { const n = o.length; let at = 0, most = -1; for (let i = 0; i < n; i++) { const a = o[(i + n - 1) % n], b = o[i], c = o[(i + 1) % n], s = ar(a, b, c); if (s > most && !o.some((p) => p !== a && p !== b && p !== c && ar(a, b, p) > 0 && ar(b, c, p) > 0 && ar(c, a, p) > 0)) { most = s; at = i; } } r.push([o[(at + n - 1) % n], o[at], o[(at + 1) % n]]); o.splice(at, 1); } if (o.length === 3) r.push(o); return r; }
 function closeIn(x, y, z, pit, out) { const v = clamp(Math.abs(x) - out - pit + 0.1, 0, 0.14); return (mix(1.3, 1.325, smooth(-0.05, 0.02, z)) - 11 * v * v - y) / Math.hypot(1, 22 * v); }
 function rings9(net, skip, x0 = 0) { const ways = new Map(), { P, CP } = net; laps(66, net.c, (c) => { if (!skip(c)) placesOn(P, CP[c] * 3, CP[c + 1] * 3, CP[c + 2] * 3, 4, (x, y, z) => { const k = Math.floor((y * U) / 0.03); ways.set(k, (ways.get(k) ?? 0) | (1 << Math.floor(((wayRound(x * U - x0, z * U) + 0.5) * 24) % 24))); }); }, 3); const round = (k) => { let n = 0; for (let c = ways.get(k) ?? 0; c; c &= c - 1) n++; return n; }, half = [...ways.keys()].filter((k) => round(k) >= 12); return { ways, round, low: half.length ? Math.min(...half) * 0.03 : 9, high: half.length ? (Math.max(...half) + 1) * 0.03 : 0 }; }
@@ -638,8 +646,9 @@ function dress_shell(ctx, cut, o) {
     }, parted9 = (A, B) => {
       const n = Math.max(A.q ?? 0, B.q ?? 0);
       if (n > 1) return null;
+      
       const seam = sew9(A, B);
-      if (!seam && !((A.shaped || B.shaped) && Math.abs(A.d + B.d) < 0.061 && farFrom(A.s, B.s) > 0.005) && !panel9(A, B) && !((FOLD9 !== null && (!lo || hers9f) && farFrom(A.s, B.s) >= (lo ? 1.5 : 1) * Math.min(foldsAt(FOLD9, ...A.s), foldsAt(FOLD9, ...B.s))) || (A.c9 && B.c9 && A.d > -0.5 && B.d > -0.5 && over9c.fine(A.c9, B.c9)))) return null; const [p, q] = ahead(A.s, B.s) ? [A, B] : [B, A], v = at1(p, q, 0.5, true, true, p.i); v.q = n + 1; v.d = (p.d + q.d) / 2; between8(v, p, q, 0.5); if (v.two) v.d = Math.min(...v.two); v.mid = p.mid && q.mid; v.h = p.h; if (o.crown) shape9(v);
+      if (!seam && !((A.shaped || B.shaped) && (A.d <= 0 || B.d <= 0) && Math.abs(A.d + B.d) < 0.061 && farFrom(A.s, B.s) > 0.005) && !panel9(A, B) && !((FOLD9 !== null && (!lo || hers9f) && farFrom(A.s, B.s) >= (lo ? 1.5 : 1) * Math.min(foldsAt(FOLD9, ...A.s), foldsAt(FOLD9, ...B.s))) || (A.c9 && B.c9 && A.d > -0.5 && B.d > -0.5 && over9c.fine(A.c9, B.c9)))) return null; const [p, q] = ahead(A.s, B.s) ? [A, B] : [B, A], v = at1(p, q, 0.5, true, true, p.i); v.q = n + 1; v.d = (p.d + q.d) / 2; between8(v, p, q, 0.5); if (v.two) v.d = Math.min(...v.two); v.mid = p.mid && q.mid; v.h = p.h; if (o.crown) shape9(v);
       
       
       for (const i of curves) {
@@ -756,7 +765,7 @@ function dress_shell(ctx, cut, o) {
         if (far) h[i] += 0.004 * touch;
         
         
-        if (opening) return;
+        if (opening || closeCut9) return;
         
         
         const clear = Math.max(0, -g);
@@ -821,7 +830,17 @@ function dress_shell(ctx, cut, o) {
         const nz = mix(nr[q + 2], 1, w), l = Math.hypot(nx, ny, nz) || 1;
         nr[q] = nx / l; nr[q + 1] = ny / l; nr[q + 2] = nz / l;
       }
-    }  if (covered && pair9 !== null && !far) laps(105, NP, (i) => { const x = stdX[i], y = stdY[i] - pair9.fork, k = d[i] > -1 ? smooth(0.15, 0.07, Math.abs(x)) * smooth(-0.14, -0.03, y) * smooth(0.2, 0.12, y) * smooth(-0.02, 0.03, stdZ[i]) : 0; if (k > 0) { const q = i * 3, X = mix(nr[q], 3 * x, k), Y = mix(nr[q + 1], 0.08, k), Z = mix(nr[q + 2], 1, k), l = len1(X, Y, Z); nr[q] = X / l; nr[q + 1] = Y / l; nr[q + 2] = Z / l; } });  over9c = o.cups && !far && !toned ? cutOver(hangs9(...o.chest, o.over9, o.wide), sk.S[BI.chest], lo ? 1.5 : 1) : null; const ons9 = [], on9 = over9c && ((i) => { if (ons9[i] === undefined) { const q = [cs[i * 3] + co[i * 3] * h[i], cs[i * 3 + 1] + co[i * 3 + 1] * h[i], cs[i * 3 + 2] + co[i * 3 + 2] * h[i], 0]; q[3] = Math.hypot(q[0], q[2]) - over9c.out(q, 0); ons9[i] = q; } return ons9[i]; }), lit9 = over9c && F32(NP).fill(1); if (over9c) laps(105, NP, (i) => { if (d[i] <= -1) return; const q = on9(i), k = much9(q, i); if (!(k > 0)) return; const g = over9c.tell(q); nr.set(over9c.faces(three(nr, i * 3), g, k), i * 3); lit9[i] = 1 - (1 - g.light) * k; }); const lights9 = (had, k) => { if (k < 1 && kept.n > had) (kept.lights ??= new Map()).set(kept.F[had], k); }, parts9 = (is) => over9c !== null && [0, 1, 2].some((k) => over9c.fine(on9(is[k]), on9(is[(k + 1) % 3]))); const cell = (o.ironed ? 6 : CLS[o.hang]) + 7 * (o.fabric ?? 0); const laid = !!(o.print || o.fabric), printN = printOf(o.print), kindN = printN || (o.trim ? 22 : 0), from0 = (covered ? null : o.print?.from) ?? (o.print?.kind === "fade" ? 0.9 : o.print?.kind === "dye" ? 1.2 : 0), sizeN = printN ? printSize(o.print) : 0, t2 = printN ? o.print.tone : trimOf(o);
+    }  if (covered && pair9 !== null && !far) laps(105, NP, (i) => { const x = stdX[i], y = stdY[i] - pair9.fork, k = d[i] > -1 ? smooth(0.15, 0.07, Math.abs(x)) * smooth(-0.14, -0.03, y) * smooth(0.2, 0.12, y) * smooth(-0.02, 0.03, stdZ[i]) : 0; if (k > 0) { const q = i * 3, X = mix(nr[q], 3 * x, k), Y = mix(nr[q + 1], 0.08, k), Z = mix(nr[q + 2], 1, k), l = len1(X, Y, Z); nr[q] = X / l; nr[q + 1] = Y / l; nr[q + 2] = Z / l; } });  over9c = o.cups && !far && !toned ? cutOver(hangs9(...o.chest, o.over9, o.wide), sk.S[BI.chest], lo ? 1.5 : 1, ctx.ground9.lower) : null; const ons9 = [], on9 = over9c && ((i) => { if (ons9[i] === undefined) { const q = [cs[i * 3] + co[i * 3] * h[i], cs[i * 3 + 1] + co[i * 3 + 1] * h[i], cs[i * 3 + 2] + co[i * 3 + 2] * h[i], 0]; q[3] = Math.hypot(q[0], q[2]) - over9c.out(q, 0); ons9[i] = q; } return ons9[i]; }), lit9 = over9c && F32(NP).fill(1); if (over9c) laps(105, NP, (i) => { if (d[i] <= -1) return; const q = on9(i), k = much9(q, i); if (!(k > 0)) return;
+      
+      
+      
+      if (!o.crown && q[3] < 0) {
+        const out = -q[3] * k;
+        pos[3 * i + 2] += out * sk.S[BI.chest][2];
+        q[2] += out;
+        q[3] = Math.hypot(q[0], q[2]) - over9c.out(q, 0);
+      }
+      const g = over9c.tell(q); nr.set(over9c.faces(three(nr, i * 3), g, k), i * 3); lit9[i] = 1 - (1 - g.light) * k; }); const lights9 = (had, k) => { if (k < 1 && kept.n > had) (kept.lights ??= new Map()).set(kept.F[had], k); }, parts9 = (is) => over9c !== null && [0, 1, 2].some((k) => over9c.fine(on9(is[k]), on9(is[(k + 1) % 3]))); const cell = (o.ironed ? 6 : CLS[o.hang]) + 7 * (o.fabric ?? 0); const laid = !!(o.print || o.fabric), printN = printOf(o.print), kindN = printN || (o.trim ? 22 : 0), from0 = (covered ? null : o.print?.from) ?? (o.print?.kind === "fade" ? 0.9 : o.print?.kind === "dye" ? 1.2 : 0), sizeN = printN ? printSize(o.print) : 0, t2 = printN ? o.print.tone : trimOf(o);
     if (rail.length > 1) rail.sort((a, b) => a[0] - b[0]);
     
       const hemAt = (Z, e) => fitted && (binding.width !== null || !binding.finished && (!o.seams?.length || o.sheath)) && Z.print !== 22 ? 0.06 : e * Z.by;
@@ -887,12 +906,32 @@ function dress_shell(ctx, cut, o) {
     
     
     
-    let under9c = null; const L = (v, p, n, ao, on, e = v.e, T = null, lit = null, bit = 0, own = false, line = null, on9 = null) => { const R = rides(v), Z = LOOK[on + 1], had = kept.n; lay(p, n, ao, T ?? toneOf(v.i, on),  (T && o.joint) || Z.matter, line ? on9 ?? toneOf(v.i, on) : Z.tone2, line ? LINE : own ? 0 : Z.print, v.uv, line ?? (laid ? [v.st[0], v.st[1] - from0] : NO), R[0], R[1], cell + 100, o.flag | 4 | bit, Math.min(255, Math.max(0, hemAt(Z, e)) * (255 / 0.1)), Z.size || evenAt(o, Z), lit); if (v.k9 !== undefined) lights9(had, v.k9); if (v.b9 > 0 && kept.n > had) backs9(had, v.b9); if (farMeta && !covered && !o.clear && kept.n > had) says9(kept.F[had], v.u9); if (kept.n > had) tints(kept.F[had], on, v.e);  if (farMeta && v.rim && !covered && kept.n > had && (closeCut9 || (v.s[1] > 1.28 && Math.hypot(v.s[0], v.s[2]) < 0.13))) {
+    const bandHeight = o.elastic && place(sk, BI.chest, [0, o.elastic, 0])[1];
+    if (o.elastic) ctx.supportY = Math.max(ctx.supportY ?? 0, o.elastic);
+    let under9c = null; const L = (v, p, n, ao, on, e = v.e, T = null, lit = null, bit = 0, own = false, line = null, on9 = null) => { const R = rides(v), Z = LOOK[on + 1], had = kept.n;
+      
+      
+      if (o.elastic && Math.abs(v.s[1] - o.elastic) < 0.018) {
+        const a = smooth(0.018, 0, Math.abs(v.s[1] - o.elastic));
+        const hem = bandHeight;
+        const edge = v.rim && ED.ck[near[v.i]] === 4;
+        const level = v.s[1] - o.elastic;
+        p = [p[0], edge ? hem : Math.max(hem, mix(p[1], hem + level, a)), p[2]];
+      }
+      lay(p, n, ao, T ?? toneOf(v.i, on),  (T && o.joint) || Z.matter, line ? on9 ?? toneOf(v.i, on) : Z.tone2, line ? LINE : own ? 0 : Z.print, v.uv, line ?? (laid ? [v.st[0], v.st[1] - from0] : NO), R[0], R[1], cell + 100, o.flag | 4 | bit, Math.min(255, Math.max(0, hemAt(Z, e)) * (255 / 0.1)), Z.size || evenAt(o, Z), lit); if (v.k9 !== undefined) lights9(had, v.k9); if (v.b9 > 0 && kept.n > had) backs9(had, v.b9); if (farMeta && !covered && !o.clear && kept.n > had) says9(kept.F[had], v.u9); if (kept.n > had) tints(kept.F[had], on, v.e);  if (farMeta && v.rim && !covered && kept.n > had && (closeCut9 || (v.s[1] > 1.28 && Math.hypot(v.s[0], v.s[2]) < 0.13))) {
         rimAt(kept).push(kept.F[had]);
         if (closeCut9) kept.bellies.push(kept.F[had], 16);
-      } if (v.rim && !toned && kept.n > had && near[v.i] >= 0 && ED.ck[near[v.i]] === 1) { kept.sews.push(kept.F[had]); kept.rounds.push(kept.F[had]); } if (v.rim && slopes && kept.n > had && near[v.i] >= 0 && (ED.ck[near[v.i]] === 1 || ED.ck[near[v.i]] === 6) && parts.some((p) => p.step)) (kept.fronts ??= []).push(kept.F[had]); };
+      }
+      
+      
+      if (farMeta && o.elastic && (on >= 0 || p[1] === bandHeight) && kept.n > had) {
+        const i = kept.F[had];
+        if (p[1] === bandHeight) rimAt(kept).push(i);
+        (kept.elastic ??= new Set()).add(i);
+      }
+      if (v.rim && !toned && kept.n > had && near[v.i] >= 0 && ED.ck[near[v.i]] === 1) { kept.sews.push(kept.F[had]); kept.rounds.push(kept.F[had]); } if (v.rim && slopes && kept.n > had && near[v.i] >= 0 && (ED.ck[near[v.i]] === 1 || ED.ck[near[v.i]] === 6) && parts.some((p) => p.step)) (kept.fronts ??= []).push(kept.F[had]); };
     const lips = function (list) {
-      const ids = new Map(), way = [], at = (v, q) => { const k = `${Math.round(v.p[0] * 2e4)},${Math.round(v.p[1] * 2e4)},${Math.round(v.p[2] * 2e4)},${q}`; let i = ids.get(k); if (i === undefined) { ids.set(k, (i = way.length)); way.push([0, 0, 0]); } return way[i]; };
+      const ids = new Map(), way = [], at = (v, q) => { const k = `${Math.round(v.p[0] * WELD)},${Math.round(v.p[1] * WELD)},${Math.round(v.p[2] * WELD)},${q}`; let i = ids.get(k); if (i === undefined) { ids.set(k, (i = way.length)); way.push([0, 0, 0]); } return way[i]; };
       each(146, list, (r) => { const { a, b } = r, w = v3.norm(v3.cross(v3.sub(b.p, a.p), v3.norm(v3.add(a.n, b.n)))); r.ways = [at(a, r.q), at(b, r.q)]; for (const s of r.ways) for (let e = 0; e < 3; e++) s[e] += w[e]; }); for (const s of way) { const l = v3.len(s) || 1; for (let e = 0; e < 3; e++) s[e] /= l; }
       each(111, list, function ({ a, b, c, on, q, ways }) {
         const up = LIFT[on + 1], th = q < 0 ? mix(o.thick, 0.0028, pull) + up : up, eu = laid ? [b.st[0] - a.st[0], b.st[1] - a.st[1]] : NO, el = flat1(eu[0], eu[1]), es = laid && (c.st[0] - a.st[0]) * -eu[1] + (c.st[1] - a.st[1]) * eu[0] > 0 ? -1 : 1, out1 = (v, r) => (laid ? { ...v, st: [v.st[0] - (es * eu[1] * th * 0.75 * r) / el, v.st[1] + (es * eu[0] * th * 0.75 * r) / el] } : v), place1 = (v, w, k, g) => shifted(shifted(v.p, v.m ?? v.n, k), w, q < 0 && pull ? g * (1 - 0.5 * pull) * exposedAt(v) : g);
@@ -903,7 +942,7 @@ function dress_shell(ctx, cut, o) {
     
     const at9 = later.length, mine9 = kept.now;
      if (o.pair && o.pair.into > 0) { kept.into = o.pair.into; covers.push({ at: at9 + 1, on: -1, mask: U8(NP), d: F32(NP).map((_, i) => (legW[i] > 0.5 ? o.pair.into - stdY[i] : -2)) }); }
-    later.push({ d: seen, h, opens: deeps, clear: o.clear, on: kept.now, lays: function (gone, under, sums) { if (under) laps(294, NP, (i, z) => { for (; i < z; i++) if (d[i] > -1 && under[i] > 0) { const k = SUNK * smooth(0, 0.02, under[i]); for (let e = i * 3; e < i * 3 + 3; e++) pos[e] -= nr[e] * k; if (sums) sums[i] = Math.max(0, sums[i] - Math.fround(k)); } });  under9c = sums; later[at9].num = under9c; if (told) told.from = kept.n; const hem9 = kept.n;
+    later.push({ d: seen, h, fitted: closeCut9 && !o.clear, opens: deeps, clear: o.clear, on: kept.now, lays: function (gone, under, sums) { if (under) laps(294, NP, (i, z) => { for (; i < z; i++) if (d[i] > -1 && under[i] > 0) { const k = SUNK * smooth(0, 0.02, under[i]); for (let e = i * 3; e < i * 3 + 3; e++) pos[e] -= nr[e] * k; if (sums) sums[i] = Math.max(0, sums[i] - Math.fround(k)); } });  under9c = sums; later[at9].num = under9c; if (told) told.from = kept.n; const hem9 = kept.n;
       
       const rolled = binding && !o.raw && (!binding.finished || pull && binding.width !== null) && !toned && !lo, fold = (t, emit) => {
         if (!rolled) return emit(t);
@@ -930,7 +969,7 @@ function dress_shell(ctx, cut, o) {
           const edge = bindingFace ? 4 * crest * arch * (1 - u) * (5 * u - 2) / width : 0;
           const slope = edge - 2 * (1 - t) * tail / reach;
           
-          const visible = legOpening && bindingFace ? 0.5 + 2 * arch : 1;
+          const visible = (legOpening || o.crown) && bindingFace ? 0.5 + 2 * arch : 1;
           const k9 = (v.k9 ?? 1) * (1 - folded * bend) * visible / (1 + edge * edge);
           
           
@@ -1012,7 +1051,8 @@ function dress_shell(ctx, cut, o) {
       live.forEach((ran[16] = function (f) {
       const is = [ctri[f], ctri[f + 1], ctri[f + 2]]; if (lost9(gone, is)) return; const quad = (f / 6) | 0; const loc = f % 6 === 0 ? FIRST : SECOND; 
       
-      if (FOLD9 === null && !parts9(is) && whole9(is) && !(pierced9 !== null && pierced9[f / 3]) && !(across8 !== null && across8[f / 3])) { const on = last(of[is[0]]), up = LIFT[on + 1], Z = LOOK[on + 1], st = laid ? [lies1(f, loc[0]), lies1(f, loc[1]), lies1(f, loc[2])] : null; const drawn = !hidden(o.flag | 4), bare1 = bare9(quad), by9 = 2 * on + (bare1 ? 1 : 0);
+      
+      if (!o.crown && FOLD9 === null && !parts9(is) && whole9(is) && !(pierced9 !== null && pierced9[f / 3]) && !(across8 !== null && across8[f / 3])) { const on = last(of[is[0]]), up = LIFT[on + 1], Z = LOOK[on + 1], st = laid ? [lies1(f, loc[0]), lies1(f, loc[1]), lies1(f, loc[2])] : null; const drawn = !hidden(o.flag | 4), bare1 = bare9(quad), by9 = 2 * on + (bare1 ? 1 : 0);
         for (let k = 0; k < 3; k++) { const i = is[k], q = i * 3, e = i * 4, u = quad * 8 + loc[k] * 2, u1 = uvOf(u), v1 = uvOf(u + 1), s1 = st ? st[k][0] : 0, t1 = st ? st[k][1] - from0 : 0, had9 = kept.n, so9 = drawn && rows9[i] >= 0 && bys9[i] === by9 && uvs9[e] === u1 && uvs9[e + 1] === v1 && uvs9[e + 2] === s1 && uvs9[e + 3] === t1; if (so9) kept.again(rows9[i]); if (so9 && !asks) continue; const x = pos[q] + nr[q] * up, y = pos[q + 1] + nr[q + 1] * up, z = pos[q + 2] + nr[q + 2] * up; if (drawn && !so9) { const tt = toneOf(i, on); says1(x, y, z, q, e, shade9(i), tt, Z, u1, v1, s1, t1, bit9(bare1), past9(on, (p) => gs[p][i]) ? 0.06 : on >= 0 && parts[on].step && !trims ? Math.min(ed[i], gs[on][i]) : ed[i]); if (lit9) lights9(had9, lit9[i]); if (under9c !== null && under9c[i] > 0 && kept.n > had9) backs9(had9, under9c[i]); if (farMeta && !covered && !o.clear) says9(kept.F[kept.n - 1], sub9 ? sub9(i) : undefined); tints(kept.F[kept.n - 1], on, ed[i]); if (kept.again !== null && kept.n > had9) { rows9[i] = kept.F[had9]; bys9[i] = by9; uvs9[e] = u1; uvs9[e + 1] = v1; uvs9[e + 2] = s1; uvs9[e + 3] = t1; } } if (asks) { saw9(E, [x, y, z], [nr[q], nr[q + 1], nr[q + 2]], top1(i), i + marked9); } } return; }
       cutFace(f, is, loc, quad);
     })); { const lip9 = kept.n; lips(turned); if (pair9 !== null && !(o.pair.into > 0)) (kept.hems ??= []).push([hem9, lip9, kept.n]); } if (told) told.to = kept.n; const from9 = kept.n; for (const [t, part, g, piped] of lines9) { const W9 = lineOver(t, g); t.forEach((v, k) => L(v, shifted(v.p, v.m ?? v.n, LIFT[part + 1] + OVER), v.n, v.a ?? 1, part, inOf(part, v), piped ? null : o.strips, null, v.b ?? 0, false, W9[k], piped)); } if (kept.n > from9) parted(kept, from9, false, 2); for (const a of [rows9, bys9, uvs9]) a.buffer.transfer?.(0); } });
@@ -1033,7 +1073,7 @@ function dress_shell(ctx, cut, o) {
     
     
     
-     if (!o.clear && (o.shut || closeCut9)) { const inIt = F32(NP).fill(-2); laps(211, NP, (i, e) => { for (; i < e; i++) if (closeCut9 ? seen[i] > -1 : Math.abs(stdX[i]) > 0.07 && ( o.within?.(i) || (near[i] < 0 ? seen[i] > 0 : ED.ck[near[i]] === 1 || ED.ck[near[i]] === 2))) inIt[i] = Math.max(-0.9, seen[i] - (closeCut9 ? (twos?.size ? 0.02 : 0.01) : 0.002) - mouth9(i)); }); edges9.push({ all: true, d: inIt, holes: o.holes, at: later.length, on: kept.now }); }
+     if (!o.clear && (o.shut || closeCut9)) { const overlap = closeCut9 ? (twos?.size ? 0.02 : 0.01) : 0.002, inIt = F32(NP).fill(-2); laps(211, NP, (i, e) => { for (; i < e; i++) if (closeCut9 ? seen[i] > -1 : Math.abs(stdX[i]) > 0.07 && ( o.within?.(i) || (near[i] < 0 ? seen[i] > 0 : ED.ck[near[i]] === 1 || ED.ck[near[i]] === 2))) inIt[i] = Math.max(-0.9, seen[i] - overlap - mouth9(i)); }); edges9.push({ all: true, d: inIt, overlap, holes: o.holes, at: later.length, on: kept.now }); }
      if (o.pair?.plain) { const inIt = F32(NP).fill(-2), end9 = Math.min(o.pair.cloth, o.pair.end); laps(211, NP, (i, e) => { for (; i < e; i++) if (legW[i] > 0.5 && stdY[i] < o.pair.cloth + 0.1 && (seen[i] > -1 || stdY[i] < end9)) inIt[i] = Math.max(-0.9, (seen[i] > -1 ? seen[i] : stdY[i] - end9) - looks(i)); }); edges9.push({ all: true, d: inIt, at: later.length, on: kept.now }); }
     
     return (ran[276] = function () { const { P, NX, PV, ck } = ED, seen = U8(n0), out = [], KIND = ["hem", "neck", "armhole", "top", "hem", "cuff", "front", "hole", "end"], at = (q) => { const a = keys[q * 2], b = keys[q * 2 + 1], i = d[a] > d[b] ? a : b, { 2: by, 3: vs, 4: g } = onFace(three(P, q * 3), i, 0), hh = (h[a] + h[b]) / 2, p = [0, 0, 0], nn0 = [0, 0, 0]; for (let e = 0; e < vs.length; e++) { const v = vs[e], x = g[e], t = d[v] > -1 ? h[v] : hh; for (let k = 0; k < 3; k++) { p[k] += x * (cs[v * 3 + k] + co[v * 3 + k] * t); nn0[k] += x * co[v * 3 + k]; } } const nn = v3.norm(nn0), nx = (NX[q] < 0 ? q : NX[q]) * 3, pv = (PV[q] < 0 ? q : PV[q]) * 3, T = [P[nx] - P[pv], P[nx + 1] - P[pv + 1], P[nx + 2] - P[pv + 2]]; return { p, n: nn, i: by, on: vs, in: v3.norm(v3.cross(nn, T)) }; }; ran[44] = at;
@@ -1099,9 +1139,10 @@ function dress_platedOn(ctx, w, base, Q, lo, hi, tight) {
        const trunk9 = w.on === "chest", her8 = womanOf(P), round9 = { at: [], own: [] }, under9 = [], out3 = (i, h) => put(std[i * 3] + ow[i * 3] * h, std[i * 3 + 1] + ow[i * 3 + 1] * h, std[i * 3 + 2] + ow[i * 3 + 2] * h, i, t3); laps(341, NP, (i) => { if (!(trunk9 ? armW[i] < 0.95 : on(i)) || !shows(i)) return; out3(i, goes(i)); if (trunk9 && Math.abs(Math.abs(t3[0] - A[0]) - 0.084 * u) < 0.05 * u && t3[1] > A[1] - 0.13 * u) { round9.at.push(...t3); round9.own.push(i); } if (!on(i)) return; if (trunk9 && armW[i] > 0.12) arms8[cloud.n] = 1; cloud.own[cloud.n] = i; cloud.at.set(t3, cloud.n++ * 3); }); if (trunk9) cloud.arm = { from: 0.09 * u, has: arms8 };
       const R = wayRound9(cloud, A, B, front, -0.05 * u, l + 0.04 * u, trunk9 ? (her8 ? 0.3 : 0.6) : null); if (!R) continue; const  LV = 16, arms9 = Q.limb ? null : F32(LV * 2).fill(9), arm9 = arms9 && ((t, behind) => { const q = clamp((t / l) * LV - 0.5, 0, LV - 1.001), j = Math.floor(q) + (behind ? LV : 0); return mix(arms9[j], arms9[j + 1], q % 1); }); if (arms9) { laps(362, NP, (i) => { if (armW[i] < 0.35 || !shows(i)) return; out3(i, over[i]); const [a, t, r] = R.tell(t3), k = Math.floor((t / l) * LV), s = R.r(a, t); if (r > s + 0.035 * u || r < s - 0.02 * u) return; for (const j of [k - 1, k, k + 1]) if (j >= 0 && j < LV) { const e = (0.008 * u) / r; arms9[j] = Math.min(arms9[j], Math.abs(a) - e); arms9[j + LV] = Math.min(arms9[j + LV], Math.PI - Math.abs(a) - e); } }); }  const ROWS = 12, sums = trunk9 ? Array.from({ length: ROWS }, () => new Map()) : null, goesAt = (t) => { const q = clamp((t / l) * ROWS - 0.5, 0, ROWS - 1.001), j = Math.floor(q), m = new Map(); for (const [k, f] of [[j, 1 - (q - j)], [j + 1, q - j]]) { let all = 0; for (const v of sums[k].values()) all += v; for (const [g, v] of sums[k]) m.set(g, (m.get(g) ?? 0) + (f * v) / all); } const L = [...m].sort((a, b) => b[1] - a[1]).slice(0, 4); while (L.length < 4) L.push([0, 0]); const all = L.reduce((a, v) => a + v[1], 0); return [L.map((v) => v[0]), L.map((v) => v[1] / all)]; }; if (trunk9) { for (let n = 0; n < cloud.n; n++) { const i = cloud.own[n], k = Math.floor(((A[1] - cloud.at[n * 3 + 1]) / l) * ROWS); if (k < 0 || k >= ROWS || armW[i] > 0.02) continue; for (let e = i * 4; e < i * 4 + 4; e++) if (bw[e] > 0) sums[k].set(bones[e], (sums[k].get(bones[e]) ?? 0) + bw[e]); } for (const m of sums) if (!m.size) m.set(b, 1); }
        const top9 = trunk9 ? A[1] - round9.at.reduce((m, v, k) => (k % 3 === 1 && Math.abs(Math.abs(round9.at[k - 1] - A[0]) - 0.085 * u) < 0.015 * u ? Math.max(m, v) : m), -9) + 0.035 * u : 0;
+      const shoulder = w.on === 'shoulders' || w.on === 'pauldrons', shells = shoulder && !sk.stance ? rigged9.PLATED + +(side === 'right') : b;
       const sheets = say(R, 0, l, (w.gap + 0.002) * u, u, whole, w.alone, w.size ?? 1, arm9 ?? undefined, tight, { top: top9, close: her8 }), one = [b, 0, 0, 0], all = [1, 0, 0, 0];
       const goesBy = (i) => {  if (!(i >= 0)) return [[b, 0, 0, 0], [1, 0, 0, 0]]; return [fourOf(bones, i).map((v) => (!Q.limb && ARMS9.has(v) ? BI.chest : v)), fourOf(bw, i)]; }, rides = (q) => (q.own.by ??= trunk9 ? goesAt(q.t) : goesBy(cloud.own[R.near(q.a, q.t)])),  sits = (S, t) => { const c = S.sits(t); return [[b, BI.chest, 0, 0], [1 - c, c, 0, 0]]; },  bends = (S, t, a) => { const c = S.bends(t, a); return [[b, BI[side + "UpperLeg"], 0, 0], [1 - c, c, 0, 0]]; };
-      const cloaked = (w.on === "shoulders" || w.on === "pauldrons") && P.wear.some((x) => x.kind === "cape" && x.front > 0); for (const S of sheets) if (!(S.strap && cloaked))  sheet(R, S, fine, (a, c, e, edge) => { for (const q of [a, c, e]) { const [B4, W4] = S.soft ? rides(q) : S.sits ? sits(S, q.t) : S.bends ? bends(S, q.t, q.a) : [one, all], uv = [(q.a * 0.12), -q.t / u], tone = S.strap ? leather : edge ? rimmed : w.tone;  if (asks && !S.strap) saw9(E, q.p, q.n, B4[W4.indexOf(Math.max(...W4))], { b: B4, w: W4 }); lay(q.p, q.n, q.dark === 1 ? 0.45 : 0.96 - 0.48 * q.dark, tone, S.strap ? M.leather : base.matter, S.strap || edge ? tone : tone2, S.strap || edge ? 0 : printed, uv, uv, B4, W4, 0, base.flag | 8, 0, size); } });
+      const cloaked = (w.on === "shoulders" || w.on === "pauldrons") && P.wear.some((x) => x.kind === "cape" && x.front > 0); for (const S of sheets) if (!(S.strap && cloaked))  sheet(R, S, fine, (a, c, e, edge) => { for (const q of [a, c, e]) { const [B4, W4] = shoulder && !S.strap ? [[shells, 0, 0, 0], all] : S.soft ? rides(q) : S.sits ? sits(S, q.t) : S.bends ? bends(S, q.t, q.a) : [one, all], uv = [(q.a * 0.12), -q.t / u], tone = S.strap ? leather : edge ? rimmed : w.tone;  if (asks && !S.strap) saw9(E, q.p, q.n, B4[W4.indexOf(Math.max(...W4))], { b: B4, w: W4 }); lay(q.p, q.n, q.dark === 1 ? 0.45 : 0.96 - 0.48 * q.dark, tone, S.strap ? M.leather : base.matter, S.strap || edge ? tone : tone2, S.strap || edge ? 0 : printed, uv, uv, B4, W4, 0, base.flag | 8, 0, size); } });
        if (trunk9 && !w.alone && lod < 4) {
          const M9 = M.leather, suit9 = w.trim ?? (P.wear.some((x) => x.trim && farFrom(x.trim, w.tone) < 1) ? w.tone : null), steel = w.trim ? w.tone : [186, 180, 168], had9 = kept.n, belted = (S, o) => laidStrap(S, { thick: 0.005 * u, edge: null, stud: null, fine: false, point: false, slims: null, frame: lod < 3, ...o }, (p, q, r, e) => { for (const c of [p, q, r]) { const [B4, W4] = c.s.by ??= c.s.t === undefined ? goesBy(c.s.on) : goesAt(c.s.t); lay(c.p, c.n, 0.95, e === 3 ? steel : suit9 ?? [84, 58, 40], e === 3 ? M.metal : M9, leather, 0, NO, NO, B4, W4, 0, base.flag, 0, 0); } });
         for (const s of [1, -1]) {
@@ -1159,6 +1200,17 @@ function dress_bell(ctx, w, y0, y1, flare, open, o) {
     
     const  spans9 = w.short && !apart, me = { of: w, y0, y1, goes: 0, at: F1 ? F1.out : (y, ang) => ringIn(top, ang / TAU) }; bells.push(me); let wide1 = 0; const R1 = w.shape === "fishtail" ? rowBy(0.55) : R; if (F1) paced(bins, (k) => { wide1 += Math.hypot(F1.X[(R1 * K1 + k) * 3], F1.X[(R1 * K1 + k) * 3 + 2]) / bins; }); me.goes = under.length ? under[0].goes : apart ? 0.84 : goesOf(wide1); const pts = [], W4 = [], B4 = [], pos0 = [], S6 = F32(K1 * (R + 1) * 6),  S7 = gap9 && F1 && !lo && !o.front && !spans9 ? F32(K1 * (R + 1) * 6) : null; let r0 = 0, r1 = 0; laps(19, K1 * (R + 1), function (c) { const k = c % K1, j = (c - k) / K1, g = G(k, j), t = DN[j], y = g[1], far1 = awayOf(g),  near1 = F1 ? nearShare(Math.max(0, far1 - under1of(wayOf(k, j), j)), y) : 0, sL = o.front ? 0.5 : spans9 ? leftShare(g[0], far1, y, 1, 0.06) : leftShare(g[0], far1, y, near1),   fore = F1 && !open && !covered ? smooth(0, 0.06, g[2]) : 0, leg = F1 ? (o.front && HANGS.hem?.tabard ?  legShare(y + 0.065, 0, 1) : legShare(y, o.front ? 0 : near1, o.front ? 0.9 : me.goes, fore, fold9)) : grown ? Math.min(t * 1.2, clamp((ringIn(legs[R], 0) - y + J0[BI.leftUpperLeg][1]) / Math.max(0.02, g[2] - y + J0[BI.leftUpperLeg][1]))) * smooth(0, 0.6, g[2] / Math.max(1e-6, far1)) : clamp(t * 1.2, 0, me.goes), low = o.front ? 0 : lowShare(y, near1), in8 = held8(y, Math.atan2(g[0], g[2])), o6 =(j * K1 + k) * 6; if (j === 0) r0 += far1 / K1; if (j === R) r1 += far1 / K1; if (F1) clear[j] += (far1 - ringIn(close[j], wayOf(k, j)) - 0.01) / K1; const of9 = hungShares(leg * in8, sL, low), six = [of9[0], 0, of9[1], of9[2], of9[3], of9[4]], of7 = S7 ? hungShares(leg * in8, leftShare(g[0], far1, y, near1, gap9[0](y)), low) : null, six7 = of7 ? [of7[0], 0, of7[1], of7[2], of7[3], of7[4]] : six, on3 = F1 && !o.front && onSkin(g), on4 = onBody && !o.front ? onBody(g) : null, own9 = g[0] > 0 ? 2 : 3, legs9 = (on) => { const to = goesOn(on, g); return mix(six[own9] - six[5 - own9], to[own9] - to[5 - own9], on[4]); }, on1 = on3 && on4 ? (legs9(on4) > legs9(on3) ? on4 : on3) : on3 || on4; if (on1) { if (!top9 && snug9 === 0) on1[4] = mix(1, on1[4] * laps9(y, fore), in8);  if (top9 || o.band) on1[4] = mix(1, on1[4], smooth(0, 0.08, len * t));  if (spans9) on1[4] *= mix(smooth(0.015, 0.06, Math.abs(g[0])), 1, smooth(0.86, 0.95, y)); const to = goesOn(on1, g); for (let q = 0; q < 6; q++) { if (six7 !== six) six7[q] = mix(six7[q], to[q], on1[4]); six[q] = mix(six[q], to[q], on1[4]); } } for (let q = 0; q < 6; q++) { S6[o6 + q] = six[q]; if (S7) S7[o6 + q] = six7[q]; } pos0.push(g); });
     
+    
+    
+    if (grown && !o.front && !pencil && w.matter !== "metal" && !o.folds && flare > 0 && bins >= 20) {
+      const reach = Math.min(0.017, 0.07 * flare, len * 0.04);
+      for (const p of pos0) {
+        const a = Math.atan2(p[0],p[2]), t = smooth(Math.min(y0,0.92), y1, p[1]);
+        const f = 0.76 * Math.cos(7*a+t) + 0.24 * Math.cos(5*a-1.5*t);
+        const r = 1 + t * reach * (0.32 + f) / Math.max(Math.hypot(p[0],p[2]),0.1);
+        p[0]*=r; p[2]*=r; p[1] -= t*t*reach*(0.36-0.27*f);
+      }
+    }
     if (wholeTurn9) closes(R, K1, pos0, 0, S6, 6, S7, 6);
     
     const held9 = ctx.coats9.length && F1 && !o.front && isSkirt ? Uint8Array.from(pos0, ([x, y, z]) => +(y < 0.985 && ctx.coats9.some((m) => outAt(m, x, z, y) > 0))) : null; if (held9) pos0.forEach((g, v) => { if (held9[v]) goes9(...g).forEach((s, q) => { for (const A9 of S7 ? [S6, S7] : [S6]) { A9[v * 6 + (q ? q + 1 : 0)] = s; if (!q) A9[v * 6 + 1] = 0; } }); });
@@ -1247,9 +1299,26 @@ function dress_bell(ctx, w, y0, y1, flare, open, o) {
     
     return !(open > 0) || band || !w.edge || o.front ? [hem9] : edgeRuns(hem9, (k, j) => { const v = j * K1 + k; return { p: pos0[v], n: faced9(j, k)[1], i: { b: B4[v], w: W4[v], rides: RB[v], shares: RS[v] }, in: wayTo(pos0[k ? v - 1 : v + 1], pos0[v]) }; }, R, bins, [0, 1].map((side) => (fore1(side) ? 0 : Math.max(0, rowBy(ts) - 1))), `hung${bells.length}`);
   }
+
+
+const cupBinding = 0.004;
+const cupBase = (cup, F) => Math.min(F.fold, cup.wing - 2 * cupBinding);
 function dress_panelOf(ctx, w, opening, waist) {
   const { HALFCORD, P, armAlong, armS, armW, cupLine, far, ground9, grown, legW, midAt, toned } = ctx;
-    if (!w.panel) return [];
+    if (!w.panel) {
+      if (!w.cup?.triangle || !w.cup.high || !ground9) return [];
+      
+      
+      const { out } = ground9.F, at = cupBase(w.cup, ground9.F);
+      const shade = k => w.tone.map(v => Math.round(v * k));
+      const band = { tone: shade(0.95), plain: true, thick: 0.0008,
+        step: true, curve: true, f: (x, y, z) => at - y + 0.006 *
+          (1 - smooth(0.07, 0.12, z) * smooth(out, 0, Math.abs(Math.abs(x) - out))) };
+      
+      if (ctx.lo) return [band];
+      return [{ ...band, tone: shade(0.77) },
+        { ...band, step: false, f: (x, y, z) => band.f(x, y, z) - 0.0018 }];
+    }
     const hip = opening && gusset(w.leg.cut) ? opening : null;
     const shorts = opening?.grown && !hip ? opening : null;
     const cup = w.cup !== undefined || w.neck === "halter" || w.neck === "triangle";
@@ -1317,8 +1386,7 @@ function dress_haltered(ctx, w, crossed, half, x9, y0, o, rims, crownAt) {
        let run = key.slice(1).flatMap((q, k) => { const A = spot(...key[k]), B = spot(...q); return listOf(16, (t) => { const p = v3.mix(A, B, t / 16); return drawn && k === 0 ? [mix(key[k][0], q[0], t / 16), p[1]] : [Math.abs(q[0]) < 1.3 ? wayOf(p[0], p[1]) : way(p), p[1]]; }); }).concat([key[K]]);  const end = run.length; run.push(...run.slice(-17, -1).reverse().map(([a, y]) => [e * TURN - a, y]));  run = run.map(([a, y]) => [a, y, out(a, y) * Math.sin(a)]); for (let it = 0; it < 24; it++) run = run.map((q, k) => (k === 0 || k === run.length - 1 ? q : [0, 1, 2].map((c) => (run[k - 1][c] + 2 * q[c] + run[k + 1][c]) / 4))); run = run.slice(0, end).map(([a, y, x]) => [Math.abs(a) < 1.25 ? mix(wayOf(x, y), a, smooth(0.85, 1.25, Math.abs(a))) : a, y]); run[end - 1][0] = e * Math.PI;
       
       
-      
-      const crown = edges && (w.cup.triangle ? e9 : crownAt(edges, s));
+      const crown = edges && crownAt(edges, s, true);
       if (crown) {
         const inset = w.cup.triangle ? 0 : W0 * 0.24;
         const goal = [Math.abs(crown[0]) - inset, crown[1], crown[2] + 0.6 * inset];
@@ -1346,7 +1414,7 @@ function dress_haltered(ctx, w, crossed, half, x9, y0, o, rims, crownAt) {
        const shift9 = (p, n, d) => v3.add(p, v3.mul(n, d)), next = (l, q) => (q < N - 1 ? l[q + 1] : [-l[N - 2][0], l[N - 2][1], l[N - 2][2]]); let F = mids.map(([a, y]) => faces(a, y)); const spread = Math.round(8 * (N / 44) ** 2); for (let it = 0; it < spread; it++) F = F.map((n, q) => v3.norm(v3.add(v3.mul(n, 2), v3.add(F[Math.max(0, q - 1)], next(F, q)))));
        const tied = [C9[0], C9[N - 1]].map(ride), goes9 = (c, l) => { if (drawn || broad || w.cup) return ride(c); const by = new Map(), t = smooth(0.2 * len.at(-1), len.at(-1), l); tied.forEach((e, k) => e.b.forEach((b, j) => tally(by, b, e.w[j] * (k ? t : 1 - t)))); const r = four9(by, BI.chest); return { stood: ku, b: r[0], w: whole(r[1], 0) }; };
       const span9 = ctx.SEW.elastic(C9, F, m9);
-      const stitch = crown && !w.cup.triangle ? ctx.SEW.attachment(edges, span9[0], across, rootWidth, false, m9) : null;
+      const stitch = crown ? ctx.SEW.attachment(edges, span9[0], across, rootWidth, false, m9, l2 - e0) : null;
       span9.forEach(([c, x, n], q) => {
         const l = mids[q][2], t = smooth(0, l2, l), W = wides(l, l1, l2, e0);
         const length = l - mids[0][2], foot = stitch && stitch(length);
@@ -1429,13 +1497,19 @@ function dress_garment(ctx, [w0, wi], nth) {
      const suit9 = toned && made && W_(made).on === "top" && farOr(T.get(made)).P.some((v, k) => k % 3 === 1 && v * U < 0.3); starts("cloth", w.kind, w.name, { wear: suit9 ? { ...w0, leg: w0.leg ?? true } : w0, clear: w.clear, made: W_(made).on }); if (sk.stance && w.kind === "shoes") return prone ? pawShod(w) : undefined;  if (prone && w.kind === "gloves") return pawShod(w, false, gloveTop(w));
     ctx.coats9 = w.kind !== "skirt" || covered ? [] :  [...(more ? [[T.get(made), made]] : []).flatMap(([g0, c]) => { const g = farOr(g0); return g.bind ? [insideOf(c, g)] : []; }), ...after9.flatMap(([v, j]) => { const c = v.clear ? null : madeOf(j), g0 = c && T.get(c), g = g0 && (farOr(g0)); return g?.bind && W_(c).on === "coat" ? [insideOf(c, g)] : []; })];
     
+    
+    if (w.patches && !covered && !far && ground9) {
+      ctx.adhesive = { tone: w.tone, layer: kept.now };
+      return;
+    }
+    
     const pressTo9 = (a1) => (grown ? after9.reduce((m, [v, j]) => (v.kind === "top" && !sheer(v) && !(v.flareSleeve > 0) && !madeOf(j) ? Math.max(m, Math.min(sleeveOf(v).end, a1 - 0.07)) : m), 0) : 0), cutTo9 = grown ? order9.slice(0, nth).reduce((m, [v, j]) => ((v.flareSleeve > 0 && (v.kind === "top" || v.kind === "gloves") && !sheer(v) && !madeOf(j)) ? Math.min(m, (v.kind === "gloves" ? 0.46 : sleeveOf(v).long) - 0.07) : m), 9) : 9,  dresses9 = covered ? [] : after9.flatMap(([v, j]) => (v.kind === "top" && fallen9(v) && !sheer(v) && !madeOf(j) ? [v] : []));
     const lays9 = made && (function () {  const at9 = later.length; dress_pieced(ctx, made, w0, P.told[wi], after9.flatMap(([v, j]) => { const over9 = v.clear ? null : madeOf(j), g = over9 && T.get(over9); if (g) { g.cape = v.kind === "cape"; g.word = over9; g.falls = ["skirt", "coat"].includes(W_(over9).on); } return g?.hides && g.stands && !g.veil ? [g] : []; }), after9.flatMap(([v, j]) => (v.kind === "skirt" && !madeOf(j) && !v.open && !v.slit && !sheer(v) && v.shape !== "tutu" ? [[fy(v.top), fy(v.hem)]] : [])), W_(made).on === "leg" && grown ? after9.flatMap(([v, j]) => (v.kind === "top" && !madeOf(j) && !v.open && !v.leg && !sheer(v) ? [fy(v.hem)] : [])) : [], lainUnder(P, wi)); const h = T.get(made), hung9 = ["skirt", "coat"].includes(W_(made).on); h.word = made; h.cape = w0.kind === "cape"; const roof9 = roofs9.at(-1); if (roof9?.on === kept.now) {  covers.push({ at: at9, mask: U8(NP).map((_, j) => +(roof9.d[j] > 0.015)), roof: roof9 }); } if (h.hides && h.stands && !h.veil && !w0.clear && (at9 || toned)) { const mask = U8(NP); for (let j = 0; j < NP; j++) { const s9 = hides9(h, j); if (s9 >= 0 && (toned || (hung9 && armW[j] > 0.5 ? sleeved9(h, j, 0.015) : hung9 ? (stdY[j] > 1.15 ? lies9(h, j, s9) : stdY[j] > 0.98 && wraps9(h, stdX[j], stdY[j], stdZ[j])) : lies9(h, j, s9)))) mask[j] = 1; } covers.push({ at: at9, mask, made: kept.now }); } }); if (made && !more) return lays9();
-    const rw = P.told[wi] ?? {}, [hang, k] = hangOf(w, rw), close9 = closeOf(P, w, hang), opening9 = w.leg?.cut ? hipSpan() : null, waist = w.kind === "legs" ? (() => { const over9 = grown9 && P.wear.find((x) => x.kind === "skirt" && !x.under && !x.open && !sheer(x) && fy(x.top) > fy(w.top) - 0.015), t = over9 ? Math.min(fy(w.top), fy(over9.top) - 0.034) : fy(w.top) + (plain9 && !w.under ? 0.008 : 0), rise9 = more ? Math.min(t, more + 0.03) : t, curve9 = (grown || gusset(w.leg?.cut)) && !w.under && !more && !over9 && !P.wear.some((x) => x.kind === "belt" && !x.under) ? smooth(0.65, 0, w.fit) : 0, waist9 = (x, z) => waistAt(rise9, x, z, curve9, opening9 && gusset(w.leg.cut) ? opening9 : null, w.panel?.at === "yoke"), top = t; return { top, rise9, waist9 }; })() : null, sideBands = waist && P.hers ? strapsAt(w, waist, opening9) : null, drawnIn9 = w.wrap || w.peplum > 0 || (w.tie && w.tie !== "none" && w.tie !== "bow") || P.wear.some((x, i) => x.kind === "belt" && !x.under && (i > wi || !(w.open > 0))), hangs9p = lined9(w, hang, rw, drawnIn9),  plumb9 = !!built && hangs9p && !drawnIn9,  sheath = hungOf(w, hang) === "tight" && grown9 && ["cloth", "knit", "rubber", "leather"].includes(w.matter) && ((w.kind === "legs" && !w.leg && w.fit < 0.1) || (w.kind === "socks" && fy(w.top) > 0.5)), matter = M[w.matter] ?? M.cloth,  plated = !covered && w.matter === "metal" && w.fabric === "none" &&  w.line !== "kerchief" && ["top", "gloves", "socks"].includes(w.kind), rib = hang !== "tight" && (w.matter === "knit" || (hang === "baggy" && (w.kind !== "top" || w.cuff === "rib" || w.edge === "rib" || w.hood || widely(P, w, hang) === 0))), bound = w.edge === "band" || w.edge === "piping" || (w.kind === "legs" && w.panel?.at === "yoke"), base = { binding: (grown || w.cup?.triangle || gusset(w.leg?.cut)) && !w.under && !plated && !sheer(w) && (w.kind === "legs" || w.kind === "top" || w.kind === "skirt" || w.kind === "socks" && close9) ? { pull: close9, tape: sideBands?.f, width: w.edge === "band" ? w.edgeWide * 0.018 : null, skirt: w.kind === "skirt", finished: ["fur", "rib", "ruffle", "band", "turned"].includes(w.edge) } : null, kind: w.kind === "legs" ? "legs" : "top", hang: hungOf(w, hang),  ironed: w.kind === "legs" && !covered && (w.flare >= 0.33 || (!!P.hers?.figure && hose(w))), pair: null, flat: !!w.leg?.cut || plated, sheath, k: plated ? 0 : w.kind === "legs" ? k * near9 : k, rigid: plated, off: plated ? 0.011 : mix(w.kind === "top" && P.wear.some((x) => x.kind === "legs" && !x.under) ? 0.0045 : 0.0025, SKIN, close9), thick: plated ? 0.008 :  !covered && lines9(w) && w.kind === "top" && !sheer(w) && jacket9(w, hang) ? (hang === "quilted" ? 0.016 : 0.01) : w.matter === "leather" ? 0.005 : w.matter === "knit" || hang === "quilted" ? 0.006 : 0.0035, tone: w.tone, matter, print: w.print, trim: bound ? null : w.trim,  strips: ((w.kind === "top" || w.kind === "legs") && !covered && w.seamTone) || w.trim && !bound && !(w.print && PRN[w.print.kind]) || (w.kind === "top" && P.hers?.figure && (w.seams === "corset" || w.seams === "cups") &&  w.tone.map((v) => v * mix(0.6, 0.86, smooth(110, 225, Math.max(...w.tone))))),  girt: covered ? null : ((held9, plate, belts9) => (held9 || plate || belts9.length ? (y) => Math.min(...belts9.map(([y9, h9]) => 1 - clamp(1 - (Math.abs(y - y9) - h9 + 0.005) / 0.09) ** 2), held9 ? (y > HELD ? smooth(HELD, HELD + 0.1, y) : smooth(HELD, 0.78, y)) : 1, plate ? Math.max(smooth(0.99, 0.93, y), smooth(1.33, 1.4, y)) : 1) : null))(after9.some(([v, j]) => v.kind === "top" && fallen9(v) && !madeOf(j) && !(v === w && plumb9)),  after9.some(([v]) => v.kind === "plate" && v.on === "chest"), beltsOver(nth)), lainAt: lainUnder(P, wi), clear: sheer(w), flag: flagOf(w) | (plated ? 8 : 0), rib, fabric: FABRIC[w.fabric] ?? 0, ruche: w.ruche, folds: upFolds(w) ? w : null, raw: w.line === "torn" || w.torn > 0.5, soil: soilOf(w), parts: (sideBands?.tone ? [sideBands] : dress_panelOf(ctx, w, opening9, waist?.waist9)).concat(stainsOf(w)),  seams: null, grow: null, chest: null, falls: null, foot: null, strip: null, lends: null }, no = [], bands = () => base.parts.concat(bandsOf(w, no, !lo && !toned && base.binding?.pull > 0 && !base.raw)), so = { matter, cell: 100 + 6 + 7 * (FABRIC[w.fabric] ?? 0), flag: flagOf(w) | 4, print: printOf(w.print), tone2: w.print ? w.print.tone : w.tone, size: w.print ? printSize(w.print) : 0,  toneAt: (h) => base.parts.reduce((t, p) => (p.f(...h[0], h[2].i, 0.06, 0) > 0 ? p.tone : t), w.tone) },  pockets9 = far ? w.pockets?.filter((k) => k !== "back") : w.pockets, sewn = (runs, hemY, tucked = false, stood = false,  mouths = false, has = null) => { if (has?.button || has?.jeans || (!covered && torn9(w)) || w.edge || (w.cuff && w.cuff !== "none") || (w.collar && w.collar !== "none") || (w.close && w.close !== "none") || pockets9?.length || w.straps?.length ||  ["triangle", "butterfly", "halter"].includes(w.neck) || w.fringe?.length || lapels9 || cowled(w) || w.hood === "down" || w.hooded || (w.hood && !covered) || (w.strap > 0 && !covered)) { sew();  finished(ctx.SEW, CX, { ...w, close: null, closes: w.close, pockets: [], straps: (w.straps ?? []).filter((k) => ["garter", "chain", "buckled", "ruffled", "halter", "crossed halter"].includes(k)) }, { hemY, tucked, stood, lapels: lapels9,  fastens: () => (tiny ? null : fastened(fast(), ctx.SEW, CX, pockets9 === w.pockets ? w : { ...w, pockets: pockets9 }, { hemY, tucked, stood, mouths, ...has, lapels: lapels9, trim: base.strips === true ? w.trim : null, hung: bells.flatMap((b) => (b.of === w && b.cloth ? [b.cloth] : [])) }, runs, so)) }, runs, so); } }, lapels9 = !covered && w.kind === "top" && lapelled(rw) && !(raw.also ?? []).some((a) => a?.like === "coat lapels");
+    const rw = P.told[wi] ?? {}, [hang, k] = hangOf(w, rw), close9 = closeOf(P, w, hang), opening9 = w.leg?.cut ? hipSpan() : null, waist = w.kind === "legs" ? (() => { const over9 = grown9 && P.wear.find((x) => x.kind === "skirt" && !x.under && !x.open && !sheer(x) && fy(x.top) > fy(w.top) - 0.015), t = over9 ? Math.min(fy(w.top), fy(over9.top) - 0.034) : fy(w.top) + (plain9 && !w.under ? 0.008 : 0), rise9 = more ? Math.min(t, more + 0.03) : t, curve9 = (grown || gusset(w.leg?.cut)) && !w.under && !more && !over9 && !P.wear.some((x) => x.kind === "belt" && !x.under) ? smooth(0.65, 0, w.fit) : 0, waist9 = (x, z) => waistAt(rise9, x, z, curve9, opening9 && gusset(w.leg.cut) ? opening9 : null, w.panel?.at === "yoke"), top = t; return { top, rise9, waist9 }; })() : null, sideBands = waist && P.hers ? strapsAt(w, waist, opening9) : null, drawnIn9 = w.wrap || w.peplum > 0 || (w.tie && w.tie !== "none" && w.tie !== "bow") || P.wear.some((x, i) => x.kind === "belt" && !x.under && (i > wi || !(w.open > 0))), hangs9p = lined9(w, hang, rw, drawnIn9),  plumb9 = !!built && hangs9p && !drawnIn9,  sheath = hungOf(w, hang) === "tight" && grown9 && ["cloth", "knit", "rubber", "leather"].includes(w.matter) && ((w.kind === "legs" && !w.leg && w.fit < 0.1) || (w.kind === "socks" && fy(w.top) > 0.5)), matter = M[w.matter] ?? M.cloth,  plated = !covered && w.matter === "metal" && w.fabric === "none" &&  w.line !== "kerchief" && ["top", "gloves", "socks"].includes(w.kind), rib = hang !== "tight" && (w.matter === "knit" || (hang === "baggy" && (w.kind !== "top" || w.cuff === "rib" || w.edge === "rib" || w.hood || widely(P, w, hang) === 0))), bound = w.edge === "band" || w.edge === "piping" || (w.kind === "legs" && w.panel?.at === "yoke"), base = { binding: (grown || w.cup?.triangle || gusset(w.leg?.cut)) && !w.under && !plated && !sheer(w) && (w.kind === "legs" || w.kind === "top" || w.kind === "skirt" || w.kind === "socks" && close9) ? { pull: close9, tape: sideBands?.f, width: w.edge === "band" ? w.edgeWide * 0.018 : !w.edge && w.cup?.triangle ? cupBinding : null, skirt: w.kind === "skirt", finished: ["fur", "rib", "ruffle", "band", "turned"].includes(w.edge) } : null, kind: w.kind === "legs" ? "legs" : "top", hang: hungOf(w, hang),  ironed: w.kind === "legs" && !covered && (w.flare >= 0.33 || (!!P.hers?.figure && hose(w))), pair: null, flat: !!w.leg?.cut || plated, sheath, k: plated ? 0 : w.kind === "legs" ? k * near9 : k, rigid: plated, off: plated ? 0.011 : mix(w.kind === "top" && P.wear.some((x) => x.kind === "legs" && !x.under) ? 0.0045 : 0.0025, SKIN, close9), thick: plated ? 0.008 :  !covered && lines9(w) && w.kind === "top" && !sheer(w) && jacket9(w, hang) ? (hang === "quilted" ? 0.016 : 0.01) : w.matter === "leather" ? 0.005 : w.matter === "knit" || hang === "quilted" ? 0.006 : 0.0035, tone: w.tone, matter, print: w.print, trim: bound ? null : w.trim,  strips: ((w.kind === "top" || w.kind === "legs") && !covered && w.seamTone) || w.trim && !bound && !(w.print && PRN[w.print.kind]) || (w.kind === "top" && P.hers?.figure && (w.seams === "corset" || w.seams === "cups") &&  w.tone.map((v) => v * mix(0.6, 0.86, smooth(110, 225, Math.max(...w.tone))))),  girt: covered ? null : ((held9, plate, belts9) => (held9 || plate || belts9.length ? (y) => Math.min(...belts9.map(([y9, h9]) => 1 - clamp(1 - (Math.abs(y - y9) - h9 + 0.005) / 0.09) ** 2), held9 ? (y > HELD ? smooth(HELD, HELD + 0.1, y) : smooth(HELD, 0.78, y)) : 1, plate ? Math.max(smooth(0.99, 0.93, y), smooth(1.33, 1.4, y)) : 1) : null))(after9.some(([v, j]) => v.kind === "top" && fallen9(v) && !madeOf(j) && !(v === w && plumb9)),  after9.some(([v]) => v.kind === "plate" && v.on === "chest"), beltsOver(nth)), lainAt: lainUnder(P, wi), clear: sheer(w), flag: flagOf(w) | (plated ? 8 : 0), rib, fabric: FABRIC[w.fabric] ?? 0, ruche: w.ruche, folds: upFolds(w) ? w : null, raw: w.line === "torn" || w.torn > 0.5, soil: soilOf(w), parts: (sideBands?.tone ? [sideBands] : dress_panelOf(ctx, w, opening9, waist?.waist9)).concat(stainsOf(w)),  seams: null, grow: null, chest: null, falls: null, foot: null, strip: null, lends: null }, no = [], bands = () => base.parts.concat(bandsOf(w, no, !lo && !toned && base.binding?.pull > 0 && !base.raw)), so = { matter, cell: 100 + 6 + 7 * (FABRIC[w.fabric] ?? 0), flag: flagOf(w) | 4, print: printOf(w.print), tone2: w.print ? w.print.tone : w.tone, size: w.print ? printSize(w.print) : 0,  toneAt: (h) => base.parts.reduce((t, p) => (p.f(...h[0], h[2].i, 0.06, 0) > 0 ? p.tone : t), w.tone) },  pockets9 = far ? w.pockets?.filter((k) => k !== "back") : w.pockets, sewn = (runs, hemY, tucked = false, stood = false,  mouths = false, has = null) => { if (has?.button || has?.jeans || (!covered && torn9(w)) || w.edge || (w.cuff && w.cuff !== "none") || (w.collar && w.collar !== "none") || (w.close && w.close !== "none") || pockets9?.length || w.straps?.length ||  ["triangle", "butterfly", "halter"].includes(w.neck) || w.fringe?.length || lapels9 || cowled(w) || w.hood === "down" || w.hooded || (w.hood && !covered) || (w.strap > 0 && !covered)) { sew();  finished(ctx.SEW, CX, { ...w, close: null, closes: w.close, pockets: [], straps: (w.straps ?? []).filter((k) => ["garter", "chain", "buckled", "ruffled", "halter", "crossed halter"].includes(k)) }, { hemY, tucked, stood, lapels: lapels9,  fastens: () => (tiny ? null : fastened(fast(), ctx.SEW, CX, pockets9 === w.pockets ? w : { ...w, pockets: pockets9 }, { hemY, tucked, stood, mouths, ...has, lapels: lapels9, trim: base.strips === true ? w.trim : null, hung: bells.flatMap((b) => (b.of === w && b.cloth ? [b.cloth] : [])) }, runs, so)) }, runs, so); } }, lapels9 = !covered && w.kind === "top" && lapelled(rw) && !(raw.also ?? []).some((a) => a?.like === "coat lapels");
     if (w.kind === "top") {
       const later = P.wear.slice(wi + 1).find((x) =>  !(fy(x.top) < 0.8) && ((x.kind === "legs" && !x.under && !outs(w)) ||  (x.kind === "skirt" && !(outs(w) && w.open > 0.15) && (covered || !(x.open > 0.15))))), hemY = fy(w.hem), low = hemY < 0.88 && !w.leg, wide8 = widely(P, w, hang), large8 = larger(P, w, hang), drop8 = 0.025 * large8,  shut8 = covered && wide8 > 0 && w.sleeve > 0.2,  down8 = Math.min(drop8, Math.max(0, hemY - 0.87)), hem = low ? 0.944 : later && hemY < fy(later.top) + 0.035 ? (later.kind === "skirt" ? Math.min(fy(later.top) - 0.02,  covered ? 1.08 : 9) : fy(later.top) - 0.035) : hemY - down8, { long: sleeve, opens: bell1, end: end1 } = sleeveOf(w, covered), end = Math.min(bootArm, bell1 ? 9 : cutTo9, sleeve < 0.3 ? Math.max(end1, Math.min(0.235, end1 + 1.8 * drop8)) : end1), open = w.open;
       const seat = !covered && !w.leg && !later; if (seat) spans9();
-      const nth = P.wear.slice(0, wi).filter((x) => x.kind === "top").length,  bare = (covered ? (lod > 2 ? 0.6 : 0.34) :  P.hers?.figure ? (w.under ? 0 : 0.1) : 0.3) + 0.05 * nth, support = w.cup ?? w.cradle, hemN = Math.min(hem - 0.004 * nth,  !covered && P.wear.slice(0, wi).some((x) => x.kind === "top" && !x.under && !sheer(x)) ? (open > 0.5 ? 1.3 : 1.2) : (support?.high ? support.limit : BARE.includes(w.neck) || w.neck === "plunge" ? 1.145 :  P.hers?.figure ? 1.165 : 1.19) -  (P.hers?.figure && w.line ? Math.max(...[0, 0.3, 0.6, 0.9].map((a) => lineAt(w, a, 0.1))) : 0)),
+      const nth = P.wear.slice(0, wi).filter((x) => x.kind === "top").length,  bare = (covered ? (lod > 2 ? 0.6 : 0.34) :  P.hers?.figure ? (w.under ? 0 : 0.1) : 0.3) + 0.05 * nth, support = w.cup ?? w.cradle, hemN = Math.min(hem - 0.004 * nth,  !covered && P.wear.slice(0, wi).some((x) => x.kind === "top" && !x.under && !sheer(x)) ? (open > 0.5 ? 1.3 : 1.2) : (support?.triangle && ground9 ? Math.min(support.limit, mix(ground9.F.bellyTop, cupBase(support, ground9.F) - 2 * cupBinding, support.high)) : support?.high ? support.limit : BARE.includes(w.neck) || w.neck === "plunge" ? 1.145 :  P.hers?.figure ? 1.165 : 1.19) -  (P.hers?.figure && w.line ? Math.max(...[0, 0.3, 0.6, 0.9].map((a) => lineAt(w, a, 0.1))) : 0)),
         
         
         backHem = far && support?.wing && !w.back ? Math.min(hemN, support.wing - 0.04 - support.high * 0.02) : hemN,
@@ -1483,13 +1557,22 @@ function dress_garment(ctx, [w0, wi], nth) {
       const corner = Math.max(0, 0.05 - Math.abs(rise - span));
       return mix(front, Math.max(rise, span) + corner * corner / 0.2, smooth(0.002, -0.046, z) * smooth(band - 0.002, band + 0.009, y) * smooth(1.415, 1.352, y));
     })() : null,  sewn9 = !covered && !slim && hole9 === null && !over1(w), s = sleeve < 0 ? pitted9(i, x, y, z, rounds9(Math.min(round9 || (!flanks9 && (w.neck === "triangle" || hole9 !== null || sewn9 || w.neck === "butterfly")) ? 9 :  flanks9 ? pit9() - 0.035 + 0.004 * nth + 1.4 * Math.max(0, 1.325 - y) - ax : underArm(ax, y, z) + 0.006 * nth, strap || (!flanks9 && !round9 && (w.neck === "triangle" || w.neck === "butterfly")) ? 9 :  flanks9 || round9 || w.neck === "band" ? ((w.cup !== undefined ? 0.22 : 0.3) + 0.05 * nth - armS()[i]) * 0.13 : hole9 !== null ? hole9 : sewn9 ? 9 : Math.max((bare - armS()[i]) * 0.13, slim ? -1 : Math.min(0.168, (covered && sewnOn9 && w.hood ? neckOut() + (lod > 2 ? 0.12 : 0.076) : over1(w) ? out1(w) : neckOut(w.neck, covered) + (covered && lod > 2 ? 0.12 : 0.06))) + 0.004 * nth - Math.min(ax, Math.abs(x - heft9(i))) - 0.3 * Math.max(0, 1.4 - y)), strap ? hole9 ?? (bare - armS()[i]) * 0.13 + 0.2 * smooth(1.3, 1.36, y) : 9), sewn9 ? holed9(Math.min(0, neckOut(w.neck) - 0.108) + 0.004 * nth - 0.004 - armhole(x - heft9(i), y), 1.39) : 9) + beside9(x, y, z), pits9 || (hers9 && slim)) : (set9 ? Math.min(set(i, c, x, y),  0.1, arm > 0.6 ? 0.3 - a : 9) : ends9[x > 0 ? 0 : 1] - a + 0.3 * smooth(0.5, 0.08, armS()[i])) + (legW[i] > 0.2 ? 9 : 0);
-        const inN9 = c; let inA9 = 9;  if (sleeve < 0 && w.neck === "square") { const e = neckOut("square", covered) + 0.045 + 0.004 * nth - ax + 0.8 * Math.max(0, 1.335 - y); inA9 = e; if (e < c) { c = e; ctx.EK = 2; } }  const k9 = plain9 ? (lod > 3 ? 0.009 : 0.007) : 0, sK = s + k9 * (sleeve > 0.4 ? 0 : sleeve > 0 ? 0.5 : turned9 ? 0.3 : 1); if (!turned9 && !tube) c += k9; if (sK < c) ctx.EK = round9 ? 1 : sleeve < 0 ? 2 : 5;  c = flanks9 ? rounds9(c, sK) : Math.min(c, sK); const hm = suit ? (arm > 0.4 ? 9 : suit.cut ? legIn(suit.cut, x, y, z, opening9, 1.06, legW[i]) : y - (legs9 ? legs9.hm : fy(suit.to))) : support?.high || support?.wrap ? underCup(support, x, y, z, backHem === hemN ? hemN : mix(hemN, backHem, smooth(0.107, 0.03, z))) + (arm > 0.5 ? 1 : 0) : y - hemN - (low || !w.line ? 0 : lineAt(teeth9, Math.atan2(x, z), hemSize)) + (arm > 0.5 ? 1 : 0); if (band) ctx.E9 = [c, hm];
+        const inN9 = c; let inA9 = 9;  if (sleeve < 0 && w.neck === "square") { const e = neckOut("square", covered) + 0.045 + 0.004 * nth - ax + 0.8 * Math.max(0, 1.335 - y); inA9 = e; if (e < c) { c = e; ctx.EK = 2; } }  const k9 = plain9 ? (lod > 3 ? 0.009 : 0.007) : 0, sK = s + k9 * (sleeve > 0.4 ? 0 : sleeve > 0 ? 0.5 : turned9 ? 0.3 : 1); if (!turned9 && !tube) c += k9; if (sK < c) ctx.EK = round9 ? 1 : sleeve < 0 ? 2 : 5;  c = flanks9 ? rounds9(c, sK) : Math.min(c, sK);
+        
+        
+        
+        if (!covered && !w.cup && !strung(w) && BARE.includes(w.neck) && ax > 0.085 && w.neck !== "triangle" && w.neck !== "one") {
+          const inset = Math.min(ax - 0.085, 0.087 - Math.abs(z), 1.283 - y + (sleeve > 0 ? 0.038 * arm : 0), sleeve > 0 ? sK : (0.42-armS()[i])*0.115);
+          c = Math.max(c, inset);
+          if ((w.neck === "sweetheart" || w.dips) && sleeve > 0) c = Math.max(c, Math.min(sK, ax - mix(0.103, 0.137, smooth(1.264, 1.354, y))));
+        } const hm = suit ? (arm > 0.4 ? 9 : suit.cut ? legIn(suit.cut, x, y, z, opening9, 1.06, legW[i]) : y - (legs9 ? legs9.hm : fy(suit.to))) : support?.high || support?.wrap ? underCup(support, x, y, z, backHem === hemN ? hemN : mix(hemN, backHem, smooth(0.107, 0.03, z))) + (arm > 0.5 ? 1 : 0) : y - hemN - (low || !w.line ? 0 : lineAt(teeth9, Math.atan2(x, z), hemSize)) + (arm > 0.5 ? 1 : 0); if (band) ctx.E9 = [c, hm];
         if (hm < c) { c = hm; ctx.EK = suit ? 1 : 4; } else if (!band && (w.racer || P.hers?.figure) && sleeve < 0 && !suit && !tube && !flanks9 && !round9) ctx.E9 = [inN9, Math.min(inA9, sK)];
         if (open > 0) { const f = front9(x, y, z), bow = round9c && ctx.EK === 1 ? Math.max(0, 0.04 - Math.abs(f - c)) ** 2 * 6.25 : 0; if (f < c) { c = f; ctx.EK = 6; } c -= bow;  if (ctx.E9 !== null && f - bow < ctx.E9[0]) ctx.E9 = [f - bow, ctx.E9[1]]; } if (w.slit && !low) { const f = slitIn(w, Math.atan2(x, z), 0.14, y, fy(w.slit.to)); if (f < c) { c = f; ctx.EK = 7; } } if (plain && ctx.EK < 3) plain[i] = 1;
         return c; }, { ...base, seat,
+          elastic: !suit && support?.triangle && hemN === backHem ? hemN : null,
           crown: w.cup?.triangle ? (v) => {
-            const [x, y, z] = v.s, h = w.cup.crest;
-            const t = smooth(h - 0.065, h - 0.03, y) * smooth(0.05, 0.085, z);
+            const [x, y, z] = v.s;
+            const t = smooth(w.cup.wing, w.cup.wing + 0.02, y) * smooth(0.025, 0.05, z);
             if (t > 0) return mix(v.d, in9(false, v.i, x, y, z), t);
           } : null,
           folds: grown && !bell1 && !base.folds && w.cuff && sleeve > 0.3 && (w.puff || w.fit > 0.22)
@@ -1524,7 +1607,7 @@ function dress_garment(ctx, [w0, wi], nth) {
         if (armW[i] > 0.5) return -1;
         const band = waist9(x, z);
         let c = band - y; ctx.EK = 3;
-        const hmL = w.leg?.cut ? legIn(w.leg.cut, x, y, z, opening9, rise9, legW[i], band) : y - ends - level9(x) - (tucked || !w.line ? 0 : lineAt(w, Math.atan2(Math.abs(x) - 0.11, z), 0.3));
+        const hmL = w.leg?.cut ? legIn(w.leg.cut, x, y, z, opening9, rise9, legW[i], band, MARKED[lod]) : y - ends - level9(x) - (tucked || !w.line ? 0 : lineAt(w, Math.atan2(Math.abs(x) - 0.11, z), 0.3));
         const legEdge = sideBands ? sideBands.cut(x, y, z, hmL) : hmL;
         
         
@@ -1700,9 +1783,9 @@ function dress_hungCape(ctx, w, wrap, y1, base) {
   }
 function dress_pieced(ctx, word, w, rw, later = [], shut = [], tops = [], lainAt8 = null) {
   const { B, B1, BELL6, HANGS, K, K1, M9, NO, NP, P, SUNK, T, W_, X, alsoWord, armAlong, armW, backs9, bags, bed9, bells, beside, bones, bw, cellOf, clear9, close, collared, comesTo, covered, coversM, dressedAt, dyes, facesOff, facing, farAt, farMeta, farOr, fit9, girdled, goes9, goesAs, goesOn, grown, grown9, hanging, hangsOf9, hangsOver, hatOn, heel9, hid, hides9, highest, human, inBell, inShoe, keeps8, kept, laps9, lates9, lay, laysOn9, legW, lidsOf, lies9, linesOf, lo, lockedAt, lod, lower, madeNets9, madeOf, offNeck, onM, ontoOwn, outAt, outTo, outs9, over, pitOf, pressing, prone, reach9, ringIn, ringsOn, roofed9, roofs9, says9, shaped9, shoe8, shoeHid, shows9, shutBy9, sk, skinOn, sleeved9, stdX, stdY, stoodBy, sways, toned, unders, waistMade, wayOf, wordNets, wraps9 } = ctx;
-    const W = W_(word), isSkirt = W.on === "skirt", isCoat = W.on === "coat", isTop = W.on === "top", bodyM = onM(W), { std, sn } = bodyM, body9 = X ? X.of : null, g0 = T.get(word), ends0 = g0.ends, g = farOr(g0), N = g.n, cell = toned ? 0 : cellOf(word), said9m = !toned && (rw.matter !== undefined || rw.fabric !== undefined) && !held(P) && (w.fabric !== 'none' || !['skin', 'hair', 'cloth'].includes(w.matter)), mat9 = said9m && !['skin', 'hair'].includes(w.matter) ? M[w.matter] ?? M.cloth : M.cloth, fab9 = said9m ? FABRIC[w.fabric] ?? 0 : 0, web = g.bind && dress_webOf(ctx, word + " " + N, { as: g.as, n: N, c: g.c, P: g.P, C: g.CP, bind: g.bind, bw: g.bw, touch: W.kind === "wear" }), asRound9 = !!g.bind && !prone && (W.on === "waist" || (w.kind === "band" && W.on === "top")), on = g.bind && (asRound9 ? girdled(web, g, W) : dress_eased(ctx, web, g, W)), p = F32(N * 3), bs = U8(N * 4), ws = F32(N * 4), HEAD = [[BI.head, 1]];
+    const W = W_(word), isSkirt = W.on === "skirt", isCoat = W.on === "coat", isTop = W.on === "top", bodyM = onM(W), { std, sn } = bodyM, body9 = X ? X.of : null, g0 = T.get(word), ends0 = g0.ends, g = farOr(g0), N = g.n, stretch = isTop && W.ref === 0 && W.bares && !W.own[1] && !W.as?.sleeve && !W.open && surely(P) && !!builtOf(P), cell = toned || stretch ? 0 : cellOf(word), said9m = !toned && (rw.matter !== undefined || rw.fabric !== undefined) && !held(P) && (w.fabric !== 'none' || !['skin', 'hair', 'cloth'].includes(w.matter)), mat9 = said9m && !['skin', 'hair'].includes(w.matter) ? M[w.matter] ?? M.cloth : M.cloth, fab9 = said9m ? FABRIC[w.fabric] ?? 0 : 0, web = g.bind && dress_webOf(ctx, word + " " + N, { as: g.as, n: N, c: g.c, P: g.P, C: g.CP, bind: g.bind, bw: g.bw, touch: W.kind === "wear" }), asRound9 = !!g.bind && !prone && (W.on === "waist" || (w.kind === "band" && W.on === "top")), on = g.bind && (asRound9 ? girdled(web, g, W) : dress_eased(ctx, web, g, W, surely(P) ? rw.fit : undefined, stretch)), p = F32(N * 3), bs = U8(N * 4), ws = F32(N * 4), HEAD = [[BI.head, 1]];
     const locks = g.bind ? null : hanging(word, g), swaying = sways(locks);
-    const tie9 = W.tied ? alsoWord.find(([, x]) => x === "necktie")?.[0] : null, said = [rw.tone !== undefined ? w.tone : null, tie9 ? w.tone : rw.tone2 !== undefined ? w.tone2 : null, rw.closeTone !== undefined ? w.closeTone : rw.trim !== undefined ? w.trim : null], own9 = W.own.map((c) => c && rgb8(c)), turn = own9.map((c, i) => turnOf(said[i], c)),  tint9 = W.kind === "hair" && own9[0] ? tintOf(w) : null, tints = new Map(), turn0 = (v) => { const c = tint9?.(placed[v * 3], placed[v * 3 + 2]); return c ? tints.get(c) ?? tints.set(c, turnOf(c, own9[0])).get(c) : turn[0]; }, pack = (t) => t[0] + 256 * t[1] + 65536 * t[2], t2 = pack(turn[1]), t3 = pack(turn[2]), flat = turned(rgb8(W.mean), turn[0], own9[0]), broad9 = toned && g.bind && g.said ? readOnce(g, broadly, word, () => g, { own: own9, whole: g0.n ? g0 : g }) : null,  pieceSkin = broad9 && P.skin?.matter === "skin" && W.kind !== "hair" ? P.skin.tone : null, first9 = COVERING.includes(w.kind) && (P.small || held(P)), pieceTones = [],  pieceOf = (v) => { const k = broad9.is[v], lit = broad9.lit[k], c = (pieceTones[k] ??= ((c) => (pieceSkin && (k > 0 || first9) ? person9.apartOf(c, pieceSkin, held(P)) : c))(k > 2 ? broad9.others[k - 3] : said[k] ? turned(own9[k], turn[k], own9[k]) : lit ?? own9[k])); return broad9.over[v] && g.said[v * 4] === k && lit ? shadedAs(c, g.said.subarray(v * 4 + 1, v * 4 + 4), lit) : c; }, tone = (v) => { if (broad9) return pieceOf(v); if (!g.said) { const t = turn0(v); return t === turn[0] ? flat : turned(rgb8(W.mean), t, own9[0]); } const e = v * 4, k = g.said[e], c = [g.said[e + 1], g.said[e + 2], g.said[e + 3]], to = k === 0 ? turn0(v) : turn[k]; return k > 2 ? c :  turned(own9[k] && toned && !g.bind && grown ? own9[k] : c, to, own9[k]); };
+    const tie9 = W.tied ? alsoWord.find(([, x]) => x === "necktie")?.[0] : null, said = [rw.tone !== undefined ? w.tone : null, tie9 ? w.tone : rw.tone2 !== undefined ? w.tone2 : null, rw.closeTone !== undefined ? w.closeTone : rw.trim !== undefined ? w.trim : null], own9 = W.own.map((c) => c && rgb8(c)), turn = own9.map((c, i) => turnOf(said[i], c)),  tint9 = W.kind === "hair" && own9[0] ? tintOf(w) : null, tints = new Map(), turn0 = (v) => { const c = tint9?.(placed[v * 3], placed[v * 3 + 2]); return c ? tints.get(c) ?? tints.set(c, turnOf(c, own9[0])).get(c) : turn[0]; }, pack = (t) => t[0] + 256 * t[1] + 65536 * t[2], t2 = pack(turn[1]), t3 = pack(turn[2]), flat = turned(rgb8(W.mean), turn[0], own9[0]), broad9 = toned && g.bind && g.said ? readOnce(g, broadly, word, () => g, { own: own9, whole: g0.n ? g0 : g }) : null,  pieceSkin = broad9 && P.skin?.matter === "skin" && W.kind !== "hair" ? P.skin.tone : null, first9 = COVERING.includes(w.kind) && (P.small || held(P)), pieceTones = [],  pieceOf = (v) => { const k = broad9.is[v], lit = broad9.lit[k], c = (pieceTones[k] ??= ((c) => (pieceSkin && (k > 0 || first9) ? person9.apartOf(c, pieceSkin, held(P)) : c))(k > 2 ? broad9.others[k - 3] : said[k] ? turned(own9[k], turn[k], own9[k]) : lit ?? own9[k])); return broad9.over[v] && g.said[v * 4] === k && lit ? shadedAs(c, g.said.subarray(v * 4 + 1, v * 4 + 4), lit) : c; }, tone = (v) => { if (broad9) return pieceOf(v); if (!g.said) { const t = turn0(v); return t === turn[0] ? flat : turned(rgb8(W.mean), t, own9[0]); } const e = v * 4, k = g.said[e], c = [g.said[e + 1], g.said[e + 2], g.said[e + 3]], to = k === 0 ? turn0(v) : turn[k]; if (stretch && k === 0) return turned(c.map((v,t) => mix(v, own9[k][t], 0.77)), to, own9[k]); return k > 2 ? c :  turned(own9[k] && toned && !g.bind && grown ? own9[k] : c, to, own9[k]); };
     const placed = F32(N * 3), offAt = (o, q) => (placed[o] - std[q]) * sn[q] + (placed[o + 1] - std[q + 1]) * sn[q + 1] + (placed[o + 2] - std[q + 2]) * sn[q + 2]; laps(332, N * 3, (i, e) => { for (; i < e; i++) placed[i] = g.P[i] * U + (on ? on[i] : 0); }); { const f9 = g.bind ? null : shaped9(locks, !!wordAt(word)?.mean); if (f9) for (let o = 0; o < N * 3; o += 3) placed.set(f9(placed[o], placed[o + 1], placed[o + 2]), o); } if (tie9) ctx.shirt9 = { ...undertied(Float32Array.from(g.P, (v) => v * U), placed, g.CP),  under: later.some((x) => W_(x.word).on === "top") };
     const under = !g.bind && hatOn ? pressing(placed, hangsOf9(locks, word)) : null, bare9 = under?.gone ? U8(N) : null; if (under) for (let i = 0, o = 0; i < N; i++, o += 3) { const q = three(placed, o); if (bare9 !== null) bare9[i] = +under.gone(...q); placed.set(under.at(...q), o); }
     
@@ -1710,7 +1793,7 @@ function dress_pieced(ctx, word, w, rw, later = [], shut = [], tops = [], lainAt
     
     if (!human && !g.bind) for (let o = 1; o < N * 3; o += 3) if (placed[o] > 1.45) placed.set(ontoOwn([placed[o - 1], placed[o], placed[o + 1]], true), o - 1);
     
-    if (W.on === "shoe" && W.open && g.bind) for (const lid of lidsOf()) for (let i = 0; i < N; i++) { const k = lid(placed[i * 3], placed[i * 3 + 1], placed[i * 3 + 2]); if (k > 0) { let x = 0, z = 0, s = 0; for (let q = i * 4; q < i * 4 + 4; q++) { x += g.bw[q] * std[g.bind[q] * 3]; z += g.bw[q] * std[g.bind[q] * 3 + 2]; s += g.bw[q]; } if (s) { placed[i * 3] = mix(placed[i * 3], x / s, k); placed[i * 3 + 2] = mix(placed[i * 3 + 2], z / s, k); } } }
+    if (W.on === "shoe" && W.open && g.bind) for (const lid of lidsOf(W, g)) for (let i = 0; i < N; i++) { const k = lid(placed[i * 3], placed[i * 3 + 1], placed[i * 3 + 2], i); if (k > 0) { let x = 0, z = 0, s = 0; for (let q = i * 4; q < i * 4 + 4; q++) { x += g.bw[q] * std[g.bind[q] * 3]; z += g.bw[q] * std[g.bind[q] * 3 + 2]; s += g.bw[q]; } if (s) { placed[i * 3] = mix(placed[i * 3], x / s, k); placed[i * 3 + 2] = mix(placed[i * 3 + 2], z / s, k); } } }
     
     const arm9 = isTop && !W.hard && grown && g.bind && shut.length ? (() => { const who = I32(N).fill(-2), q = []; for (let i = 0; i < N; i++) if (web.rep[i] === i) { let a = 0, t = 0; for (const [b, s] of web.l[i]) { if (ARMS.has(b)) a += s; else if (!LEGS.has(b)) t += s; } if (a >= 0.5) { who[i] = i; q.push(i); } else if (t >= 0.5) { who[i] = -1; q.push(i); } } for (let h = 0; h < q.length; h++) for (let i = q[h], k = web.from[i]; k < web.from[i + 1]; k++) { const j = web.to[k]; if (who[j] === -2) { who[j] = who[i]; q.push(j); } } return who; })() : null;
     const falls = isSkirt || isCoat, armed = (i) => (arm9 !== null ? arm9[web.rep[i]] >= 0 : ARMS.has(web?.l[i][0]?.[0])); if (g.bind && reach9(W)) outs9(placed, g, web, reach9(W, g === g0.lo));
@@ -1787,11 +1870,15 @@ function dress_pieced(ctx, word, w, rw, later = [], shut = [], tops = [], lainAt
         
         if (on9) goes(on9[4] * laps9(y, smooth(0, 0.06, z)), goesOn(on9, [x, y]).map((s, q) => [BELL6[q], s])); goes(bell8 ? 1 - hung9 : 1 - hung9 * (1 - smooth(0.026, 0.008, off9(i))), l);
         l = most4(bell9);
-        if (HANGS.hem) rides = bell8 ? ridesOf(x, y, z, 0, isSkirt && grown9 && hangs9 < 0.5 ? smooth(0.045, 0.012, Math.abs(x)) * smooth(0.9, 0.8, y) * smooth(-0.02, 0.03, z) : hung9 * hangs9 * (1 - smooth(0.09, 0.025, e9) * smooth(0.5, 0.66, y) * smooth(0.7, 0.2, (HANGS.hem.y0 - y) / (HANGS.hem.y0 - HANGS.hem.y1)))) : ridesOf(x, y, z);
+        if (HANGS.hem) rides = bell8 ? ridesOf(x, y, z, 0, isSkirt && grown9 && hangs9 < 0.5 ? smooth(0.94, 0.73, y) * smooth(-0.105, -0.012, z) : hung9 * hangs9 * (1 - smooth(0.09, 0.025, e9) * smooth(0.5, 0.66, y) * smooth(0.7, 0.2, (HANGS.hem.y0 - y) / (HANGS.hem.y0 - HANGS.hem.y1)))) : ridesOf(x, y, z);
       } else if (under9 && y < cut9) rides = ridesOf(x, y, z);
       if (bag > 0) { const m = new Map(); for (const [b, s] of l) { const way = ARMS.has(b) ? 0 : s * bag; tally(m, b, s - way); if (way) tally(m, BI.hips, way); } l = most4([...m]); if (rides) rides = rides.map(([b, s]) => [b, s * (1 - bag)]); }
-      if (went) { went[0][i] = l; went[1][i] = rides; } let [X, Y, Z] = stoodBy(l, i, low9 ? low9(i, x, y, z) : [x, y, z], bs, ws, W.kind === "hair" ? 1 : 0); if (locks && (locks.tails || y < JAW[1])) [X, Y, Z] = lockedAt(locks, swaying, X, Y, Z, y, i, bs, ws, sk.r.sure && l.length === 1 && l[0][0] === BI.head ? place(sk, BI.head, low9 ? low9(i, x, y, z) : [x, y, z], 2) : [X, Y, Z]); p[i * 3] = X; p[i * 3 + 1] = Y; p[i * 3 + 2] = Z;
-      if (rides) rodeBy(bs, ws, i, rides, HANGS.hem?.tabard); whole(ws, i * 4);
+      if (went) { went[0][i] = l; went[1][i] = rides; } let [X, Y, Z] = stoodBy(l, i, low9 ? low9(i, x, y, z) : [x, y, z], bs, ws, W.kind === "hair" ? 1 : 0); if (locks && (locks.tails || y < HANG_ROOT)) [X, Y, Z] = lockedAt(locks, swaying, X, Y, Z, y, i, bs, ws, sk.r.sure && l.length === 1 && l[0][0] === BI.head ? place(sk, BI.head, low9 ? low9(i, x, y, z) : [x, y, z], 2) : [X, Y, Z]); p[i * 3] = X; p[i * 3 + 1] = Y; p[i * 3 + 2] = Z;
+      if (rides) rodeBy(bs, ws, i, rides, HANGS.hem?.tabard);
+      if (W.draped && w.kind === "cape" && !sk.stance) {
+        for (let j=i*4;j<i*4+4;j++) if (ARMS.has(bs[j])) bs[j] = rigged9.CAPED + +(x < 0);
+      }
+      whole(ws, i * 4);
     });
     if (locks) dress_clears(ctx, p, g.CP, N, 0.2);
     
@@ -1836,7 +1923,18 @@ function dress_pieced(ctx, word, w, rw, later = [], shut = [], tops = [], lainAt
     const LAID9 = 0.055, top9 = isSkirt ? highest(placed) : 0.98, comes9 = (falls || (isTop && placed.some((y, k) => k % 3 === 1 && y < 0.86 && !armed((k - 1) / 3)))) && !((isSkirt ? HANGS.hem?.gap : isTop && w.open) > 0) && !w.clear && HANGS.hem ? comesTo(web, g, isSkirt ? undefined : top9) : null;
     if (waits8) keeps8(lays8); else lays8(null);
     
-    if (comes9) { if (!covered) hangsOver(top9, -9, inBell(top9, comes9.at), U8(NP), 0.055, 0.06, comes9.under, (x, y, z) => smooth(0, 0.09, y - comes9.at(x, z)));
+    const fold9 = isSkirt && grown9 && hangs9 < 0.5 ? (x,z) =>
+      0.84 * smooth(-0.125,-0.06,z) * smooth(0.21,0.128,Math.abs(x)) : null;
+    if (comes9) {
+      if (!covered) {
+        
+        
+        
+        const hem = fold9 ? (x,z) => Math.max(comes9.at(x,z), fold9(x,z)) : comes9.at;
+        hangsOver(top9, -9, inBell(top9, hem), U8(NP), 0.055, 0.06,
+          (x,y,z) => comes9.under(x,y,z) * (hem === comes9.at ? 1 : mix(0.43,1,smooth(-0.015,0.08,y-hem(x,z)))),
+          (x,y,z) => smooth(0,0.09,y-hem(x,z)));
+      }
       if (isSkirt) { const lowest = (from) => { const low = I32(48).fill(-1); for (let i = 0; i < N; i++) if (placed[i * 3 + 1] >= from && !armed(i)) { const c = wayOf(placed[i * 3], placed[i * 3 + 2]); if (low[c] < 0 || placed[i * 3 + 1] < placed[low[c] * 3 + 1]) low[c] = i; } return Array.from(low).filter((i) => i >= 0); }, at = lowest(lowest(-Infinity).reduce((m, i) => (comes9.slit(...three(placed, i * 3)) ? m : Math.max(m, placed[i * 3 + 1])), 0)); shutBy9([...at, at[0]].map((i) => [three(p, i * 3), fourOf(bs, i), fourOf(ws, i)]), lining9 ?? tones[at[0]], mat9, 0, 0.055 + (4 * SUNK) / sk.u); } }
     
     const said9 = g.bind && ctx.coming && !w.clear ? new Uint8Array(N) : null; if (said9) laps(338, g.c, (c) => { const a = g.CP[c] * 3, b = g.CP[c + 1] * 3, e = g.CP[c + 2] * 3; if (gone && gone[a / 3] && gone[b / 3] && gone[e / 3]) return; const ux = placed[b] - placed[a], uy = placed[b + 1] - placed[a + 1], uz = placed[b + 2] - placed[a + 2], vx = placed[e] - placed[a], vy = placed[e + 1] - placed[a + 1], vz = placed[e + 2] - placed[a + 2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz), j = g.bind[(a / 3) * 4] * 3; if (l < 1e-8 || armW[j / 3] > 0.5 || nx * sn[j] + ny * sn[j + 1] + nz * sn[j + 2] < 0.3 * l) return; const step = Math.min(6, Math.ceil(Math.sqrt(l) / 0.015)); for (let p9 = 0; p9 <= step; p9++) for (let q9 = 0; q9 <= step - p9; q9++) { const s = p9 / step, t = q9 / step, at9 = s === 1 ? b / 3 : t === 1 ? e / 3 : s + t === 0 ? a / 3 : -1; if (at9 >= 0) { if (said9[web.rep[at9]]) continue; said9[web.rep[at9]] = 1; } if (!collared(placed[a] + ux * s + vx * t, placed[a + 1] + uy * s + vy * t)) unders.push(placed[a] + ux * s + vx * t, placed[a + 1] + uy * s + vy * t, placed[a + 2] + uz * s + vz * t, nx / l, ny / l, nz / l); } }, 3);
@@ -1853,7 +1951,7 @@ function dress_pieced(ctx, word, w, rw, later = [], shut = [], tops = [], lainAt
     }
     
     if (lo && !toned && g.bind && g === g0.lo && g0.n && !w.clear && !g0.veil && !NETTED[w.fabric] && ["top", "coat"].includes(W.on) && grown && manly(P) > 0) { const off = facesOff(g, placed, gone, falls, 0.03), NB9 = beside(), over9 = (i) => off[i] > -0.0299; for (let i = 0; i < NP; i++) if (NB9.n[i] && armW[i] < 0.5 && over9(i) && !(ends && ends(std[i * 3], std[i * 3 + 1], armW[i] > 0.5) <= 0)) { let all = true; for (let k = NB9.from[i], e = k + NB9.n[i]; all && k < e; k++) all = over9(NB9.to[k]); if (all) hid[i] |= ctx.byIt; } }
-    const was9 = bed9 && W.bed ? hid.slice() : null; if (g0.hides) laps(340, NP, (i, e) => { for (; i < e; i++) { if (ends && ends(std[i * 3], std[i * 3 + 1], armW[i] > 0.5) <= 0) continue; const b = body9 ? body9[i] : i, hides = (j) => g0.hides[(body9 ? body9[j] : j) >> 3] & (1 << ((body9 ? body9[j] : j) & 7)); if ((lod < 2 || hides(i)) && coversM(bodyM, i, hides)) hid[i] |= ctx.byIt; if (g0.stands[b] && !(isSkirt && std[i * 3 + 1] < 0.92)) {  const s9 = g0.stands[b] / 4000, k9 = upTo9 === null || armW[i] > 0.5 ? 0 : Math.max(...shut.map(([y0, y1]) => tuck9(std[i * 3 + 1], y0, y1))); const stands9z = k9 > 0 ? s9 - Math.max(0, s9 - upTo9[i] - 0.003) * 0.95 * k9 : s9; if (stands9z > over[i]) { over[i] = stands9z; (ctx.madeOver9 ??= U8(NP))[i] = 1; } } } });
+    const was9 = bed9 && W.bed ? hid.slice() : null; if (g0.hides) laps(340, NP, (i, e) => { for (; i < e; i++) { if (ends && ends(std[i * 3], std[i * 3 + 1], armW[i] > 0.5) <= 0) continue; const b = body9 ? body9[i] : i, hides = (j) => g0.hides[(body9 ? body9[j] : j) >> 3] & (1 << ((body9 ? body9[j] : j) & 7)); if ((!fold9 || std[i * 3 + 1] > fold9(std[i * 3], std[i * 3 + 2])) && (lod < 2 || hides(i)) && coversM(bodyM, i, hides)) hid[i] |= ctx.byIt; if (g0.stands[b] && !(isSkirt && std[i * 3 + 1] < 0.92)) {  const s9 = g0.stands[b] / 4000, k9 = upTo9 === null || armW[i] > 0.5 ? 0 : Math.max(...shut.map(([y0, y1]) => tuck9(std[i * 3 + 1], y0, y1))); const stands9z = k9 > 0 ? s9 - Math.max(0, s9 - upTo9[i] - 0.003) * 0.95 * k9 : s9; if (stands9z > over[i]) { over[i] = stands9z; (ctx.madeOver9 ??= U8(NP))[i] = 1; } } } });
     
     const seen8 = (isTop || isCoat) && g.bind && !covered && !w.clear && !g0.veil && !NETTED[w.fabric], close9 = seen8 && isTop && lod > 1 && !toned ? F32(NP).fill(-0.06) : null, wide9 = seen8 && lod > 1 && !toned ? facesOff(g, placed, gone, close9 !== null && falls, 0.06, null, null, 0.14, 0.7, close9) : null;
     if (seen8 && isTop) { const NB9 = beside(),  near9 = lod < 2 ? hid.map((h, j) => { if (!h) return 0; for (let k = NB9.from[j], e = k + NB9.n[j]; k < e; k++) if (!hid[NB9.to[k]]) return 0; return 1; }) : null, off9 = close9 ?? facesOff(g, placed, gone, falls, 0.06, null, near9), far9 = SUNK * Math.sqrt(g0.c / g.c), in9 = (j) => near9?.[j] === 1 || off9[j] > -0.0599 && !(ends && ends(std[j * 3], std[j * 3 + 1], armW[j] > 0.5) <= 0); ctx.skin8 ??= F32(NP); for (let j = 0; j < NP; j++) if (near9?.[j] !== 1 && in9(j)) { let all = true; for (let k = NB9.from[j], e = k + NB9.n[j]; all && k < e; k++) all = in9(NB9.to[k]); const t9 = Math.max(0.06 * Math.min(1, 2.4 * pitOf(std, j)), armW[j] > 0.5 && far9 - off9[j] > SUNK ? SUNK : far9 - off9[j]); if (all && t9 > ctx.skin8[j]) ctx.skin8[j] = t9;  if (all && lod > 1) (ctx.skinIn ??= F32(NP))[j] = Math.max(ctx.skinIn[j], Math.min(0.03, far9 - off9[j])); }  if (lod > 1) for (let k = 0; k < laysOn9.length; k += 3) { const i = laysOn9[k + 1], o = (laysOn9[k] + 1) * SAYS - 1; if (stdY[i] < 1.33 && in9(i)) kept.d[o] = Math.max(kept.d[o], 2 * SUNK); } }
@@ -1865,7 +1963,7 @@ function dress_pieced(ctx, word, w, rw, later = [], shut = [], tops = [], lainAt
 function dress_tressed(ctx, word, tone, own = null, hangs = own === null) {
   const { P, T, W_, covered, dyes, fit9, goesBy, hanging, hangsOf9, hatOn, hooded9, human, kept, lay, list, lockedAt, lod, onOwn, pressing, shaped9, sk, starts, stoodBy, sways, toned } = ctx;
     if (list.some((w) => W_(w).shut)) return; const T9 = own ?? T.get(word), W = W_(word), fine = lod, g = lod > 2 ? T9.far : T9.near, N = g.np, q = F32(N * 3), o = F32(N * 3), bs = U8(N * 4), ws = F32(N * 4), back = kept.now, t = [0, 0, 0];
-    const gone9 = U8(g.n), locks = hangs ? hanging(word, T9) : null, shape9 = shaped9(hangs ? locks :  true, false, 1, hangs ? undefined : false), swaying = sways(locks), fit = fit9(), by = [[BI.head, 1]], need = locks ? F32(N) : null;
+    const gone9 = U8(g.n), locks = hangs ? hanging(word, T9) : null, shape9 = shaped9(hangs ? locks :  true, false, 1, hangs ? undefined : false), swaying = sways(locks), fit = fit9(), by = [[BI.head, 1]];
     for (let i = 0; i < g.n; i++) {
       const a = g.from[i], z = a + g.count[i]; for (let k = a; k < z; k++) {
         wayAt(g.O, k, o, k * 3); let x = g.P[k * 3] * U, y = g.P[k * 3 + 1] * U, w = g.P[k * 3 + 2] * U; if (shape9) [x, y, w] = shape9(x, y, w);
@@ -1883,7 +1981,7 @@ function dress_tressed(ctx, word, tone, own = null, hangs = own === null) {
       const top9 = q[(a + ((z - a) >> 1)) * 3 + 2] < 0 ? 1.525 : 1.47;
       for (let k = a; k < z; k++) {
         const at = three(q, k * 3); stoodBy(by, k, at, bs, ws); let p = v3.mix(place(sk, BI.head, at), place(sk, BI.head, at, 2), smooth(top9, top9 - 0.06, at[1]));
-        if (own && (locks.tails || at[1] < JAW[1])) { const hung9 = place(sk, BI.head, at, 2); p = lockedAt(locks, swaying, p[0], p[1], p[2], at[1], k, bs, ws, sk.r.sure ? hung9 : p, own); const n9 = three(o, k * 3), u9 = locks(v3.add(hung9, v3.mul(n9, 0.01)), own), u0 = locks(hung9, own), f = goesBy(locks, u0, at[1]), r = v3.norm(v3.mix(n9, v3.norm([u9[0] - u0[0], u9[1] - u0[1], u9[2] - u0[2]]), f)); o.set(r, k * 3);
+        if (own && (locks.tails || at[1] < HANG_ROOT)) { const hung9 = place(sk, BI.head, at, 2); p = lockedAt(locks, swaying, p[0], p[1], p[2], at[1], k, bs, ws, sk.r.sure ? hung9 : p, own); const n9 = three(o, k * 3), u9 = locks(v3.add(hung9, v3.mul(n9, 0.01)), own), u0 = locks(hung9, own), f = goesBy(locks, u0, at[1]), r = v3.norm(v3.mix(n9, v3.norm([u9[0] - u0[0], u9[1] - u0[1], u9[2] - u0[2]]), f)); o.set(r, k * 3);
           }
         q.set(p, k * 3);
       }
@@ -1918,7 +2016,7 @@ function dress_worded(ctx, word, tone, tone2, tone3, matter, size = 1, at = null
     
     const stouter = !human && (hair || W.hood), seat = W.kind === "hat" && !g.bind ? seatOf(word, size) : null, own1 = seat && !human ? 1 : size, outward = stouter ? facing(g.C, g.P, g.n) : null;
     const shuts9 =  fits9 && seat && !toned && lod < 4 && !W.mean && !W.shut && !W.open && W.on !== "mask" ? closedBy(sampled(g, (i) => wornAt(g, i, seat, size)), listOf(N, (i) => wornAt(g, i, seat, size)), g.C.subarray(0, g.c), lod > 1 ? 24 : 48, [M.metal, M.plastic, M.glass, M.stone, M.wood, M.bone].includes(matter)) : null, torn9 = shuts9 === null ? null : shuts9.torn;
-    const drops = isShoe && W.thick ? soleOf(P) - (W.lift ?? 0) : 0, lids = isShoe && (!covered || !far || W.open) ? lidsOf() : [],  buckled9 = isShoe && !!W.strap && said?.close === "buckles" && grown9 && !far,  inner = lids.length || buckled9 ? U8(N) : null, locks = hair ? hanging(word, g) : null, shape9 = hair ? shaped9(locks, !!wordAt(word)?.mean, slimOf(P, word), undefined, browFree(word, g)) : null,  skull8 = hair && g.lock ? ownSkull() : null, fit8 = skull8 && fit9(), skims8 = skull8 && hatOn ? skims(skull8) : null, fringe9 = fit8 ? (x, y, z) => { const q = shape9 ? shape9(x, y, z) : [x, y, z]; return fitted(fit8, q[0], q[1], q[2], [0, 0, 0]); } : shape9, swaying = sways(locks);
+    const drops = isShoe && W.thick ? soleOf(P) - (W.lift ?? 0) : 0, lids = isShoe && (!covered || !far || W.open) ? lidsOf(W, g) : [],  buckled9 = isShoe && !!W.strap && said?.close === "buckles" && grown9 && !far,  inner = lids.length || buckled9 ? U8(N) : null, locks = hair ? hanging(word, g) : null, shape9 = hair ? shaped9(locks, !!wordAt(word)?.mean, slimOf(P, word), undefined, browFree(word, g)) : null,  skull8 = hair && g.lock ? ownSkull() : null, fit8 = skull8 && fit9(), skims8 = skull8 && hatOn ? skims(skull8) : null, fringe9 = fit8 ? (x, y, z) => { const q = shape9 ? shape9(x, y, z) : [x, y, z]; return fitted(fit8, q[0], q[1], q[2], [0, 0, 0]); } : shape9, swaying = sways(locks);
     
     const laid9 = hair && hatOn ? F64(N * 3) : null; if (laid9) paced(N * 3, (o) => { const x = g.P[o] * U * size, y = mix(1.585, g.P[o + 1] * U, size), z = g.P[o + 2] * U * size; laid9.set(fringe9 ? fringe9(x, y, z) : [x, y, z], o); }, 3); const under = laid9 && pressing(laid9, hangsOf9(locks, word)), bare9 = under?.gone ? U8(N) : null, web = g.bind && !isShoe && !W.hood ? dress_webOf(ctx, word + " " + g.n, g) : null, carried = web && dress_eased(ctx, web, g, W),  tells9 = ctx.joins9 && g.bind && !covered ? [] : null;
     
@@ -1930,14 +2028,21 @@ function dress_worded(ctx, word, tone, tone2, tone3, matter, size = 1, at = null
     laps(23, N, function (i) {
       let x = g.P[i * 3] * U, y = g.P[i * 3 + 1] * U, z = g.P[i * 3 + 2] * U, l;
       if (web) { x += carried[i * 3]; y += carried[i * 3 + 1]; z += carried[i * 3 + 2]; l = web.l[i]; }
-      else if (g.bind) { acc.clear(); let up = 0, nx = 0, ny = 0, nz = 0, ax = 0, az = 0; if (stands9 === null) (() => { const sh = B.shape[W.ref ?? 1]; const hd = W.hood ? smooth(1.44, 1.52, y) : 0; if (hd) acc.set(BI.head, hd); for (let k = 0; k < 4; k++) { const j = g.bind[i * 4 + k], c = (g.bw[i * 4 + k] / 255) * (1 - hd); if (!c) continue; x += c * (stdX[j] - sh[j * 3] * U); y += c * (stdY[j] - sh[j * 3 + 1] * U); z += c * (stdZ[j] - sh[j * 3 + 2] * U); up += c * over[j]; nx += c * sn[j * 3]; ny += c * sn[j * 3 + 1]; nz += c * sn[j * 3 + 2]; for (let b = 0; b < 4; b++) { const v = bw[j * 4 + b]; if (v) tally(acc, bones[j * 4 + b], c * v); } } x += nx * up; z += nz * up; y += ny * up * (W.kind === "neck" && Math.abs(nx) + Math.abs(nz) > 1.2 ? 0.6 : 1); })(); else { const q = stands9(i, acc); x = q[0]; y = q[1]; z = q[2]; ax = q[3]; az = q[4]; nx = q[5]; nz = q[6]; wallIn9[i] = q[7]; if (!W.last && y > 0.2) for (const bl of bells) if (y > bl.y1 - 0.04 && y < bl.y0) { const r = Math.hypot(x, z), most = bl.at(Math.max(y, bl.y1), Math.atan2(x, z)) - 0.006;  if (most > 0 && r > most) { const k = mix(1, most / r, smooth(bl.y1 - 0.04, bl.y1, y)); x *= k; z *= k; } } }  lids.forEach((lid) => { const k = lid(x, y, z); if (k > 0) {  const in5 = W.open ? 0.005 / flat1(nx, nz) : 0; x = mix(x, ax - nx * in5, k); z = mix(z, az - nz * in5, k); if (k > 0.99) inner[i] = 1; if (W.bow && i >= W.bow[bow9] && i < W.bow[bow9 + 1]) bowIn += k; } }); l = most4([...acc]); }
+      else if (g.bind) { acc.clear(); let up = 0, nx = 0, ny = 0, nz = 0, ax = 0, az = 0; if (stands9 === null) (() => { const sh = B.shape[W.ref ?? 1]; const hd = W.hood ? smooth(1.44, 1.52, y) : 0; if (hd) acc.set(BI.head, hd); for (let k = 0; k < 4; k++) { const j = g.bind[i * 4 + k], c = (g.bw[i * 4 + k] / 255) * (1 - hd); if (!c) continue; x += c * (stdX[j] - sh[j * 3] * U); y += c * (stdY[j] - sh[j * 3 + 1] * U); z += c * (stdZ[j] - sh[j * 3 + 2] * U); up += c * over[j]; nx += c * sn[j * 3]; ny += c * sn[j * 3 + 1]; nz += c * sn[j * 3 + 2]; for (let b = 0; b < 4; b++) { const v = bw[j * 4 + b]; if (v) tally(acc, bones[j * 4 + b], c * v); } } x += nx * up; z += nz * up; y += ny * up * (W.kind === "neck" && Math.abs(nx) + Math.abs(nz) > 1.2 ? 0.6 : 1); })(); else { const q = stands9(i, acc); x = q[0]; y = q[1]; z = q[2]; ax = q[3]; az = q[4]; nx = q[5]; nz = q[6]; wallIn9[i] = q[7]; if (!W.last && y > 0.2) for (const bl of bells) if (y > bl.y1 - 0.04 && y < bl.y0) { const r = Math.hypot(x, z), most = bl.at(Math.max(y, bl.y1), Math.atan2(x, z)) - 0.006;  if (most > 0 && r > most) { const k = mix(1, most / r, smooth(bl.y1 - 0.04, bl.y1, y)); x *= k; z *= k; } } }  lids.forEach((lid) => { const k = lid(x, y, z, i); if (k > 0) {  const in5 = W.open ? 0.005 / flat1(nx, nz) : 0; x = mix(x, ax - nx * in5, k); z = mix(z, az - nz * in5, k); if (k > 0.99) inner[i] = 1; if (W.bow && i >= W.bow[bow9] && i < W.bow[bow9 + 1]) bowIn += k; } }); l = most4([...acc]); }
       else (() => { const bone = W.kind === "held" ? at.b : BI[W.bone]; l = [[bone, 1]]; if (down9 !== null) [x, y, z] = down9(x, y, z, i); if (W.kind === "back") { z -= ctx.overBack; } if (hat) { const c = isHead ? FOOT : [0, 1.585, 0]; x = mix(c[0], x, own1); y = mix(c[1], y, own1); z = mix(c[2], z, own1); if (seat) { if (pads9 !== null && pads9[i] === 1) x *= 0.72; if (rims?.[i]) { x *= 0.7; z *= 0.7; } [x, y, z] = goes(seat, x, y, z); y += ctx.headDy; } } if (laid9) { x = laid9[i * 3]; y = laid9[i * 3 + 1]; z = laid9[i * 3 + 2]; } else if (fringe9) [x, y, z] = fringe9(x, y, z); if (form9 && word === headWord) [x, y, z] = formAt(x, y, z); if (ear9 && word === headWord) { const q = earAt(x, y, z); x = q[0]; y = q[1]; z = q[2]; if (ear9.tones && q[3] > 0.5) (ears9 ??= new Uint8Array(N))[i] = 1; } if (under9) { x = under9[i * 3]; y = under9[i * 3 + 1]; z = under9[i * 3 + 2]; } if (neckEnd && word === headWord && y < 1.5) [x, y, z, l] = intoNeck(x, y, z); if (W.kind === "held") { const q = at.f([x * size, y * size, z * size]); x = q[0]; y = q[1]; z = q[2]; } })();
       if (inCut9 !== null) inCut9[i] = cap9 - y; else if (past9 !== null && y > cap9) { y = cap9; past9[i] = 1; }
       if (R9 && y < 1.37 && z > 0.05 && x < -0.05) (() => { const d = 1.37 - y, long = 0.26 * end9, y1 = 1.37 - (d > 0.2 ? Math.max(0, long - 0.06) + Math.min(0.06, long) * ((d - 0.2) / 0.06) : (Math.max(0, long - 0.06) * d) / 0.2), way = wayRound(x, z), r = Math.hypot(x, z), to = (Math.max(0.004, r - ring9(y, way)) + ring9(y1, way)) / r, k1 = smooth(1.3, 1.1, y1), k2 = smooth(1.1, 0.95, y1); x *= to; z *= to; y = y1; l = [[BI.chest, 1 - k1], [BI.spine, k1 * (1 - k2)], [BI.hips, k1 * k2]]; })();
       if (girths) (() => { const x0 = g.P[i * 3] * U, y0 = g.P[i * 3 + 1] * U, z0 = g.P[i * 3 + 2] * U, q = clamp((y0 - 0.84) / 0.04, 0, 8.999), k = Math.floor(q), at_ = (c) => mix(ringR(girths[k][c], x0, z0), ringR(girths[k + 1][c], x0, z0), q - k), r0 = flat1(x0, z0, 1e-4), now = at_(0), to = now + Math.max(0.004, r0 - at_(1)); if (now > 0.02) { x = (x0 * to) / r0; z = (z0 * to) / r0; } })();
       if (under) (() => { if (bare9 !== null) bare9[i] = +under.gone(x, y, z); const q = under.at(x, y, z); [x, y, z] = skims8 && Math.hypot(x - q[0], y - q[1], z - q[2]) > 0.001 ? skims8(...q) : q; })();
       if (stouter && (W.hood || top1Of(l) === BI.head)) (() => { const q = onOwn(x, y, z, W.hood, outward[i * 3] * x + outward[i * 3 + 1] * (y - 1.6) + outward[i * 3 + 2] * z > 0, hair), h = W.hood ? smooth(1.44, 1.52, y) : 1; x = mix(x, q[0], h); z = mix(z, q[2], h); y = mix(y, q[1], h); })();
-      if (tells9) tells9.push([x, y, z]); let g3 = stoodBy(l, i, [x, y, z], bs, ws, hair ? 1 : 0); if (out9 !== null) out9[i] = g3[2]; if (locks && (locks.tails || y < JAW[1])) g3 = lockedAt(locks, swaying, g3[0], g3[1], g3[2], y, i, bs, ws, sk.r.sure && l.length === 1 && l[0][0] === BI.head ? place(sk, BI.head, [x, y, z], 2) : g3); let X = g3[0], Y = g3[1], Z = g3[2]; if (g3[3]) (turned9 ??= []).push([i, g3[3], g3[4]]); if (word === "scarf" && HANGS.back?.front && y < HANGS.back.y0 && z > 0.02) { const B1 = HANGS.back; rodeBy(bs, ws, i, riding(BACKS, BACK[0], BACK[1], clamp((x + 0.16) / 0.32) * (BACK[0] - 1), ((B1.y0 - y) / (B1.y0 - B1.y1)) * BACK[1], false)); }
+      
+      
+      if (hair && !locks && y < 1.525 && !W.tied) {
+        const a = Math.atan2(x,z), end = smooth(1.525,1.445,y);
+        y += end * (0.0075*Math.cos(8*a+1.4) + 0.0045*Math.sin(13*a) - 0.004);
+        x *= 1 - end * 0.035;
+      }
+      if (tells9) tells9.push([x, y, z]); let g3 = stoodBy(l, i, [x, y, z], bs, ws, hair ? 1 : 0); if (out9 !== null) out9[i] = g3[2]; if (locks && (locks.tails || y < HANG_ROOT)) g3 = lockedAt(locks, swaying, g3[0], g3[1], g3[2], y, i, bs, ws, sk.r.sure && l.length === 1 && l[0][0] === BI.head ? place(sk, BI.head, [x, y, z], 2) : g3); let X = g3[0], Y = g3[1], Z = g3[2]; if (g3[3]) (turned9 ??= []).push([i, g3[3], g3[4]]); if (word === "scarf" && HANGS.back?.front && y < HANGS.back.y0 && z > 0.02) { const B1 = HANGS.back; rodeBy(bs, ws, i, riding(BACKS, BACK[0], BACK[1], clamp((x + 0.16) / 0.32) * (BACK[0] - 1), ((B1.y0 - y) / (B1.y0 - B1.y1)) * BACK[1], false)); }
       
       if (throat) (() => { const y1 = 1.525 - 0.55 * clamp(z - 0.03, 0, 0.1), k = smooth(y1, y1 - 0.045, y) * (P.hangsAt ? smooth(P.hangsAt + 0.012, P.hangsAt, z - STD.headCentre[2]) : 1); if (k > 0) { bs.set([BI.head, BI.neck, 0, 0], i * 4); ws.set([1 - k, k, 0, 0], i * 4); [X, Y, Z] = throat([X, Y, Z], bs, ws, i, k, wornBy); } })();
       if (folds9) wingOn(word, x, y, z, W.twin || x < 0 ? -1 : 1).forEach(([b, w], e) => { bs[i * 4 + e] = b; ws[i * 4 + e] = w; });
@@ -1981,7 +2086,7 @@ function dress_worded(ctx, word, tone, tone2, tone3, matter, size = 1, at = null
     
     if (isShoe && bed9 && W.bed) [1, -1].forEach((s) => { const turned = (v, i) => (i % 3 ? v : s * v), made = Float32Array.from(g.P, turned); if (drops > 0) for (let i = 1; i < made.length; i += 3) made[i] -= goesDown(W, made[i] * U, made[i + 1] * U, drops) / U; bed9.shod(p.map(turned), { P: made, bind: g.bind, bw: g.bw, C: s > 0 ? g.C : g.C.map((v, i, a) => a[i - (i % 3) + [0, 2, 1][i % 3]]) }, N, sk, facing); });
     
-    const rides = W.kind === "held" ? at.b : isShoe ? BI.leftFoot : W.kind === "shoulder" ? BI.leftUpperArm : W.kind === "wrist" ? BI.leftLowerArm : W.kind === "waist" ? BI.hips : W.kind === "neck" ? BI.chest : BI[W.bone] ?? BI.chest,  layer = (b) => W.part ? (kept.now = back) : starts(hair ? "hair" : "also", W.kind, word, { word: true, rides: b, hood: W.hood, shut: W.shut, called }); const from3 = kept.n; if (only < 2) { layer(rides); one(false); if (shuts9) shutBy(shuts9.rings, tone2 && v3.len(tone2) < v3.len(tone) ? tone2 : tone, M.knit); } if (only !== 1 && (W.twin || isShoe || W.kind === "shoulder" || W.kind === "wrist")) { layer(MIRROR[rides]); one(true); }  if (isShoe && W.thick) { parted(kept, from3, lod <= LACED,  !covered || lod < 3 ? 2 : lod < 4 ? 0.8 : 0.4); } if (hair && covered && !toned) parted(kept, from3, false, { of: HAIRS }); kept.now = back; if (tells9) pend9.push([word, () => { if (only < 2) saysOver(tells9, 0.1); if (only !== 1 && (W.twin || W.kind === "shoulder" || W.kind === "wrist")) saysOver(tells9.map((q) => [-q[0], q[1], q[2]]), 0.1); }]);
+    const rides = W.kind === "held" ? at.b : isShoe ? BI.leftFoot : W.kind === "shoulder" ? BI.leftUpperArm : W.kind === "wrist" ? BI.leftLowerArm : W.kind === "waist" ? BI.hips : W.kind === "neck" ? BI.chest : BI[W.bone] ?? BI.chest,  layer = (b) => W.part ? (kept.now = back) : starts(hair ? "hair" : "also", W.kind, word, { word: true, rides: b, hood: W.hood, shut: W.shut, called }); const from3 = kept.n; if (only < 2) { layer(rides); one(false); if (shuts9) shutBy(shuts9.rings, tone2 && v3.len(tone2) < v3.len(tone) ? tone2 : tone, M.knit); } if (only !== 1 && (W.twin || isShoe || W.kind === "shoulder" || W.kind === "wrist")) { layer(MIRROR[rides]); one(true); }  if (isShoe && W.thick) { parted(kept, from3, lod <= LACED,  !covered || lod < 3 ? 2 : lod < 4 ? 0.8 : { pays: 0.4, has: 2 }); } if (hair && covered && !toned) parted(kept, from3, false, { of: HAIRS }); kept.now = back; if (tells9) pend9.push([word, () => { if (only < 2) saysOver(tells9, 0.1); if (only !== 1 && (W.twin || W.kind === "shoulder" || W.kind === "wrist")) saysOver(tells9.map((q) => [-q[0], q[1], q[2]]), 0.1); }]);
     if (signed) for (const n of called) E.own.set(n, [from9, E.b.length / 3]); if (shod9) (E.shod ??= []).push([from9, E.b.length / 3, said.name]);
     
     const in9 = (i) => (W.open ? -1 : bed9 && W.bed ? W.top - 0.008 - stdY[i] : W.last ? Math.max(W.top - 0.03 - stdY[i], stdZ[i] - toe9) : (lower(W) ?? 0.13) + taller9 - (over[i] > 0.0005 ? 0 : covered ? 0.015 : 0.03) - stdY[i]);
@@ -2035,7 +2140,7 @@ function dress_webOf(ctx, key, g, bare) {
     if (bare) return w; w.of = null; w.l = new Array(N); for (let it = 0; it < 14; it++) S = spread(w, S, M);
     laps(63, N, (i) => { if (w.rep[i] !== i) { w.l[i] = w.l[w.rep[i]]; return; } const l = (w.l[i] = []); for (let q = 0; q < M; q++) { const v = S[i * M + q]; if (!(v > 0.01)) continue; let k = l.length; l.push(null); for (; k > 0 && l[k - 1][1] < v; k--) l[k] = l[k - 1]; l[k] = [on[q], v]; } if (l.length > 4) l.length = 4; }); return w;
   }
-function dress_eased(ctx, w, g, W) {
+function dress_eased(ctx, w, g, W, fit, stretch) {
   const { B, P, bags, close9, covered, grown, linesOf, neck9, onM, over } = ctx;
     const { std, sn, own: ownM } = onM(W), N = g.n, sh = B.shape[W.ref ?? 1]; let D = new Float32Array(N * 3), need = new Float32Array(N), nrm = F32(N * 3); const gap = F32(N), on = F32(N * 3), made9 = W.kind === "wear", from9 = F32(made9 ? N * 3 : 0), worn9 = F32(made9 ? N : 0);
     laps(56, N, (i) => { const o = i * 3; let up = 0, nx = 0, ny = 0, nz = 0, c0 = 0, gx = 0, gy = 0, gz = 0; for (let k = 0; k < 4; k++) { const j = g.bind[i * 4 + k] * 3, c = g.bw[i * 4 + k] / 255; if (!c) continue; c0 += c; for (let e = 0; e < 3; e++) { D[o + e] += c * (std[j + e] - (made9 && neck9 ? neck9[j + e] : 0) - sh[j + e] * U); on[o + e] += c * std[j + e]; } gx += c * sh[j]; gy += c * sh[j + 1]; gz += c * sh[j + 2]; up += c * (made9 ? Math.max(over[j / 3], close9[j / 3], W.on === "coat" || W.on === "skirt" ? bags[j / 3] : 0) : over[j / 3]); nx += c * sn[j]; ny += c * sn[j + 1]; nz += c * sn[j + 2]; }
@@ -2071,6 +2176,19 @@ function dress_eased(ctx, w, g, W) {
         for (let i = 0; i < N; i++) if (off[i] > was[i] && pull(i)) off[i] = was[i];
       }
       for (let i = 0; i < N; i++) if (w.rep[i] === i && off[i] > 0) out9(i, -Math.min(off[i], 0.03));
+    }
+    
+    
+    
+    
+    if (made9 && !W.hard && (stretch || (Number.isFinite(fit) && fit !== 0.4))) {
+      const setting = Number.isFinite(fit) ? clamp(fit, 0, 1.5) : 0.4;
+      for (let i = 0; i < N; i++) if (w.rep[i] === i) {
+        const y = on[3*i+1], room = Math.max(0, at9(i) - Math.max(over9(i), SKIN));
+        const free = smooth(W.top, W.top - 0.09, y);
+        const cup = stretch ? 0.65 * room * smooth(1.04, 1.17, y) * smooth(1.37, 1.28, y) * smooth(0, 0.45, nrm[3*i+2]) : 0;
+        out9(i, free * (easeOf(setting, room - cup) - cup));
+      }
     }
     for (let i = 0; i < N; i++) if (w.rep[i] !== i) for (let e = 0; e < 3; e++) D[i * 3 + e] = D[w.rep[i] * 3 + e];
     return D;
@@ -2222,7 +2340,7 @@ function dress_liesAt(ctx, A) {
     return { A, push, from, lain, onHead };
   }
 function dress_laidBy(ctx, A0, once = false) {
-  const { E, NP, P, armW, asHair, asksAt, bells, bells9, bones, bw, covered, furOf, ground, hangsBy, headless, hungOn9, jewel, kept, lay, lod, other, outBy, plain, prone, sk, sn, stdY, toned, trunkless, tufted } = ctx; const { A, push, from, lain, onHead } = (A0.kept.at ??= dress_liesAt(ctx, A0)), b = A.b, bn = BONES[b], bs = [b, A.turn >= 0 ? SPIN_AT + A.turn : 0, 0, 0], ws = [1, 0, 0, 0]; let cur = null,  shin = false;
+  const { E, NP, P, armW, asHair, asksAt, bells, bells9, bones, bw, covered, furOf, ground, hangsBy, headless, hungOn9, jewel, kept, lay, lod, other, outBy, plain, prone, sk, sn, stdY, toned, trunkless, tufted } = ctx; const { A, push, from, lain, onHead } = (A0.kept.at ??= dress_liesAt(ctx, A0)), b = A.b, bn = BONES[b], bs = [!sk.stance && (A.on === "leftShoulder" || A.on === "rightShoulder") ? rigged9.PLATED + +(A.on === "rightShoulder") : b, A.turn >= 0 ? SPIN_AT + A.turn : 0, 0, 0], ws = [1, 0, 0, 0]; let cur = null,  shin = false;
     
     function cameTo(s) {
       let on = -1, nape = null; if (A.sits) s = A.sits(s); else if (onHead) s = [narrowed(s[0], s[1], A.skin), s[1] + raised(s[1] - 1.585), s[2]]; if (A.under) s = A.under(...s); if (A.off) s = v3.add(s, A.off); let q = from ?? s, pu = push, rel = from ? v3.sub(s, q) : null; const foot = cur?.foot; if (cur?.rides)  on = cur.rides(s[1], Math.atan2(...(foot ? [foot[0], foot[2]] : [s[0], s[2]]))); else if (cur) { q = cur.c; pu = cur.push; on = cur.on ?? -1; rel = v3.sub(s, q); if (cur.R) rel = by(cur.R, rel); }
@@ -2318,9 +2436,9 @@ function dress_skins9(ctx) {
       let next = 9; for (let i = 0, o = 0; i < n; i++, o += 3) { const ax = Math.abs(std[o]), y = std[o + 1]; if (ax > 0.014 && ax < 0.06 && std[o + 2] > 0.02 && armW[i] < 0.2 && y > low && y < next && bare8(i) && shows(i)) next = y; }
       
       const mid = []; let dent = null, deepest = 0.0006; for (let i = 0, o = 0; i < n; i++, o += 3) if (Math.abs(std[o]) < 0.002 && std[o + 2] > 0.05 && std[o + 1] > 1 && std[o + 1] < 1.12 && armW[i] < 0.2) mid.push([std[o + 1], std[o + 2]]); mid.sort((a, b) => a[0] - b[0]); for (const [y, z] of mid) { const a = mid.findLast((q) => q[0] < y - 0.011), b = mid.find((q) => q[0] > y + 0.011); if (!a || !b || y < 1.03 || y > 1.068) continue; const dip = a[1] + ((b[1] - a[1]) * (y - a[0])) / (b[0] - a[0]) - z; if (dip > deepest) { deepest = dip; dent = y; } }
-      rise9 = (y) => (y - low) / (next < 9 ? next - low : 0.001); return { low, high: ground9 ? Math.min(high, ground9.F.fold - 0.025) : high, dent }; });
+      rise9 = (y) => (y - low) / (next < 9 ? next - low : 0.001); return { low, high: ground9 ? Math.min(high, ground9.F.bellyTop) : high, dent }; });
     
-    const netLies9 = {}, bust9 = !chest9 || toned || far || skM !== M.skin ? null : baredOf(ground9, saidBy(std, ctx.btri), sk.S[BI.chest], lo ? 1.5 : 1),  ends9 = bust9 === null ? NONE9 : edges9.filter((e) => e.all).map((e) => { const said = saidBy(std, ctx.btri, e.d, netLies9); return e.holes ?  (x, y, z) => Math.min(said(x, y, z), e.holes(x, y, z) - 0.015) : said; }), formOf9 = (o, s) => (o > 0 && belly9?.lies(s) ? belly9 : bust9?.lies(s) ? bust9 : null);
+    const netLies9 = {}, bust9 = !chest9 || toned || far || skM !== M.skin ? null : baredOf(ground9, saidBy(std, ctx.btri), sk.S[BI.chest], lo ? 1.5 : 1, ctx.vault9?.roll),  ends9 = bust9 === null ? NONE9 : edges9.filter((e) => e.all).map((e) => { const said = saidBy(std, ctx.btri, e.d, netLies9), cut = e.holes ?  (x, y, z) => Math.min(said(x, y, z), e.holes(x, y, z) - 0.015) : said; cut.overlap = e.overlap; return cut; }), formOf9 = (o, s) => (o > 0 && belly9?.lies(s) ? belly9 : bust9?.lies(s) ? bust9 : null);
     
     const halves9 = new Map(), onBelly = (o, s) => formOf9(o, s) !== null, bellyHalf = (a, b) => {
       const s = halfway(a.s, b.s), o = (a.o + b.o) / 2; if (!formOf9(o, s)?.fine(a.s, b.s, farFrom(a.s, b.s))) return null; const key = (Math.round((s[0] + 1) * 1e6) * 4e6 + Math.round(s[1] * 1e6)) * sideOf(s[2]); let v =  pr ? undefined : halves9.get(key);
@@ -2334,11 +2452,64 @@ function dress_skins9(ctx) {
     const [near8, far8] = rings.map((q) => [q[0] / q[2], q[1] / q[2]]), bow = (near8[0] - far8[0]) / (far8[1] ** 2 - near8[1] ** 2), even9 = (c, r) => { const w = evenly === null || !(rings[0][2] > 3 && rings[1][2] > 3) ? 0 : smooth(0.019, 0.012, r); if (!(w > 0)) return c; const h = near8[0] + bow * (near8[1] ** 2 - r * r) - v3.dot(c.p, evenly); return { p: c.p.map((v, e) => v + evenly[e] * h * w), n: v3.norm(v3.mix(c.n, evenly, w)) }; };
     
     
+    const sortsAt = (i, y) => bust9 && armW[i] < 0.5 && (bust9.level(y) || (belly9 && y > belly9.low && y < ground9.F.fold));
+    function edgeDepth(c) {
+      let far = c.far;
+      if (ends9.length && c.s && sortsAt(c.i, c.s[1])) for (const edge of ends9) {
+        if (edge.overlap) far = Math.max(far, Math.min(edge.overlap, edge(...c.s) + edge.overlap));
+      }
+      return far;
+    }
     function bellyLies(c) { const form = formOf9(c.o, c.s); if (bust9 && form === bust9) return (c.lies ??= bust9.laid(c)); if (belly9 === null) return null; const r9 = off9(c.s); if (!form) { if (r9 > 0.019) return null; if (!c.lies) { const g = belly9.on(c.s[0], belly9.low + 0.005), q = even9(c, r9); c.lies = skinAs(c.i, q.p, q.n, c.st, c.h, c.s, c.o, c.a, c.bn, c.ws, c.u, c.far, c.joins, c.seat, c.q, r9 < 0.012 ? g.light : 1, r9 < 0.012 ? P.skin.tone.map((v, e) => v * g.dims[e]) : P.skin.tone, NO); } return c.lies; } if (c.lies) return c.lies; const S = sk.S[BI.spine], k = smooth(0, 1, Math.min(c.o, rise9(c.s[1]))) * belly9.side(c.s), g = belly9.on(c.s[0], c.s[1]), x = (g.across * S[2]) / S[0], y = (g.up * S[2]) / S[1], { p: p9, n: m9 } = even9(c, r9), d = x * m9[0] + y * m9[1], out = g.out * S[2] * k, t = P.skin.tone, q = belly9.sits(c.s[0], c.s[1]); return (c.lies = skinAs(c.i, shifted(p9, m9, out), v3.norm([m9[0] - k * (x - d * m9[0]), m9[1] - k * (y - d * m9[1]), m9[2] + k * d * m9[2]]), c.st, NO, c.s, c.o, c.a, c.bn, c.ws, c.u, c.far, 0, -1, 0, 1 - (1 - g.light) * k, [t[0] * (1 - (1 - g.dims[0]) * k), t[1] * (1 - (1 - g.dims[1]) * k), t[2] * (1 - (1 - g.dims[2]) * k)], [(q[0] * S[2] * k) / TALL, (q[1] * k * S[2]) / S[1]])); }
     function midway(a, b) { if (mids === null || !bare9(a.i) || !bare9(b.i)) return null; if (a.i > b.i) return midway(b, a); const p9 = a.p, q9 = b.p, n9 = a.n, m9 = b.n, l2 = sq3(q9[0] - p9[0], q9[1] - p9[1], q9[2] - p9[2]); if (!(l2 > 1e-4 && l2 * sq3(m9[0] - n9[0], m9[1] - n9[1], m9[2] - n9[2]) > 0.0048 * 0.0048)) return null; const d = v3.sub(q9, p9); const key = a.i * 65536 + b.i; let v = mids.get(key); if (v === undefined) { const ka = v3.dot(d, a.n) / 2, kb = -v3.dot(d, b.n) / 2, on = between1({ on: [a.bn, a.ws] }, { on: [b.bn, b.ws] }, 0.5), A = a, B = b; mids.set(key, (v = skinAs(a.i, a.p.map((x, e) => (x + B.p[e]) / 2 - 0.375 * (ka * A.n[e] + kb * B.n[e])), v3.norm(a.n.map((x, e) => x + B.n[e])), skinAt === null ? [(a.st[0] + B.st[0]) / 2, 0] : NO, a.h === NO || b.h === NO ? NO : [(a.h[0] + B.h[0]) / 2, (a.h[1] + B.h[1]) / 2], a.s && a.s.map((x, e) => (x + B.s[e]) / 2), (a.o + b.o) / 2, (a.a + b.a) / 2, on[0], whole(on[1], 0), a.u && a.u.map((x, e) => (x + B.u[e]) / 2), (a.far + b.far) / 2, (a.joins + b.joins) / 2, (a.seat + b.seat) / 2, 0, 1, null, null))); } return v; }
     
     const  holed9 = (e, a, b, c) => { if (!e.holes || (bust9 === null && relief9 === null)) return false; const p = three(std, a * 3), q = three(std, b * 3), r = three(std, c * 3); return e.holes((p[0] + q[0] + r[0]) / 3, (p[1] + q[1] + r[1]) / 3, (p[2] + q[2] + r[2]) / 3, a) < 0.67 * Math.max(farFrom(p, q), farFrom(q, r), farFrom(r, p)); }, c9 = one8 ? U8(n) : null, starts9 = (a, b, c) => { let cuts = NONE9; const on = c9 !== null && (c9[a] & c9[b] & c9[c]) === 1; for (let q = 0; q < edges9.length; q++) { const e = edges9[q]; if (!e.all && !on) continue; const x = e.d[a], y = e.d[b], z = e.d[c]; if (x <= -1 || y <= -1 || z <= -1) continue;  if (relief9 !== null && holed9(e, a, b, c)) continue; if (x > 0 && y > 0 && z > 0 && !holed9(e, a, b, c)) return null; if (x > 0 || y > 0 || z > 0) (cuts === NONE9 ? (cuts = []) : cuts).push([x, y, z]); } return cuts; }; if (c9 !== null) each(328, K1.fq, (q) => { for (let k = 0; k < 4; k++) c9[B1.q[q * 4 + k]] = 1; });
     const onTrunk = (c, m) => Math.abs(c.s[0]) < 0.19 + m && c.s[1] > 1.1 - m, between9 = (a, b, t, q = 0) => { const [bn, ws] = (sharesIn(a.bn, a.ws, 0, 1 - t), sharesIn(b.bn, b.ws, 0, t), sharesUp()); return skinAs(a.i, amid(a.p, b.p, t), v3.norm(amid(a.n, b.n, t)), a.st === NO || b.st === NO ? NO : amid(a.st, b.st, t), NO, amid(a.s, b.s, t), mix(a.o, b.o, t), 1, bn, whole(ws, 0), a.u && b.u && amid(a.u, b.u, t), mix(a.far, b.far, t), 0, -1, q, 1, null, null); };
+    
+    
+    const adhesive = ctx.adhesive && (() => {
+      const { tone, layer } = ctx.adhesive, { F, zAt, lower } = ground9;
+      const S = sk.S[BI.chest], px = F.out + 0.197 * F.deep, py = F.up + 0.002;
+      const pz = zAt(px, py), cy = py - lower(px, py, pz);
+      const r = (0.029 + 0.05 * F.deep) * Math.sqrt(S[0] * S[1]);
+      const inside = v => {
+        const [x, y, z] = v.s;
+        if (z < pz - 2 * r / S[2]) return -r;
+        
+        
+        const c = bellyLies(v) ?? v, h = z + (c.p[2] - v.p[2]) / S[2];
+        const d = r - Math.hypot((Math.abs(x) - px) * S[0],
+          (y - lower(x, y, h) - cy) * S[1], (h - pz) * S[2]);
+        
+        
+        return Math.abs(d) < Math.sqrt(3) / WELD ? 0 : d;
+      };
+      const draw = (v) => {
+        const c = bellyLies(v) ?? v;
+        kept.now = layer;
+        const row = kept.n;
+        lay(c.p, c.n, c.ao ?? 1, tone, M.cloth, tone, 0, NO, NO, c.bn, c.ws, 0, 4, 0, 0);
+        if (kept.n > row) kept.bellies.push(kept.F[row], 16);
+        kept.now = 0;
+      };
+      return (tris) => {
+        const skin = [];
+        for (let i = 0; i < tris.length; i += 3) {
+          const t = tris.slice(i, i + 3), d = t.map(inside);
+          if (d.every(x => x <= 0)) { skin.push(...t); continue; }
+          if (d.every(x => x >= 0)) { t.forEach(draw); continue; }
+          const edge = [], point = ([a, b]) => {
+            if (a === b || d[a] === 0) return t[a];
+            if (d[b] === 0) return t[b];
+            if (d[a] < d[b]) [a, b] = [b, a];
+            return edge[a + b] ??= between9(t[a], t[b], d[a] / (d[a] - d[b]));
+          };
+          fanned(faceCut(d).map(point), draw);
+          fanned(faceCut(d.map(x => -x)).map(point), c => skin.push(c));
+        }
+        return skin;
+      };
+    })();
      function endsAt(list, cuts, holed) {
       for (const at of ends9) {
         const next = [], outOf = (c) => -at(...c.s),  half = (a, b) => { const l = farFrom(a.s, b.s), q = Math.max(a.q, b.q); return q < 2 && l > 0.024 && (holed || (onTrunk(a, 0) && onTrunk(b, 0))) && Math.min(Math.abs(outOf(a)), Math.abs(outOf(b))) < 0.6 * l ? ((a.s[0] - b.s[0] || a.s[1] - b.s[1] || a.s[2] - b.s[2]) < 0 ? between9(a, b, 0.5, q + 1) : between9(b, a, 0.5, q + 1)) : null; };
@@ -2357,7 +2528,11 @@ function dress_skins9(ctx) {
     
     const over9 = loan([...later, ...covers].filter((u) => u.d && (!u.clear || u.frees))), shells9 = loan(later.filter((u) => u.inn || u.num)), under9 = (i) => {
       const edge = wider9 > 1 && armW[i] > 0.5 && armAlong(stdX[i], stdY[i]) > 0 ? fromEdge8 : brim8;
-      let s = 0; for (let k = 0; k < over9.length; k++) s = Math.fround(s + sunkBy(over9[k], i, legW[i] > 0.5, edge) * wider9); for (let k = 0; k < shells9.length; k++) if (shells9[k].d[i] > 0) s = Math.fround(s + (shells9[k].inn ? shells9[k].inn[i] * wider9 :  shells9[k].num[i])); return s; },  bells8 = covers.filter((c) => c.depth8), inBells9 = (x, y, z) => inBoot9(bells8, inShaft9, x, cutY(y), z), inLeg9 = (x, y, z) => { let s = 0; if (y < 0.4) for (const lid of lids9) { const k = lid(x, y, z); if (k > 0) s = Math.max(s, k * (SUNK + inBells9(x, y, z))); } return s; };
+      
+      
+      
+      const refined = sortsAt(i, stdY[i]);
+      let s = 0; for (let k = 0; k < over9.length; k++) if (!(refined && over9[k].fitted)) s = Math.fround(s + sunkBy(over9[k], i, legW[i] > 0.5, edge) * wider9); for (let k = 0; k < shells9.length; k++) if (shells9[k].d[i] > 0) s = Math.fround(s + (shells9[k].inn ? shells9[k].inn[i] * wider9 :  shells9[k].num[i])); return s; },  bells8 = covers.filter((c) => c.depth8), inBells9 = (x, y, z) => inBoot9(bells8, inShaft9, x, cutY(y), z), inLeg9 = (x, y, z) => { let s = 0; if (y < 0.4) for (const lid of lids9) { const k = lid(x, y, z); if (k > 0) s = Math.max(s, k * (SUNK + inBells9(x, y, z))); } return s; };
     
     const joins9 = onNeck === null || !human ? () => 0 : (i) => { const y = onNeck[i * 8 + 4]; return y > 0 ? smooth(y - 0.05, y - 0.005, stdY[i]) : 0; };
     const under1 = (i) => { const k = smooth(FREE9, 0, ctx.freed9[i]) *  (P.hers?.figure ? smooth(0.6, 0.25, armW[i]) : 1), [qb, qw] = offArm9(fourOf(bones, i), fourOf(bw, i)); sharesIn(bones, bw, i * 4, 1 - k); sharesIn(qb, qw, 0, k); const [b, w] = sharesUp(); return [b, whole(w, 0)]; };
@@ -2397,13 +2572,13 @@ function dress_skins9(ctx) {
     function skinFace(tri, f, all = false) { const ia = tri[f], ib = tri[f + 1], ic = tri[f + 2]; const s3 = losts === null ? null : [-inStay(ia), -inStay(ib), -inStay(ic)]; if ((ctx.inner9 && (ctx.inner9[ia] === 1 || ctx.inner9[ib] === 1 || ctx.inner9[ic] === 1)) || (s3 && s3[0] >= 0 && s3[1] >= 0 && s3[2] >= 0) || (closed[ia] && closed[ib] && closed[ic]) || (wornEnds?.size && [ia, ib, ic].some((i, k) => s3[k] > -0.016 && capped(i)))) return; const seen = (ring === null ? !hid[ia] || !hid[ib] || !hid[ic] : ring[ia] || ring[ib] || ring[ic]) || ((covered ? shaft9 && inShoe[ia] + inShoe[ib] + inShoe[ic] in { 1: 0, 2: 0 } : (hid[ia] & hid[ib] & hid[ic]) === 0) && (gaps9(ia, ib) || gaps9(ib, ic) || gaps9(ic, ia))) || (!one8 && open8[ia] && open8[ib] && open8[ic]); if (all ? seen || !shoeHid[ia] || !shoeHid[ib] || !shoeHid[ic] : !seen && !edges9.some((e) => holed9(e, ia, ib, ic))) return; let cuts = starts9(ia, ib, ic); if (cuts === null) return; if (s3 && (s3[0] > 0 || s3[1] > 0 || s3[2] > 0)) cuts = [...cuts, s3];  const leg9 = legs9 && legW[ia] > 0.5 && legW[ib] > 0.5 && legW[ic] > 0.5 ? 16 : 0;
       const C3 = points9 === null ? [ia, ib, ic].map((i, k) => pointOf(i, [skinAt[(f + k) * 2], skinAt[(f + k) * 2 + 1]])) : [(points9[ia] ??= pointed(ia)), (points9[ib] ??= pointed(ib)), (points9[ic] ??= pointed(ic))];
       const fine = relief9 === null || s3 !== null || !(ours9 || (far9 && losts === null && tri === stri)) ? null : fineSkin(f, ia, ib, ic, cuts);
-      const  hole9 = cuts.length > 0 && edges9.some((e) => holed9(e, ia, ib, ic)), front9 = s3 === null && bust9 !== null && (cuts.length ? hole9 || C3.every((c) => Math.abs(c.s[0]) < 0.19) &&  cuts.every((d) => d.every((v, k) => { const l = (k + 1) % 3, q = d[l]; return v > 0 === q > 0 || mix(C3[k].s[1], C3[l].s[1], v / (v - q)) > 1.06; })) : C3.some((c) => onTrunk(c, 0.03))), skin9 = fine !== null ? fine : cuts.length && !front9 ? cut9(C3, [ia, ib, ic], cuts) : rounded(C3, midway(C3[0], C3[1]), midway(C3[1], C3[2]), midway(C3[2], C3[0])); const S0 = fine !== null || ((belly9 === null || belly9.built) && bust9 === null) ? skin9 : bellySkin(skin9), S9 = fine === null && front9 ? endsAt(S0, cuts.length > 0, hole9) : S0; for (let k = 0; k < S9.length; k++) { const c0 = S9[k], b9 = belly9?.built ? (c0.sits ? c0 : null) : bellyLies(c0), c = b9 ?? c0, had9 = kept.n, row9 = leg9 ? c.r16 : c.r0; if (row9 >= 0) kept.again(row9); else { const up = ctx.stood9 !== null && !pr, u = c.u ?? c.p, t9 = b9?.tone ?? (tail9 === null ? P.skin.tone : tail9(c, u)),
+      const  hole9 = cuts.length > 0 && edges9.some((e) => holed9(e, ia, ib, ic)), front9 = s3 === null && bust9 !== null && (cuts.length ? hole9 || C3.every((c) => Math.abs(c.s[0]) < 0.19) &&  cuts.every((d) => d.every((v, k) => { const l = (k + 1) % 3, q = d[l]; return v > 0 === q > 0 || mix(C3[k].s[1], C3[l].s[1], v / (v - q)) > 1.06; })) : C3.some((c) => onTrunk(c, 0.03))), skin9 = fine !== null ? fine : cuts.length && !front9 ? cut9(C3, [ia, ib, ic], cuts) : rounded(C3, midway(C3[0], C3[1]), midway(C3[1], C3[2]), midway(C3[2], C3[0])); const S0 = fine !== null || ((belly9 === null || belly9.built) && bust9 === null) ? skin9 : bellySkin(skin9), bare = fine === null && front9 ? endsAt(S0, cuts.length > 0, hole9) : S0, S9 = adhesive && C3.some(c => onTrunk(c, 0.03)) ? adhesive(bare) : bare; for (let k = 0; k < S9.length; k++) { const c0 = S9[k], b9 = belly9?.built ? (c0.sits ? c0 : null) : bellyLies(c0), c = b9 ?? c0, had9 = kept.n, row9 = leg9 ? c.r16 : c.r0; if (row9 >= 0) kept.again(row9); else { const up = ctx.stood9 !== null && !pr, u = c.u ?? c.p, t9 = b9?.tone ?? (tail9 === null ? P.skin.tone : tail9(c, u)),
         
         
         shut9 = 1 - c0.a, red9 = t9[0] / 255, green9 = t9[1] / 255,
         warmth9 = shut9 * Math.max(0, red9 * red9 - green9 * green9),
         ao9 = 1 - shut9 * (1 - green9 * green9);
-         lay(c.p, c.n, (b9?.ao ?? 1) * ao9 * (c.deep > 0 ? Math.max(0, 1 - DEEP * c.deep) : 1), t9, skM, pr ? P.skin.print.tone : t9, pr,  up ? [u[0], u[1]] : b9?.sits ?? c.h, up ? [u[2],  3 + stands8] : c.st, c.bn, c.ws, 0, flag | leg9,  pr ? 0 : Math.round(255 * Math.min(1, c.rose + warmth9)), pr ? printSize(P.skin.print) : 0);  { const far8 = c.far; if (far8 > 0 && kept.n > had9) backs9(had9, far8); if (c.joins > 0 && kept.n > had9) (kept.joins ??= new Map()).set(kept.F[had9], c.joins); if (c.seat > 0.02 && kept.n > had9) (kept.bared ??= new Map()).set(kept.F[had9], c.s[1] < ONE9 + 0.02 ? 0 : c.s[0] > 0 ? 0.25 : 0.5); } if (kept.again !== null && kept.n > had9) { if (leg9) c.r16 = kept.F[had9]; else c.r0 = kept.F[had9]; } } if (b9 !== null) kept.bellies.push(kept.F[had9], belly9 !== null && Math.hypot(c.s[0], c.s[1] - belly9.navel) < 0.02 ? 256 : 4); if (E.signs) saw9(E, c.p, c.n, top1(c.i), c.i); } }
+         lay(c.p, c.n, (b9?.ao ?? 1) * ao9 * (c.deep > 0 ? Math.max(0, 1 - DEEP * c.deep) : 1), t9, skM, pr ? P.skin.print.tone : t9, pr,  up ? [u[0], u[1]] : b9?.sits ?? c.h, up ? [u[2],  3 + stands8] : c.st, c.bn, c.ws, 0, flag | leg9,  pr ? 0 : Math.round(255 * Math.min(1, c.rose + warmth9)), pr ? printSize(P.skin.print) : 0);  { const far8 = edgeDepth(c); if (far8 > 0 && kept.n > had9) backs9(had9, far8); if (c.joins > 0 && kept.n > had9) (kept.joins ??= new Map()).set(kept.F[had9], c.joins); if (c.seat > 0.02 && kept.n > had9) (kept.bared ??= new Map()).set(kept.F[had9], c.s[1] < ONE9 + 0.02 ? 0 : c.s[0] > 0 ? 0.25 : 0.5); } if (kept.again !== null && kept.n > had9) { if (leg9) c.r16 = kept.F[had9]; else c.r0 = kept.F[had9]; } } if (b9 !== null) kept.bellies.push(kept.F[had9], belly9 !== null && Math.hypot(c.s[0], c.s[1] - belly9.navel) < 0.02 ? 256 : 4); if (E.signs) saw9(E, c.p, c.n, top1(c.i), c.i); } }
     memos.push(mids, halves9, points9); laps(329, stri.length, (f) => skinFace(stri, f), 3);
     
     if (bed9) kept.nearFeet = () => { const n0 = kept.n, u0 = kept.u, in9 = new Uint8Array(n); kept.now = 0; for (let i = 0; i < n; i++) if (shoeHid[i]) { const L9 = bed9.lies(stdX[i], stdY[i], stdZ[i]); in9[i] = L9 !== null && L9.in > (sn[i * 3 + 1] < 0.1 ? 0 : 1) ? 1 : 0; } for (let f = 0; f < stri.length; f += 3) if (!in9[stri[f]] || !in9[stri[f + 1]] || !in9[stri[f + 2]]) skinFace(stri, f, true); if (toned) return; kept.feet = { ids: kept.F.slice(n0, kept.n), rows: new Map() }; for (const r of kept.feet.ids) if (r >= u0 && !kept.feet.rows.has(r)) kept.feet.rows.set(r, kept.d.slice(r * SAYS, (r + 1) * SAYS)); kept.n = n0; kept.u = u0; };
@@ -2552,7 +2727,7 @@ export function dresses(m0, lod, P, { G, home = true, made = false, cells = [0, 
   
   ctx.vault9 = null; ctx.stood9 = null; ctx.inner9 = null; let joints9 = false; const std9 = prone ? std.slice() : null, low9 = std9 && grew9 && F32(grew9); ctx.std9 = std9; if (sk.stance) { ctx.inner9 = planned(sk, std, n, bones, bw, B8.q, B8.nq, !other ? 0 : headWord && lod < 3 ? 2 : 1, hide.has("arms")); ctx.stood9 = unfolded(P, sk, std, n, bones, bw, B8.q, B8.nq, ctx.inner9, grown); } if (!other) forms(() => { shared(P, std, n, B8.q, B8.nq, bones, bw, ctx.armRadius); if (!sk.stance) joints9 = jointed(P, std, n, bones, bw); ctx.vault9 = lod < 3 ? hollowed(P, std, n, bones, bw, hipSky, ctx.armRadius) : null; if (built) { shoulderCaps(std, n, bones, bw, sk); armRoots(std, n, B8.q, B8.nq, bones, bw, sk); backFills(std, n, bones, bw, sk); wristsEven(std, n, bones, bw, sk); } shouldered(P, sk, std, n, bones, bw, G); if (built) { legsMeet(std, n, bones, bw, sk); if ((M[P.skin.matter] ?? M.skin) !== M.skin) seatCloses(std, n, armW, B8.q, B8.nq); } });
   
-  const ground9 = chest9C && groundOf(chest9C, std, n, armW), chest9 = ground9 && chested(chest9C, std, n, armW, ground9, (more) => evened(std, n, B8.q, B8.nq, more, 1.24, 1.41)), rings9c = { all: null, by: new Map() }, hangs9 = (across, goes, down, round, held, falls, over, wide = 0) => { const hung = (R) => { if (!(wide > 0)) return goesOver(R, across, goes, down, round, held, falls); const of = asTheyStand(Math.min(1, wide)), ways = Array.from({ length: BINS9 }, (_, k) => [Math.sin(((k + 0.5) * TURN) / BINS9), Math.cos(((k + 0.5) * TURN) / BINS9)]), at = goesOver(widening(R.map((r, j) => { const y = 1.36 - j * 0.01, less = restsBy(wide, y), by = of(y, 1, 0), bz = of(y, 0, 1); return r.map((v, k) => v * flat1(ways[k][0] * by, ways[k][1] * bz) - less); }), wide), across, goes, down, round, held, falls); return (y, x, z) => at(y, x, z) / of(y, x, z) + ( lod > 3 ? 0 : foldsIn(wide, y, Math.atan2(x, z))); }; if (over) return hung(everyRow(ringsOn(EVERY2, BINS9, dressedAt()))); if (rings9c.all === null) { const half = ringsOn(EVERY2, BINS9, std); rings9c.all = chest9 ? chest9.rings(half) : everyRow(half); } const key = [across, goes, down, round, held, falls, wide].join(); return rings9c.by.get(key) ?? rings9c.by.set(key, hung(rings9c.all)).get(key); },
+  const ground9 = chest9C && groundOf(chest9C, std, n, armW), chest9 = ground9 && chested(chest9C, std, n, armW, ground9, (more) => evened(std, n, B8.q, B8.nq, more, 1.19, 1.41)), rings9c = { all: null, by: new Map() }, hangs9 = (across, goes, down, round, held, falls, over, wide = 0) => { const hung = (R) => { if (!(wide > 0)) return goesOver(R, across, goes, down, round, held, falls); const of = asTheyStand(Math.min(1, wide)), ways = Array.from({ length: BINS9 }, (_, k) => [Math.sin(((k + 0.5) * TURN) / BINS9), Math.cos(((k + 0.5) * TURN) / BINS9)]), at = goesOver(widening(R.map((r, j) => { const y = 1.36 - j * 0.01, less = restsBy(wide, y), by = of(y, 1, 0), bz = of(y, 0, 1); return r.map((v, k) => v * flat1(ways[k][0] * by, ways[k][1] * bz) - less); }), wide), across, goes, down, round, held, falls); return (y, x, z) => at(y, x, z) / of(y, x, z) + ( lod > 3 ? 0 : foldsIn(wide, y, Math.atan2(x, z))); }; if (over) return hung(everyRow(ringsOn(EVERY2, BINS9, dressedAt()))); if (rings9c.all === null) { const half = ringsOn(EVERY2, BINS9, std); rings9c.all = chest9 ? chest9.rings(half) : everyRow(half); } const key = [across, goes, down, round, held, falls, wide].join(); return rings9c.by.get(key) ?? rings9c.by.set(key, hung(rings9c.all)).get(key); },
      asTheyStand = (k) => { const G = [0, 2].map(() => F64(62)), [gx, gz] = G, n9 = F64(62), [SX, SZ] = [0, 2].map((q) => Float64Array.from(sk.S, (v) => v[q])); laps(376, n, (i, to) => { for (; i < to; i++) { if (armW[i] > 0.2 || stdY[i] < 0.79) continue; const j = Math.round((1.41 - stdY[i]) * 100) | 0;  if (j < 0 || j > 61) continue; n9[j]++; for (let e = i * 4; e < i * 4 + 4; e++) { gx[j] += bw[e] * SX[bones[e]]; gz[j] += bw[e] * SZ[bones[e]]; } } }); for (const g of G) { for (let j = 0; j < 62; j++) g[j] = n9[j] > 0 ? mix(1, g[j] / n9[j], k) : j ? g[j - 1] : 1; for (let it = 0; it < 4; it++) for (let j = 1; j < 61; j++) g[j] = (g[j - 1] + 2 * g[j] + g[j + 1]) / 4; } return (y, x, z) => { const u = clamp((1.41 - y) * 100, 0, 60.99), j = u | 0, f = u - j; return flat1(x * mix(gx[j], gx[j + 1], f), z * mix(gz[j], gz[j + 1], f)) / flat1(x, z); }; }; ctx.ground9 = ground9; ctx.chest9 = chest9; ctx.hangs9 = hangs9;
    const asWere = grew9 !== null, was9 = asWere ? F32(std) : std, stdX = F32(NP), stdY = F32(NP), stdZ = F32(NP); ctx.asWere = asWere; ctx.was9 = was9; ctx.stdX = stdX; ctx.stdY = stdY; ctx.stdZ = stdZ; if (asWere) laps(325, n * 3, (o, e) => { for (; o < e; o++) was9[o] -= neck9[o] + grew9[o]; }); laps(325, NP, (i, e) => { for (; i < e; i++) { stdX[i] = was9[i * 3]; stdY[i] = was9[i * 3 + 1]; stdZ[i] = was9[i * 3 + 2]; } });
   
@@ -3054,7 +3229,15 @@ export function dresses(m0, lod, P, { G, home = true, made = false, cells = [0, 
     return hipMeasure = { width, join, grown, aspect: width ? front / width : 1 };
   }
   function legEnds(w, hem = w.ends ?? w.hem) { if (w.leg?.cut) return { tucked: false, falls: false, hangs: false, hm: legBottom(w.leg.cut, hipSpan()), low: 0, fit: fitHung(P, w) };  const hm0 = Math.max(Math.min(fy(hem), 0.05), fy(hem) - (covered && !w.under ? 0.03 + 0.02 * clamp(2 * (w.flare ?? 0)) : 0)),  outer = w.chaps || (hem <= 0.04 && w.fit >= 0.2) || P.wear.slice(0, Math.max(0, P.wear.indexOf(w))).some((x) => x.kind === "legs"), tucked = !outer && !!boot9 && boot9.top > hm0 + 0.015 && boot9.top > 0.135, fit = fitHung(P, w),  tied = tucked || hm0 >= 0.14 ? undefined : P.wear.find((x) => x.kind === "band" && x.on === "ankle" && x.side === "both"),  held9 = w.edge === "rib" || tied !== undefined, falls = !sk.stance && (shod || !covered) && !tucked && fit >= 0.06 && !held9 && !w.leg?.cut && !flatLegs(w) && hm0 < 0.14; return { tucked, falls, tied, hangs: falls || tucked || held9, hm: tucked ?  boot9.top - (covered || boot9.top < 0.5 ? 0.05 : 0.03) : flatLegs(w) ?  0.112 : bentLegs(w) ?  0.15 :  !covered && tied !== undefined && mouthY() > 0 ? 0.1 :  covered && held9 && hm0 < 0.14 ? Math.max(hm0, mouthY() - 0.015, tied ? BANDS.ankle.y - tied.wideBand / 2 + 0.02 : 0) : falls || (held9 && hm0 < 0.14) ? 0.135 : NETTED[w.fabric] && shod && hm0 < 0.14 ? 0.03 : shod && grown ? Math.max(0.1, hm0) : hm0,  low: clamp(hm0 - 0.045, 0.014, 0.09) + hangsPast(w), fit }; }
-  const lidsOf = () => ([...lids9, ...(covered || !grown ? [] : P.wear.flatMap((w) => { const Q = w.kind === "plate" && !w.under && !sheer(w) ? PLATE[w.on] : null; if (!Q?.leg || w.on === "feet" || unplated(P, w, who.stands)) return []; const a = fy(Q.y[0]), e = fy(Q.y[1]), far = GIRDED[w.on === "shins" && (w.matter !== "metal" || P.told[P.wear.indexOf(w)]?.hang === "tight") ? "guards" : w.on]; return a < 9 ? [(x, y, z) => smooth(a - 0.018, a + 0.002, y) * smooth(e + 0.01, e - 0.01, y) *  (far >= Math.PI ? 1 : smooth(far + 0.12, far, Math.abs(Math.atan2(Math.abs(x) - 0.107, z))))] : []; }))]); ctx.lidsOf = lidsOf;
+  const lidsOf = (W, g) => {
+    
+    
+    const cuffs = W.bed && bed9 ? lids9.map(lid => (x,y,z,i) => {
+      const k = lid(x,y,z);
+      return k > 0 ? k * smooth(0, 0.01, g.P[i*3+1]*U - bed9.high(g.P[i*3+2]*U)) : k;
+    }) : lids9;
+    return [...cuffs, ...(covered || !grown ? [] : P.wear.flatMap((w) => { const Q = w.kind === "plate" && !w.under && !sheer(w) ? PLATE[w.on] : null; if (!Q?.leg || w.on === "feet" || unplated(P, w, who.stands)) return []; const a = fy(Q.y[0]), e = fy(Q.y[1]), far = GIRDED[w.on === "shins" && (w.matter !== "metal" || P.told[P.wear.indexOf(w)]?.hang === "tight") ? "guards" : w.on]; return a < 9 ? [(x, y, z) => smooth(a - 0.018, a + 0.002, y) * smooth(e + 0.01, e - 0.01, y) *  (far >= Math.PI ? 1 : smooth(far + 0.12, far, Math.abs(Math.atan2(Math.abs(x) - 0.107, z))))] : []; }))];
+  }; ctx.lidsOf = lidsOf;
   
   
   const hemGoes = lazy(() => { let s = 0, n = 0; for (let i = 0; i < NP; i++) if (legW[i] > 0.5 && stdX[i] > 0 && stdY[i] > 0.125 && stdY[i] < 0.175) { n++; for (let e = i * 4; e < i * 4 + 4; e++) if (bones[e] === BI.leftFoot) s += bw[e]; } const f = n ? s / n : 0, [a, b, c, d] = [BI.leftFoot, BI.leftLowerLeg].flatMap((k) => [place(sk, k, [0, 0, 0]), place(sk, k, [1, 1, 1])]), by = a.map((v, e) => mix(d[e] - c[e], b[e] - v, f)); return {
@@ -3084,7 +3267,7 @@ export function dresses(m0, lod, P, { G, home = true, made = false, cells = [0, 
     ...(sheer(w) && !covered ? { off: 0.005, skin: 0.005, sheer: true } : null), ways: ow, beneath: ((o) => (o ? legEnds(o).hm : 0))(P.wear.slice(P.wear.indexOf(w) + 1).find((x) => x.kind === "legs" && !x.under)), cloth: hangs ? ((e) => e - 0.015 - Math.max(0, 0.11 - e) / 4)(fy(w.kind === "legs" ? w.ends ?? w.hem : w.leg.to)) : 9, top, whole: tucked || hm <= 0.135,  worn: worn9(after9), end: hm, fit, flare: tucked ? 0 :  covered ? w.flare * 0.15 : w.flare,  opens: her9 ? 0.066 : 0.11, into: tucked ?  underHem().at.reduce((m, v, i) => (i > NP * 3 && i % 3 === 1 && v > m ? v : m), boot9.top) + 0.02 : 0, boot: tucked ? boot9.top :  w.edge === "rib" ? hm + edgeOf(w).wide : tied ?  ankleY(tied.wideBand / 2) + tied.wideBand / 2 + 0.035 : flatLegs(w) || bentLegs(w) ? hm + 0.05 : 0, gathers: w.edge === "rib" || tied !== undefined, tie: w.edge !== "rib", shoe: falls || (tucked && w.edge !== "rib") ? underHem() : null, low }); ctx.pairSaid = pairSaid;
   
   
-  const reach9 = (W, few) => (W.on === "waist" ? (grown && (lod < 2 || manly(P) > 0) ? 0.012 : 0) : W.on !== "top" && W.on !== "coat" ? (W.on === "skirt" && grown ? 0.012 : 0) : (few && W.on === "top") || W.hard ? 0.03 : 0.008); ctx.reach9 = reach9;
+  const reach9 = (W, few) => (W.on === "waist" ? (grown && (lod < 2 || manly(P) > 0) ? 0.012 : 0) : W.on !== "top" && W.on !== "coat" ? (W.on === "skirt" && grown ? 0.018 : 0) : (few && W.on === "top") || W.hard ? 0.03 : 0.008); ctx.reach9 = reach9;
   
   
   
@@ -3186,7 +3369,31 @@ export function dresses(m0, lod, P, { G, home = true, made = false, cells = [0, 
   const [ankle9, knee9, hip9] = ["Foot", "LowerLeg", "UpperLeg"].map((n) => [sk.J[BI["left" + n]][1], J0[BI["left" + n]][1]]), cutY = (y) => { if (y < ankle9[0]) return (y * ankle9[1]) / ankle9[0]; if (y > hip9[0]) return y - hip9[0] + hip9[1]; const [a, b] = y < knee9[0] ? [ankle9, knee9] : [knee9, hip9]; return mix(a[1], b[1], (y - a[0]) / (b[0] - a[0])); }; ctx.cutY = cutY;
   
   
-  const bells9 = covers.filter((c) => c.depth8), slits9 = layers.map((l) => bells9.find((b) => b.edge && b.wear === l.wear)?.edge), hungOn9 = (first, fromOf, intoOf) => { const told9 = U8(kept.d.length / SAYS), d = kept.d; laps(363, kept.n - first, (c, e) => { for (c += first, e += first; c < e; c++) { const k = kept.F[c], o = k * SAYS; const from = fromOf(kept.on[c]), edge = slits9[kept.on[c]]; if ((from === bells9.length && !edge) || told9[k]) continue; told9[k] = 1; const y9 = cutY((d[o + 1] + 0.5) * TALL), x9 = -d[o] * TALL, z9 = -d[o + 2] * TALL, s = from === 0 ? inBoot9(bells9, intoOf(kept.on[c]), x9, y9, z9) : behind8(bells9, from, bells9.length, x9, y9, z9); if (edge?.(x9, y9, z9)) (kept.slit ??= new Set()).add(k); d[o + SAYS - 1] = from ? Math.max(s, d[o + SAYS - 1]) : d[o + SAYS - 1] + s; } }); }; ctx.bells9 = bells9; ctx.hungOn9 = hungOn9;
+  const bells9 = covers.filter((c) => c.depth8);
+  const enclosedHips = bells9.every((b) => b.wear && !b.edge && !b.wear.open && !b.wear.slit);
+  const slits9 = layers.map((l) => bells9.find((b) => b.edge && b.wear === l.wear)?.edge);
+  const hungOn9 = (first, fromOf, intoOf) => {
+    const told9 = U8(kept.d.length / SAYS), d = kept.d;
+    laps(363, kept.n - first, (c, e) => {
+      for (c += first, e += first; c < e; c++) {
+        const k = kept.F[c], o = k * SAYS, l = kept.on[c], from = fromOf(l), edge = slits9[l];
+        if ((from === bells9.length && !edge) || told9[k]) continue;
+        told9[k] = 1;
+        const y9 = cutY((d[o + 1] + 0.5) * TALL), x9 = -d[o] * TALL, z9 = -d[o + 2] * TALL;
+        const s = from === 0 ? inBoot9(bells9, intoOf(l), x9, y9, z9) : behind8(bells9, from, bells9.length, x9, y9, z9);
+        
+        
+        if (from === 0 && s > 0 && enclosedHips && y9 > knee9[1] && layers[l]?.wear?.kind === "legs") {
+          const inset = Math.min(s, SUNK) * smooth(knee9[1], hip9[1], y9);
+          const scale = 1 - inset / Math.max(SUNK, Math.hypot(x9, z9));
+          d[o] *= scale; d[o + 2] *= scale;
+        }
+        if (edge?.(x9, y9, z9)) (kept.slit ??= new Set()).add(k);
+        d[o + SAYS - 1] = from ? Math.max(s, d[o + SAYS - 1]) : d[o + SAYS - 1] + s;
+      }
+    });
+  };
+  ctx.bells9 = bells9; ctx.hungOn9 = hungOn9;
   if (bells9.length) { const from9 = layers.map((l, i) => (onLegs9[i] ? 0 : bells9.map((b) => b.wear).lastIndexOf(l.wear) + 1 || bells9.length)), into9 = layers.map((l) => (l.kind === "shoe" || l.wear?.kind === "shoes" ? 0 : l.wear?.kind === "socks" ||  l.wear?.under ? inShaft9 : (kept.into ?? 0))); hungOn9(0, (l) => from9[l], (l) => into9[l]); }
   
   let tops8 = null; const nigh9 = (o) => { tops8 ??= listOf(NP, (i) => i).filter((i) => stdY[i] > 1.22); const x = -kept.d[o] * TALL, y = (kept.d[o + 1] + 0.5) * TALL, z = -kept.d[o + 2] * TALL; let b = -1, m = 9; for (const i of tops8) { const e = sq3(stdX[i] - x, stdY[i] - y, stdZ[i] - z); if (e < m) { m = e; b = i; } } return b; };
@@ -3610,7 +3817,7 @@ export function dresses(m0, lod, P, { G, home = true, made = false, cells = [0, 
   function girdled(web, g, W) { const N = g.n, made = madeRings(W);
     let top = 0, low = 9; for (let o = 1; o < N * 3; o += 3) { const y = g.P[o] * U; if (y > top) top = y; if (y < low) low = y; }
     
-    const q0 = clamp(Math.floor((HIGHS[0] - top) / 0.02), 0, HIGHS.length - 2), q1 = clamp(Math.ceil((HIGHS[0] - low) / 0.02), q0 + 1, HIGHS.length - 1), rs = ringsOn(HIGHS.slice(q0, q1 + 1), 72, dressedAt()), worn9 = []; rs.forEach((r, n) => { const y = HIGHS[q0 + n]; for (let k = 0; k < 72; k++) { const a = ((k + 0.5) / 72) * TAU, x = Math.sin(a), z = Math.cos(a); for (const of of [ctx.flare, ctx.spun, ctx.clad]) if (of) r[k] = Math.max(r[k], farAt(of, y, (k + 0.5) / 72) + 0.002); for (const bl of bells) if (y < bl.y0) r[k] = Math.max(r[k], bl.at(y, a) + 0.002); } worn9[q0 + n] = taut(Array.from(r)); });
+    const q0 = clamp(Math.floor((HIGHS[0] - top) / 0.02), 0, HIGHS.length - 2), q1 = clamp(Math.ceil((HIGHS[0] - low) / 0.02), q0 + 1, HIGHS.length - 1), rs = ringsOn(HIGHS.slice(q0, q1 + 1), 72, dressedAt()), worn9 = []; rs.forEach((r, n) => { const y = HIGHS[q0 + n]; for (let k = 0; k < 72; k++) { const a = ((k + 0.5) / 72) * TAU; for (const of of [ctx.flare, ctx.spun, ctx.clad]) if (of) r[k] = Math.max(r[k], farAt(of, y, (k + 0.5) / 72) + 0.002); for (const bl of bells) if (y < bl.y0) r[k] = Math.max(r[k], bl.at(y, a) + 0.002); } worn9[q0 + n] = taut(Array.from(r)); });
     
     const by = roundBy(made, worn9), on = F32(N * 3), skin = top > 1.28 ? dress_eased(ctx, web, g, W) : null, outs = new Float64Array(24).fill(-1), had9 = new Float64Array(N * 3);
     for (let i = 0, o = 0; i < N; i++, o += 3) { const x = g.P[o] * U, y = g.P[o + 1] * U, z = g.P[o + 2] * U, r = Math.hypot(x, z), a = inRound(wayRound(x, z), 1), k = by(x, y, z), q = clamp((HIGHS[0] - y) / 0.02, q0, q1 - 0.001), j = Math.floor(q), d = k * r - mix(ringIn(worn9[j], a), ringIn(worn9[j + 1], a), q - j); had9[o] = r; had9[o + 1] = k; had9[o + 2] = d; const w = Math.min(23, Math.floor(a * 24)); if (d > outs[w]) outs[w] = d; }
@@ -3677,12 +3884,12 @@ export function dresses(m0, lod, P, { G, home = true, made = false, cells = [0, 
   
   
   const threeOf = (along) => avatarRidesBy(along, held(P) ? 0 : 1);
-   const goesBy = (locks, q, y, i) => locks.of && i !== undefined ? +locks.of(i) * smooth(0, 0.03, q[3] / sk.u) : Math.max(smooth(JAW[1], JAW[0], y), locks.stiff ? smooth(1.55, 1.5, y) : locks.tails ?  (locks.whole ? 1 : smooth(0.055, 0.03, q[6] / sk.u)) * smooth(0, 0.03, q[3] / sk.u) : 0); ctx.goesBy = goesBy;
+   const goesBy = (locks, q, y, i) => locks.of && i !== undefined ? +locks.of(i) * smooth(0, 0.03, q[3] / sk.u) : Math.max(smooth(HANG_ROOT, JAW[0], y), locks.stiff ? smooth(1.55, 1.5, y) : locks.tails ?  (locks.whole ? 1 : smooth(0.055, 0.03, q[6] / sk.u)) * smooth(0, 0.03, q[3] / sk.u) : 0); ctx.goesBy = goesBy;
   
   const hangsOf9 = (locks, word) => { const t = W_(word).tied; return t ? (x, y, z) => smooth(t, t + 0.015, Math.hypot(x, y - 1.6, z + 0.005)) : locks?.tails ? (x, y, z) => goesBy(locks, locks(place(sk, BI.head, [x, y, z], 2)), 9) : null; }; ctx.hangsOf9 = hangsOf9;
   
   function sways(locks) { return locks !== null && !locks.stiff && (lod < 3 || squares) && !sk.stance && swings(softOf(P, sk)); }
-  function lockedAt(locks, swaying, X, Y, Z, y, i, bs, ws, at, own = locks.own?.[i]) { const q = locks(at, own), w = goesBy(locks, q, y, i),  stays9 = !swaying ? 1 : locks.tails ? smooth(0.03, 0, q[3] / sk.u) : smooth(JAW[0] - 0.02, JAW[1], y), of = ridesBy(q, w, sk.u, (along) => threeOf(along).map((v, e) => (e ? v : v * stays9)), swaying ? 0 : undefined); const q9 = sk.r.sure ? place(sk, BI.head, unplace(sk, BI.head, q, 2), 1) : q, p9 = [X + w * (q9[0] - X), Y + w * (q9[1] - Y), Z + w * (q9[2] - Z)];  if (tailed.line) { const T9 = besideIt(tailed.line, p9, true); if (T9[0] < 0) for (let e = 0; e < 3; e++) p9[e] -= T9[0] * T9[e + 1]; } for (let e = 0; e < 4; e++) { bs[i * 4 + e] = of[e] ? of[e][0] : 0; ws[i * 4 + e] = of[e] ? of[e][1] : 0; }  if (q[7] && !locks.whole) p9.push(q[7], w); return p9; }
+  function lockedAt(locks, swaying, X, Y, Z, y, i, bs, ws, at, own = locks.own?.[i]) { const q = locks(at, own), w = goesBy(locks, q, y, i),  stays9 = !swaying ? 1 : locks.tails ? smooth(0.03, 0, q[3] / sk.u) : smooth(JAW[0] - 0.045, HANG_ROOT, y), of = ridesBy(q, w, sk.u, (along) => threeOf(along).map((v, e) => (e ? v : v * stays9)), swaying ? 0 : undefined); const q9 = sk.r.sure ? place(sk, BI.head, unplace(sk, BI.head, q, 2), 1) : q, p9 = [X + w * (q9[0] - X), Y + w * (q9[1] - Y), Z + w * (q9[2] - Z)];  if (tailed.line) { const T9 = besideIt(tailed.line, p9, true); if (T9[0] < 0) for (let e = 0; e < 3; e++) p9[e] -= T9[0] * T9[e + 1]; } for (let e = 0; e < 4; e++) { bs[i * 4 + e] = of[e] ? of[e][0] : 0; ws[i * 4 + e] = of[e] ? of[e][1] : 0; }  if (q[7] && !locks.whole) p9.push(q[7], w); return p9; }
   function runsOf9(word, g) { return locksOn(P, word) ?? (P.hair.long === 1 ? null : curtains(g)); }
   function hanging(word, g) { const own = locksOn(P, word), lines = runsOf9(word, g), on = (all) => all.map((l) => l.map(([x, y, z, r]) => [...place(sk, BI.head, [x, y, z], 2), (r * sk.S[BI.head][0]) / (sk.r.sure ?? 1)])); if (!lines) return null; const parts9 = own && !g.tress ? { own: hairLocks.apart?.(lines, Float32Array.from({ length: g.n * 3 }, (ran[287] = (_, i) => g.P[i] * U)), g.CP ?? g.C, g.n) } : null; const d = P.hair.long === 1 ? null : drawnOut(lines, P.hair.long, sk), made = d?.made ?? lines, beside = wornLines(P, d?.out ?? lines, word); return Object.assign(dress_lies(ctx, on(made), beside === made ? undefined : on(beside), false, !!g.tress, !!W_(word).full, slimOf(P, word), d?.down ? { down: d.down, broad: g.tress ? null : broadOf(made, Float32Array.from(g.P, (ran[369] = (v) => v * U))) } : null, !!g.tress && !!W_(word).falls, () => broadOf(made, Float32Array.from(g.P, (v) => v * U))), parts9, { tails: lines.some((l) => l[0][1] > JAW[1]), of: W_(word).tail && g.lock ? (i) => g.lock[i] < W_(word).tail : null, whole: !!g.tress, stiff: own === null }); }
   
@@ -3756,7 +3963,7 @@ export function dresses(m0, lod, P, { G, home = true, made = false, cells = [0, 
    const hoodCord = (t) => !!CX.over9 && !!ctx.hood && CORD.test(t.name ?? "");
    const onRoll = (t) => !!(ctx.hood || ctx.wound) && !held(P) && t.a.on === "back" && !t.a.straps?.length && t.shapes.some((s) => s.stiff);
    const necks8 = [],  straps9 = []; ctx.necks8 = necks8; ctx.straps9 = straps9;
-  const bears = (t) => { if (likeWorn(t) || t.a.unseen || (t.a.plain && headWord) || (t.a.tooth && bites)) return; const shapes = t.a === ownHood ? t.shapes.filter((s) => !s.carve && halfOf(s, [1, 0, 0]) < 0.1).map((s) => stoodOn(s, hooded9)) : t.shapes;  if (spec9?.ruff && headWord && lod < 3 && (t.b === BI.neck || t.b === BI.chest) && /\b(?:ruff|scruff)\b/i.test(t.name ?? "") && t.shapes.every((s) => s.matter === "fur" || s.matter === "hair")) return; ctx.pieces9 = sways9 && t.a.straps?.length ? [] : null; const had9 = kept.n, sees9 = E.b.length / 3, step9 = roundAs(t); starts(t.a.join === "skin" ? "skin" : "also", "", t.name, { joined: t.a.join === "skin", rides: t.b, clear: t.a.clear, carries: t.a }); const end9 = endOff(t.b), tail9 = isTail(t.b) && !prone && !t.a.fx ? rooted9(t.b, shapes) : null; if (shapes.length) hard(ctx.borne9?.get(t.a) ?? { ...asBorne(t, tail9 === null ? shapes : shapes.map((s) => (s === tail9[0] ? tail9[1] : s))), ...ontoHead(t), sits: sitsOf(t), ...end9, cord: hoodCord(t) }); if (ctx.borne9?.has(t.a)) ctx.borne9.faces.push([sees9 * 3, E.b.length]); if (t.b === BI.neck && t.a.join !== "skin" && !t.a.fx) necks8.push([had9, kept.n, sees9 * 3, E.b.length]);  if (E.signs && t.a.join !== "skin") { (E.things ??= []).push(sees9, E.b.length / 3); E.named ??= new Set(); for (const n of [t.a.name, t.a.like]) if (n) E.named.add(n); } const lines9 = lod < 4 && !toned && sitsOf(t) ? linedIn(asWorn(hatWalls.get(t.name), sitsOf(t))) : null; if (lines9) shutBy(lines9, rgb8(t.a.tone, [60, 60, 64]), M.knit); const own9 = kept.n; if (t.a.straps?.length) { dress_strapped(ctx, t.a.straps, t.b, t.shapes); straps9.push([own9, kept.n]); } if (t.a.rings?.length) dress_looped(ctx, t.a.rings, t.b, t.shapes); if (ctx.pieces9) swings9(kept, SAYS, t.a, had9, own9, kept.n, sk.u, ctx.pieces9); ctx.pieces9 = null; if (t.a.straps || t.a.rings || end9 || t.shapes.some((s) => s.part) || step9 || furOf(t.b, t.shapes).length) {  parted(kept, had9, !t.shapes.some((s) => s.stiff)); } };
+  const bears = (t) => { if (likeWorn(t) || t.a.unseen || (t.a.plain && headWord) || (t.a.tooth && bites)) return; const shapes = t.a === ownHood ? t.shapes.filter((s) => !s.carve && halfOf(s, [1, 0, 0]) < 0.1).map((s) => stoodOn(s, hooded9)) : t.shapes;  if (spec9?.ruff && headWord && lod < 3 && (t.b === BI.neck || t.b === BI.chest) && /\b(?:ruff|scruff)\b/i.test(t.name ?? "") && t.shapes.every((s) => s.matter === "fur" || s.matter === "hair")) return; ctx.pieces9 = sways9 && t.a.straps?.length ? [] : null; const had9 = kept.n, sees9 = E.b.length / 3, step9 = roundAs(t); starts(t.a.join === "skin" ? "skin" : "also", "", t.name, { joined: t.a.join === "skin", rides: t.b, clear: t.a.clear, carries: t.a }); const end9 = endOff(t.b), tail9 = isTail(t.b) && !prone && !t.a.fx ? rooted9(t.b, shapes) : null; if (shapes.length) hard(ctx.borne9?.get(t.a) ?? { ...asBorne(t, tail9 === null ? shapes : shapes.map((s) => (s === tail9[0] ? tail9[1] : s))), ...ontoHead(t), sits: sitsOf(t), ...end9, cord: hoodCord(t) }); if (ctx.borne9?.has(t.a)) ctx.borne9.faces.push([sees9 * 3, E.b.length]); if (t.b === BI.neck && t.a.join !== "skin" && !t.a.fx) necks8.push([had9, kept.n, sees9 * 3, E.b.length]);  if (E.signs && t.a.join !== "skin") { (E.things ??= []).push(sees9, E.b.length / 3); E.named ??= new Set(); for (const n of [t.a.name, t.a.like]) if (n) E.named.add(n); } const lines9 = lod < 4 && !toned && sitsOf(t) ? linedIn(asWorn(hatWalls.get(t.name), sitsOf(t))) : null; if (lines9) shutBy(lines9, rgb8(t.a.tone, [60, 60, 64]), M.knit); const own9 = kept.n; if (t.a.straps?.length) { dress_strapped(ctx, t.a.straps, t.b, t.shapes); straps9.push([own9, kept.n]); } if (t.a.rings?.length) dress_looped(ctx, t.a.rings, t.b, t.shapes); if (ctx.pieces9) swings9(kept, SAYS, t.a, had9, own9, kept.n, sk.u, ctx.pieces9); ctx.pieces9 = null; if (t.a.straps || t.a.rings || end9 || t.shapes.some((s) => s.part) || step9 || furOf(t.b, t.shapes).length) {  parted(kept, had9, !t.shapes.some((s) => s.stiff)); }  if (hide.has("feet") && FEET9.includes(t.b)) parted(kept, had9, false, { of: FOOTS }); };
   for (const t of carries(P, sk)) if (t.a !== ownHood && !hoodCord(t) && !onRoll(t)) { if (!t.a.plated || bared9 === null || /Shoulder$/.test(t.a.on)) bears(t); else { const caped = over.slice(), as = ctx.dressedAs; over.set(bared9); ctx.dressedAs = grounds = null; bears(t); over.set(caped); ctx.dressedAs = as; grounds = null; } }
   
   for (const l of [ctx.hood, ctx.wound]) if (l) { const back = kept.now; kept.now = l.on; const had9 = kept.n, sews9 = kept.sews.length, necks = necks9.length;  l.over = over.slice(); CX.whole(l.turns, l === ctx.wound ? 4 : 3); l.necks = [necks, necks9.length]; kept.sews.length = sews9; if (lod > (l === ctx.wound ? 3 : 2) || toned) parted(kept, had9); l.rows = [had9, kept.n]; grounds = null; kept.now = back; if (l === ctx.hood) for (const t of carries(P, sk)) if (hoodCord(t)) bears(t); }
@@ -3856,7 +4063,123 @@ export function dresses(m0, lod, P, { G, home = true, made = false, cells = [0, 
   const ring = covered && !one8 ? ringed9(B.q, B.nq, hid, n) : null; ctx.ring = ring;
   
   dress_finalize(ctx);
+  if (ground9) {
+    const { lower } = ground9, d = kept.d, slope = [1, 0, 0];
+    const origin = place(sk, BI.chest, [0, 0, 0]), s = sk.S[BI.chest];
+    const band = lo && ctx.supportY ? Math.max(ctx.supportY, ground9.F.bellyTop) : 0;
+    laps(356, kept.u, (r) => {
+      const o = r * SAYS;
+      if (d[o + 10] === HAIRM) return;
+      const y = ((d[o + 1] + 0.5) * TALL - origin[1]) / s[1];
+      const x = d[o] * TALL / s[0];
+      let z = (-d[o + 2] * TALL - origin[2]) / s[2];
+      if (band && d[o + 10] === SKIN9 && z > 0 && Math.abs(x) < 0.16 &&
+          y > band - WIDER * SINK && y < ground9.F.fold + WIDER * SINK) {
+        
+        
+        
+        const a = smooth(0.16, 0.12, Math.abs(x)) *
+          smooth(-WIDER * SINK, -SINK, y - band) *
+          smooth(WIDER * SINK, SINK, y - ground9.F.fold);
+        const tuck = a * Math.max(0, z - ground9.zAt(x, Math.min(y, band)) + SINK);
+        d[o + 2] += tuck * s[2] / TALL;
+        z -= tuck;
+        if (tuck > 0) kept.elastic?.add(r);
+      }
+      let fall = lower(x, y, z, slope);
+      if (!fall) return;
+      
+      
+      if (ctx.supportY) {
+        const span = y - ctx.supportY;
+        if (span <= 0) return;
+        const u = span / (span + 0.01), cap = 0.75 * span * u;
+        const len = Math.sqrt(cap * cap + fall * fall);
+        const w = (cap / len) ** 3;
+        slope[0] = 1 - (1 - slope[0]) * w - (fall / len) ** 3 * 0.75 * u * (2 - u);
+        slope[1] *= w; slope[2] *= w;
+        fall *= cap / len;
+      }
+      d[o + 1] -= fall * s[1] / TALL;
+      
+      const ny = d[o + 4], nx = slope[0] * d[o + 3] + slope[2] * ny * s[1] / s[0];
+      const nz = slope[0] * d[o + 5] - slope[1] * ny * s[1] / s[2];
+      const len = 1 / (Math.hypot(nx, ny, nz) || 1);
+      d[o + 3] = nx * len; d[o + 4] = ny * len; d[o + 5] = nz * len;
+    });
+    if (!toned && !far && skM === M.skin)
+      shadeSkin(kept, ground9.F, origin, s, ctx.adhesive?.layer);
+
+  }
   return kept;
+}
+
+
+
+function shadeSkin({ d, F, n, on }, form, origin, s, adhesive) {
+  
+  
+  
+  const radius = 0.034 / TALL, inv2 = 1 / (radius * radius);
+  const grid = new Map(), rows = new Map();
+  const cell = i => Math.floor(d[i] / radius) + 512 * Math.floor(d[i + 1] / radius);
+  const add = (i, nx, ny, nz, area) => {
+    let q = rows.get(i);
+    if (!q) {
+      const key = cell(i);
+      if (!grid.has(key)) grid.set(key, []);
+      grid.get(key).push(q = { i, x: 0, y: 0, z: 0, a: 0, light: d[i + 6] });
+      rows.set(i, q);
+    }
+    $z(q.x += $adds(nx)); $z(q.y += $adds(ny)); $z(q.z += $adds(nz)); $z(q.a += $adds(area));
+  };
+  const base = (origin[1] + s[1] * (form.fold - 0.09)) / TALL - 0.5;
+  const top = (origin[1] + s[1] * form.top) / TALL - 0.5;
+  const side = 0.174 * s[0] / TALL;
+  for (let f = 0; f < n; f += 3) {
+    if (on[f] !== 0 && on[f] !== adhesive) continue;
+    const i = SAYS * F[f], j = SAYS * F[f + 1], k = SAYS * F[f + 2];
+    if (d[i + 1] < base - radius || d[i + 1] > top + radius || Math.abs(d[i]) > side + radius || d[i + 2] > 0) continue;
+    const x = d[j] - d[i], y = d[j + 1] - d[i + 1], z = d[j + 2] - d[i + 2];
+    const a = d[k] - d[i], b = d[k + 1] - d[i + 1], c = d[k + 2] - d[i + 2];
+    let nx = y * c - b * z, ny = z * a - c * x, nz = x * b - a * y;
+    if (nx * d[i + 3] + ny * d[i + 4] + nz * d[i + 5] < 0) { nx = -nx; ny = -ny; nz = -nz; }
+    const area = Math.hypot(nx, ny, nz);
+    add(i, nx, ny, nz, area);
+    add(j, nx, ny, nz, area);
+    add(k, nx, ny, nz, area);
+  }
+  for (const i of rows.keys()) {
+    const w = smooth(0, radius, Math.min(side - Math.abs(d[i]), d[i + 1] - base, top - d[i + 1], -d[i + 2] - radius));
+    if (!w) continue;
+    const center = cell(i), fold = smooth(-0.60, 0, d[i + 5]);
+    let x = 0, y = 0, z = 0, light = 0, sum = 0;
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+      const near = grid.get(center + a + 512 * b);
+      if (!near) continue;
+      for (const q of near) {
+        const j = q.i;
+        const h = 1 - sq3(d[j] - d[i], d[j + 1] - d[i + 1], d[j + 2] - d[i + 2]) * inv2;
+        if (h <= 0) continue;
+        
+        
+        const spatial = h * h * h;
+        let k = spatial;
+        if (fold > 0) {
+          const face = Math.max(0, (d[i + 3] * q.x + d[i + 4] * q.y + d[i + 5] * q.z) / (q.a || 1));
+          k *= mix(1, face * face, fold);
+        }
+        x += k * q.x; y += k * q.y; z += k * q.z;
+        sum += spatial * q.a; light += spatial * q.a * q.light;
+      }
+    }
+    const l = Math.hypot(x, y, z);
+    if (!l) continue;
+    x = mix(d[i + 3], x / l, w); y = mix(d[i + 4], y / l, w); z = mix(d[i + 5], z / l, w);
+    const inv = 1 / (Math.hypot(x, y, z) || 1);
+    d[i + 3] = x * inv; d[i + 4] = y * inv; d[i + 5] = z * inv;
+    d[i + 6] = mix(d[i + 6], light / sum, w);
+  }
 }
 
 function seenRound(p,  u0, u1, u2, lo, DY, rows, A, each) { const v0 = (p[1] - lo) / DY, v1 = (p[4] - lo) / DY, v2 = (p[7] - lo) / DY; if (u1 - u0 > A / 2) u1 -= A; else if (u1 - u0 < -A / 2) u1 += A; if (u2 - u0 > A / 2) u2 -= A; else if (u2 - u0 < -A / 2) u2 += A; const ua = Math.min(u0, u1, u2), ub = Math.max(u0, u1, u2), va = Math.min(v0, v1, v2), vb = Math.max(v0, v1, v2), q = (u1 - u0) * (v2 - v0) - (u2 - u0) * (v1 - v0); if (!(q > 1e-9 || q < -1e-9) || ub - ua > A / 3 || vb < 0 || va > rows - 1) return; const A9 = A | 0, c0 = Math.ceil(ua) | 0; for (let j = Math.max(0, Math.ceil(va)) | 0; j < rows && j <= vb; j++) for (let c = c0; c <= ub; c++) { const b = ((c - u0) * (v2 - v0) - (u2 - u0) * (j - v0)) / q, g = ((u1 - u0) * (j - v0) - (c - u0) * (v1 - v0)) / q, a = 1 - b - g; if (a < -1e-3 || b < -1e-3 || g < -1e-3) continue; each(j * A9 + inRound(c, A9), Math.hypot(a * p[0] + b * p[3] + g * p[6], a * p[2] + b * p[5] + g * p[8]), a, b, g); } }
@@ -4060,7 +4383,7 @@ function worseOf(d, at, u, woven, shown, F, kid) {
   if (F) laps(106, F.length / 3, (i) => { const a = F[3 * i], b = F[3 * i + 1], c = F[3 * i + 2]; if ((is[a] & 2) !== 0 && a !== b && b !== c && a !== c && byEdge(a, b, c)) { const k = steep(a, b, c); if (k > laid9[a]) laid9[a] = k; if (k > laid9[b]) laid9[b] = k; if (k > laid9[c]) laid9[c] = k; } });
   return (a, b, c, x, y, z) => { const w = is[a]; return w !== 0 && x !== y && y !== z && x !== z && (((w & 4) !== 0 && (lock[x] !== lock[a] || lock[y] !== lock[a] || lock[z] !== lock[a])) || ((w & 8) !== 0 && turned(a, b, c, x, y, z)) || ((w & 1) !== 0 && pulled(x, y, z) > Math.max(1.2, 1.05 * pulled(a, b, c))) || ((w & 2) !== 0 && byEdge(x, y, z) && steep(x, y, z) < Math.min(F ? 0.9 * Math.max(laid9[x], laid9[y], laid9[z]) : 0.7, (F ? 1 : 0.95) * steep(a, b, c))) || ((w & 2) !== 0 && F !== null && wide9(x, y, z) > Math.max(1.1, wide9(a, b, c)))); };
 }
-const FEET9 = [BI.leftFoot, BI.rightFoot]; function lookedOf(kept, at, lod) {
+function lookedOf(kept, at, lod) {
   const { d, u, marks, sews, rounds, bellies, beard } = kept, looked = F32(u).fill(1), head = BI.head, cloth = !held(kept.P); laps(247, u, (i) => { const o = i * SAYS; const w = (d[o + 19] === head ? d[o + 23] : 0) + (d[o + 20] === head ? d[o + 24] : 0) + (d[o + 21] === head ? d[o + 25] : 0) + (d[o + 22] === head ? d[o + 26] : 0); if (w > 0.5 || i >= marks || (i >= beard[0] && i < beard[1])) looked[i] = LOOKED;  else if (lod < 3 && d[o + 28] & 1 && FEET9.includes(d[o + 19]) && d[o + 23] > 0.5) looked[i] = 32;  else if (lod > 2 && d[o + 28] & 1) looked[i] = 8;
     
     else if (cloth && d[o + 27] >= 100 && Math.abs(d[o]) * TALL < SKIN) looked[i] = LOOKED;
@@ -4070,6 +4393,8 @@ const FEET9 = [BI.leftFoot, BI.rightFoot]; function lookedOf(kept, at, lod) {
   if (lod < 3) { const L = 0.012 / TALL, G = new Set(), had = new Set(), cell = (i) => (Math.floor(at[i * 3] / L) + 200) * 1e6 + (Math.floor(at[i * 3 + 1] / L) + 200) * 1e3 + Math.floor(at[i * 3 + 2] / L) + 200; each(232, sews, (i) => { looked[i] = LOOKED; const q = cell(i); if (had.has(q)) return; had.add(q); for (let x = -1; x < 2; x++) for (let y = -1; y < 2; y++) for (let z = -1; z < 2; z++) G.add(q + x * 1e6 + y * 1e3 + z); }); if (G.size) laps(174, u, (i, e) => { for (; i < e; i++) if (G.has(cell(i))) looked[i] = LOOKED; }); }
   
   if (lod < 3) (() => { for (const i of rounds) looked[i] = 256; })();
+  
+  if (kept.elastic) for (const i of kept.elastic) looked[i] = 256;
   for (let k = 0; k < bellies.length; k += 2) { const i = bellies[k]; if (!cloth || lod < 3 || !(d[i * SAYS + 28] & 1)) looked[i] = Math.max(looked[i], bellies[k + 1]); } return looked;
 }
 
@@ -4137,6 +4462,92 @@ function shaded(kept, wide) {
       }
     }
   });
+}
+
+
+
+
+function scraps(kept, F, d, u, left) {
+  const link = I32(u), count = I32(u), corners = I32(u), seam = new Map();
+  const root = i => {
+    while (link[i] !== i) { link[i] = link[link[i]]; i = link[i]; }
+    return i;
+  };
+  const owner = I32(u).fill(-1);
+  laps(410, kept.n, (i,e) => { for (; i<e; i++) owner[kept.F[i]] = kept.on[i]; });
+  const layerMax = I32(kept.layers.length);
+  
+  
+  link.fill(-1);
+  laps(411, F.length, (f,e) => {
+    for (; f<e; f+=3) {
+      if (left?.get(f / 3)?.length === 0) continue;
+      let p = -1;
+      for (let j=f; j<f+3; j++) {
+        const i = F[j], o = i*SAYS;
+        if (link[i] < 0) {
+          const key = Math.round(d[o]*27200) + 65536 * (Math.round(d[o+1]*27200) + 65536*Math.round(d[o+2]*27200));
+          const old = seam.get(key);
+          if (old === undefined) { seam.set(key,i); link[i]=i; corners[i]=1; }
+          else link[i]=old;
+        }
+        const q = root(i);
+        if (p < 0) p=q;
+        else if (q !== p) { link[q]=p; corners[p]+=corners[q]; count[p]+=count[q]; }
+      }
+      count[p]++;
+      const k = owner[F[f]];
+      if (k>=0) layerMax[k]=Math.max(layerMax[k],count[p]);
+    }
+  }, 48);
+  const loose = new Map();
+  laps(412, F.length, (f,e) => {
+    for (;f<e;f+=3) {
+      if (left?.has(f/3)) continue;
+      const i = F[f], p = root(i), n = count[p];
+      if (loose.get(p) === null) continue;
+      
+      
+      const wear = kept.layers[owner[i]]?.wear;
+      if (n >= layerMax[owner[i]] && !wear?.under && wear?.kind !== "socks") continue;
+      const role = kept.layers[owner[i]]?.role;
+      const hair = role === "hair" && n <= 12 && d[i*SAYS+10] === HAIRM;
+      
+      
+      
+      
+      
+      const skin = role === "skin" && 2 * corners[p] > n + 4 && (n <= 2 || d[i*SAYS+19] < HANDS);
+      
+      
+      const edge = role === "cloth" && !wear?.patches && !wear?.chain &&
+        d[i*SAYS+10] !== Math.fround(M.metal / 255) && 2 * corners[p] > n + 4 &&
+        (n <= 2 || wear?.tone?.every((v,k) => Math.abs(v / 255 - d[i*SAYS+7+k]) < 1 / 255));
+      if (!hair && !skin && !edge) continue;
+      const cut = loose.get(p) ?? loose.set(p,[]).get(p);
+      
+      
+      let small = true;
+      for (let a=f;a<f+3;a++) {
+        const o = F[a]*SAYS, b = p*SAYS;
+        
+        
+        if (edge) {
+          const l = cut.lo ??= [Infinity, Infinity, Infinity], h = cut.hi ??= [-Infinity, -Infinity, -Infinity];
+          for (let j=0;j<3;j++) { l[j]=Math.min(l[j],d[o+j]); h[j]=Math.max(h[j],d[o+j]); }
+          
+          const narrow = wear?.under || wear?.kind === "belt" && !wear.pockets?.length && !wear.chain;
+          if (Math.max(h[0]-l[0],h[1]-l[1],h[2]-l[2]) > (narrow ? 0.04 : 0.023)) small=false;
+        }
+        if (owner[F[a]] !== owner[p] || !edge && Math.hypot(d[b]-d[o],d[b+1]-d[o+1],d[b+2]-d[o+2]) > (hair ? 0.014 : 0.023)) small=false;
+      }
+      if (small) cut.push(f/3); else loose.set(p,null);
+    }
+  },48);
+  for (const [p,cut] of loose) if (cut?.length===count[p]) {
+    for (const f of cut) (left ??= new Map()).set(f,[]);
+  }
+  return left;
 }
 function says(m, F, d, left, keep) {
   const at = m.vertex.row;
@@ -4308,6 +4719,7 @@ export function netted(m0, size, text, homes, G, l0, l1, l2, through = false, so
     const S9 = kept.flagged ? split(kept, F, n, at, places(F)) : null; let d9 = S9 ? S9.d : d; if (S9) F = S9.F;
     let left9 = lod > 2 && !child && kept.subs ? covers9(F, S9 ? S9.F0 : kept.F.subarray(0, n), d9, S9 ? S9.at : at, kept.subs, kept.own, lod < 4) : null;
     if (kept.heel) { kept.heel(d9, S9 ? S9.at.length / 3 : u); for (const r of caps9 ?? []) kept.heel(r, 1); for (const l of left9?.values() ?? []) for (const c of l) if (typeof c !== "number") kept.heel(c, 1); let turned; [turned, foot] = heel.over(F, d9, foot ?? []); for (const f of turned) if (!left9?.has(f)) (left9 ??= new Map()).set(f, []); }
+    if (upright && lod < 3 && !cast && !lone) left9 = scraps(kept, F, d9, S9 ? S9.at.length / 3 : u, left9);
     
     if (upright) { const built9 = soft9 && builtOf(P) !== null, at9 = built9 && !eased ?  easeBody({ ...P, move: { ...P.move, style: null } }, kept.who) : null, Q9 = at9 ? easePosed(at9, STANCE(at9).v).Q : null, bend9 = at9 ? ["left", "right"].map((n) => 2 * Math.acos(Math.min(1, Math.abs(qmul(qinv(Q9[BI[n + "UpperArm"]]), Q9[BI[n + "LowerArm"]])[3])))) : null, joint9 = (i) => kept.who.sk.J[i], rides9 = (d, u) => { halved(d, u, SAYS, 19, hips9); if (soft9) { if (at9) elbowEased(d, u, SAYS, 19, joint9, bend9); toed(d, u, SAYS, 19, joint9); } }; rides9(d9, S9 ? S9.at.length / 3 : u); (() => { const own9 = [...(left9?.values() ?? []), foot ?? [], caps9 ?? []].flat();  for (const c of built9 || hips9 ? new Set(own9) : own9) if (typeof c !== "number") rides9(c, 1); })(); }
     if (cast) { plainly(F, d9, S9 ? S9.at.length / 3 : u);  for (const l of [hands?.says, foot, caps9, ...(left9?.values() ?? [])]) for (const c of new Set(l ?? [])) if (typeof c !== "number") for (let k = 0; k < 3; k++) c[k] -= SINKS * c[k + 3]; } else if (lod > 1) { together(kept, F, d9, S9 ? S9.at.length / 3 : u, left9); d9 = kept.d; }

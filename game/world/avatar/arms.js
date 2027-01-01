@@ -1,4 +1,4 @@
-import{run as $run}from"../../../spawn/core/run.mjs";import{module as $module}from"../../../spawn/core/world.mjs";import*as $m from"./arms.js";$run.rule=3;
+import{WeakMap}from"../../../spawn/core/weak.mjs";import{run as $run}from"../../../spawn/core/run.mjs";import{module as $module}from"../../../spawn/core/world.mjs";import*as $m from"./arms.js";$run.rule=3;
 
 
 
@@ -31,7 +31,9 @@ export function armed(P, std, n, q, nq, bones, w, thick = 1) {
   
   
   const go = held(P) ? 0 : 0.65, out = half[0].map((_, j) => { const t = FROM + j * STEP; return go * (mean(R[1], t - 0.04, t + 0.04) - line(0, t) - at(plain, t)) * (1 - smooth(0.34, 0.46, t)); });
-  const her = P.hers?.much ?? 0, start = mix(FROM, 0, her), endOfCap = mix(0.12, TS[1], her);
+  
+  
+  const her = P.hers?.much ?? 0, start = mix(FROM, 0, her), endOfCap = mix(0.12, TS[0], her);
   const radius = says[1][0];
   laps(n, (i, e) => { for (; i < e; i++) {
     const t = T[i], o = i * 3;
@@ -46,6 +48,8 @@ export function armed(P, std, n, q, nq, bones, w, thick = 1) {
 }
 
 const SOFT = 4;
+
+export const NETS = new WeakMap();
 export function shared(P, std, n, q, nq, bones, bw, radius) {
   const much = new Float32Array(n), own = new Float32Array(n), is = [], to = new Int32Array(n * 8), c = new Uint8Array(n);
   const her = P.hers?.much ?? 0;
@@ -74,8 +78,8 @@ export function shared(P, std, n, q, nq, bones, bw, radius) {
     
     
     
-    const rise = y * smooth(0, r, y) * smooth(-r, r, -x);
-    const roll = smooth(-radius, radius, x + z / 2 - rise), arm = smooth(-r, r, x - Math.abs(z) / 2);
+    const rise = y * smooth(-r, r, y);
+    const roll = smooth(-radius, radius, (x - rise) * A45 + z / 3), arm = smooth(-r, r, x - Math.abs(z) / 2);
     const fold = smooth(0, -radius, u) * smooth(2 * radius, radius / 2, t) * smooth(-radius / 2, radius / 2, z);
     const above = mix(own[i], (collar + roll) / 2, cap);
     const a = mix(above, arm, fold / 2);
@@ -84,6 +88,7 @@ export function shared(P, std, n, q, nq, bones, bw, radius) {
   
   if (builtOf(P)) for (const i of is) own[i] *= mix(1, smooth(0.06, 0.13, Math.abs(std[i * 3])), smooth(1.33, 1.39, std[i * 3 + 1]));
   laps(is.length, (k, e) => { for (; k < e; k++) rides(bones, bw, is[k] * 4, std[is[k] * 3] < 0 ? BI.rightUpperArm : BI.leftUpperArm, own[is[k]]); });
+  NETS.set(bw, { c, to, radius });
 }
 
 function rides(bones, bw, o, arm, a) {

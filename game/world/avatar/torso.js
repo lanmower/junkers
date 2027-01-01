@@ -4,7 +4,7 @@ import { clamp, mix, smooth } from "./person.js";
 const SIGNS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 export const tableOf = ([much, s], rows, ways) => { const T = new Float64Array(rows * ways), n = rows + ways, at = Float64Array.from({ length: n * much.length }, (_, i) => (SIGNS.indexOf(s[i * 2]) * 64 + SIGNS.indexOf(s[i * 2 + 1]) - 2048) / 2047); much.forEach((m, k) => { for (let a = 0; a < rows; a++) for (let b = 0; b < ways; b++) T[a * ways + b] += m * at[k * n + a] * at[k * n + rows + b]; }); return T; };
 
-const rod = (a, b, c, d, f) => b + 0.5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a)));
+export const rod = (a, b, c, d, f) => b + 0.5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a)));
 
 export function readOf(T, rows, ways, lowest, step, whole = false) {
   const turn = whole ? ways / (2 * Math.PI) : (ways - 1) / Math.PI, on = whole ? (k) => (k + ways) % ways : (k) => (k < 0 ? -k : k < ways ? k : 2 * ways - 2 - k);
@@ -18,16 +18,18 @@ export const told = (y, way) => { const top = mix(1.365, 1.27, smooth(1.2, 2, wa
 export const joins = (x, y) => smooth(0.065, 0.09, x) * smooth(0.216, 0.177, x) * smooth(1.248, 1.295, y) * smooth(1.405, 1.385, y);
 
 
+
+
 const RIBS = [
   156, 146, 138, 132, 109,  79,  71,
-  158, 150, 137, 128, 107,  85,  79,
-  153, 147, 135, 127, 112,  96,  89,
-  150, 146, 139, 135, 124, 103,  96,
-  144, 148, 155, 152, 141, 108,  96,
-  138, 144, 156, 163, 156, 120, 104,
-  129, 138, 154, 164, 161, 127, 109,
-   105, 118, 141, 159, 163, 129, 109,
-   76,  89, 120, 150, 155, 122, 103,
+  158, 151, 138, 128, 107,  85,  79,
+  153, 150, 138, 127, 112,  96,  89,
+  150, 152, 145, 135, 124, 103,  96,
+  144, 156, 163, 152, 141, 108,  96,
+  138, 152, 164, 163, 156, 120, 104,
+  129, 144, 160, 164, 161, 127, 109,
+   105, 121, 144, 159, 163, 129, 109,
+   76,  90, 121, 150, 155, 122, 103,
    56,  65,  95, 144, 137, 103,  89
 ];
 const base = readOf(RIBS, RIBS.length / 7, 7, 1.02, 0.04);
@@ -36,7 +38,7 @@ let thorax = null;
 export function torsoOf(F, relief) {
   thorax ??= Float64Array.from({ length: ROWS * WAYS }, (_, i) => base(LOWEST + STEP * Math.floor(i / WAYS), Math.PI * (i % WAYS) / (WAYS - 1)) / 1000);
   const T = thorax.slice();
-  const start = Math.floor((F.fold - LOWEST) / STEP), end = Math.ceil((F.top - LOWEST) / STEP);
+  const start = Math.floor((F.bellyTop - LOWEST) / STEP), end = Math.ceil((F.top - LOWEST) / STEP);
   for (let k = 0; k < WAYS; k++) {
     const angle = k * Math.PI / (WAYS - 1), arc = angle * (0.143 + F.deep * 0.433);
     if (angle >= Math.PI / 2) break;

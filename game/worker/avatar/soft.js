@@ -121,7 +121,16 @@ export function softens(P, sk, soft = softOf(P, sk)) {
     }
     if (soft.crown > 0 && (hangs ? hd + trunk > 0.02 : lock ? hd > 0.02 : hd > 0.02 && (W > 0 || soft.cheeks > 0))) {
       const x = H[0] + (p[0] - H[1]) * H[2], y = H[3] + (p[1] - H[4]) * H[5], z = H[6] + (p[2] - H[7]) * H[8], dy = y - 1.585, dz = z + 0.005, d = Math.sqrt(x * x + dy * dy + dz * dz);
-      if (lock) h = smooth(0.115, 0.36, d); else if (soft.cheeks > 0 && d < 0.14 && z > 0.03) h = 0.08 * soft.cheeks * hill(Math.abs(x) - 0.052, 900) * hill(y - 1.535, 900) * smooth(0.03, 0.07, z);
+      if (lock) {
+        
+        
+        
+        const drop = mended && hangs ? Math.max(0, 1.55 - y) * smooth(0.11, 0.15, d) : 0;
+        
+        
+        const free = Math.max(0, d + drop - 0.115);
+        h = free * free / (free * free + 0.115 * 0.115);
+      } else if (soft.cheeks > 0 && d < 0.14 && z > 0.03) h = 0.08 * soft.cheeks * hill(Math.abs(x) - 0.052, 900) * hill(y - 1.535, 900) * smooth(0.03, 0.07, z);
       if (W > 0) h = Math.max(h, 0.9 * V * smooth(1.44, 1.6, y));
     }
     if (a + e + c + h + thigh * leg < 0.02) return false;

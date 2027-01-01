@@ -2,12 +2,17 @@ import { desk, isView } from "./desk.mjs";
 import { writeBuffer, readBuffer } from "./buffers.mjs";
 import { writeTexture, readTexture, tellList } from "./textures.mjs";
 import { meshNumber, readMesh, reachOf, partsOf } from "./meshes.mjs";
-import { makeProgram, makeGroup, bufferRow, settlePrograms } from "./programs.mjs";
+import { compileGate, slowness } from "./pace.mjs";
+import { glass } from "../device/glass.mjs";
+import { makeProgram, makeGroup, bufferRow, settlePrograms, pendingPrograms } from "./programs.mjs";
 import { newId } from "./desk.mjs";
 import { live } from "./frame.mjs";
+import { described } from "./parts.mjs";
 
 const LIMITS = ["maxTextureDimension2D", "maxTextureDimension3D", "maxTextureArrayLayers", "maxSampledTexturesPerShaderStage", "maxStorageBuffersPerShaderStage", "maxStorageTexturesPerShaderStage", "maxUniformBuffersPerShaderStage", "maxStorageBufferBindingSize", "maxBufferSize", "maxColorAttachments", "maxColorAttachmentBytesPerSample", "maxComputeWorkgroupsPerDimension", "maxComputeInvocationsPerWorkgroup", "maxBindingsPerBindGroup"];
 const SHADER_ROOM = 65536, SCORE_RUNS = 4, SCORE_TRIES = 24, SCORE_CLOSE = 0.97, METER_TURNS = 8, SCORE_LONG = 24, SCORE_MOST = 256, SCORE_STEPS = 2384;
+const steady = compileGate(), judge = slowness();
+let isSlow = false, isBuilt = false;
 
 export let mainCamera = null;
 export let detail = 1;
@@ -18,6 +23,7 @@ export const gpu = {
   eye: null,
   get cameras() { return live.cameras; },
   get benchmark() { return desk.benchmark; },
+  get overBudget() { return isSlow; },
   get features() { return desk.features; },
   get limits() { return desk.limits; },
   get most() { return desk.limits.maxStorageBufferBindingSize ?? 0; },
@@ -28,13 +34,18 @@ export const gpu = {
   writeTexture,
   readTexture,
   mesh: meshNumber,
+  renderScale: 1,
+  layered: (given) => !!given && described(given).asked === "2d-array",
   readMesh: (n) => Promise.resolve(n).then(readMesh),
   reach: reachOf,
   dirty(array) { if (!isView(array)) throw new TypeError("gpu.dirty takes a typed array of a file's buffers"); },
   shaderWeight(texts, helpers = []) { const shared = (Array.isArray(helpers) ? helpers : [helpers]).reduce((sum, text) => sum + weigh(text), 0); return Array.isArray(texts) ? texts.map(weigh) : weigh(texts) + shared; },
 };
 
-export function settleGpu() { mainCamera = live.mainCamera; detail = desk.detail; }
+export function settleGpu() {
+  mainCamera = live.mainCamera; detail = desk.detail;
+  isBuilt ||= glass.drawn && !glass.making; desk.isSteady = steady(pendingPrograms() > 0 || !isBuilt, desk.dt); if (desk.isSteady) isSlow = judge(desk.dt);
+}
 
 export function learn(engine) { const said = engine.draw_limits(); LIMITS.forEach((name, i) => { desk.limits[name] = said[i]; }); desk.features = new Set(engine.draw_features()); }
 

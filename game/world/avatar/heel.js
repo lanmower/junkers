@@ -90,7 +90,7 @@ export function heeled({ std, n, leg, q, nq }, F, R, bed, key, g, near = true, o
     const q8 = place(sk, b, L.p), ny = d[o + 4], nz = -d[o + 5], c = mix(1, L.cs, L.t), s = mix(0, L.sn, L.t), my = nz * s + ny * c, mz = nz * c - ny * s, ln = Math.hypot(d[o + 3], my, mz) || 1; d[o] = -q8[0] / TALL; d[o + 1] = q8[1] / TALL - 0.5; d[o + 2] = -q8[2] / TALL; d[o + 3] /= ln; d[o + 4] = my / ln; d[o + 5] = -mz / ln;
     const share = smooth(LOW, TOP, y); let took = 0; for (let k = o + 19; k < o + 23; k++) if (shins.includes(d[k]) && d[k + 4] > 0) { took += d[k + 4] * (1 - share); d[k + 4] *= share; } if (took > 0) { let e = o + 19; while (e < o + 23 && d[e] !== b) e++; if (e === o + 23) { e = o + 19; for (let k = o + 20; k < o + 23; k++) if (d[k + 4] < d[e + 4]) e = k; took += d[e + 4]; d[e + 4] = 0; d[e] = b; } d[e + 4] += took; }
   };
-  return { lies, shod, moves: (sk, d, n8, skinned, close) => {
+  return { high: w.high, lies, shod, moves: (sk, d, n8, skinned, close) => {
     for (let i = 0; i < n8; i++) {
       const o = i * SAYS, worn = close !== undefined && close.has(i);
       move(sk, d, o, skinned, worn);

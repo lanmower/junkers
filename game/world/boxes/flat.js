@@ -2,7 +2,7 @@ import{run as $run}from"../../../spawn/core/run.mjs";import{module as $module}fr
 
 import { OUT, TAKES, GIVES, REACH } from "./pane.js";
 import { SHEER } from "../frame/over.js";
-export { local, listed, schema, vertexCount, pointerEvents } from "./mid.js";
+export { local, listed, schema, vertexCount, pointerEvents, screenDamage } from "./mid.js";
 export const instances = "boxes_flat_count";
 export const pipeline = { ...SHEER };
 export const shader = `

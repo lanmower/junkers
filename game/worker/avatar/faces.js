@@ -13,6 +13,20 @@ const TONES = [0.7682, 0.2918, 0.15, 0.3968, 0.0865, 0.03071, 0.7305, 0.3005, 0.
 const byte = (c, k) => parseInt(c.slice(1 + 2 * k, 3 + 2 * k), 16);
 export function toneOf(f, k, heads) { if (f >= FIRST) return byte(heads.list[f - FIRST].skin, k); const n = f < FORMED ? f : f < HERSELF ? (f - FORMED) % 9 : HEADS[f - HERSELF].blood; return n > 8 ? 128 : TONES[n * 3 + k] ** (1 / 2.2) * 255; }
 
+export const LIPS = [[0.96, 0.42, 0.37], [0.62, 0.46, 0.54], [0.84, 0.56, 0.56], [0.7, 0.37, 0.33], [0.92, 0.71, 0.69], [0.94, 0.7, 0.78], [0.92, 0.6, 0.66]];
+const SWATCHES = LIPS.map((_, f) => [0, 1, 2].map(k => toneOf(f, k) / 255));
+const SWATCH_COUNT = LIPS.length;
+export function headLipTint(tone) {
+  let at = 0, best = 9;
+  for (let i = 0; i < SWATCH_COUNT; i++) {
+    const c = SWATCHES[i], r = tone[0] - c[0], g = tone[1] - c[1], b = tone[2] - c[2];
+    const d = r * r + g * g + b * b;
+    if (d < best) { best = d; at = i; }
+  }
+  const tint = LIPS[at];
+  return [tint[0], tint[1], tint[2]];
+}
+
 const OLD = [7, 8], GROUP = [[0, 1, 2, 3], [4, 5, 6]];
 
 const CHILD = FORMED + 9, HERSELF = CHILD + 7, YEARS = [[5, 0], [8, 0.2], [12, 0.5], [17, 0.84], [20, 1]];

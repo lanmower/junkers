@@ -8,6 +8,7 @@ import { BOX, ROW, ROW_WORDS as RW, FIRST, NEXT, MARKS, ASKW, PW, MINW, MAXW, SC
 import { faces, metrics, advance, insides, kern, kerns, crossing, SPANS, ANS, JOINED, joins, textOf, ties, FOLLOWS, BINDS, SPELLS, TAKEN, RUNS } from "./faces.mjs";
 import { GLYPH, GLYPH_WORDS as GW, GX, GY, GL, GB, LETTER, LETTER_WORDS, L_CP, L_FACE, L_PX, L_CELL, RUN, runs, frees, cut, asciiOf, letter, cellOf, cells, SOFT } from "./letters.mjs";
 import { softs } from "./paints.mjs";
+import { KIND as HANDS, TYPES } from "./hangs.mjs";
 import { A, O, I_, ST, drops, pause, SHRINK, APART, KP, INF, lay, intrinsic, layOf, inkOf, kindOf, inl, isOut, pad, bord, marg, clips, reads, hasWords, place, far, stays, hide, runEnd, lined, wide, wordOf, shifted, strung } from "./layout.mjs";
 
 const max = Math.max, min = Math.min;
@@ -141,8 +142,10 @@ const letterish = (c) => (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 9
 
 function tells(to, end, i, ord, fd) { for (; to < end; to++) { T_ORD[to] = ord; T_IN[to] = max(0, to - i); T_FEEDS[to] = fd; } return to; }
 
+
+const holdsSpaces = (b, ws) => ws === 2 || ws === 3 || (HANDS[b] & TYPES) !== 0;
 function words(n, l, write) {
-  const t = SAID[n], N = t.length, ws = LU[l + WHITE], pre = ws >= 2, keep = ws === 2 || ws === 3, wrap = ws !== 1 && ws !== 2;
+  const t = SAID[n], N = t.length, ws = LU[l + WHITE], pre = ws >= 2, keep = holdsSpaces(n, ws), wrap = ws !== 1 && ws !== 2;
   const ow = LU[l + OWRAP], wb = LU[l + WBREAK], any = wrap && (ow !== 0 || wb === 1 || wb === 3) ? ANY | (ow === 2 ? WIDEST : 0) : 0, how = LU[l + CASE], cw = wb === 2 ? 0 : C_WIDE;
   const face = LU[l + LAY_FACE], px = LF[l + FONTSIZE], ls = LF[l + LETTERSP], wsp = LF[l + WORDSP], wide = faces.list[face].wide, K = kerns(face), ct = cut(face, px, write && cells.far?.(n)), ascii = asciiOf(ct);
   const bo = n * BW, ro = n * RW + ROOM, was = BU[bo + WORDS_N];
@@ -644,9 +647,9 @@ const unitsOf = (cp) => { if (cp < JOINED) return cp > 0xffff ? 2 : 1; const t =
 
 const PAST = -1;
 function pens(b, l, r, k) {
-  const g = (lettersOf(b) + r) * GW, cp = cpOf(g), ws = LU[l + WHITE];
+  const g = (lettersOf(b) + r) * GW, cp = cpOf(g);
   let w = 0;
-  if (GU[g + GB] !== 0 || cp !== 32 || ws === 2 || ws === 3) { advance(LU[l + LAY_FACE], cp); w = ANS[0] * LF[l + FONTSIZE] + LF[l + LETTERSP] + (cp === 32 ? LF[l + WORDSP] : 0); }
+  if (GU[g + GB] !== 0 || cp !== 32 || holdsSpaces(b, LU[l + WHITE])) { advance(LU[l + LAY_FACE], cp); w = ANS[0] * LF[l + FONTSIZE] + LF[l + LETTERSP] + (cp === 32 ? LF[l + WORDSP] : 0); }
   const far = k === 0 ? 0 : k === PAST ? w : insides(LU[l + LAY_FACE], cp)[k] * LF[l + FONTSIZE];
   PEN[0] = GF[g + GX] + (back(cp) ? w - far : far); PEN[1] = GF[g + GY];
 }
@@ -727,7 +730,7 @@ function laidAt(b, x, y) {
   const t = SAID[b], N = typeof t === "string" ? t.length : 0, l = layOf(b);
   wrapped = 0;
   if (N === 0 || LU[l + DISPLAY] === 0) return 0;
-  const at = lettersOf(b), ws = LU[l + WHITE], pre = ws >= 2, keep = ws === 2 || ws === 3;
+  const at = lettersOf(b), ws = LU[l + WHITE], pre = ws >= 2, keep = holdsSpaces(b, ws);
   const face = LU[l + LAY_FACE], px = LF[l + FONTSIZE], ls = LF[l + LETTERSP], wsp = LF[l + WORDSP];
   strut(l);
   

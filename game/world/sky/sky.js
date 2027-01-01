@@ -7,6 +7,7 @@ import{run as $run}from"../../../spawn/core/run.mjs";import{module as $module}fr
 export const listed = ["sky", "skyMapped", "backdropBy_"];
 export const vertexCount = 3;
 
+export const pointerEvents = "none";
 export const pipeline = { depthWriteEnabled: false, depthCompare: "always" };
 export const shader = `
 struct VertexOutput { @builtin(position) to: vec4f, @interpolate(linear) ray: vec3f, @interpolate(linear) far: vec3f }

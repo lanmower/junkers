@@ -1,9 +1,9 @@
-import{changedAt as $changedAt,goneAt as $goneAt,havingAt as $havingAt,later as $later,module as $module,on,worldPosition}from"../../../spawn/core/world.mjs";import{parts}from"../../../spawn/draw/gpu.mjs";import{me}from"../../../spawn/net/players.mjs";import{adds as $adds,run as $run,site as $site}from"../../../spawn/core/run.mjs";import{runs as $runs}from"../../../spawn/net/authority.mjs";import*as $m from"./motion.js";$run.rule=3;const $z=(v)=>{$run.add=0;return v};const $s0=$site("avatar/motion.js",84,0),$s1=$site("avatar/motion.js",178,1),$s2=$site("avatar/motion.js",184,2),$s3=$site("avatar/motion.js",190,3),$s4=$site("avatar/motion.js",192,4),$s5=$site("avatar/motion.js",194,5),$s6=$site("avatar/motion.js",200,6),$s7=$site("avatar/motion.js",201,7);
+import{changedAt as $changedAt,goneAt as $goneAt,havingAt as $havingAt,later as $later,module as $module,on,worldPosition}from"../../../spawn/core/world.mjs";import{parts}from"../../../spawn/draw/gpu.mjs";import{me}from"../../../spawn/net/players.mjs";import{adds as $adds,run as $run,site as $site}from"../../../spawn/core/run.mjs";import{runs as $runs}from"../../../spawn/net/authority.mjs";import*as $m from"./motion.js";$run.rule=3;const $z=(v)=>{$run.add=0;return v};const $s0=$site("avatar/motion.js",85,0),$s1=$site("avatar/motion.js",193,1),$s2=$site("avatar/motion.js",199,2),$s3=$site("avatar/motion.js",205,3),$s4=$site("avatar/motion.js",207,4),$s5=$site("avatar/motion.js",209,5),$s6=$site("avatar/motion.js",215,6),$s7=$site("avatar/motion.js",216,7);
 
 
 
 
-import { rig, fit, fit1, hangsOf, reseats, stirs, strays, unfit } from "../motion/motion.js";
+import { rig, rigAt, fit, fit1, hangsOf, reseats, stirs, strays, unfit } from "../motion/motion.js";
 import { bodies } from "../lib/bodies.mjs";
 import { own } from "../physics/share.js";
 import { BI, BONES, HANGS, HANDS, J0, TALL, bodyOf, skeleton } from "./person.js";
@@ -57,9 +57,10 @@ export const PERSON = rig("avatar", bones, {
   arms: [["leftUpperArm", "leftLowerArm", "leftHand"], ["rightUpperArm", "rightLowerArm", "rightHand"]],
 });
 
+
 const planned = new Map();
 export const rigOf = (plan) => {
-  if (!plan) return PERSON; let r = planned.get(plan); if (r !== undefined) return r;
+  if (!plan) return PERSON; let r = rigAt(planned.get(plan)?.id); if (r !== undefined) return r;
   const sk = bodyOf({ held: false, body: { tall: TALL, bulk: 1, wide: 1, belly: 0, muscle: 0, bust: 0, plan }, wear: [], hide: [] }), J = sk.stance.J, { chain, parent } = sk.stance.spec, own = {}, feet = (n) => ["left", "right"].map((s) => n.map((w) => s + w));
   BONES.forEach((n, i) => { own[n] = { parent: i === 0 ? undefined : parent?.[n] ?? BONES[HANGS[i]], at: boxed(J[i], 0, [0, 0, 0], 0), ...(n === "tail" ? { loose: 0.16, sways: 0.45 } : n === "tail2" ? { loose: 0.24, sways: 0.5 } : 0) }; });
   SOFTS.forEach((s, i) => { own[i < 2 && !chain ? ["leftToes", "rightToes"][i] : s.name] = { parent: i < 2 && !chain ? ["leftFoot", "rightFoot"][i] : "hips", at: boxed(toeOf(sk, i), 0, [0, 0, 0], 0) }; });
@@ -121,7 +122,7 @@ export function fits(t, k) {
   });
   
   const turns = was !== undefined && fitted.get(was).body.rig.id !== f.body.rig.id;
-  (bodies.dressed ??= new Map()).set(t, f); hangsOf(t, swung(t, MOVED)); if (was !== undefined) leaves(was);
+  (bodies.dressed ??= new Map()).set(t, f); swung(t, MOVED); if (was !== undefined) leaves(was);
   
   b.own = f.body.n; if (stray || turns || !posed()) reseats(t); leads(t); lacked = false; chair(t, k.P.move.sit); bodies.stood?.(t);
 }
@@ -133,30 +134,44 @@ export function fits(t, k) {
 {
   bodies.rig = ((rig) => (t) => t.avatar === undefined ? undefined : (fitOf(t)?.body.rig ?? rig).id)(PERSON);
   bodies.hangs = (t) => fitOf(t)?.hang;
+  
+  bodies.trunkless = (t) => { const P = fitOf(t)?.P; return P !== undefined && P.hide.includes("trunk") && !P.within?.includes("trunk"); };
   bodies.hands = (t, b) => { const f = personOf(t); if (f === undefined || (b !== BI.leftHand && b !== BI.rightHand)) return null; const k = (f.who.sk.S[b][0] * t.size.y) / TALL, fat = t.avatar.move[56]; return FAT[0].map((x, i) => (x + (FAT[1][i] - x) * fat) * k); };
   bodies.refits = (t) => {
     const body = fitOf(t)?.body; if (body === undefined) return;
     const { n } = bodied(body), b = t.motion.body; if (b.own !== n) b.own = n;
   };
-  on("end", () => { bodies.rig = bodies.hangs = bodies.hands = bodies.refits = null; });
+  on("end", () => { bodies.rig = bodies.hangs = bodies.trunkless = bodies.hands = bodies.refits = null; });
 }
 
 const winged = (t, w) => (w < 3 ? w : w - 1 + (w % 2) + (t["avatar/wings"] !== undefined ? 1 : 0));
 const opens = (t) => { const m = shown.has(t) ? t.avatar?.move : undefined; if (m === undefined || m[58] < 3) return; const is = winged(t, m[58]); if (m[58] !== is) m[58] = is; stirs(t); };
 
 
-let slack; const swung = (t, m = t.avatar.move) => { const is = bodies.rig(t) === PERSON.id && (m[20] !== 0 || m[24] !== 0 || (m[32] !== 2 && ((m[4] >>> 16) & 15) !== 0) || m[33] !== 2 || m[58] !== 2); if (is) slack ??= $later("motion/slack.js", () => import("../motion/slack.js")); return is; };
+let slack;
+function swung(t, m = t.avatar.move) {
+  const person = bodies.rig(t) === PERSON.id;
+  const cloth = person && (m[20] !== 0 || m[24] !== 0);
+  const hangs = cloth || (person && ((m[32] !== 2 && ((m[4] >>> 16) & 15) !== 0) || m[33] !== 2 || m[58] !== 2));
+  if (hangs) slack ??= $later("motion/slack.js", () => import("../motion/slack.js"));
+  hangsOf(t, hangs, cloth);
+}
+
 
 for (const [t, { key, body, hang }] of bodies.dressed ?? []) {
+  if (t.avatar === undefined) bodies.dressed.delete(t);
   if (t.avatar === undefined || t.motion?.body === undefined || body.rests.length !== 3 * RIGGED) continue;
-  if (fitOf(t) === undefined) wears(t, "stood " + key, () => ({ body: bodied(body), hang }));
+  if (fitOf(t) === undefined) bodies.dressed.set(t, { key, body: wears(t, "stood " + key, () => ({ body: bodied(body), hang })).body, hang });
   bodies.refits(t);
 }
-for (const t of shown.keys()) if (t.avatar !== undefined) hangsOf(t, swung(t));
+for (const t of shown.keys()) if (t.avatar !== undefined) swung(t);
 
 export function unfits(t) { went(); if (forgets(t)) bareOf(t); }
 
-let poser; const posed = (bodies.posed = () => !!poser?.ran), again = () => { posed.late = null; for (const t of shown.keys()) if (t.motion?.body !== undefined) stirs(t); }; posed.late = PASS; on("end", () => { if (bodies.posed === posed) bodies.posed = null; });
+
+
+let posers, pass; const asks = () => { pass = $later("avatar/pass.js", () => import("./pass.js")).then((m) => ((posers = m.passes.filter((p) => /Pose$|Bones$/.test(p.shader))), m)).finally(again); };
+const posed = (bodies.posed = () => { if (pass === undefined) asks(); return !!posers?.every((p) => p.ran); }), again = () => { posed.late = null; for (const t of shown.keys()) if (t.motion?.body !== undefined) stirs(t); }; posed.late = PASS; on("end", () => { if (bodies.posed === posed) bodies.posed = null; });
 
 
 let wetOf = null, wetAt = 0; const WET = new Float64Array(4);
@@ -175,7 +190,7 @@ const each = (p) => { const all = under.get(p); if (all !== undefined) for (cons
 on("kind", each); bodies.moved = each; bodies.far = (t) => lay[(t.motion.body?.first >> 5) + 5];
 
 
-let pass; const comes = () => {const $r=$run.rule,$t=$run.thing;try{ for (const _ of $havingAt($s1, "avatar")) {let $g1=$run.rule=$runs($run.thing=_); pass = $later("avatar/pass.js", () => import("./pass.js")).then((m) => ((poser = m.passes.find((p) => p.shader === "avatarPose")), m)).finally(again); break; };$run.rule=$r;$run.thing=$t; }finally{$run.rule=$r;$run.thing=$t}};
+const comes = () => {const $r=$run.rule,$t=$run.thing;try{ for (const _ of $havingAt($s1, "avatar")) {let $g1=$run.rule=$runs($run.thing=_); asks(); break; };$run.rule=$r;$run.thing=$t; }finally{$run.rule=$r;$run.thing=$t}};
 
 let ran = 0;
 const wents = () => {const $r=$run.rule,$t=$run.thing;try{

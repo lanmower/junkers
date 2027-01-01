@@ -1,8 +1,9 @@
 
 
 
-import { astray, grown, ids, ROWS, rows, RUN, sized, within } from "./walk.js";
-export { astray, ROWS, rows, RUN, sized };
+import { astray, child, grown, ids, placed, root, RUN, sized, within } from "./walk.js";
+import { COPY, axis } from "../mesh/axes.js";
+export { astray };
 
 
 const CA = new Float64Array(36), CB = new Float64Array(36);
@@ -30,7 +31,7 @@ export function clip(v, i, b) {
 export function node(v, kids, models, B = null) {
   const M = { v, n: B ? B.of[0][0].length : (v.length / 9) | 0, subs: [], all: 0, B };
   M.all = M.n;
-  for (let k = 0; k < kids.length; k += 2) { M.subs.push({ node: kids[k], copies: kids[k + 1], model: models?.[k >> 1] === true }); M.all += (kids[k + 1].length / 7) * kids[k].all; }
+  for (let k = 0; k < kids.length; k += 2) { M.subs.push({ node: kids[k], copies: kids[k + 1], model: models?.[k >> 1] === true }); M.all += (kids[k + 1].length / COPY) * kids[k].all; }
   return M;
 }
 
@@ -40,26 +41,40 @@ export function nodes(roots) {
   return [...all];
 }
 
-export function lays(M, out, at, ox, oy, oz, a, b, c, d, e) {
+const frames = [];
+export function lays(M, out, at, m, d = 0) {
   const v = M.v, I = ids(M);
-  for (let q = 0; q < 3 * M.n; q++) { const i = 3 * (I ? I[q] : q); out[at++] = ox + a * v[i] + b * v[i + 2]; out[at++] = oy + e * v[i + 1]; out[at++] = oz + c * v[i] + d * v[i + 2]; }
-  for (const s of M.subs) for (let C = s.copies, i = 0; i < C.length; i += 7) {
-    const x = C[i], y = C[i + 1], z = C[i + 2];
-    rows(s, i, a, b, c, d);
-    at = lays(s.node, out, at, ox + a * x + b * z, oy + e * y, oz + c * x + d * z, ROWS[0], ROWS[1], ROWS[2], ROWS[3], e * C[i + 5]);
+  for (let q = 0; q < 3 * M.n; q++, at += 3) placed(out, at, v, 3 * (I ? I[q] : q), m);
+  for (const s of M.subs) {
+    const w = frames[d] ??= new Float64Array(12);
+    for (let i = 0; i < s.copies.length; i += COPY) at = lays(s.node, out, at, child(w, s, i, m), d + 1);
   }
   return at;
 }
 
-export function middle(M) {
-  const v = M.v, I = ids(M);
-  let x = 0, y = 0, z = 0, all = 3 * M.n;
-  for (let q = 0; q < all; q++) { const i = 3 * (I ? I[q] : q); x += v[i]; y += v[i + 1]; z += v[i + 2]; }
-  for (const s of M.subs) {
-    const [px, py, pz, n] = middle(s.node);
-    for (let C = s.copies, i = 0; i < C.length; i += 7) { rows(s, i, 1, 0, 0, 1); x += n * (C[i] + ROWS[0] * px + ROWS[1] * pz); y += n * (C[i + 1] + py * C[i + 5]); z += n * (C[i + 2] + ROWS[2] * px + ROWS[3] * pz); all += n; }
+
+function sums(M) {
+  const v = M.v, I = ids(M), n = 3 * M.n, sum = [0, 0, 0, n, 0, 0, 0];
+  for (let q = 0; q < n; q++) {
+    const i = 3 * (I ? I[q] : q);
+    sum[0] += v[i]; sum[1] += v[i + 1]; sum[2] += v[i + 2];
   }
-  return all === 0 ? [0, 0, 0, 0] : [x / all, y / all, z / all, all];
+  for (const s of M.subs) {
+    const b = sums(s.node), m = s.copies;
+    for (let i = 0; i < m.length; i += COPY) {
+      sum[3] += b[3];
+      for (let a = 0; a < 3; a++) {
+        sum[a] += m[i + 9 + a] * b[3];
+        sum[(s.model ? 4 : 0) + a] += m[i + a] * b[0] + m[i + a + 3] * b[1] + m[i + a + 6] * b[2];
+        sum[4 + a] += m[i + a] * b[4] + m[i + a + 3] * b[5] + m[i + a + 6] * b[6];
+      }
+    }
+  }
+  return sum;
+}
+export function middle(M) {
+  const [x, y, z, n, u, v, w] = sums(M), m = root(new Float64Array(12), true);
+  return n ? [(x + m[0] * u) / n, (y + v) / n, (z + m[8] * w) / n, n] : [0, 0, 0, 0];
 }
 
 
@@ -107,17 +122,24 @@ export function bare(v, n) {
 
 
 function stoodAs(s, B, box) {
-  const C = s.copies, E = new Float32Array(((C.length / 7) | 0) * 6), px = (B[0] + B[3]) / 2, py = (B[1] + B[4]) / 2, pz = (B[2] + B[5]) / 2, wx = (B[3] - B[0]) / 2, wy = (B[4] - B[1]) / 2, wz = (B[5] - B[2]) / 2;
+  const C = s.copies, E = new Float32Array(((C.length / COPY) | 0) * 6), px = (B[0] + B[3]) / 2, py = (B[1] + B[4]) / 2, pz = (B[2] + B[5]) / 2, wx = (B[3] - B[0]) / 2, wy = (B[4] - B[1]) / 2, wz = (B[5] - B[2]) / 2;
   
   if (!(wx >= 0)) return E.fill(NaN);
-  for (let i = 0, o = 0; i < C.length; i += 7, o += 6) {
-    const cos = Math.cos(C[i + 3]), sin = Math.sin(C[i + 3]), a = cos * C[i + 4], b = sin * C[i + 6], c = -sin * C[i + 4], d = cos * C[i + 6], e = C[i + 5];
-    const x = C[i] + a * px + b * pz, y = C[i + 1] + e * py, z = C[i + 2] + c * px + d * pz, hx = Math.abs(a) * wx + Math.abs(b) * wz, hy = Math.abs(e) * wy, hz = Math.abs(c) * wx + Math.abs(d) * wz;
-    const ex = hx + 1e-6 * (Math.abs(x) + hx), ey = hy + 1e-6 * (Math.abs(y) + hy), ez = hz + 1e-6 * (Math.abs(z) + hz);
-    E[o] = x - ex; E[o + 1] = y - ey; E[o + 2] = z - ez; E[o + 3] = x + ex; E[o + 4] = y + ey; E[o + 5] = z + ez;
+  for (let i = 0, o = 0; i < C.length; i += COPY, o += 6) {
+    for (let a = 0; a < 3; a++) {
+      const x = axis(C, i + a, px, py, pz);
+      const u = Math.abs(C[i + a]), v = Math.abs(C[i + a + 3]), w = Math.abs(C[i + a + 6]);
+      const h = u * wx + v * wy + w * wz, e = h + 1e-6 * (Math.abs(x) + h);
+      E[o + a] = x - e; E[o + 3 + a] = x + e;
+      const d = Math.abs(x - C[i + 9 + a]);
+      const out = s.model ? d + e : u * B[6] + v * B[10] + w * B[7];
+      
+      
+      const j = a === 1 ? 10 : 6 + (a >> 1);
+      box[j] = Math.max(box[j], out);
+      if (a !== 1) box[j + 2] = Math.max(box[j + 2], s.model ? Math.max(0, d - h) : out);
+    }
     about(box, 0, E, o, o + 3);
-    const wide = Math.max(Math.abs(C[i + 4]), Math.abs(C[i + 6])), mx = Math.abs(x - C[i]), mz = Math.abs(z - C[i + 2]), out = wide * (B[6] + B[7]), inn = wide * (B[8] + B[9]);
-    box[6] = Math.max(box[6], s.model ? mx + ex : out); box[7] = Math.max(box[7], s.model ? mz + ez : out); box[8] = Math.max(box[8], s.model ? Math.max(0, mx - hx) : inn); box[9] = Math.max(box[9], s.model ? Math.max(0, mz - hz) : inn);
   }
   return E;
 }
@@ -125,7 +147,7 @@ function stoodAs(s, B, box) {
 export function bounds(M) {
   if (M.B !== null) return M.B.box;
   const box = bare(M.v, M.n);
-  box.push(0, 0, 0, 0);
+  box.push(0, 0, 0, 0, 0);
   for (const s of M.subs) stoodAs(s, bounds(s.node), box);
   return box;
 }
@@ -134,12 +156,13 @@ export function boxes(M) {
   for (let k = 0; k < 9 * n; k += 3) { const o = 6 * ((k / 9) | 0); if (k % 9 === 0) E.set(VOID, o); about(E, o, v, k); }
   const of = [wound(E, box)];
   for (const s of M.subs) {
-    const its = [...VOID, 0, 0, 0, 0];
+    const its = [...VOID, 0, 0, 0, 0, 0];
     of.push(wound(stoodAs(s, s.node.B.box, its), its));
     about(box, 0, its, 0, 3);
-    far.push(its[6], its[7], its[8], its[9]);
+    far.push(its[6], its[7], its[8], its[9], its[10]);
   }
-  for (let a = 0; a < 4; a++) box.push(Math.max(0, ...far.filter((f, k) => k % 4 === a)));
+  box.push(0, 0, 0, 0, 0);
+  for (let i = 0; i < far.length; i++) box[6 + (i % 5)] = Math.max(box[6 + (i % 5)], far[i]);
   M.B = { box, of, far, i: welds(M) };
 }
 
@@ -237,13 +260,14 @@ export function held(p, ix, iy, iz, now, only = false) {
 }
 
 export const remember = (m, k, t) => ((m.due ??= Object.create(null))[t] ??= []).push(k);
-export function lapses(cubes, rested, K = null) {
+
+export function lapses(cubes, rested, K = null, goes = null) {
   const due = cubes.due, had = cubes.size;
   for (const t in due) if (t < rested) {
     for (const k of due[t]) {
       const e = cubes.get(k);
       if (e.used >= rested) { remember(cubes, k, e.used); continue; }
-      cubes.delete(k);
+      cubes.delete(k); if (goes !== null) goes(e);
       if (K !== null) for (const id of e) if (--K.by[id] === 0) { K.of.delete(K.names[id]); K.free.push(id); }
     }
     delete due[t];

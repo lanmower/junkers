@@ -16,10 +16,11 @@ fn avatarOldNeck_(q: vec3f, late: f32, px: f32) -> f32 {
   return max(one, two) - 0.6 * cord;
 }
 fn avatarOldNeck(q: vec3f, dx: vec3f, dy: vec3f, much: f32) -> vec3f {
-  let deep = avatarOld_(much); var lies = vec3f(0.0); if (deep > 0.0 && q.y <= -0.115 && q.y >= -0.195 && q.z >= -0.03) {
-  let late = smoothstep(1.2, 2.2, much); let px = 0.5 * (length(dx) + length(dy)); let f = avatarOldNeck_(q, late, px);
-  lies = deep * vec3f(f, avatarOldNeck_(q + dx, late, px) - f, avatarOldNeck_(q + dy, late, px) - f); }
-  return lies;
+  let deep = avatarOld_(much); let px = 0.5 * (length(dx) + length(dy)); var h = 0.0;
+  if (deep > 0.0 && q.y <= -0.115 && q.y >= -0.195 && q.z >= -0.03) {
+    h = deep * avatarOldNeck_(q, smoothstep(1.2, 2.2, much), px);
+  }
+  return vec3f(h, vec2f(dpdxFine(h), dpdyFine(h)) * (1.0 - smoothstep(0.0, 0.0042, px)));
 }
 fn avatarOldHand(a: f32, z: f32, nu: f32, much: f32, px: f32) -> vec2f {
   let deep = avatarOld_(much); var worn = vec2f(1.0, 0.0); if (deep > 0.0 && nu >= 0.05 && a >= 0.0) {

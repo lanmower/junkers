@@ -19,7 +19,7 @@ LIST.u.fill(0); LIST.n = 0;
 
 
 
-export const hands = { wrote: () => {}, under: () => {}, moved: () => {}, shows: () => 0, frames: () => 0, casts: () => 0, anew: () => {}, left: () => {}, costs: () => {}, glass: () => undefined };
+export const hands = { wrote: () => {}, under: () => {}, moved: () => {}, shows: () => 0, frames: () => 0, casts: () => 0, anew: () => {}, left: () => {}, costs: () => {}, screen: () => undefined, glass: () => undefined };
 
 export const tights = new Set();
 
@@ -29,7 +29,9 @@ export function says(b) { hands.under(b); }
 
 
 
-export const PARTS = new Map();
+export const PARTS = new Map(), OPAQUE = new Set();
+
+export const ANEW = new Set(), anew = (w0, w1) => { const kind = w0 >>> 28; return ANEW.has(kind === DRAWN.panel ? (w1 & 4) !== 0 && w1 >>> 3 : (kind === DRAWN.cast || kind === DRAWN.frame) && w1); };
 
 export const KEPT = new Map();
 export function celled(x, y, wide, high, leadX, leadY, how) {
@@ -221,6 +223,34 @@ function named(b, w) {
   for (let o = BOX.u[at + MOVES]; v === 0 && o !== 0; o = U[o + M_NEXT]) for (let i = 0, n = U[o + M_STOPS]; v === 0 && i < n; i++) v = U[U[o + M_STOP + i * M_EACH + 1] * INK_WORDS + w];
   return v;
 }
+
+
+
+export function coreOf(o, hx, hy) {
+  const U = STYLES.u, F = STYLES.f, kind = U[o + 2];
+  if (!(hx > 0 && hy > 0)) return 0;
+  if (kind === SHAPE.ellipse) {
+    const e = o + SHAPE_HEAD, x = (F[e] / hx + 2 * F[e + 1]) * 0.7071 - Math.abs(F[e + 4] / hx + 2 * F[e + 5] - 1), y = (F[e + 2] / hy + 2 * F[e + 3]) * 0.7071 - Math.abs(F[e + 6] / hy + 2 * F[e + 7] - 1);
+    return x > 0 && y > 0 ? (Math.floor(Math.min(x, 1) * 32767) | (Math.floor(Math.min(y, 1) * 32767) << 16) | (1 << 31)) >>> 0 : 0;
+  }
+  if (kind !== SHAPE.polygon && kind !== SHAPE.evenodd) return 0;
+  const start = o + SHAPE_HEAD, end = start + 4 * U[o];
+  let x = 1, y = 1, ax = 0, ay = 0, turns = 0;
+  for (let j = start - 4; j < end; j += 4) {
+    const i = j < start ? end - 4 : j;
+    const bx = F[i] / hx + 2 * F[i + 1] - 1, by = F[i + 2] / hy + 2 * F[i + 3] - 1;
+    if (j >= start) {
+      const u = Math.min(x, Math.max(Math.min(ax, bx), -Math.max(ax, bx)));
+      const v = Math.min(y, Math.max(Math.min(ay, by), -Math.max(ay, by)));
+      if (u <= 0 && v <= 0) return 0;
+      if (u * y >= v * x) x = u; else y = v;
+      if ((ay > 0) !== (by > 0) && (ax * by > bx * ay) === (by > 0)) turns += by > 0 ? 1 : -1;
+    }
+    ax = bx; ay = by;
+  }
+  const inside = kind === SHAPE.evenodd ? turns & 1 : turns !== 0;
+  return (Math.floor(x * 32767) | (Math.floor(y * 32767) << 16) | (inside ? 1 << 31 : 0)) >>> 0;
+}
 function ownRun(b) {
   run(OWN, b); hands.anew(b); hands.costs(b, true);
   
@@ -237,7 +267,15 @@ function ownRun(b) {
   
   const ground = layers !== 0 ? named(b, BACKGROUND) : 0, top = ground === 0 ? 0 : STYLES.u[ground + LAYER_HEAD + L_HOW], late = border && (inside !== 0 || ((top >>> 22) & 3) !== 0), solo = layers === 1 && ground !== 0 && (top & 15) === 0;
   
-  if (layers === 0 || solo) { if (fill || (border && !late)) emit(DRAWN.panel, solo ? (top >>> 22) & 3 : 0, b, (fill ? 1 : 0) | (border && !late ? 2 : 0)); }
+  if (layers === 0 || solo) {
+    const flags = (fill ? 1 : 0) | (border && !late ? 2 : 0), clip = solo ? (top >>> 22) & 3 : 0;
+    if (flags) {
+      const at = b * BOX_WORDS, shape = !clip && STYLES.u[BOX.u[at + INKS] * INK_WORDS + P["clip-path"].w];
+      const core = shape && hands.screen(rootNow) ? coreOf(shape, BOX.f[at + W] / 2, BOX.f[at + H] / 2) : 0;
+      if (core > 0 && core < 0x80000000) for (let side = 4; side < 8; side++) emit(DRAWN.panel, side, b, flags);
+      else emit(DRAWN.panel, clip, b, flags);
+    }
+  }
   else for (let y = layers - 1, list = ground; y >= 0; y--) {
     
     const row = list + LAYER_HEAD + y * LAYER_WORDS, cell = list !== 0 && y < STYLES.u[list] && (STYLES.u[row + L_HOW] & 15) === LAYER.picture ? hands.shows(b, row, y) : 0;
@@ -397,6 +435,7 @@ function spreads(a, b, p, whole = false) {
   const most = (Math.min(b, Math.max(re, filled)) - a) * 2; let x = 0; for (; x < most && U[a * 2 + x] === OLD[x]; x++);
   let y = most; for (; y > x && U[a * 2 + y - 1] === OLD[y - 1]; y--);
   if (y > x) hands.wrote(LIST, a * 2 + x, y - x);
+  if (ANEW.size !== 0) for (let s = a * 2; s < Math.min(b, re) * 2; s += 2) if (anew(U[s], U[s + 1])) hands.wrote(LIST, s, 2);
 }
 
 const roomFor = (slots, holds, at) => (holds <= ROWS_MOST - at ? Math.min(slots, ROWS_MOST - at) : slots);
@@ -592,7 +631,7 @@ function reruns(b, role) {
   let lo = -1, hi = 0;
   for (let i = 0, most = Math.max(n, was); i < most; i++) {
     const w0 = i < n ? CW[i * 2] : 0, w1 = i < n ? CW[i * 2 + 1] : 0, s = (to + i) * 2;
-    if (U[s] !== w0 || U[s + 1] !== w1) { U[s] = w0; U[s + 1] = w1; if (lo < 0) lo = i; hi = i + 1; }
+    if (U[s] !== w0 || U[s + 1] !== w1 || (ANEW.size !== 0 && anew(w0, w1))) { U[s] = w0; U[s + 1] = w1; if (lo < 0) lo = i; hi = i + 1; }
     ROLE[to + i] = i >= n ? 0 : i === 0 ? role : role | 8;
   }
   SPOT[o + 1] = n; if (to + n > re) re = to + n; if (was - n > rs >> 2) shrunk.add(rootNow);

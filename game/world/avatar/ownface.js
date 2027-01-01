@@ -20,6 +20,7 @@ const RESTS = [["eyes", "apart", F.eyeX, 0.04, 0], ["eyes", "wide", F.eyeWide, 0
 export function rested(P, f, W) {
   if (W.own >= 0 || P.face.own) return f;
   const o = Float32Array.from(f), hash = hashOf(selfOf(P));
+  if (P.raw?.face?.mouth?.curve === undefined) o[F.curve] *= 0.28;
   RESTS.forEach(([part, word, i, times, plus], k) => { if (P.raw?.face?.[part]?.[word] !== undefined) return; const by = nth(hash, OWN.length + k) * far(P, W); o[i] = o[i] * (1 + times * by) + plus * by; });
   return o;
 }

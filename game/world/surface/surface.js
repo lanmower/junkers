@@ -1,5 +1,7 @@
 import{run as $run}from"../../../spawn/core/run.mjs";import{module as $module}from"../../../spawn/core/world.mjs";import*as $m from"./surface.js";$run.rule=3;import { leads } from "./leads.js";
-export const listed = ["Surface", "SurfaceAt", "surface", "surfaceAt", "surfaceTiled", "surfaceBy", "SurfacePlane_", "surfacePlane_", "surfaceFaced_", "surfaceWarp_", "surfaceParted_", "surfaceOne_", "surfaceFiltered_", "blend", "triplanar", "surfaceOf_", "surfaceLaid_", "surfaceOn_", "surfaceApart_", "surfaceOver_"];
+export const listed = ["Surface", "SurfaceAt", "surface", "surfaceAt", "surfaceTiled", "surfaceBy", "SurfacePlane_", "surfacePlane_", "surfaceFaced_", "surfaceWarp_", "surfaceParted_", "surfaceOne_", "surfaceFar_", "surfaceFiltered_", "blend", "triplanar", "surfaceOf_", "surfaceScaled_", "surfaceAligned_", "surfaceLaid_", "surfaceOn_", "surfaceApart_", "surfaceOver_"];
+
+
 
 
 
@@ -77,19 +79,37 @@ fn surfaceOne_(name: i32, a: SurfaceAt_, is: SurfacePlane_, at: vec3f, meters: f
 }
 // A linear change of normal across a pixel has variance |delta|²/12 on each axis.
 // Reflection turns twice as far at normal incidence. Add that angular variance to roughness⁴, the squared glint width.
-fn surfaceFiltered_(s: Surface_) -> Surface_ {
+fn surfacePixel_(s: Surface_, area: f32) -> Surface_ {
   let x = dpdx(s.normal); let y = dpdy(s.normal);
   let r = s.roughness * s.roughness;
-  var o = s; o.roughness = sqrt(sqrt(min(1.0, r*r + (dot(x,x) + dot(y,y)) / 3.0))); return o;
+  var o = s; o.roughness = sqrt(sqrt(min(1.0, r*r + (dot(x,x) + dot(y,y)) * area / 3.0))); return o;
+}
+fn surfaceFiltered_(s: Surface_) -> Surface_ { return surfacePixel_(s, 1.0); }
+// A layer under minification: add only the variance beyond one authored
+// texel. A final blend has no single texel width and uses the full pixel.
+fn surfaceFar_(s: Surface_, a: SurfaceAt_, meters: f32) -> Surface_ {
+  let texel = a.pixels * meters / f32(textureDimensions(surfaces_color).x);
+  return surfacePixel_(s, select(0.0, max(0.0, 1.0 - texel * texel), a.pixels > 0.0));
 }
 fn surfaceApart_(name: i32, a: SurfaceAt_, at: vec3f, meters: f32) -> Surface_ { surfaceTaps_ = 4.0; let s = surfaceOne_(name, a, surfacePlane_(a.normal), at, meters, vec2f(), true); surfaceTaps_ = 1.0; return s; }
 // (the nearest plane, of no number where its block of four parts)
 fn surfaceNearest_(normal: vec3f) -> SurfacePlane_ { var is = surfacePlane_(normal); is.id *= f32(!surfaceParted_(is.id)); return is; }
-fn surfaceRead_(name: i32, a: SurfaceAt_, at: vec3f, meters: f32, laid: vec2f) -> Surface_ { let is = surfaceNearest_(a.normal); return surfaceFiltered_(surfaceOne_(name, a, is, at, meters, laid, is.id == 0.0)); }
-fn surfaceOn_(name: i32, a: SurfaceAt_, at: vec3f, meters: f32) -> Surface_ { return surfaceRead_(name, a, at, meters, vec2f()); }
-fn surfaceLaid_(name: i32, a: SurfaceAt_, meters: f32) -> Surface_ { return surfaceRead_(name, a, a.at, meters, surfaceWarp_(name, a, a.at, meters)); }
+fn surfaceRead_(name: i32, a: SurfaceAt_, at: vec3f, meters: f32, laid: vec2f, fiber: vec3f) -> Surface_ {
+  var is = surfaceNearest_(a.normal);
+  // Rotate the plane and tangent normals together. Leave the end face as-is.
+  let along = vec2f(dot(is.x, fiber), dot(is.y, fiber));
+  if (along.x != 0.0) {
+    let v = normalize(along);
+    let u = v.y * is.x - v.x * is.y;
+    is.y = v.x * is.x + v.y * is.y; is.x = u;
+  }
+  return surfaceFiltered_(surfaceOne_(name, a, is, at, meters, laid, is.id == 0.0)); }
+fn surfaceOn_(name: i32, a: SurfaceAt_, at: vec3f, meters: f32) -> Surface_ { return surfaceRead_(name, a, at, meters, vec2f(), vec3f()); }
+fn surfaceLaid_(name: i32, a: SurfaceAt_, meters: f32) -> Surface_ { return surfaceRead_(name, a, a.at, meters, surfaceWarp_(name, a, a.at, meters), vec3f()); }
 // (a face lib/mesh writes, whose normal is its front's on both its sides, is read as the side the eye sees, its relief and the side its light is held by, and answered about its front's normal: material turns what is seen from behind)
-fn surfaceOf_(name: i32, c: VertexOutput, meters: f32) -> Surface_ { let side = select(-1.0, 1.0, c.frontFacing); var seen = c; seen.normal *= side; var s = surfaceLaid_(name, surfaceAt(seen), meters); s.normal *= side; return s; }
+fn surfaceScaled_(name: i32, c: VertexOutput, meters: f32, strength: f32) -> Surface_ { return surfaceAligned_(name, c, meters, strength, vec3f()); }
+fn surfaceAligned_(name: i32, c: VertexOutput, meters: f32, strength: f32, fiber: vec3f) -> Surface_ { let side = select(-1.0, 1.0, c.frontFacing); var seen = c; seen.normal *= side; var a = surfaceAt(seen); a.normalScale *= strength; var s = surfaceRead_(name, a, a.at, meters, surfaceWarp_(name, a, a.at, meters), fiber); s.normal *= side; return s; }
+fn surfaceOf_(name: i32, c: VertexOutput, meters: f32) -> Surface_ { return surfaceScaled_(name, c, meters, 1.0); }
 // (her words, beside the library's own names of what they do: a game's own surface or blend is no file of the library's)
 fn surface(name: i32, c: VertexOutput, meters: f32) -> Surface_ { return surfaceLaid_(name, surfaceAt(c), meters); }
 fn surfaceTiled(name: i32, c: VertexOutput, at: vec3f, meters: f32) -> Surface_ { return surfaceOn_(name, surfaceAt(c), at, meters); }

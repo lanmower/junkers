@@ -1,7 +1,7 @@
 import{run as $run}from"../../../spawn/core/run.mjs";import{module as $module}from"../../../spawn/core/world.mjs";import*as $m from"./joints.library.js";$run.rule=3;
 
 
-import { MS, PS, S, turned, turnedBy } from "./core.js";
+import { MS, PS, S, joins as join, turned, turnedBy } from "./core.js";
 import { UW, across } from "./room.js";
 
 export const BALL = 0, HINGE = 1, FIXED = 2, ROPE = 3, SPRING = 4, WHEEL = 5, SLIDER = 6;
@@ -844,18 +844,14 @@ function leans(a, b, nx, ny, nz, mx, my, mz, rate, f, o) {
 }
 
 
-function joins(isl) {
+function joins(isl, min = 3) {
   const list = J.list, kind = S.kind;
   for (let k = 0; k < J.m; k++) {
     const j = list[k], a = J.a[j], b = J.b[j];
-    if (kind[a] !== 3 || kind[b] !== 3) continue;
-    let ra = a, rb = b;
-    while (isl[ra] !== ra) ra = isl[ra];
-    while (isl[rb] !== rb) rb = isl[rb];
-    if (ra !== rb) isl[ra] = rb;
+    if (kind[a] >= min && kind[b] >= min) join(a, b, isl);
   }
 }
 
-S.joints = { prepare, warms, solve, within, weighs, sorts, enters, lays, leaves, LAID, joins, joined, get m() { return J.m; } };
+S.joints = { links: J, prepare, warms, solve, within, weighs, sorts, enters, lays, leaves, LAID, joins, joined, get m() { return J.m; } };
 
 ;$run.rule=2;$module("physics/joints.library.js",$m,{});

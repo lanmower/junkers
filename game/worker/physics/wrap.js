@@ -8,8 +8,9 @@
 
 import { hull } from "./break.js";
 import { BOX, tells } from "./solids.js";
-import { ids } from "./walk.js";
-import { bare, bounds, boxes, clip, CUT, lays, middle, node, placing, rows, ROWS, sized, RUN as LOT } from "./cubes.js";
+import { child, ids, placed, root, sized, RUN as LOT } from "./walk.js";
+import { COPY } from "../mesh/axes.js";
+import { bare, bounds, boxes, clip, CUT, lays, middle, node, placing } from "./cubes.js";
 
 
 
@@ -388,19 +389,21 @@ function about(v, x, y, z) {
 }
 const closes = (round, cover) => Math.abs(Math.abs(round) / ROUND - 1) <= OFF && cover <= TWICE * Math.abs(round);
 
-const sizes = (model, sx, sy, sz) => (model ? [sy / sx, sy / sz] : [1, 1]), FULL = ROUND * (1 + OFF), BACK = ((TWICE - 1) / 2) * FULL, MID = new Float64Array(3);
+const frames = [new Float64Array(12)], tri = new Float64Array(9);
+const FULL = ROUND * (1 + OFF), BACK = ((TWICE - 1) / 2) * FULL, MID = new Float64Array(3);
 let before = 0, behind = 0;
 const ended = () => (before > BACK && behind > BACK) || before > FULL + BACK || behind > FULL + BACK;
 function opens(roots, sx, sy, sz) {
   let n = 0;
   MID.fill(0); before = behind = 0; sized(sx, sy, sz);
-  for (const [M, model] of roots) { const [a, d] = sizes(model, sx, sy, sz), is = middle(M); MID[0] += is[3] * a * is[0]; MID[1] += is[3] * is[1]; MID[2] += is[3] * d * is[2]; n += is[3]; }
+  for (const [M, model] of roots) { const m = root(frames[0], model), is = middle(M); MID[0] += is[3] * m[0] * is[0]; MID[1] += is[3] * is[1]; MID[2] += is[3] * m[8] * is[2]; n += is[3]; }
   for (let k = 0; k < 3; k++) MID[k] /= n;
-  for (const [M, model] of roots) { const [a, d] = sizes(model, sx, sy, sz); for (let q = 0; q < M.B.of.length; q++) if (nearest(M, q, M.B.of[q][1].length - 1, 0, a, d)) return true; }
+  for (const [M, model] of roots) { const m = root(frames[0], model); for (let q = 0; q < M.B.of.length; q++) if (nearest(M, q, M.B.of[q][1].length - 1, 0, m)) return true; }
   return !closes(before - behind, before + behind);
 }
 
-function nearest(M, q, l, i, a, d) {
+function nearest(M, q, l, i, m) {
+  const a = m[0], d = m[8];
   const [order, T] = M.B.of[q], L = T[l], to = l === T.length - 1 ? L.length : Math.min(L.length, 6 * LOT * (i + 1)), all = [];
   for (let o = 6 * LOT * i, k = LOT * i; o < to; o += 6, k++) {
     if (!(L[o] <= L[o + 3])) continue;
@@ -409,28 +412,27 @@ function nearest(M, q, l, i, a, d) {
   }
   all.sort((p, w) => p[0] - w[0] || p[1] - w[1]);
   for (const [, k] of all) {
-    if (l > 0) { if (nearest(M, q, l - 1, k, a, d)) return true; continue; }
+    if (l > 0) { if (nearest(M, q, l - 1, k, m)) return true; continue; }
     const e = Math.min(order.length, LOT * (k + 1));
-    if (q === 0) { triangles(M, order, LOT * k, e, 0, 0, 0, a, 0, 0, d, 1); if (ended()) return true; } else for (let c = LOT * k; c < e; c++) if (copied(M.subs[q - 1], order[c], 0, 0, 0, a, 0, 0, d, 1)) return true;
+    if (q === 0) { triangles(M, order, LOT * k, e, m); if (ended()) return true; } else for (let c = LOT * k; c < e; c++) if (copied(M.subs[q - 1], order[c], 0)) return true;
   }
   return false;
 }
-function triangles(M, order, from, to, ox, oy, oz, a, b, c, d, e) {
+function triangles(M, order, from, to, frame) {
   const v = M.v, I = ids(M);
   let p = 0, m = 0;
   for (let i = from; i < to; i++) {
-    const t = 3 * order[i], k = 3 * I[t], g = 3 * I[t + 1], h = 3 * I[t + 2], x0 = v[k], z0 = v[k + 2], x1 = v[g], z1 = v[g + 2], x2 = v[h], z2 = v[h + 2];
-    sees(ox + a * x0 + b * z0 - MID[0], oy + e * v[k + 1] - MID[1], oz + c * x0 + d * z0 - MID[2], ox + a * x1 + b * z1 - MID[0], oy + e * v[g + 1] - MID[1], oz + c * x1 + d * z1 - MID[2], ox + a * x2 + b * z2 - MID[0], oy + e * v[h + 1] - MID[1], oz + c * x2 + d * z2 - MID[2]);
+    const t = 3 * order[i];
+    for (let j = 0; j < 3; j++) placed(tri, 3 * j, v, 3 * I[t + j], frame);
+    sees(tri[0] - MID[0], tri[1] - MID[1], tri[2] - MID[2], tri[3] - MID[0], tri[4] - MID[1], tri[5] - MID[2], tri[6] - MID[0], tri[7] - MID[1], tri[8] - MID[2]);
     if (SEEN[1] > 0) p += SEEN[1]; else m -= SEEN[1];
   }
   before += p; behind += m;
 }
-function copied(s, i, ox, oy, oz, a, b, c, d, e) {
-  const M = s.node, C = s.copies, k = 7 * i, cx = C[k], cy = C[k + 1], cz = C[k + 2];
-  rows(s, k, a, b, c, d);
-  const x = ox + a * cx + b * cz, y = oy + e * cy, z = oz + c * cx + d * cz, p = ROWS[0], q = ROWS[1], r = ROWS[2], w = ROWS[3], u = e * C[k + 5];
-  for (let t = 0; t < M.n; t += LOT) { triangles(M, M.B.of[0][0], t, Math.min(M.n, t + LOT), x, y, z, p, q, r, w, u); if (ended()) return true; }
-  for (const kid of M.subs) for (let n = 0; 7 * n < kid.copies.length; n++) if (copied(kid, n, x, y, z, p, q, r, w, u)) return true;
+function copied(s, i, d) {
+  const M = s.node, frame = child(frames[d + 1] ??= new Float64Array(12), s, COPY * i, frames[d]);
+  for (let t = 0; t < M.n; t += LOT) { triangles(M, M.B.of[0][0], t, Math.min(M.n, t + LOT), frame); if (ended()) return true; }
+  for (const kid of M.subs) for (let n = 0; COPY * n < kid.copies.length; n++) if (copied(kid, n, d + 1)) return true;
   return false;
 }
 
@@ -511,7 +513,7 @@ function flat(roots, sx, sy, sz) {
   for (const [M] of roots) n += M.all;
   const v = new Float32Array(9 * n);
   sized(sx, sy, sz);
-  for (const [M, model] of roots) { const [a, d] = sizes(model, sx, sy, sz); at = lays(M, v, at, 0, 0, 0, a, 0, 0, d, 1); }
+    for (const [M, model] of roots) at = lays(M, v, at, root(frames[0], model));
   return v;
 }
 function sole(roots, fine, sx, sy, sz) {

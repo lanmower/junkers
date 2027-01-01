@@ -20,14 +20,14 @@ const shapes=cuts.map(([verts,tris],form)=>{
 
 const N=12,STRIDE=10
 function cell(v){return Math.min(N-1,Math.max(0,Math.floor(v)))}
-function projection(t,form,X,Z){
+function projection(t,form,X,Z,reach=6){
  const p=t.at,s=t.size,r=t.rotation
  const x=p.x,y=p.y,z=p.z,w=s.x,h=s.y,d=s.z,rx=r.x,ry=r.y,rz=r.z
  const old=t.stoneProjection
  if(old && old.source===shapes[form] && old.bins && old.form===form && old.x===x && old.y===y && old.z===z &&
     old.w===w && old.h===h && old.d===d && old.rx===rx && old.ry===ry && old.rz===rz)return old
  const {src,indices,radius,tmp}=shapes[form]
- if(Math.max(Math.abs(X-x),Math.abs(Z-z))>6+radius*Math.max(Math.abs(w),Math.abs(h),Math.abs(d)))return null
+ if(Math.max(Math.abs(X-x),Math.abs(Z-z))>reach+radius*Math.max(Math.abs(w),Math.abs(h),Math.abs(d)))return null
  const cx=Math.cos(rx),sx=Math.sin(rx),cy=Math.cos(ry),sy=Math.sin(ry),cz=Math.cos(rz),sz=Math.sin(rz)
  let left=Infinity,right=-Infinity,back=Infinity,front=-Infinity,top=-Infinity,bottom=Infinity
  for(let i=0;i<src.length;i+=3){
@@ -64,7 +64,7 @@ function projection(t,form,X,Z){
 export function rocksAt(x,y,z,r=6){
  const rocks=[]
  function add(t,form){
-  const a=projection(t,form,x,z)
+  const a=projection(t,form,x,z,r)
   if(a && x+r>=a.left && x-r<=a.right && z+r>=a.back && z-r<=a.front)rocks.push(a)
  }
  

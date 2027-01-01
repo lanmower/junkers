@@ -15,7 +15,7 @@ import { leads } from "../surface/leads.js";
 
 
 if (lands()) { LAND.mesh = PART.ground_mesh; LAND.faces = faces; LAND.props = () => GROUND.props !== undefined; LAND.cubes = voxels; LAND.cast = cast; LAND.what = what; LAND.side = sideOf; LAND.surfaces = () => NAMES; LAND.depth = sinks; LAND.y = new Float64Array(4); LAND.news = news; LAND.rows = (space, x0, y0, z0, x1, y1, z1, least) => rowed(meets(space, x0, y0, z0, x1, y1, z1, least)); LAND.cell = (size, lod) => size / cellsOf(size, lod); LAND.cells = cellsOf; LAND.matter = (space, x, y, z, up) => { const name = what(space, x, y, z, up); return name && (GROUND.matter?.[name] ?? name); }; }
-export const listed = ["landVertex", "landLies", "ground", "groundWide", "groundOver", "groundOf", "groundIs"];
+export const listed = ["landVertex", "landLies", "ground", "groundWide", "groundOver", "groundOf", "groundIs", "groundLayers__plainer"];
 
 
 
@@ -1237,7 +1237,7 @@ const carved = (() => {
       
       if (RULED || !CUBIC) for (let e = 0; e < 8 && !near; e++) near = OWN[EO[e]] > -2;
     }
-    const under = near ? ownAt(qx, qy, qz) : 0, dig = laid === DUG ? Math.max(0.001, under) : under > h / 4 ? under : 0;
+    const under = near ? ownAt(qx, qy, qz) : 0, dig = under > h / 4 ? under : 0;
     if (WEARS) { const d = CUBIC ? F / 4 : 0; WN[0] = qx - nx * d; WN[1] = qy - ny * d; WN[2] = qz - nz * d; WN[3] = up; WN[4] = dig; }
     V[W + SURF] = laid !== 0 && laid !== DUG ? laid - 1 : !WEARS || (cubes && changes === 0) ? BARE : worn();
     
@@ -1510,7 +1510,7 @@ const TEXT = GROUND.shader ?? "", FREE = !CUBIC && !/\bfn\s+vertex\b/.test(TEXT)
 
 const SAYS = LIES ? alone(() => GROUND.lies(0, 0, 0, 1, 0, 1, 1)) : undefined, LONE = NAMED === 1 && typeof SAYS === "number", SHARES = !VLIES && Array.isArray(SAYS) ? SAYS.length : NAMED;
 function alone(f) { try { return f(); } catch { return null; } }
-const SPREAD = (k) => `let p${k} = groundWide_(${k}, m${k}); let w${k} = groundFarWide_(${k}, p${k}); let r${k} = select(${FROM}.0, at.pixels * p${k}, ${FARS.some(Boolean) ? `w${k} != p${k} && ` : ""}!whole && gpuBenchmark <= ${Math.min(dear.benchmark, 3.4028234e38)});`;
+const SPREAD = (k) => `let p${k} = groundWide_(${k}, m${k}); let w${k} = groundFarWide_(${k}, p${k}); let r${k} = select(${FROM}.0, at.pixels * p${k}, ${FARS.some(Boolean) ? `w${k} != p${k} && ` : ""}!whole);`;
 
 const laidAt = (k) => `landShare_(v.lies${LIED === 1 ? "" : "." + "xyzw"[(k / 3) | 0]} >> ${5 * (k % 3)}u)`;
 const SAID = VLIES ? `let m = array<f32, ${NAMED}>(${NAMES.map((name, k) => `c.lies${k >> 2}[${k & 3}]`).join(", ")});` : `let m = ${LONE ? "array<f32, 1>" : ""}(groundShares_(c.at.x, c.at.y, c.at.z, n.y, fract(c.made.x + 0.004) * 32.0 - 0.128, f32(mainCamera.space), groundOpen_(c)));`;
@@ -1525,7 +1525,8 @@ fn landVertex(v: VertexInput) -> VertexOutput { var c: VertexOutput; ${LEANS}c.n
 fn groundOpen_(c: VertexOutput) -> f32 { return 1.0 - 2.0 * max(c.hollow - 0.5, 0.0); }
 // said by a land's vertex text: what its rule says lies at a vertex crosses to its pixels (VLIES)
 fn landLies(c: VertexOutput) -> VertexOutput { return c; }
-fn groundOf(c: VertexOutput, first: i32) -> vec3i { let n = bitcast<vec3i>(c.made + 8388608.0) & vec3i(255); return select(n, vec3i(0), n == vec3i(255)) + first; }
+fn groundNames_(made: vec3f) -> vec3i { return bitcast<vec3i>(made + 8388608.0) & vec3i(255); }
+fn groundOf(c: VertexOutput, first: i32) -> vec3i { let n = groundNames_(c.made); return select(n, vec3i(0), n == vec3i(255)) + first; }
 // (a triangle's vertices say the same three names: no speck at its edge)
 fn groundAt_(c: VertexOutput, n: vec3i) -> vec3f {
   let s = vec3f(c.share, 1.0 - c.share.x - c.share.y); let xy = n.y == n.x; let xz = n.z == n.x; let yz = !xz && n.z == n.y;
@@ -1551,7 +1552,7 @@ fn groundFarWide_(k: i32, meters: f32) -> f32 { let wide = groundFarAcross_[max(
 // groundWarp_: domain warp offset shared across dual-plane slope reads, faded over 16..32 px/repeat and skipped at <= 16 px/repeat where mipmaps hide a quarter-repeat warp (<= 4 px).
 fn groundWarp_(name: i32, at: SurfaceAt, p: vec3f, w: f32, whole: bool) -> vec2f {
   let rw = at.pixels * w;
-  if (whole || gpuBenchmark > ${Math.min(dear.benchmark, 3.4028234e38)} || rw <= 16.0) { return vec2f(); }
+  if (whole || rw <= 16.0) { return vec2f(); }
   return surfaceWarp_(name, at, p, w) * smoothstep(16.0, 32.0, rw);
 }
 // groundRead_: A PICTURE AT A PLACE, or far off the wider one (r: its repeat's pixels): a hillside is no lattice of one picture, a cliff cracks, no bricks. A pixel reads
@@ -1563,57 +1564,32 @@ fn groundRead_(name: i32, at: SurfaceAt, is: SurfacePlane_, q: vec3f, m: f32, wi
   let o = surfaceOne_(name, at, is, q, wide, laidFar, false); let u = smoothstep(0.0, 1.0, (${Math.log2(FROM).toFixed(4)} - log2(r)) * ${(1 / Math.log2(FROM / TO)).toFixed(4)});
   return Surface(mix(s.color, o.color, u), normalize(mix(s.normal, o.normal, u)), mix(s.roughness, o.roughness, u), mix(s.metalness, o.metalness, u), mix(s.height, o.height, u));
 }
-// groundAll_: THE TWO THAT SHOW MOST AT A PIXEL, the later over the former: four reads, two for one alone (twice where it crosses to its wider). One no
-// heights would let show, under a share of ALONE, is not read (surfaceOver_: its highest under the other's lowest by SEAM). ONE NAME (one: its last share all that is read, or its corners' same name)
-// CHOOSES NOTHING: the choice is one branch. AHEAD: UNDER WHAT COVERS IT WHOLE NO RULE IS ASKED AT A PIXEL, unless her shader asks groundIs.
 const groundAlone_ = ${((1 - SEAM) / 4).toFixed(4)};
-fn groundAll_(own: Surface, c: VertexOutput, meters: vec3f, bare: i32) -> Surface {
-  // (one wholly shut is sent a fifth of the light from all round)
-  let open = groundOpen_(c); occlusion(open);
-  let n = normalize(c.normal); let grown = geometryGrows(c.at, n); var d = -1; var td = 1.0;
-  ${!LIES ? "" : AHEAD ? `var a = bare; var b = -1; var f = -1; var ta = 0.0; var tb = 0.0; var e = -1; var te = 0.0;
-  if (grown.a > 0.0) { ${SAID}
-    ${TWO("e", "te", "if (e >= 0) { d = e; td = te; } ")} }` : `${SAID}
-  ${NAMES.slice(0, SHARES).map((name, k) => `if (m[${k}] > 0.0) { d = ${k}; td = m[${k}]; }`).join(" ")}`}
-  // (a vertex's names, the low bits of 2^23 more: a corner of none, 255, wears what lies most, or bare's: the first or her paint)
-  let l = bitcast<vec3i>(c.made + 8388608.0) & vec3i(255); let one = l.x == l.y && l.x == l.z && (l.x < 255 || td >= 1.0 - groundAlone_);
-  var x = select(l.x, max(bare, d), l.x == 255); var y = -1; var mx = select(meters.x, meters.z, one && l.x == 255 && td < 0.999); var my = meters.y; var t = 0.0; groundIs_ = x; groundSaid_ = true;
-  if (!one) {
-    ${AHEAD ? "d = e; td = te;" : `var a = bare; var b = -1; var f = -1; var ta = 0.0; var tb = 0.0; d = -1; td = 0.0;
-    ${!LIES ? "" : TWO("d", "td")}`}
-    // (f: the last whole share: none before it shows. 0.999: one is a hair under 1 across a face)
-    if (l.x + l.y + l.z < 765) {
-      let top = select(select(a, b, tb >= 0.5), d, td >= 0.5); let o = select(l, vec3i(top), l == vec3i(255)); let w = groundAt_(c, o);
-      a = o.x; b = select(-1, o.y, w.y > 0.004); tb = select(0.0, w.y / max(w.x + w.y, 0.0001), b >= 0); d = select(-1, o.z, w.z > 0.004); td = w.z;
-    }
-    x = a; y = b; t = tb;
-    if (d >= 0) {
-      let sb = tb * (1.0 - td); let sa = 1.0 - td - sb; let low = b < 0 || (sb <= sa && sb <= td);
-      if (low || sa <= td) { if (!low) { x = b; mx = meters.y; } y = d; my = meters.z; t = td / max(select(sb, sa, low) + td, 0.0001); }
-    }
-    groundIs_ = select(x, y, t >= 0.5);
-    if (t >= 1.0 - groundAlone_) { x = y; mx = my; y = -1; } else if (t <= groundAlone_) { y = -1; }
+// Linking the dominant layer alone drops the second projection, height
+// blend and all warp and distance sampling from the direct shader.
+fn groundLayers__plainer(base: Surface, at: SurfaceAt, is: SurfacePlane_, p: vec3f, q: vec3f, whole: bool, pair: vec2i, size: vec2f, share: f32) -> Surface {
+  let top = u32(pair.y >= 0 && share >= 0.5); let k = pair[top];
+  if (k < 0) { return base; }
+  return surfaceOne_(groundLayer_[k], at, is, q, groundWide_(k, size[top]), vec2f(), false);
+}
+fn groundLayers_(base: Surface, at: SurfaceAt, is: SurfacePlane_, p: vec3f, q: vec3f, whole: bool, pair: vec2i, size: vec2f, share: f32) -> Surface {
+  // A stored material can still run on a slow GPU. It needs the same
+  // dominant layer. Both numbers are constants for this program.
+  if (gpuBenchmark > ${Math.min(dear.benchmark, 3.4028234e38)}) {
+    return groundLayers__plainer(base, at, is, p, q, whole, pair, size, share);
   }
-  // (a device read short, by the line of lib/light/now, as its program is made: the one surface that shows most, its near picture read once and unbent)
-  if (gpuBenchmark > ${Math.min(dear.benchmark, 3.4028234e38)}) { if (y >= 0 && t >= 0.5) { x = y; mx = my; } y = -1; }
-  // (far off, under whole cover, no surface of its own is read: it lies as the ground does. Of no way at all, the cover's blades leaned level toward the sun, and wide pieces of a lawn seen from above were lit from their backs, black)
-  var s = own; if (grown.a <= 0.0) { x = -1; y = -1; s.normal = n; }
-  // (p: its place, whole turns of 65,536 m left out: a place that far out is said in steps a blade is thinner than)
-  let p = rel_ + vec3f((camera.origin << vec3u(16u)) >> vec3u(16u));
-  let at = SurfaceAt(c.at, n, mat3x3f(), ${RELIEF}, false, pixels(1.0, c.at), false); let slope = cross(dpdxFine(rel_), dpdyFine(rel_)); let is = surfaceFaced_(n, slope * inverseSqrt(max(dot(slope, slope), 1e-24)));
-  // (A CUBE'S OWN FACE WEARS ITS PICTURE WHOLE: unbent, begun at the cube's edge, near and far)
-  let whole = c.share.x > 1.5; let q = select(p, p + ${CELL / 2}, whole);
+  let n = at.normal; var s = base;
+  let x = pair.x; var y = pair.y; let mx = size.x; var my = size.y; var t = share;
   // (WHERE TWO OF THE SIX PLANES FACE A SLOPE NEARLY ALIKE THE ONE SURFACE THERE IS READ BY BOTH, the higher over, as two surfaces are: laid by the nearer alone it broke at a straight line across a bank.
   // other: the plane nearest to the slope leaned off the first; its share is a half where they face it alike and none a sixteenth apart, the level one (5) ahead by its lead, as surfaceLies_ has it; near a plane's own way the other is itself.
   // When is.id == 5 and abs(n.y) > 0.912, abs(n.y) - (abs(n.y) + sqrt(1 - n.y^2)) * SQRT1_2 + 0.06 > (0.5 - groundAlone_) / 8 = 0.03375, so tp <= groundAlone_ always.)
   var other = is; var same = false;
-  if (x >= 0 && y < 0 && !(is.id == 5.0 && abs(n.y) > 0.912) && gpuBenchmark <= ${Math.min(dear.benchmark, 3.4028234e38)}) {
+  if (x >= 0 && y < 0 && !(is.id == 5.0 && abs(n.y) > 0.912)) {
     let out = cross(is.x, is.y); let cand = surfacePlane_(n - 0.24 * out * sign(dot(n, out)));
     let tp = 0.5 - abs(abs(dot(n, out)) - abs(dot(n, cross(cand.x, cand.y))) + ${leads("abs(n.y)")} * select(-1.0, 1.0, is.id == 5.0)) * 8.0;
     if (tp > groundAlone_ && cand.id != is.id) { other = cand; t = tp; y = x; my = mx; same = true; }
   }
   ${SPREAD("x")}
-  let gaze = select(camera.forward, c.at - camera.at, camera.fov > 0.0);
   var laidX = vec2f(); var laidXFar = vec2f();
   if (x >= 0) {
     let lx = groundLayer_[x];
@@ -1631,6 +1607,47 @@ fn groundAll_(own: Surface, c: VertexOutput, meters: vec3f, bare: i32) -> Surfac
     }
     s = surfaceOver_(s, groundRead_(ly, at, other, q, py, wy, ry, laidY, laidYFar), t, ${SEAM});
   }
+  return s;
+}
+// groundAll_: THE TWO THAT SHOW MOST AT A PIXEL, the later over the former: four reads, two for one alone (twice where it crosses to its wider). One no
+// heights would let show, under a share of ALONE, is not read (surfaceOver_: its highest under the other's lowest by SEAM). ONE NAME (one: its last share all that is read, or its corners' same name)
+// CHOOSES NOTHING: the choice is one branch. AHEAD: UNDER WHAT COVERS IT WHOLE NO RULE IS ASKED AT A PIXEL, unless her shader asks groundIs.
+fn groundAll_(own: Surface, c: VertexOutput, meters: vec3f, bare: i32) -> Surface {
+  // (one wholly shut is sent a fifth of the light from all round)
+  let open = groundOpen_(c); occlusion(open);
+  let n = normalize(c.normal); let grown = geometryGrows(c.at, n); var d = -1; var td = 1.0;
+  ${!LIES ? "" : AHEAD ? `var a = bare; var b = -1; var f = -1; var ta = 0.0; var tb = 0.0; var e = -1; var te = 0.0;
+  if (grown.a > 0.0) { ${SAID}
+    ${TWO("e", "te", "if (e >= 0) { d = e; td = te; } ")} }` : `${SAID}
+  ${NAMES.slice(0, SHARES).map((name, k) => `if (m[${k}] > 0.0) { d = ${k}; td = m[${k}]; }`).join(" ")}`}
+  // (a vertex's names, the low bits of 2^23 more: a corner of none, 255, wears what lies most, or bare's: the first or her paint)
+  let l = groundNames_(c.made); let one = l.x == l.y && l.x == l.z && (l.x < 255 || td >= 1.0 - groundAlone_);
+  var x = select(l.x, max(bare, d), l.x == 255); var y = -1; var mx = select(meters.x, meters.z, one && l.x == 255 && td < 0.999); var my = meters.y; var t = 0.0; groundIs_ = x; groundSaid_ = true;
+  if (!one) {
+    ${AHEAD ? "d = e; td = te;" : `var a = bare; var b = -1; var f = -1; var ta = 0.0; var tb = 0.0; d = -1; td = 0.0;
+    ${!LIES ? "" : TWO("d", "td")}`}
+    // (f: the last whole share: none before it shows. 0.999: one is a hair under 1 across a face)
+    if (l.x + l.y + l.z < 765) {
+      let top = select(select(a, b, tb >= 0.5), d, td >= 0.5); let o = select(l, vec3i(top), l == vec3i(255)); let w = groundAt_(c, o);
+      a = o.x; b = select(-1, o.y, w.y > 0.004); tb = select(0.0, w.y / max(w.x + w.y, 0.0001), b >= 0); d = select(-1, o.z, w.z > 0.004); td = w.z;
+    }
+    x = a; y = b; t = tb;
+    if (d >= 0) {
+      let sb = tb * (1.0 - td); let sa = 1.0 - td - sb; let low = b < 0 || (sb <= sa && sb <= td);
+      if (low || sa <= td) { if (!low) { x = b; mx = meters.y; } y = d; my = meters.z; t = td / max(select(sb, sa, low) + td, 0.0001); }
+    }
+    groundIs_ = select(x, y, t >= 0.5);
+    if (t >= 1.0 - groundAlone_) { x = y; mx = my; y = -1; } else if (t <= groundAlone_) { y = -1; }
+  }
+  // (far off, under whole cover, no surface of its own is read: it lies as the ground does. Of no way at all, the cover's blades leaned level toward the sun, and wide pieces of a lawn seen from above were lit from their backs, black)
+  var s = own; if (grown.a <= 0.0) { x = -1; y = -1; s.normal = n; }
+  // (p: its place, whole turns of 65,536 m left out: a place that far out is said in steps a blade is thinner than)
+  let p = rel_ + vec3f((camera.origin << vec3u(16u)) >> vec3u(16u));
+  let at = SurfaceAt(c.at, n, mat3x3f(), ${RELIEF}, false, pixels(1.0, c.at), false); let slope = cross(dpdxFine(rel_), dpdyFine(rel_)); let is = surfaceFaced_(n, slope * inverseSqrt(max(dot(slope, slope), 1e-24)));
+  // (A CUBE'S OWN FACE WEARS ITS PICTURE WHOLE: unbent, begun at the cube's edge, near and far)
+  let whole = c.share.x > 1.5; let q = select(p, p + ${CELL / 2}, whole);
+  s = groundLayers_(s, at, is, p, q, whole, vec2i(x, y), vec2f(mx, my), t);
+  let gaze = select(camera.forward, c.at - camera.at, camera.fov > 0.0);
   let filtered = surfaceFiltered_(s);
   if (x >= 0 || y >= 0) { s = filtered; }
   // (a picture's bumps lean a normal edge-on at most, or a block's side is lit from its back. gaze: the linker's and surfaceLevel_'s words, one sum)

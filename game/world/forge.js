@@ -1,4 +1,4 @@
-import{detail,gpu,mainCamera}from"../../spawn/draw/gpu.mjs";import{destroy,module as $module,on,spawnAt as $spawnAt,time}from"../../spawn/core/world.mjs";import{run as $run,site as $site}from"../../spawn/core/run.mjs";import*as $m from"./forge.js";$run.rule=3;const $s0=$site("forge.js",403,0);export const detailRange=[.25,1]
+import{detail,gpu,mainCamera}from"../../spawn/draw/gpu.mjs";import{destroy,module as $module,on,spawnAt as $spawnAt,time}from"../../spawn/core/world.mjs";import{run as $run,site as $site}from"../../spawn/core/run.mjs";import*as $m from"./forge.js";$run.rule=3;const $s0=$site("forge.js",406,0);export const detailRange=[.25,1]
 import {stock} from "./bodyStock.js"
 import {heldView} from "./heldView.js"
 import {coachWear,coachTextures} from "./coachWear.js"
@@ -336,6 +336,9 @@ function scissor(q,t,n,base){
 }
 export function forge(hull,cam){const $r=$run.rule,$t=$run.thing;try{
  if(dispatch&&submitted!==blocks[0])reset=true
+ 
+ 
+ if(reset)seats.length=0
  dispatch=0;submitted=-1
  if(!ready)return
  const m=hull?.livery||0,list=hull?cabins[m]:empty,r=hull?.rotation,wire=!!mainCamera?.eye?.wire

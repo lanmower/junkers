@@ -1117,6 +1117,7 @@ function read(thing, prop) {
   const values = state.hand !== null && state.hand.thing === thing ? state.hand.values : null;
   const held = values === null && row === 0 ? heldBy(thing) : null;
   const value = values === null ? held?.get(prop.name) : values.get(prop);
+  if (value === undefined && values === null && row !== 0 && prop.name === 'rotation') return unturned(thing, prop, row);
   if (value !== undefined || prop.folder === null) return value;
   const { view, type, inner } = prop.folder;
   for (const other of inner) {
@@ -1167,6 +1168,26 @@ function wearExtra(name) {
   extras.set(name, values);
   wear(name, function extra() { return lens.on === null ? values.get(this) : through(this, name, value); }, function keepExtra(next) {
     if (!isNamed(this) && !values.has(this)) throw new TypeError(`${String(name)} cannot be written: ${this} is no thing`);
+    values.set(this, next);
+  });
+}
+
+const AXIS_WAYS = [
+  ['right', (x, y, z, s) => [1 - 2 * (y * y + z * z), 2 * (x * y + z * s), 2 * (x * z - y * s)]],
+  ['up', (x, y, z, s) => [2 * (x * y - z * s), 1 - 2 * (x * x + z * z), 2 * (y * z + x * s)]],
+  ['forward', (x, y, z, s) => [-2 * (x * z + y * s), -2 * (y * z - x * s), -(1 - 2 * (x * x + y * y))]],
+];
+
+function wearAxis(name, way) {
+  const values = new Map(), placed = new Float64Array(7), turn = new Float64Array(4);
+  extras.set(name, values);
+  wear(name, function axis() {
+    const own = values.get(this);
+    if (own !== undefined || this.camera === undefined || !worldPlace(rowOf(this), placed)) return own;
+    turnOf(turn, placed[5], placed[4], placed[6]);
+    return loose('vec3', way(turn[0], turn[1], turn[2], turn[3]));
+  }, function keepAxis(next) {
+    if (!isNamed(this)) throw new TypeError(`${name} cannot be written: ${this} is no thing`);
     values.set(this, next);
   });
 }
@@ -1392,6 +1413,7 @@ export function begin(properties, types, wasm) {
   }
   atProp = byName.get('at') ?? null;
   defineFolders();
+  if (byName.has('camera')) for (const [name, way] of AXIS_WAYS) if (!byName.has(name) && !(name in Number.prototype)) wearAxis(name, way);
   for (const prop of props) {
     prop.template = new Uint32Array(prop.stride);
     prop.owns = prop.leaves.filter((leaf) => leaf.many < 0 || leaf.kind === 'text');
@@ -1537,6 +1559,12 @@ export function give(thing, prop, value) {
   fresh();
   add(row, prop, value, how & (EVERY | LAID));
   need(row, prop, how & (EVERY | LAID));
+}
+
+function unturned(thing, prop, row) {
+  if (atProp === null || address(atProp.id, row) === 0) return undefined;
+  give(thing, prop, [0, 0, 0]);
+  return address(prop.id, row) !== 0 ? rootOf(prop, row) : loose('rotation', [0, 0, 0]);
 }
 
 const loose = (kind, value) => {

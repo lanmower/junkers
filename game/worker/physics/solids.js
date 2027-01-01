@@ -43,9 +43,16 @@ const follows = (w, job, had) => { job.as = had; w.open--; if (had.is !== SOON) 
 let bell = 0, starts;
 export function rests() { if (bell === 0 && W.thread !== null && W.busy === null && W.line.length === 0) bell = setTimeout(() => { bell = 0; W.thread?.terminate(); W.thread = null; }, 1e4); }
 
+function begins(w) {
+  if (own.solids !== w || w.thread !== null) return;
+  if (starts === undefined) $again(()=>import("./thread.js")).then((m) => { starts = m.starts; begins(w); next(w); });
+  if (!starts) return void (starts = 0);
+  w.thread = starts(w, { next, lands, follows, queues, boxed, again }); rests();
+}
+
 function next(w) {
   if (own.solids !== w || w.busy !== null) return;
-  if (w.line.length > 0 && !starts) { starts ??= ($again(()=>import("./thread.js")).then((m) => { starts = m.starts; next(w); }), 0); return; }
+  if (w.line.length > 0 && !starts) return begins(w);
   clearTimeout(bell); bell = 0;
   let job, all;
   
@@ -55,7 +62,7 @@ function next(w) {
   } while (readied(w, job));
   const f = job.form, list = nodes(f.roots), hands = [];
   w.busy = job; job.away = list;
-  w.thread ??= starts(w, { next, lands, follows, queues, boxed, again });
+  begins(w);
   w.thread.postMessage([list.map((M) => { if (job.most < 0 && M.B === null) hands.push(M.v.buffer); return [M.v, M.subs.map((s) => [list.indexOf(s.node), s.copies, s.model]), M.B]; }), f.roots.map(([M, model]) => [list.indexOf(M), model]), job.fine, job.size[0], job.size[1], job.size[2], job.most, job.plain], hands);
 }
 
@@ -114,7 +121,7 @@ export function wraps(asks, of, fine, sx, sy, sz, most) {
   if (list === undefined) w.byForm.set(ps[0], (list = []));
   const had = list.find((j) => j.most === most && alike(j.ps, ps) && j.asks.every((x, k) => k % 2 === 0 || x === asks[k]) && fits(j, fine, sx, sy, sz)); if (had !== undefined) return had;
   const job = { is: SOON, fine, plain: false, a, b, most, ps, asks, of, ns: null, size: [sx, sy, sz], form: null, name: "", more: null, as: null, away: null, slots: [], asked: false };
-  list.push(job); w.open++;
+  list.push(job); w.open++; if (!squared(of)) begins(w);
   reads(w, job);
   return job;
 }
@@ -146,9 +153,10 @@ export function plain(t, asks) {
 }
 export const forgets = (t) => W.plains.delete(t);
 function plainest(w, t, asks) {
-  const ps = parts(t), ns = [], lods = [];
+  const ps = parts(t), ns = [], lods = []; if (!squared(t)) begins(w);
   for (let k = 0; k < asks.length; k += 2) { const l = asks[k + 1] ? 1 : ps.find((p) => p.mesh === asks[k])?.lods?.length + 1 || LAST; lods.push(l); ns.push(gpu.mesh(asks[k], t, l)); }
-  return Promise.all(ns).then((got) => formed(w, got, asks, t, lods));
+  
+  return Promise.all(ns).then((got) => formed(w, got, asks, t, lods)).then((f) => (f === undefined && own.solids === w ? plainest(w, t, asks) : f));
 }
 
 function nodeOf(w, n, lod) {

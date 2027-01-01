@@ -1,4 +1,4 @@
-import{WeakRef}from"../../../spawn/core/weak.mjs";import{Worker}from"../../../spawn/device/device.mjs";import{gpu}from"../../../spawn/draw/gpu.mjs";import{intersectingAt as $intersectingAt,module as $module,time}from"../../../spawn/core/world.mjs";import{adds as $adds,run as $run,site as $site}from"../../../spawn/core/run.mjs";import{runs as $runs}from"../../../spawn/net/authority.mjs";import*as $m from"./ground.js";$run.rule=3;const $z=(v)=>{$run.add=0;return v};const $s0=$site("physics/ground.js",343,0);
+import{WeakRef}from"../../../spawn/core/weak.mjs";import{gpu}from"../../../spawn/draw/gpu.mjs";import{intersectingAt as $intersectingAt,module as $module,time}from"../../../spawn/core/world.mjs";import{adds as $adds,run as $run,site as $site}from"../../../spawn/core/run.mjs";import{runs as $runs}from"../../../spawn/net/authority.mjs";import*as $m from"./ground.js";$run.rule=3;const $z=(v)=>{$run.add=0;return v};const $s0=$site("physics/ground.js",344,0);
 
 
 
@@ -16,7 +16,7 @@ import { RING, BROAD, ring } from "../ray/ring.js";
 import { FORE, fore } from "../ray/fore.js";
 import { along, grown } from "./walk.js";
 import { AHEAD, held as cubeIn, holds as keepOf, lapses, remember, rests as restsIn, spent } from "./cubes.js";
-import { celled, cellOf, packTris } from "./celling.js";
+import { celled, cellOf, packTris, terrain } from "./celling.js";
 
 
 
@@ -44,34 +44,8 @@ let NONE32 = new Float32Array(0);
 const fields = G.fields, came = G.came, STALE = G.stale, borne = G.borne, kept = G.kept, bound = G.bound, STANDS = G.stands, NOCUBE = { n: 0, part: null };
 let AT = new Float64Array(3), LOC = new Float64Array(9);
 
-
-let cellThread = null, cellBell = 0, cellId = 0;
-const cellPending = new Map();
-function stopCells() { clearTimeout(cellBell); cellBell = 0; cellThread?.terminate(); cellThread = null; cellPending.clear(); }
-function restCells() { if (cellBell === 0 && cellThread !== null && cellPending.size === 0) cellBell = setTimeout(stopCells, 1e4); }
-function sendCells(e, asked, from, side, C) {
-  clearTimeout(cellBell); cellBell = 0;
-  if (cellThread === null) {
-    const w = (cellThread = new Worker("physics/cell.js", { unseen: true }));
-    w.onmessage = (ev) => {
-      if (cellThread !== w) return;
-      const [id, n, tris, C, first, list] = ev.data, job = cellPending.get(id);
-      if (job !== undefined) { cellPending.delete(id); if (due(job)) homes(job.e, { n, tris, C, first, list }); }
-      restCells();
-    };
-    w.onerror = () => {
-      w.terminate(); if (cellThread !== w) return;
-      cellThread = null;
-      for (const job of cellPending.values()) if (due(job)) job.e.stale = true;
-      cellPending.clear();
-    };
-  }
-  const id = ++cellId;
-  cellPending.set(id, { e, asked });
-  cellThread.postMessage([id, from, side, C]);
-}
-
-export function begins(was) { if (was?.fields.includes(was.stands)) STOOD.stale = [1]; stopCells(); turned1++; kept1++; ASKED_OF.clear(); borne.length = 0; kept.clear(); bound.clear(); }
+let generation = 0;
+export function begins(was) { if (was?.fields.includes(was.stands)) STOOD.stale = [1]; generation++; turned1++; kept1++; ASKED_OF.clear(); borne.length = 0; kept.clear(); bound.clear(); }
 export function bears(L, p) {
   if (p.by !== G) { p.by = G; p.K = keepOf(); p.laid = fieldOf(p); }
   const f = p.laid;
@@ -104,7 +78,7 @@ export function sets() {
   HEARD.clear();
   let f = fields[0]; const side = LAND.side();
   if (f !== undefined && f.side === side) every(f);
-  else { if (f !== undefined) f.places.forEach((cubes, space) => { for (const e of cubes.values()) woken(f, space, e); }); f = fields[0] = tract(side, 8); kept1++; }
+  else { if (f !== undefined) f.places.forEach((cubes, space) => { for (const e of cubes.values()) { woken(f, space, e); empties(e); } }); f = fields[0] = tract(side, 8); kept1++; }
   f.mesh = LAND.mesh; f.props = LAND.props(); f.cell = LAND.cell(side, 1);
   return true;
 }
@@ -133,7 +107,12 @@ function sends(e) {
     if (!due(job)) return;
     if (got === null) return void sends(e);
     if (got.vertices.length === 0) return void homes(e, laysIn({ field: f }, got.vertices));
-    e.asked = asked; sendCells(e, asked, got.vertices, s, f.cells);
+    e.asked = asked;
+    const began = generation;
+    return terrain(got.vertices, s, f.cells).then(
+      packed => { if (began === generation && due(job)) homes(e, packed); },
+      () => { if (began === generation && due(job)) e.stale = true; });
+
   }, (o) => { if (due(job)) hears(o); });
   LATE.add(e);
   STOOD.asks([e.space, e.x, e.y, e.z, e.x + s, e.y + s, e.z + s], (cut) => {
@@ -145,10 +124,21 @@ function sends(e) {
 }
 
 
+
+const HERE = 3, SPARE = 1e6; let eased = 0, home = 0;
+const empties = (e) => { if (e.tris?.length) e.tris.buffer.transfer?.(0); e.tris = NONE32; e.n = 0; };
+function eases(n) {
+  const t = time.now | 0; if (t < eased) eased = t;
+  if ((home += n) < SPARE || t - eased < HERE) return;
+  fields.forEach((f) => f.places.forEach((cubes) => lapses(cubes, eased, null, empties)));
+  eased = t; home = 0; kept1++;
+}
+
+
 function homes(e, built) {
   const f = e.field, was = e.part === null, met = e.part !== 0;
   if (was && same(e, built)) return;
-  e.part = e.seen = e.ids = null; Object.assign(e, built);
+  empties(e); e.part = e.seen = e.ids = null; Object.assign(e, built); eases(e.n);
   e.solid = e.n === 0 && filled(e);
   if (was || (met && f.props)) woken(f, e.space, e, f.props ? 3 : 1);
 }
@@ -167,6 +157,12 @@ function partly(e, x0, y0, z0, x1, y1, z1) {
   spent.took += spent.ms() - c0;
   if (from !== null) { e.part = n === C ? null : [i0, j0, k0, n]; laysIn(e, from, null, 1e-9, i0 * h, j0 * h, k0 * h); }
   return from !== null;
+}
+
+const UNKEPT = cubeOf();
+function passes(f, space, i, j, k) {
+  const e = UNKEPT, s = f.side; e.field = f; e.space = space; e.x = i * s; e.y = j * s; e.z = k * s; e.part = 0;
+  return partly(e, e.x, e.y, e.z, e.x + s, e.y + s, e.z + s) && e.n === 0 && !e.solid && !(f === STANDS && STOOD.owed);
 }
 
 function same(o, { n, tris }) {
@@ -225,9 +221,11 @@ function cubeAt(f, space, ix, iy, iz, now, ahead = false) {
 
 
 
+
+
 const KEPT = 60, ASKED_STEPS = 4, ASKED_FIELDS = 2, ASKED_FIELD = 2 + ASKED_STEPS * 6, ASKED_N = 2 + ASKED_FIELDS * ASKED_FIELD;
 let NEXT = new Int32Array(ASKED_STEPS * 6), ASKED = new Int32Array(0), ASKED_AT = new Float64Array(0);
-const ASKED_OF = new Map();
+const ASKED_OF = new Map(), WAS = new Int32Array(6);
 
 function asked(o, m, i0, i1, j0, j1, k0, k1) {
   for (; m > 0; m--, o += 6) if (i0 >= ASKED[o] && i1 <= ASKED[o + 1] && j0 >= ASKED[o + 2] && j1 <= ASKED[o + 3] && k0 >= ASKED[o + 4] && k1 <= ASKED[o + 5]) return true;
@@ -250,16 +248,17 @@ export function ready(b, QT, from, span, now, most, slot) {
     if (at + ASKED_N > ASKED.length) { const a = new Int32Array(Math.max(2 * ASKED.length, at + ASKED_N)), t = new Float64Array(a.length / ASKED_N); a.fill(-1); a.set(ASKED); t.set(ASKED_AT); ASKED = a; ASKED_AT = t; }
     if (!(ASKED[at] === stamp && ASKED[at + 1] === space && now >= ASKED_AT[row] && now - ASKED_AT[row] < KEPT / 2)) for (let q = 0; q < ASKED_FIELDS; q++) ASKED[at + 2 + q * ASKED_FIELD] = 0;
   }
-  for (let q = 0; q < fields.length; q++) {
+  field: for (let q = 0; q < fields.length; q++) {
     const f = fields[q], inv = 1 / f.side, n = Math.ceil(far * inv) || 1, sx = dx / n, sy = dy / n, sz = dz / n;
     const o = at >= 0 && q < ASKED_FIELDS ? at + 2 + q * ASKED_FIELD : -1, m = o >= 0 ? ASKED[o] : 0, deep = m > 0 && ASKED[o + 1] === 1;
     let keeps = o >= 0 && n <= ASKED_STEPS, solid = false;
+    WAS[1] = WAS[0] - 1;
     
-    if (f === STANDS && clear(space, x + dx - wide, y + dy - tall, z + dz - wide, 2 * wide, 2 * tall, Math.abs(BW[1]) - aside)) continue;
     for (let s = 0; s < n; s++) {
       const ax = x + sx * s, ay = y + sy * s, az = z + sz * s, x0 = ax + Math.min(sx, 0) - hx, y0 = ay + Math.min(sy, 0) - hy, z0 = az + Math.min(sz, 0) - hz, x1 = ax + Math.max(sx, 0) + hx, y1 = ay + Math.max(sy, 0) + hy, z1 = az + Math.max(sz, 0) + hz;
       const i0 = Math.floor(x0 * inv), i1 = Math.floor(x1 * inv), j0 = Math.floor(y0 * inv), j1 = Math.floor(y1 * inv), k0 = Math.floor(z0 * inv), k1 = Math.floor(z1 * inv);
       if (!((i1 - i0 + 1) * (j1 - j0 + 1) * (k1 - k0 + 1) * n <= WIDE)) { keeps = false; break; }
+      if (s === 0 && f === STANDS && clear(space, x + dx - wide, y + dy - tall, z + dz - wide, 2 * wide, 2 * tall, Math.abs(BW[1]) - aside)) continue field;
       if (keeps) { const b = s * 6; NEXT[b] = i0; NEXT[b + 1] = i1; NEXT[b + 2] = j0; NEXT[b + 3] = j1; NEXT[b + 4] = k0; NEXT[b + 5] = k1; }
       
       if (m > 0 && asked(o + 2, m, i0, i1, j0, j1, k0, k1)) { whole = false; if (deep) { met = 2; solid = true; } continue; }
@@ -271,11 +270,13 @@ export function ready(b, QT, from, span, now, most, slot) {
       }
       for (let k = k0; k <= k1; k++) for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
         if (m > 0 && asked(o + 2, m, i, i, j, j, k, k)) { whole = false; if (deep) { met = 2; solid = true; } continue; }
+        if (most > 0 && n > 1 && cubeAt(f, space, i, j, k) === undefined && ((i >= WAS[0] && i <= WAS[1] && j >= WAS[2] && j <= WAS[3] && k >= WAS[4] && k <= WAS[5]) || passes(f, space, i, j, k))) { keeps = false; continue; }
         const e = cubeAt(f, space, i, j, k, now, from > 0);
         e.lain = true;
         if (e.part !== null && most > 0 && !partly(e, x0, y0, z0, x1, y1, z1)) here = false;
         if (e.solid) { met = 2; solid = true; } if ((e.part !== null && (from === 0 || typeof e.part !== "function")) || e.stale) keeps = false;
       }
+      WAS[0] = i0; WAS[1] = i1; WAS[2] = j0; WAS[3] = j1; WAS[4] = k0; WAS[5] = k1;
     }
     if (o >= 0) { ASKED[o] = keeps ? n : 0; ASKED[o + 1] = solid ? 1 : 0; if (keeps) ASKED.set(NEXT, o + 2); }
   }
@@ -333,7 +334,7 @@ export function landed(stirs, over) {const $q=$run.rule,$t=$run.thing;let $r=$q;
   if (STOOD.came !== G.heard) { G.heard = STOOD.came; for (const e of LATE) if (e.lain) stales(e); else ages(e); }
   
   if (STOOD.gives === null && STANDS.places.size !== 0) {
-    STANDS.places.forEach((cubes, space) => { for (const e of cubes.values()) if (e.n > 0) came.push(space, e.x, e.y, e.z, STANDS.side, 1); });
+    STANDS.places.forEach((cubes, space) => { for (const e of cubes.values()) { if (e.n > 0) came.push(space, e.x, e.y, e.z, STANDS.side, 1); empties(e); } });
     STANDS.places.clear(); kept1++;
   }
   

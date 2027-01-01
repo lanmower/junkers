@@ -28,13 +28,11 @@ function clear(q, b, V, need) {
     const nx = r * p0 + s * p3 + t * p6, ny = r * p1 + s * p4 + t * p7, nz = r * p2 + s * p5 + t * p8;
     const d = Math.sqrt(nx * nx + ny * ny + nz * nz);
     if (d >= need) continue;
-    const by = (need - d) / (r * r + s * s + t * t);
-    const g0 = (by * r) / (Math.sqrt(p0 * p0 + p1 * p1 + p2 * p2) || 1);
-    q[i0] += p0 * g0; q[i0 + 1] += p1 * g0; q[i0 + 2] += p2 * g0;
-    const g1 = (by * s) / (Math.sqrt(p3 * p3 + p4 * p4 + p5 * p5) || 1);
-    q[i1] += p3 * g1; q[i1 + 1] += p4 * g1; q[i1 + 2] += p5 * g1;
-    const g2 = (by * t) / (Math.sqrt(p6 * p6 + p7 * p7 + p8 * p8) || 1);
-    q[i2] += p6 * g2; q[i2 + 1] += p7 * g2; q[i2 + 2] += p8 * g2;
+    const by = (need - d) / (r * r + s * s + t * t) / (d || 1);
+    const gx = nx * by, gy = ny * by, gz = nz * by;
+    q[i0] += gx * r; q[i0 + 1] += gy * r; q[i0 + 2] += gz * r;
+    q[i1] += gx * s; q[i1 + 1] += gy * s; q[i1 + 2] += gz * s;
+    q[i2] += gx * t; q[i2 + 1] += gy * t; q[i2 + 2] += gz * t;
   }
 }
 

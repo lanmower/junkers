@@ -8,7 +8,7 @@ const out = [], said = new Set(), left = new Set(), ends = (t) => { left.delete(
 
 export const sees = (t) => { if (said.delete(t) && t["camera/inside"]) t["camera/inside"] = false; };
 
-export const enters = (t) => {const $r=$run.rule,$t=$run.thing;try{ if (!out.includes(t)) out.push(t); $run.rule=2;if (!t["camera/inside"]) { said.add(t); t["camera/inside"] = !eye.headless?.(t); };$run.rule=$r; t["motion/body"].stood = 1; }finally{$run.rule=$r;$run.thing=$t}};
+export const enters = (t) => {const $r=$run.rule,$t=$run.thing;try{ if (!t["motion/body"]) return; if (!out.includes(t)) out.push(t); $run.rule=2;if (!t["camera/inside"]) { said.add(t); t["camera/inside"] = !eye.headless?.(t); };$run.rule=$r; t["motion/body"].stood = 1; }finally{$run.rule=$r;$run.thing=$t}};
 
 export const stands = (t) => out.includes(t);
 $run.rule=2;const stood = (eye.stood = on("draw", () => {const $r=$run.rule,$t=$run.thing;try{

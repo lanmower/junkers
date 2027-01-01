@@ -83,6 +83,6 @@ export function round(k) {
   hit.nx = R.nx; hit.ny = 0; hit.nz = R.nz;
   return R.met;
 }
-export const hangs = () => SAID.mesh === null;
+export const hangs = (x, y, z, up) => up || SAID.mesh === null;
 
 ;$run.rule=2;$module("ray/near.js",$m,{});

@@ -1,21 +1,40 @@
-import{detail,gpu,having,mainCamera,on,worldPosition}from"../../../spawn/device/worker.mjs";
+import{canvas,detail,gpu,having,mainCamera,on,worldPosition}from"../../../spawn/device/worker.mjs";
 
 import { eye, focusPlace, seconds } from "../lib/eye.mjs";
 import { lensOf } from "../lib/lens.mjs";
 import { sentence } from "../lib/sentence.mjs";
 import { oklab } from "./oklab.mjs";
+import { initial, dear } from "./budget.mjs";
+export { dear };
 export const listed = [];
 
 
 
 
-
-
-export const dear = { benchmark: 2.8 };
-export const affords = () => { const ms = gpu.benchmark; return ms !== ms ? undefined : ms <= dear.benchmark; };
-
-export const shortLine = () => dear.benchmark;
-
+export const floored = { pixels: Infinity };
+export const shortLine = (material) => {
+  const ratio = typeof devicePixelRatio === "number" ? devicePixelRatio : 1;
+  const pixels = canvas.width * canvas.height * ratio * ratio;
+  
+  
+  
+  if (gpu.benchmark === 0 && dear.benchmark >= 0 && dear.benchmark < Infinity) {
+    const scale = gpu.renderScale;
+    if (floored.pixels === Infinity && pixels > 0 && scale > 0 && scale <= 0.5) floored.pixels = pixels * scale * scale;
+    if (pixels > floored.pixels) return -1;
+  }
+  const auto = dear.benchmark === initial;
+  if (auto && gpu.benchmark > 0 && gpu.overBudget) return 0;
+  
+  const cut = dear.benchmark / (pixels > 1e6 ? pixels / 1e6 : 1);
+  
+  
+  return material === true && !auto ? (gpu.benchmark > cut ? -1 : Infinity) : cut;
+};
+export const affords = () => {
+  const ms = gpu.benchmark;
+  return plane.atlas ?? (ms !== ms ? undefined : ms <= shortLine());
+};
 
 export const gathers = [
   { label: "light gathered", shader: "gathers", target: ["gatheredRound", "gatheredLamps", "gatheredSent", "gatheredBy"], surfaces: true, quicker: shortLine },
@@ -53,6 +72,10 @@ on("draw", () => {
     said = true; flat = !!t.light.flat; plane.z = where[3];
   }
   plane.flat = flat;
+  
+  
+  const maps = plane.casters;
+  plane.atlas = flat || !maps ? undefined : maps[0].ran ? true : maps[1].ran ? false : undefined;
   
   if (plane.eyed) {
     const c = plane.cell, far = (det !== (det = flat ? -detail : detail)) | (sp !== (sp = space + 2 ** 32 * seconds.length)) | (cx !== (cx = focusPlace[1] >> c)) | (cy !== (cy = focusPlace[2] >> c)) | (cz !== (cz = focusPlace[3] >> c));

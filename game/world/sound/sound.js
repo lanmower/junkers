@@ -1,9 +1,12 @@
-import{AudioContext,canvas}from"../../../spawn/device/device.mjs";import{destroy,later as $later,module as $module,on,spawnAt as $spawnAt,time}from"../../../spawn/core/world.mjs";import{run as $run,site as $site}from"../../../spawn/core/run.mjs";import*as $m from"./sound.js";$run.rule=3;const $s0=$site("sound/sound.js",69,0),$s1=$site("sound/sound.js",69,1);
+import{AudioContext,canvas}from"../../../spawn/device/device.mjs";import{destroy,havingAt as $havingAt,later as $later,module as $module,on,spawnAt as $spawnAt,time}from"../../../spawn/core/world.mjs";import{run as $run,site as $site}from"../../../spawn/core/run.mjs";import{runs as $runs}from"../../../spawn/net/authority.mjs";import*as $m from"./sound.js";$run.rule=3;const $s0=$site("sound/sound.js",74,0),$s1=$site("sound/sound.js",74,1),$s2=$site("sound/sound.js",85,2);
 
 import { sentence } from "../lib/sentence.mjs";
 let core = null, asked = false, context = null, hears = null;
-const waits = [], LOOPS = /-loop\.\w+$/, no = (name, of, v) => { throw sentence("sound-number", new Error(`lib/sound: "${name}" is asked at ${of} that is no number: ${v}`)); },
-  short = (name, n) => { throw sentence("sound-place", new Error(`lib/sound: "${name}" is asked at a place of ${n} numbers: a place is a thing or [space, x, y, z]`)); };
+
+
+let odd = false;
+const waits = [], LOOPS = /-loop\.\w+$/, says = (name, e) => { odd = true; Promise.reject(sentence(name, e)); return NaN; }, no = (name, of, v) => says("sound-number", new Error(`lib/sound: "${name}" is asked at ${of} that is no number: ${v}`)),
+  short = (name, n) => says("sound-place", new Error(`lib/sound: "${name}" is asked at a place of ${n} numbers: a place is a thing or [space, x, y, z]`));
 
 export function speaker() { (context ??= new AudioContext({ latencyHint: "balanced" })).onstatechange = wakes; return context; }
 
@@ -26,16 +29,17 @@ function place(n, w) {
 
 class Sound {
   constructor(name, where, how) {
-    const n = (this.name = `${name}`); this.where = place(n, where); let g = 1, r = 1, v;
+    odd = false; const n = (this.name = `${name}`); this.where = place(n, where); let g = 1, r = 1, v;
     if (how != null) { if ((v = how.gain) != null) g = told(n, "a gain", v); if ((v = how.rate) != null) r = told(n, "a rate", v); }
     this.g = g; this.r = r;
     const loop = how?.loop ?? LOOPS.test(n), group = how?.group, front = told(n, "a front", how?.front ?? 0); this.voice = null; this.id = 0;
     if (loop !== false) { this.loop = loop; this.group = group; this.front = front; this.of = null; } else { if (group !== undefined) this.group = group; if (front !== 0) this.front = front; }
+    if (odd) { this.gone = true; this.where = undefined; this.g = this.r = 1; if (front !== front) this.front = 0; }
   }
   get gain() { return this.g; }
-  set gain(to) { const v = (this.g = told(this.name, "a gain", +to)), s = this.of?.sound?.loop; if (s && s.gain !== Math.fround(v)) s.gain = v; core?.sets(this); }
+  set gain(to) { const v = told(this.name, "a gain", +to), s = this.of?.sound?.loop; if (v !== v) return; this.g = v; if (s && s.gain !== Math.fround(v)) s.gain = v; core?.sets(this); }
   get rate() { return this.r; }
-  set rate(to) { const v = told(this.name, "a rate", +to), s = this.of?.sound?.loop, was = this.r; this.r = v; try { core?.sets(this); } catch (e) { this.r = was; throw e; } if (s && s.rate !== Math.fround(v)) s.rate = v; }
+  set rate(to) { const v = told(this.name, "a rate", +to), s = this.of?.sound?.loop, was = this.r; if (v !== v) return; this.r = v; try { core?.sets(this); } catch (e) { this.r = was; throw e; } if (s && s.rate !== Math.fround(v)) s.rate = v; }
   get playing() { return !this.gone && (this.voice !== null ? this.voice.id === this.id && !this.voice.over : core === null || core.comes(this)); }
   stop(seconds = 0.03) { this.gone = true; core?.stops(this, seconds); if (this.of !== null) destroy(this.of); }
 }
@@ -63,6 +67,7 @@ export function retold(h, t = h.of) {
 export function sound(name, where, how) {
   const h = new Sound(name, where, how), at = h.where;
   if (name == null) { Promise.reject(sentence("sound-ask", new Error(`lib/sound: a sound is asked for by no name: ${name}`))); h.gone = true; return h; }
+  if (h.gone) return h;
   if (!h.loop) { if (kept.holds(h)) return h; if (core !== null) core.plays(h); else { h.born = time.now; waits.push(h); } if (!h.voice && Array.isArray(at)) h.where = at.slice(); return h; }
   const no = core?.lacks(h); if (no) throw sentence("sound-ask", new Error(no));
   const on = (h.where = typeof at?.at === "object" ? at : null), p = (on ? null : at) ?? [0, 0, 0, 0];
@@ -76,6 +81,8 @@ export function sound(name, where, how) {
 }
 export function loopEnds(t) { const h = looped.get(t); looped.delete(t); return h; }
 export function works(m) { core = m; waits.splice(0).forEach(m.plays); }
+
+for (const t of $havingAt($s2, "sound/loop")) {let $g0=$run.rule=$runs($run.thing=t);loop(t);;};$run.rule=3;$run.thing=null;
 
 const wakes = () =>{const $r=$run.rule,$t=$run.thing;try{$run.rule=2;return  heard?.wake?.();}finally{$run.rule=$r;$run.thing=$t}};
 $run.rule=2;const heard = on("frame", () => {const $r=$run.rule,$t=$run.thing;try{

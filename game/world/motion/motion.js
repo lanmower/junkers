@@ -1,4 +1,4 @@
-import{changedAt as $changedAt,destroy,drop as $drop,goneAt as $goneAt,groupOf,havingAt as $havingAt,later as $later,module as $module,on,spawnAt as $spawnAt,time,watch,worldPosition}from"../../../spawn/core/world.mjs";import{gpu,mainCamera,parts}from"../../../spawn/draw/gpu.mjs";import{WeakMap}from"../../../spawn/core/weak.mjs";import{hasAuthority,runs as $runs}from"../../../spawn/net/authority.mjs";import{files}from"../../../spawn/device/device.mjs";import{me}from"../../../spawn/net/players.mjs";import{adds as $adds,run as $run,site as $site}from"../../../spawn/core/run.mjs";import*as $m from"./motion.js";$run.rule=3;const $z=(v)=>{$run.add=0;return v};const $s0=$site("motion/motion.js",86,0),$s1=$site("motion/motion.js",156,1),$s2=$site("motion/motion.js",343,2),$s3=$site("motion/motion.js",349,3),$s4=$site("motion/motion.js",473,4),$s5=$site("motion/motion.js",796,5),$s6=$site("motion/motion.js",798,6),$s7=$site("motion/motion.js",803,7),$s8=$site("motion/motion.js",806,8),$s9=$site("motion/motion.js",809,9),$s10=$site("motion/motion.js",810,10),$s11=$site("motion/motion.js",818,11),$s12=$site("motion/motion.js",820,12),$s13=$site("motion/motion.js",821,13),$s14=$site("motion/motion.js",829,14),$s15=$site("motion/motion.js",832,15),$s16=$site("motion/motion.js",955,16),$s17=$site("motion/motion.js",1106,17),$s18=$site("motion/motion.js",1233,18),$s19=$site("motion/motion.js",1280,19),$s20=$site("motion/motion.js",1415,20),$s21=$site("motion/motion.js",1673,21),$s22=$site("motion/motion.js",1750,22),$s23=$site("motion/motion.js",1922,23),$s24=$site("motion/motion.js",1927,24),$s25=$site("motion/motion.js",1930,25),$s26=$site("motion/motion.js",1935,26),$s27=$site("motion/motion.js",1938,27),$s28=$site("motion/motion.js",1941,28),$s29=$site("motion/motion.js",1954,29),$s30=$site("motion/motion.js",1956,30),$s31=$site("motion/motion.js",1960,31),$s32=$site("motion/motion.js",1961,32),$s33=$site("motion/motion.js",1962,33),$s34=$site("motion/motion.js",1964,34),$s35=$site("motion/motion.js",1968,35),$s36=$site("motion/motion.js",1973,36),$s37=$site("motion/motion.js",2717,37),$s38=$site("motion/motion.js",2720,38),$s39=$site("motion/motion.js",2741,39),$s40=$site("motion/motion.js",2751,40),$s41=$site("motion/motion.js",2752,41),$s42=$site("motion/motion.js",2753,42),$s43=$site("motion/motion.js",2754,43);motionPhase.wgsl=`fn motionPhase(rate: f32, age: f32, lead: f32) -> f32 {
+import{changedAt as $changedAt,destroy,drop as $drop,goneAt as $goneAt,groupOf,havingAt as $havingAt,later as $later,module as $module,on,spawnAt as $spawnAt,time,watch,worldPosition}from"../../../spawn/core/world.mjs";import{gpu,mainCamera,parts}from"../../../spawn/draw/gpu.mjs";import{WeakMap}from"../../../spawn/core/weak.mjs";import{hasAuthority,runs as $runs}from"../../../spawn/net/authority.mjs";import{files}from"../../../spawn/device/device.mjs";import{me}from"../../../spawn/net/players.mjs";import{adds as $adds,run as $run,site as $site}from"../../../spawn/core/run.mjs";import*as $m from"./motion.js";$run.rule=3;const $z=(v)=>{$run.add=0;return v};const $s0=$site("motion/motion.js",91,0),$s1=$site("motion/motion.js",120,1),$s2=$site("motion/motion.js",121,2),$s3=$site("motion/motion.js",185,3),$s4=$site("motion/motion.js",372,4),$s5=$site("motion/motion.js",379,5),$s6=$site("motion/motion.js",507,6),$s7=$site("motion/motion.js",836,7),$s8=$site("motion/motion.js",840,8),$s9=$site("motion/motion.js",842,9),$s10=$site("motion/motion.js",848,10),$s11=$site("motion/motion.js",851,11),$s12=$site("motion/motion.js",854,12),$s13=$site("motion/motion.js",858,13),$s14=$site("motion/motion.js",866,14),$s15=$site("motion/motion.js",868,15),$s16=$site("motion/motion.js",869,16),$s17=$site("motion/motion.js",877,17),$s18=$site("motion/motion.js",880,18),$s19=$site("motion/motion.js",1041,19),$s20=$site("motion/motion.js",1196,20),$s21=$site("motion/motion.js",1328,21),$s22=$site("motion/motion.js",1375,22),$s23=$site("motion/motion.js",1510,23),$s24=$site("motion/motion.js",1898,24),$s25=$site("motion/motion.js",1995,25),$s26=$site("motion/motion.js",2186,26),$s27=$site("motion/motion.js",2191,27),$s28=$site("motion/motion.js",2194,28),$s29=$site("motion/motion.js",2199,29),$s30=$site("motion/motion.js",2202,30),$s31=$site("motion/motion.js",2205,31),$s32=$site("motion/motion.js",2218,32),$s33=$site("motion/motion.js",2227,33),$s34=$site("motion/motion.js",2232,34),$s35=$site("motion/motion.js",2233,35),$s36=$site("motion/motion.js",2234,36),$s37=$site("motion/motion.js",2236,37),$s38=$site("motion/motion.js",2246,38),$s39=$site("motion/motion.js",2251,39),$s40=$site("motion/motion.js",3001,40),$s41=$site("motion/motion.js",3004,41),$s42=$site("motion/motion.js",3029,42),$s43=$site("motion/motion.js",3039,43),$s44=$site("motion/motion.js",3040,44),$s45=$site("motion/motion.js",3041,45),$s46=$site("motion/motion.js",3042,46);motionPhase.wgsl=`fn motionPhase(rate: f32, age: f32, lead: f32) -> f32 {
   return ((rate * age) + lead);
 }`;motionFade.wgsl=`fn motionFade(age: f32, fade: f32) -> f32 {
   let x: f32 = min(1.0, max(0.0, (age / max(abs(fade), 1e-9))));
@@ -36,24 +36,23 @@ fn motionFade(age: f32, fade: f32) -> f32 {
 import { bodies } from "../lib/bodies.mjs";
 import { eye } from "../lib/eye.mjs";
 import { riders } from "../lib/riders.mjs";
-import { mul, turns, ordered, asFiled } from "../lib/rests.mjs";
+import { mul, turns, ordered, asFiled, timesX, timesY, timesZ, timesW, axis } from "../lib/rests.mjs";
 import { shaped } from "../lib/shaped.mjs";
 import { sentence } from "../lib/sentence.mjs";
 import { own } from "../physics/share.js";
 import { larger, grown } from "../lib/larger.mjs";
 import { ROWS, SEATS, home, lengthens } from "./skin.js";
 import { GROUP, CAME, listed as lanes } from "./bones.js";
-import { KEPT, FOOT, ALIVE, hands, hears, tallOf } from "./goes.js";
+import { KEPT, FOOT, ALIVE, handsOver, hears, tallOf } from "./goes.js";
 import { SOUGHT, many, posed as tallied, tallies, untallied } from "./tally.js";
 import { sides, faults } from "./words.js";
 import { motionLeap } from "./leap.js";
 import { PARTS, PARTROWS } from "./limp.js";
 import "./palm.js";
-import "./footed.js";
+import "./footed.js"; import "./solver.js"; import "./went.js";
 import { idOf, motionId, lowId, wideId, idIn } from "./ids.js";
 export { idOf };
 import "../lib/beside.mjs";
-$later("motion/inside.js", () => import("./inside.js"));
 
 
 const yet = (() => { let shut = false; on("end", () => { shut = true; }); return (f) => (a, b) => { if (!shut) f(a, b); }; })();
@@ -65,24 +64,30 @@ const yet = (() => { let shut = false; on("end", () => { shut = true; }); return
 
 const RIG = 8, BONE = 16, LIMB = 8, LOOSE = 8, GIVE = 8, HEAD = 8, NONE = 0xffffffff, HELD = 3, WALK = 4, VIEWS = idOf("/views");
 
+
+
+const BLOCKS = 1;
+const tableLeft = on("end", () => ({ blocks: BLOCKS, data, rooms, freed, loose, unfits, roomOf, spans, raised, fits }));
+const tableWas = tableLeft?.blocks === BLOCKS ? tableLeft : undefined;
 const tabled = () => {
-  let d; try { d = buffers.motionData; } catch {  }
+  let d = tableWas?.data; try { d = buffers.motionData; } catch {  }
   if (d === undefined) { d = new Uint32Array(4096); d[0] = 10; d[1] = 63; d[7] = 10 + 128; d[9] = VIEWS; }
   else if (d[7] === 0) { d[7] = d.length; for (let i = 0; i <= d[1]; i++) if (d[d[0] + i * 2] !== 0) d[6]++; }
   return d;
 };
 let data = tabled(), f32 = new Float32Array(data.buffer), i16 = new Int16Array(data.buffer), u8 = new Uint8Array(data.buffer);
 
-const spans = data[9] === VIEWS ? [0, 2, 8, 2] : [0, 2], raised = [];
+const spans = tableWas?.spans ?? (data[9] === VIEWS ? [0, 2, 8, 2] : [0, 2]), raised = tableWas?.raised ?? [];
 function span(a, at, n) { const k = a.length; if (k && a[k - 2] + a[k - 1] === at) a[k - 1] += n; else a.push(at, n); }
-function wrote(at, n) { span(spans, at, n); rouses(); }
+let sampleRevision = 0;
+function wrote(at, n) { span(spans, at, n); sampleRevision++; rouses(); }
 function send(v, a) { for (let i = 0; i < a.length; i += 2) gpu.writeBuffer(v, a[i], a[i + 1]); a.length = 0; }
 
 const rouses = () => bodies.frame?.wake?.();
 
 const single = (at) => { while (Math.fround(at) !== at) at++; return at; };
 
-const rooms = new Map(), freed = [], loose = [], unfits = new Map();
+const rooms = tableWas?.rooms ?? new Map(), freed = tableWas?.freed ?? [], loose = tableWas?.loose ?? [], unfits = tableWas?.unfits ?? new Map();
 function rids(at) { const n = rooms.get(at); if (n === undefined) return; rooms.delete(at); loose.push(at, at + n); rouses(); }
 function roomed(t) {
   const release = (from, to) => {
@@ -120,7 +125,31 @@ function takes(n) {
 }
 
 
-const sizes = new Map(), roomOf = new Map(), names = new Map();
+const sizes = new Map(), roomOf = tableWas?.roomOf ?? new Map(), names = new Map();
+
+
+
+const olden = new Set(tableWas?.rooms.keys()), leaving = { held: true };
+
+function leaves(gone) {
+  if (leaving.held || olden.size === 0 || (gone !== undefined && !olden.has(roomOf.get(gone)))) return;
+  
+  const holds = new Set([data[0]]), saying = new Set([VIEWS, ...names.keys()]), worn = new Set();
+  for (const id of said.keys()) saying.add(-id);
+  for (const m of [...motions.values(), ...cut.values(), ...orders.values()]) holds.add(m.at);
+  for (const t of $havingAt($s1, "motion/body")) { const { own: n, rig: id } = t.motion.body, f = fits.get(n); if (f !== undefined) holds.add(n); worn.add(f?.id ?? id); }
+  for (const o of $havingAt($s2, "motion/over")) worn.add(-idIn(o.motion.over));
+  for (const n of [...fits.keys()]) if (olden.has(n) && !holds.has(n)) unfit(n);
+  let went = false;
+  for (const [id, at] of [...roomOf]) if (saying.has(id)) holds.add(at); else if (!worn.has(id) && !holds.has(at)) { roomOf.delete(id); went ||= id > 0; }
+  const stay = new Set(roomOf.values());
+  for (const at of olden) if (holds.has(at) || !stay.has(at)) { olden.delete(at); if (!holds.has(at)) rids(at); }
+  if (!went) return;
+  
+  const dir = data[0], n = data[1] * 2 + 2, was = data.slice(dir, dir + n); data.fill(0, dir, dir + n); data[6] = 0;
+  for (let i = 0; i < n; i += 2) if (roomOf.has(was[i])) { data.set(was.subarray(i, i + 2), paired(dir, data[1], was[i])); data[6]++; }
+  wrote(dir, n); widens(0);
+}
 
 const paired = (dir, mask, id) => { let slot = id & mask; while (data[dir + slot * 2] !== 0 && data[dir + slot * 2] !== id) slot = (slot + 1) & mask; return dir + slot * 2; };
 function blocks(id, name, n) {
@@ -173,7 +202,7 @@ const seatsFor = (key) => { const all = waits.get(key) ?? empty; waits.delete(ke
 
 const unposes = (t) => { const rig = t.motion.body.rig, is = boned(t) && (modelsOf(t).length > 1 ? bare.get(rig) !== true : !bare.has(rig)); if (t.skeleton === (is ? 0 : UNPOSED)) t.skeleton = is ? UNPOSED : 0; };
 
-export function rigless(id, none) {const $r=$run.rule,$t=$run.thing;try{ bare.set(id, none); for (const t of $havingAt($s1, "motion/body")) {let $g0=$run.rule=$runs($run.thing=t); const b = t.motion.body; if (b.rig !== id) { if (none && modelsOf(t).includes(id)) seats(t, true); } else if (t.skeleton === UNPOSED && (none || modelsOf(t).length < 2)) t.skeleton = 0; };$run.rule=$r;$run.thing=$t; }finally{$run.rule=$r;$run.thing=$t}}
+export function rigless(id, none) {const $r=$run.rule,$t=$run.thing;try{ bare.set(id, none); for (const t of $havingAt($s3, "motion/body")) {let $g0=$run.rule=$runs($run.thing=t); const b = t.motion.body; if (b.rig !== id) { if (none && modelsOf(t).includes(id)) seats(t, true); } else if (t.skeleton === UNPOSED && (none || modelsOf(t).length < 2)) t.skeleton = 0; };$run.rule=$r;$run.thing=$t; }finally{$run.rule=$r;$run.thing=$t}}
 
 
 const STRAIGHT = 0.05, RIGGED = 0.2;
@@ -295,7 +324,7 @@ export function rig(name, bones, how) {
   massed(at);
   wrote(at, len);
   
-  const made = Object.assign(olds?.rigs.get(id) ?? {}, { id, name, at, len, give: GIVE, count, alone, roles: how?.roles && Object.fromEntries(Object.entries(how.roles).map(([role, n]) => [role, numbered(n)])), gives: how?.gives, stands: how?.stands, model: how?.scale !== undefined, says: how?.says, falls: () => [list.map((n, i) => ({ name: n, parent: up(n), at: bones[n].at, loose: lax(n), laid: i >= (live?.laid ?? count) })), [...(alone ? [] : limbs), ...held.filter((l) => alone || !limbs.some(([m]) => m[0] === l[0])).map((l) => [l, 1])].map(([l, kind], j) => [l.map(numbered), kind, alone || j >= limbs.length ? undefined : sliced(at + limbsAt + j * LIMB + 4, 3, f32)]), { falls: fallsBy, fold }], bones: index, limbs: limbs.map(([l]) => numbered(l[2])), goesAt, stood: ends.map(([l]) => numbered(l[2])), high, tall, live: live !== undefined ? live.rows : goes ? KEPT + ends.length * FOOT + limbs.length : undefined, pass: live?.pass ?? 1, aims: live?.aims === true, treads: alone && holds.length !== 0 ? holds.flatMap((l) => sliced(bone(l[2]), 3, f32)) : null, said: 2 + count * 2 + limbs.length * 2, rows: rowsOf(count, loose.length, holds.length), settles, lulls, hears: live?.hears });
+  const made = Object.assign(lastStart.olds?.rigs.get(id) ?? {}, { id, name, at, len, give: GIVE, count, alone, roles: how?.roles && Object.fromEntries(Object.entries(how.roles).map(([role, n]) => [role, numbered(n)])), gives: how?.gives, stands: how?.stands, model: how?.scale !== undefined, says: how?.says, falls: () => [list.map((n, i) => ({ name: n, parent: up(n), at: bones[n].at, loose: lax(n), laid: i >= (live?.laid ?? count) })), [...(alone ? [] : limbs), ...held.filter((l) => alone || !limbs.some(([m]) => m[0] === l[0])).map((l) => [l, 1])].map(([l, kind], j) => [l.map(numbered), kind, alone || j >= limbs.length ? undefined : sliced(at + limbsAt + j * LIMB + 4, 3, f32)]), { falls: fallsBy, fold }], bones: index, limbs: limbs.map(([l]) => numbered(l[2])), goesAt, stood: ends.map(([l]) => numbered(l[2])), high, tall, live: live !== undefined ? live.rows : goes ? KEPT + ends.length * FOOT + limbs.length : undefined, pass: live?.pass ?? 1, aims: live?.aims === true, treads: alone && holds.length !== 0 ? holds.flatMap((l) => sliced(bone(l[2]), 3, f32)) : null, said: 2 + count * 2 + limbs.length * 2, rows: rowsOf(count, loose.length, holds.length), settles, lulls, hears: live?.hears });
   lates(id, how?.lib, name, bones, how);
   
   
@@ -360,13 +389,14 @@ function anews() { bodies.rigged = (bodies.rigged | 0) + 1; }
 function rigged(made, was, same) {
   const { id, len } = made; rigs.set(id, made); anews(); leveled(made); pairs.clear(); if (made.roles !== undefined || made.model) bodies.roled?.(made);
   
-  (() => {const $r=$run.rule,$t=$run.thing;try{ for (const t of $havingAt($s2, "motion/body")) {let $g1=$run.rule=$runs($run.thing=t); const b = t.motion.body; if (b.rig !== id ? modelsOf(t).includes(id) || regains(t, b, id) : (b.first === 0 || !rode.has(t)) && drawn) seats(t, true); if (rigOf(t)?.id === id) rests(t); };$run.rule=$r;$run.thing=$t; }finally{$run.rule=$r;$run.thing=$t}})();
+  (() => {const $r=$run.rule,$t=$run.thing;try{ for (const t of $havingAt($s4, "motion/body")) {let $g1=$run.rule=$runs($run.thing=t); const b = t.motion.body; if (b.rig !== id ? modelsOf(t).includes(id) || regains(t, b, id) : (b.first === 0 || !rode.has(t)) && drawn) seats(t, true); if (rigOf(t)?.id === id) rests(t); };$run.rule=$r;$run.thing=$t; }finally{$run.rule=$r;$run.thing=$t}})();
   (() => { for (const [o, R] of told) if (R.kind === "over" && bonedBy(R.S.t) === id) { const m = motions.get(R.id); if (m !== undefined) misfits(R.S.t, m, R.id, made, askers.get(o)); else if (!owed.has(R.id)) keysOf(o); } })();
   
   for (const R of told.values()) if (R.kind === "over" && said.get(R.id)?.rig.id === id) wants(R.id);
+  
+  (() => { for (const [n, f] of fits) if (f.id === id) { if (f.len === len) { fitted(n, made, f.own, f.manner, f.lib); seatsFor(-n); } else if (!was) unfit(n); } })();
   if (was) {
-    (() => { for (const [n, f] of fits) if (f.id === id && f.len === len) { fitted(n, made, f.own, f.manner, f.lib); seatsFor(-n); } })();
-    (() => {const $r=$run.rule,$t=$run.thing;try{ for (const t of $havingAt($s3, "motion/body")) {let $g2=$run.rule=$runs($run.thing=t);if (rigOf(t)?.id === id) { if (was.rows !== made.rows || was.alone !== made.alone || was.tall !== made.tall) reseats(t); else if (t.motion.limp?.first && !(same && !reparted(made))) refalls(t); stirs(t); soils(laid.get(t)); rests(t); };};$run.rule=$r;$run.thing=$t; }finally{$run.rule=$r;$run.thing=$t}})();
+    (() => {const $r=$run.rule,$t=$run.thing;try{ for (const t of $havingAt($s5, "motion/body")) {let $g2=$run.rule=$runs($run.thing=t);if (rigOf(t)?.id === id) { if (was.rows !== made.rows || was.alone !== made.alone || was.tall !== made.tall) reseats(t); else if (t.motion.limp?.first && !(same && !reparted(made))) refalls(t); stirs(t); soils(laid.get(t)); rests(t); };};$run.rule=$r;$run.thing=$t; }finally{$run.rule=$r;$run.thing=$t}})();
   }
   return made;
 }
@@ -379,7 +409,7 @@ export const lies = (r) => Object.assign(Array.from({ length: r.count }, (_, b) 
 
 const fillOf = (how) => (how?.fills > 0 && how.fills < Infinity ? how.fills : 1);
 function legOf(R, fills = 1) { for (let j = 0; j < data[R + 2]; j++) { const o = data[R + 6] + j * LIMB, at = (k) => R + RIG + data[o + k] * BONE; if (data[o + 3] === 1) return far(at(0), at(1)) + far(at(2), at(1)); } return fills; }
-const fits = new Map(), rigOf = (t, b = t["motion/body"]) => b === undefined ? undefined : fits.get(b.own) ?? rigs.get(b.rig);
+const fits = tableWas?.fits ?? new Map(), rigOf = (t, b = t["motion/body"]) => b === undefined ? undefined : fits.get(b.own) ?? rigs.get(b.rig);
 
 bodies.fits = fits;
 function fitted(n, r, at, manner, lib) {
@@ -391,7 +421,7 @@ function fitted(n, r, at, manner, lib) {
 
 function fitLaid(r, at, manner, lib) {
   
-  r = rigs.get(r.id) ?? r; let n; do n = takes(r.len); while (olds?.fits.has(n)); rooms.set(n, r.len);
+  r = rigs.get(r.id) ?? r; let n; do n = takes(r.len); while (lastStart.olds?.fits.has(n)); rooms.set(n, r.len);
   fitted(n, r, at, manner, lib);
   return n;
 }
@@ -400,7 +430,7 @@ export function fit(r, at, manner, lib) { const n = fitLaid(r, at, manner, lib);
 const rests1 = new WeakMap();
 const restOf = (r) => {
   const c = r.at + r.goesAt, H = heldOf(r), chains = []; let o = c + 6; for (let j = 0; j < data[c]; j++) { chains.push(sliced(o + 1, data[o])); o += 1 + data[o]; }
-  const at = (b, k) => f32[r.at + RIG + b * BONE + k]; return { rig: rigs.get(r.id) ?? r, tall: r.tall, names: Object.keys(r.bones), turn: (b) => [at(b, 4), at(b, 5), at(b, 6), at(b, 7)], parent: (b) => (b >>> 0 < r.count ? data[r.at + RIG + b * BONE + 3] | 0 : -1), place: (b) => [at(b, 0), at(b, 1), at(b, 2)], limbs: Array.from({ length: data[r.at + 2] }, (_, j) => { const o = data[r.at + 6] + j * LIMB; return { kind: data[o + 3], side: (data[o + 7] & 3) - 1, bones: sliced(o, 3) }; }).filter((l) => l.kind !== HELD), holds: Array.from({ length: data[H] }, (_, j) => sliced(H + 1 + j * 3, 3)), chains, wheels: sliced(o, data[c + 1] & 0xffff) };
+  const B = f32.slice(r.at + RIG, r.at + RIG + r.count * BONE), ups = new Uint32Array(B.buffer), at = (b, k) => B[b * BONE + k]; return { rig: rigs.get(r.id) ?? r, tall: r.tall, names: Object.keys(r.bones), turn: (b) => [at(b, 4), at(b, 5), at(b, 6), at(b, 7)], parent: (b) => (b >>> 0 < r.count ? ups[b * BONE + 3] | 0 : -1), place: (b) => [at(b, 0), at(b, 1), at(b, 2)], limbs: Array.from({ length: data[r.at + 2] }, (_, j) => { const o = data[r.at + 6] + j * LIMB; return { kind: data[o + 3], side: (data[o + 7] & 3) - 1, bones: sliced(o, 3) }; }).filter((l) => l.kind !== HELD), holds: Array.from({ length: data[H] }, (_, j) => sliced(H + 1 + j * 3, 3)), chains, wheels: sliced(o, data[c + 1] & 0xffff) };
 };
 bodies.rest = (t) => { const r = rigOf(t); if (r === undefined) return null; let is = rests1.get(r); if (is === undefined) rests1.set(r, (is = restOf(r))); return is; };
 bodies.waits = (t) => boned(t) && rigOf(t) === undefined && !bare.has(t.motion.body.rig);
@@ -414,6 +444,7 @@ export const fit1 = (n) => fits.has(n);
 
 
 const TURN = 1, PLACE = 2, IK = 4, SIZE = 8, AIM = 16, POLE = 32, PAW = 64;
+let reaches = false;
 const motions = new Map(), said = new Map(), wanted = [];
 let drawn = false, stood = 0;
 
@@ -458,7 +489,10 @@ function paces(o, t, seconds) {
   L.secs = seconds;
 }
 
+function needsSolver(m, rig) { return m?.aims === true && (rig?.aims !== true || m.paws); }
 function moves(id, m) {
+  
+  if (m.touches || needsSolver(m, rigs.get(m.rig))) reaches = true;
   const was = motions.get(id)?.at; motions.set(id, m); owed.delete(id); if (was !== undefined && was !== m.at && ![...motions.values()].some((x) => x.at === was)) rids(was);
   
   sweeps(); for (const [o, R] of told) if (R.kind === "over" && R.id === id) {
@@ -469,7 +503,7 @@ function moves(id, m) {
 
 const later = new Set(), lent = new Map(), lentFits = new Map(); let given = null, lends = [];
 
-const calls = new Map(), lates = (id, lib, ...call) => { if (!lib && (bodies.still === null || on("made", id))) { later.add(id); calls.set(id, call); } };
+const calls = new Map(), lates = (id, lib, ...call) => { if (!on("made", id)) return; if (!lib) later.add(id); calls.set(id, call); };
 
 const spelt = (W, from, n) => { let s = ""; for (const end = from + n; from < end; from += 4096) s += String.fromCharCode(...W.subarray(from, Math.min(end, from + 4096))); return JSON.parse(s); };
 
@@ -490,7 +524,7 @@ export const kept = {
   },
   
   names() {
-    const all = []; for (const t of $havingAt($s4, "motion/body")) { const f = fits.get(t.motion.body.own); if (f !== undefined && !f.lib) all.push([t, f.id, Array.from(f.own), f.manner ?? null]); }
+    const all = []; for (const t of $havingAt($s6, "motion/body")) { const f = fits.get(t.motion.body.own); if (f !== undefined && !f.lib) all.push([t, f.id, Array.from(f.own), f.manner ?? null]); }
     return all;
   },
   named(all) { lends.push(...all); rouses(); },
@@ -569,7 +603,7 @@ export function motion(rig, name, seconds, pose, how) {
   let f = forgets.get(id); if (f === undefined) forgets.set(id, (f = () => bodies.asked?.forgot(id)));
   
   on("asks", f, [id, pose, ...marks.map((m) => m[1])], how?.lib ? undefined : (to, by, said) => bodies.asked?.motion(rig, name, by === "motion" ? said[2] ?? seconds : seconds, to.get(pose) ?? pose, by !== "motion" ? how?.marks && { ...how, marks: how.marks.map(([t, g]) => [t, to.get(g) ?? g]) } || how : said.length > 4 ? said[4] ?? how : undefined));
-  const is = { rig, name, seconds: long, pose, how, keys, blends }; if (rig.count === undefined) owes(id, rig.id); lates(-id, how?.lib, false, rig, name, seconds, pose, how);
+  const is = { rig, name, seconds: long, pose, how, keys, blends }; if (layable(rig) === undefined) owes(id, rig.id); lates(-id, how?.lib, false, rig, name, seconds, pose, how);
   
   if (motions.has(id)) Promise.resolve().then(yet(() => { said.set(id, is); wants(id); })); else said.set(id, is);
   keysFor(id);
@@ -582,13 +616,14 @@ const hers = (f, a) => { try { f(a); } catch (e) { Promise.reject(e); } };
 
 let odd = null; const no = (v) => (v - v === 0 ? v : ((odd ??= new Error()), 0)), oddly = (why) => { if (odd !== null) faults(odd, why); odd = null; };
 
-const poses = (id) => { if (said.get(id)?.rig.count !== undefined) hers(posed, id); };
+const layable = (rig) => (rig?.count === undefined ? undefined : rigs.get(rig.id));
+const poses = (id) => { const rig = layable(said.get(id)?.rig); if (rig !== undefined) hers(() => posed(id, rig)); };
 const wants = (id) => { if (said.has(id) && !wanted.includes(id)) wanted.push(id); };
 let keys0 = null;
-function posed(id) {
+function posed(id, rig) {
   if (lent.has(-id)) return void owned.delete(-id);   
-  const it = said.get(id); said.delete(id); if (it.lays) return it.lays();
-  const { rig, name, seconds, pose, how, blends: U } = it, n = rig.count, K = it.keys + 1;
+  const it = said.get(id); said.delete(id); if (it.lays) return it.lays(rig);
+  const { name, seconds, pose, how, blends: U } = it, n = rig.count, K = it.keys + 1;
   
   let o = 0; const W = n * 16, L = U * K * W, did = new Uint8Array(n), ks = keys0?.length >= L ? keys0.fill(0, 0, L) : new Float32Array(L), lays = (b, is, at, x, y, z) => { const i = o * W + b * 16 + at; did[b] |= is; ks[i] = x; ks[i + 1] = y; ks[i + 2] = z; return i; };
   const whose = `motion ${name}`, numbered = (bone) => boneOf(rig, bone, whose); odd = null;
@@ -656,7 +691,8 @@ function posed(id) {
 
 export function clip(rig, name, seconds, keys, loop, order, moves, bytes, blends = 1, grows = [], lib, strides, placed) {
   const id = motionId(rig.name + "/" + name); [order, moves, grows] = [order, moves, grows].map((list) => list.map((b) => (typeof b === "string" ? boneOf(rig, b, `clip ${name}`) : b)));
-  said.set(id, { rig, lays() {
+  if (layable(rig) === undefined) owes(id, rig.id);
+  said.set(id, { rig, lays(rig) {
   const n = rig.count, did = new Uint8Array(n), all = keys * blends, places = all * order.length * 8;
   for (const b of order) if (b < n) did[b] = TURN; for (const b of moves) if (b < n) did[b] |= PLACE; for (const b of grows) if (b < n) did[b] |= SIZE;
   const { nt, np, ns, turnsAt, placesAt, sizesAt } = keyed(rig, name, n, keys, blends, loop, seconds, did); if (strides && n > 1) data[motions.get(id).at + 3] |= 4;
@@ -715,7 +751,7 @@ const unlisted = new Map();
 const listedOn = new Map();
 function lists(t, o) { const on = listedOn.get(o); if (on !== undefined) { listedOn.delete(o); t = on; } const all = unlisted.get(t) ?? empty, i = all.indexOf(o); if (i >= 0) all.splice(i, 1); if (all.length === 0) unlisted.delete(t); }
 function waits1(t, id) { const all = unlisted.get(t) ?? empty; for (let i = 0; i < all.length; i++) { const L = all[i].motion.over; if (L !== undefined && idIn(L) === id) return all[i]; } return null; }
-let saying = 0, laidFrom = 0;
+let saying = 0, laidFrom = 0, contacts = false;
 const soils = (S) => { if (S && !S.dirty) { S.dirty = true; soiled[dirtied++] = S; rouses(); } }, ours = (o, t) => heres.has(o) || hasAuthority(t);
 let resaid = false, sweep = 0; const reads = (R, at, w, out, m) => { out = 4 * (w >= 0.5 && m?.walks === true ? out : ~out) + (R.whole ? 1 + 2 * +(w < 1) : 0); const is = R.at !== at || R.out !== out || R.aim !== R.to; R.at = at; R.out = out; R.aim = R.to; return is; };
 const toOf = (o) => o.motion.over?.to ?? null;
@@ -735,7 +771,8 @@ function unaims(o, R) { if (R.to === undefined) return; const s = tos.get(R.to);
 
 export const anothers = (t) => { if (hasAuthority(t)) return false; while (t.heldWith) t = t.heldWith; return t.player !== undefined; };
 
-const keyed1 = (t, id) => { if (bodies.weighs?.has(id) && t.motion.morphs === undefined && !anothers(t)) t.motion.morphs = { weights: [] }; };
+
+export const swelled = new Set(); const keyed1 = (t, id) => { if (swelled.has(id) && t.motion.morphs === undefined && !anothers(t)) t.motion.morphs = { weights: [] }; };
 
 function begins(o, m) {
   const L = o.motion.over, t = told.get(o)?.S.t; if (L === undefined || t === undefined) return; paces(o, t, m.seconds);
@@ -749,7 +786,7 @@ function begins(o, m) {
 }
 
 
-export function lays() { if (saying === 0) { saying = 1; $later("motion/overlaid.js", () => import("./overlaid.js")); files.nears("motion/overlaid.js"); } return saying === 2; }
+export function lays(onto = false) { if (onto) reaches = true; if (saying === 0) { saying = 1; $later("motion/overlaid.js", () => import("./overlaid.js")); files.nears("motion/overlaid.js"); } return saying === 2; }
 export const overlaid = () => { saying = 2; laidFrom = time.now; }, overlain = [];
 
 export const drew = null;
@@ -761,9 +798,9 @@ const asksBones = (t, S) => { if (typeof t["skeleton/said"] === "boolean") t["sk
 function tells(o, kind, t, id) {
   if (!o) return; unlinks(o);
   let S = laid.get(t); if (S === undefined) { laid.set(t, (S = unlaid.pop() ?? { t, over: [], posed: [], local: null, shared: null, knock: [], e: null, first: null, held: false, legs: false, bids: false, rows: 0, n: 0, dirty: false, dead: false, came: false, onto: false })); S.t = t; }
-  const R = { S, kind, id, whole: false, in: false, lets: letsOf1.get(o) ?? null, at: undefined, out: 0, aim: undefined, to: undefined, own: false, from: time.now };
+  const R = { S, kind, id, whole: false, in: false, lets: letsOf1.get(o) ?? null, at: undefined, out: 0, aim: undefined, to: undefined, own: false, from: time.now, begun: begunIn.get(o) ?? sweep, asked: begunIn.get(o) ?? sweep };
   if (kind === "posed") indexes(o, R);
-  S[kind].push(o); told.set(o, R); letsOf1.delete(o); asksBones(t, S); relays(S);
+  S[kind].push(o); told.set(o, R); letsOf1.delete(o); begunIn.delete(o); asksBones(t, S); relays(S);
   lays();
   
   if (kind === "over") { const m = motions.get(id); if (m !== undefined) begins(o, m); if (!told.has(o)) return; keysOf(o); if (!told.has(o)) return; rings(o); aims(o); const R = told.get(o), L = o.motion?.over; if (R !== undefined && L !== undefined) reads(R, L.since, L.weight, L.out, motions.get(id)); }
@@ -777,7 +814,7 @@ function indexes(o, R) {
   if (R.older) R.older.newer = R;
   by[R.id] = R;
 }
-function untells(o) { heres.delete(o); early.delete(o); letsOf1.delete(o); askers.delete(o); if (listedOn.has(o)) lists(null, o); unlinks(o); }
+function untells(o) { heres.delete(o); early.delete(o); letsOf1.delete(o); begunIn.delete(o); askers.delete(o); if (listedOn.has(o)) lists(null, o); unlinks(o); }
 
 function unlinks(o) {
   unrings(o); const R = told.get(o); if (R === undefined) return; unaims(o, R);
@@ -788,7 +825,7 @@ function unlinks(o) {
     else if (R.by !== undefined) R.by[R.id] = R.older;
     if (R.S.posed.length === 1) R.S.local = R.S.shared = null;
   }
-  told.delete(o); stays.delete(o); const S = R.S, L = S[R.kind], i = L.indexOf(o); if (i >= 0) { for (let j = i + 1; j < L.length; j++) L[j - 1] = L[j]; L.pop(); }
+  told.delete(o); stays.delete(o); if (R.kind === "over") leaves(-R.id); const S = R.S, L = S[R.kind], i = L.indexOf(o); if (i >= 0) { for (let j = i + 1; j < L.length; j++) L[j - 1] = L[j]; L.pop(); }
   if (!S.dead) { soils(S); if (S.t["motion/body"] !== undefined) { asksBones(S.t, S); reposes(S.t); } frees(S); }
   if (R.kind === "over" && fading.has(R.id) && !lying(R.id)) { const was = fading.get(R.id); if (motions.get(R.id) === was[0] && said.get(R.id) === was[1]) forgets1(R.id); else fading.delete(R.id); }
 }
@@ -801,7 +838,7 @@ for (const S of laid.values()) if (S.posed.some((o) => told.get(o)?.by === undef
 function gone1(o, kind) { const R = told.get(o), P = said1(o, kind); if (R === undefined ? P === undefined : R.kind === kind && (P === undefined || R.S.t !== P.body || R.id !== named1(P, kind))) untells(o); }
 
 function comes(o, kind) {
-  const P = said1(o, kind); if (P === undefined) return void untells(o);
+  const P = said1(o, kind); if (P === undefined || (o.ends > 0 && o.ends <= time.now)) return void untells(o);
   const t = P.body, stands = !!t && t["motion/body"] !== undefined;
   
   
@@ -812,22 +849,33 @@ function comes(o, kind) {
 }
 
 const made = new Set(), swept = new Float64Array([-1, 0, 0, 0]), beat = new Int32Array([-1, 0]), clocks = () => { swept[1] = time.now; };
+
+const stillAsked = (o, R) => heres.has(o) && R.lets?.again === true && R.S.t.motion?.body !== undefined;
+function asksOn(o, R, here, lone, ends, how, row) { const { kind, lets: f, S: { t }, id } = R; f.again = false; const n = laysAgain(o, f, here, lone, ends, t, kind === "over" ? id : 0, how, row); if (n) comes(n, kind); }
+function laysAgain(o, f, here, lone, ends, t, id, how, row) {
+  const n = id ? laysOver(t, id, how, true, here, lone, row, ends) : $spawnAt($s7, { "motion/posed": { body: t, ...row }, "motion/here": true }); untells(o);
+  if (n) { heres.add(n); if (f !== undefined) { f.o = n; letsOf1.set(n, f); } } return n;
+}
 function lapses() {const $r=$run.rule,$t=$run.thing;try{
-  for (const t of $goneAt($s5, "motion/body")) {let $g3=$run.rule=$runs($run.thing=t); const all = unlisted.get(t); if (all !== undefined) for (const o of all.slice()) { destroy(o); untells(o); } const S = laid.get(t); if (S !== undefined) drops(S); };$run.rule=$r;$run.thing=$t;
+  for (const t of $goneAt($s8, "motion/body")) {let $g3=$run.rule=$runs($run.thing=t); const all = unlisted.get(t); if (all !== undefined) for (const o of all.slice()) { destroy(o); untells(o); } const S = laid.get(t); if (S !== undefined) drops(S); };$run.rule=$r;$run.thing=$t;
   
-  for (const o of $goneAt($s6, "motion/over")) {let $g4=$run.rule=$runs($run.thing=o);
-    const x = rung.get(o), L = o.motion.over; if (x !== undefined && x.k >= 0) lasts(o, x.k, motionPhase(L.rate, time.now - L.since, L.lead));
-    gone1(o, "over");
+  for (const o of $goneAt($s9, "motion/over")) {let $g4=$run.rule=$runs($run.thing=o);
+    const x = rung.get(o), L = o.motion.over, R = told.get(o); if (x !== undefined && x.k >= 0) lasts(o, x.k, motionPhase(L.rate, time.now - L.since, L.lead));
+    if (R?.kind === "over" && stillAsked(o, R) && L.gone === 0 && !(o.ends > 0 && o.ends <= time.now)) asksOn(o, R, !!o["motion/here"], !!o["motion/lone"], o.ends, { to: L.to, blend: L.blend, weight: L.weight }, { since: L.since, lead: L.lead, rate: L.rate, fade: L.fade, out: L.out, late: L.late, waits: L.waits, secs: L.secs, nth: L.nth });
+    else gone1(o, "over");
   };$run.rule=$r;$run.thing=$t;
   
-  for (const x of $goneAt($s7, "motion/aimed")) {let $g5=$run.rule=$runs($run.thing=x);
+  for (const x of $goneAt($s10, "motion/aimed")) {let $g5=$run.rule=$runs($run.thing=x);
     const s = tos.get(x); if (s === undefined || x.at === undefined) continue;
     let most = 0; for (const o of s) most = Math.max(most, o.motion.over?.fade ?? 0);
-    const a = x.at, r = x.rotation, z = x.size, stand = most > 0 ? $spawnAt($s8, { at: [a.space, a.x, a.y, a.z], rotation: r === undefined ? [0, 0, 0] : [r.x, r.y, r.z], size: z === undefined ? [1, 1, 1] : [z.x, z.y, z.z], ends: time.now + most }) : null;
+    const a = x.at, r = x.rotation, z = x.size, stand = most > 0 ? $spawnAt($s11, { at: [a.space, a.x, a.y, a.z], rotation: r === undefined ? [0, 0, 0] : [r.x, r.y, r.z], size: z === undefined ? [1, 1, 1] : [z.x, z.y, z.z], ends: time.now + most }) : null;
     for (const o of [...s]) { const L = o.motion.over, R = told.get(o); if (L === undefined || R === undefined) continue; if (stand) L.to = stand; outs(R.S.t, o, L, stand ? L.fade : 0); }
   };$run.rule=$r;$run.thing=$t;
-  for (const o of $goneAt($s9, "motion/posed")) {let $g6=$run.rule=$runs($run.thing=o);gone1(o, "posed");;};$run.rule=$r;$run.thing=$t;
-  for (const o of $goneAt($s10, "motion/knock")) {let $g7=$run.rule=$runs($run.thing=o);gone1(o, "knock");;};$run.rule=$r;$run.thing=$t;
+  for (const o of $goneAt($s12, "motion/posed")) {let $g6=$run.rule=$runs($run.thing=o);
+    const P = o.motion.posed, R = told.get(o);
+    if (R?.kind === "posed" && stillAsked(o, R)) asksOn(o, R, !!o["motion/here"], !!o["motion/lone"], 0, null, { bone: P.bone, turn: [P.turn.x, P.turn.y, P.turn.z, P.turn.w], weight: P.weight, over: P.over }); else gone1(o, "posed");
+  };$run.rule=$r;$run.thing=$t;
+  for (const o of $goneAt($s13, "motion/knock")) {let $g7=$run.rule=$runs($run.thing=o);gone1(o, "knock");;};$run.rule=$r;$run.thing=$t;
 }finally{$run.rule=$r;$run.thing=$t}}
 function sweeps() {const $r=$run.rule,$t=$run.thing;try{
   const now = (swept[1] = time.now); if (beat[0] === frames && swept[0] === now) return;
@@ -835,10 +883,10 @@ function sweeps() {const $r=$run.rule,$t=$run.thing;try{
   
   if (told.size !== 0 || early.size !== 0 || rung.size !== 0 || unlisted.size !== 0) lapses();
   
-  if (saids.size !== 0) { for (const e of $goneAt($s11, "motion/said")) {let $g8=$run.rule=$runs($run.thing=e); const S = laid.get(e.motion.said.body); if (S !== undefined && S.e === e) { unsaid(S); S.e = null; gives(S.rows, S.n); relays(S); } };$run.rule=$r;$run.thing=$t; }
+  if (saids.size !== 0) { for (const e of $goneAt($s14, "motion/said")) {let $g8=$run.rule=$runs($run.thing=e); const S = laid.get(e.motion.said.body); if (S !== undefined && S.e === e) { unsaid(S); S.e = null; gives(S.rows, S.n); relays(S); } };$run.rule=$r;$run.thing=$t; }
   
-  for (const o of $changedAt($s12, "motion/posed")) {let $g9=$run.rule=$runs($run.thing=o); const R = told.get(o), S = R?.S; if (S === undefined) comes(o, "posed"); else if (S.at !== sweep && S.at !== -sweep) { const legs = legged(S, rigOf(S.t)) !== S.legs; if (legs) soils(S); S.at = legs || S.quick ? sweep : -sweep; S.quick = false; reposes(S.t, S.at < 0); } };$run.rule=$r;$run.thing=$t;
-  for (const o of $changedAt($s13, "motion/over")) {let $g10=$run.rule=$runs($run.thing=o);
+  for (const o of $changedAt($s15, "motion/posed")) {let $g9=$run.rule=$runs($run.thing=o); const R = told.get(o), S = R?.S; if (S === undefined) comes(o, "posed"); else if (S.at !== sweep && S.at !== -sweep) { const legs = legged(S, rigOf(S.t)) !== S.legs; if (legs) soils(S); S.at = legs || S.quick ? sweep : -sweep; S.quick = false; reposes(S.t, S.at < 0); } };$run.rule=$r;$run.thing=$t;
+  for (const o of $changedAt($s16, "motion/over")) {let $g10=$run.rule=$runs($run.thing=o);
     const R = told.get(o); if (!R) { comes(o, "over"); continue; }
     const L = o.motion.over, is = idIn(L), live = keysAt(o, is, L.keys, L.gone), m = is === R.id ? live : motions.get(R.id);
     if (R.whole || o.ends > 0 || m?.marks?.length || rung.has(o)) rings(o); if (R.to !== undefined || L.to) aims(o);
@@ -846,10 +894,10 @@ function sweeps() {const $r=$run.rule,$t=$run.thing;try{
   };$run.rule=$r;$run.thing=$t;
   
   if (made.size !== 0) { for (const o of made) { const R = told.get(o); if (R && !said1(o, R.kind)) untells(o); } made.clear(); }
-  for (const o of $changedAt($s14, "motion/knock")) {let $g11=$run.rule=$runs($run.thing=o);if (!told.has(o)) comes(o, "knock");;};$run.rule=$r;$run.thing=$t;
+  for (const o of $changedAt($s17, "motion/knock")) {let $g11=$run.rule=$runs($run.thing=o);if (!told.has(o)) comes(o, "knock");;};$run.rule=$r;$run.thing=$t;
   if (early.size !== 0) for (const [o, kind] of early) comes(o, kind);
   
-  for (const x of $changedAt($s15, 0, "at", "motion/aimed")) {let $g12=$run.rule=$runs($run.thing=x);for (const o of tos.get(x) ?? []) { const R = told.get(o); if (R !== undefined && R.own !== ridden(x, R.S.t)) { R.own = !R.own; soils(R.S); } };};$run.rule=$r;$run.thing=$t;
+  for (const x of $changedAt($s18, 0, "at", "motion/aimed")) {let $g12=$run.rule=$runs($run.thing=x);for (const o of tos.get(x) ?? []) { const R = told.get(o); if (R !== undefined && R.own !== ridden(x, R.S.t)) { R.own = !R.own; soils(R.S); } };};$run.rule=$r;$run.thing=$t;
 }finally{$run.rule=$r;$run.thing=$t}}
 
 
@@ -890,27 +938,59 @@ function alike(a, b) {
 }
 const suits = (m, r) => { const of = m === undefined ? undefined : rigs.get(m.rig); return of === undefined || r === undefined || alike(of, r); };
 
+const onTop = (P, L) => (P.since - L.since || P.nth - L.nth || P.motion - L.motion) > 0;
 function inserts(list, k, o, L) {
-  for (; k > 0; k--) { const P = list[k - 1].motion.over; if (!((P.since - L.since || P.nth - L.nth || P.motion - L.motion) > 0)) break; list[k] = list[k - 1]; } list[k] = o;
+  for (; k > 0; k--) { const P = list[k - 1].motion.over; if (!onTop(P, L)) break; list[k] = list[k - 1]; } list[k] = o;
 }
 function links(link, n, whole) {
   let next = null; for (; n-- > 0; next = link[n]) { const L = link[n].motion.over; if (whole) L.above = next; else L.next = next; if (!rung.has(link[n])) rings(link[n]); } return next;
 }
 
 
-const hung = new Set(), saids = new Set(), ontos = new Set(), unsaid = (S) => { saids.delete(S); ontos.delete(S); }, LAYS = 4 * 4 + 3;
-export const hanging = new Set();
+
+
+const hung = new Map(), saids = new Set(), ontos = new Set(), unsaid = (S) => { saids.delete(S); ontos.delete(S); }, LAYS = 4 * 4 + 3;
+
+
+const hangers = [];
+export const hanging = { get size() { return hangers.length; } }, hems = { size: 0 };
+let hangSeats = new Uint32Array(1);
+function hangSeat(i, s) {
+  if (i === hangSeats.length) {
+    const more = new Uint32Array(2 * i); more.set(hangSeats);
+    buffers.motionHangs = hangSeats = more;
+  }
+  hangers[i] = s; s.hanger = i;
+  hangSeats[i] = s.slot; gpu.writeBuffer(hangSeats, i, 1);
+}
+function hangKind(s, kind) {
+  const i = s.hanger, old = i < 0 ? 0 : i < hems.size ? 2 : 1;
+  if (kind === old) return;
+  if (old) {
+    const mid = old === 2 ? --hems.size : i;
+    if (i !== mid) hangSeat(i, hangers[mid]);
+    const last = hangers.pop();
+    if (mid < hangers.length) hangSeat(mid, last);
+    s.hanger = -1;
+  }
+  if (kind) {
+    const end = hangers.length, at = kind === 2 ? hems.size++ : end;
+    if (at !== end) hangSeat(end, hangers[at]);
+    hangSeat(at, s);
+  }
+}
 let goings = null, asked, strides;
 function weighs(s) {
   tallies(s, s.had && (s.live || (s.rig.treads && s.had !== 1 && !s.off)) ? s.live : -1);
   if (s.tally !== 0 || s.rig.alone) asked ??= $later("motion/going.js", () => import("./going.js")).then(yet((m) => { goings = m.passes; }));
   if (s.had && s.live) strides ??= $later("motion/strides.js", () => import("./strides.js"));
-  if (s.had && hung.has(s.t)) hanging.add(s); else hanging.delete(s);
+  hangKind(s, s.had && s.slot >= 0 ? hung.get(s.t) ?? 0 : 0);
 }
-export function hangsOf(t, is) {
-  if (hung.has(t) === is) return; if (is) hung.add(t); else hung.delete(t);
+export function hangsOf(t, is, cloth = is) {
+  const n = is ? (cloth ? 2 : 1) : 0;
+  if ((hung.get(t) ?? 0) === n) return; if (n) hung.set(t, n); else hung.delete(t);
   const first = sat.get(t), s = awake.get(first); if (s !== undefined) weighs(s);
-  if (first !== undefined) { home[first * 4 + LAYS] = is ? 0 : 2; gpu.writeBuffer(home, first * 4 + LAYS, 1); }
+  if (first !== undefined) { home[first * 4 + LAYS] = n ? 0 : 2; gpu.writeBuffer(home, first * 4 + LAYS, 1); }
 }
 
 const holds = (S, s) => +(S?.held === true) + 2 * +(S?.legs === true) + 4 * +(S?.bids === true) + 8 * (s.news & 31);
@@ -921,9 +1001,8 @@ function strung(S, list, blow) {
 }
 
 function firsts(S, first, held, legs = false, bid = false) {
-  S.first = first; S.held = held; S.legs = legs; S.bids = bid; const s = awake.get(S.t["motion/body"]?.first); if (s === undefined) return;
-  const slot = slots[s.slot]; slot.motion.stirs.over = first; slot.motion.stirs.held = holds(S, s);
-  lives(s); plains(s);
+  S.first = first; S.held = held; S.legs = legs; S.bids = bid; const s = stateOf(S.t); if (s === undefined) return;
+  seatSays(s); lives(s); plains(s);
 }
 
 
@@ -943,8 +1022,8 @@ let bidding;
 bodies.bidden = () => laid.forEach(relays);
 function chains(S) {
   
-  S.dirty = false; sweeps(); if (S.dead) return;
-  const t = S.t, b = t["motion/body"]; let away = false, bid = false, legs = false, onto = false, whole = 0, linked = 0, any = S.posed.length + S.knock.length !== 0;
+  S.dirty = false; sweeps(); const t = S.t, b = t["motion/body"]; if (S.dead || t.at === undefined) return;
+  let away = false, bid = false, legs = false, onto = false, whole = 0, linked = 0, any = S.posed.length + S.knock.length !== 0;
   
   if (bodies.as !== undefined) for (let i = 0, was = S.over.length; i < was; ) { const o = S.over[i]; retells(o, t, S.came); if (S.over[i] === o) i++; else was--; } S.came = false;
   const of = rigOf(t), held = of?.treads != null, rowed = of && b.first !== 0; standing.set(t); if (held) bidding ||= (void $later("motion/paths.js", () => import("./paths.js")), true);
@@ -956,11 +1035,17 @@ function chains(S) {
       if (held && !bid && m !== undefined) bid = bodies.bids?.(m, of) === true;
       if (L !== undefined) inserts(loops, whole++, o, L);
     }
+    
+    const touch = R.to !== undefined || needsSolver(m, of);
+    if (touch) {
+      onto = true;
+      if (!contacts) { R.from = undefined; any = true; continue; }
+      R.from ??= time.now;
+    }
     if (!R.whole || m?.aims === true || (m?.touches === true && L?.to)) {
       any = true; if (rowed && L !== undefined) inserts(link, linked++, o, L);
     }
     legs ||= L !== undefined && walking(m, o, L);
-    onto ||= R.to !== undefined || (m?.aims === true && (of?.aims !== true || m.paws));
   }
   any &&= b !== undefined; const r = any ? of : undefined;
   if (S.e !== null && itsSaid(S) !== undefined && (!r || S.n !== 1 + r.count * 8)) unsays(S);
@@ -972,14 +1057,15 @@ function chains(S) {
   if (S.e === null) {
     
     S.n = 1 + r.count * 8; S.rows = gets(S.n); const bare = (at, n) => { home.fill(0, at * 4, at * 4 + n); gpu.writeBuffer(home, at * 4, n); }; bare(S.rows, 4); if (time.now === stood) bare(b.first, 3);
-    S.e = $spawnAt($s16, { "motion/said": { body: t, rows: S.rows, seat: again(S.rows), since: time.now } }); saids.add(S);
+    
+    S.e = $spawnAt($s19, { "motion/said": { body: t, rows: S.rows, seat: again(S.rows), since: time.now }, "motion/solver": false }); saids.add(S);
   }
   if ((S.onto = onto)) ontos.add(S); else ontos.delete(S);
   
   const E = S.e.motion.said, rest = (rigs.get(r.id) ?? r).at, over = links(link, linked, false); let own = 0;
   
   for (let i = 0; i < linked && i < 24; i++) if (told.get(link[i])?.own === true) own |= 1 << i;
-  E.own = own; E.rest = rest; E.over = over;
+  S.e.motion.solver = contacts && onto; E.own = own; E.rest = rest; E.over = over;
   E.posed = strung(S, S.posed, false); E.knock = strung(S, S.knock, true);
 }
 
@@ -1041,7 +1127,7 @@ function outs(t, o, L, fade, at = time.now) {
   
   
   if (is === 1) return keeps(o, L, fade);
-  if ((!(fade > 0) && !(at > time.now)) || is === 2) { const S = told.get(o)?.S; untells(o); destroy(o); if (S !== undefined) chains(S); return; }
+  if ((!(fade > 0) && !(at > time.now)) || is === 2) { const S = told.get(o)?.S; untells(o); o.ends = Math.max(time.now, 1e-3); if (S !== undefined) relays(S); return; }
   stays.delete(o);
   if (L.out !== 0 && L.out !== HOLDS && o.ends > 0 && o.ends <= at + fade && (at <= time.now || goes(o, L) || motions.get(idIn(L))?.loop !== true)) return;
   
@@ -1061,9 +1147,11 @@ function plays(t, id, mine, going = false) {
 
 const saidHere = (o) => heres.has(o) && o["motion/lone"] !== true;
 
-function covered(t, since, here) {
+const begunIn = new Map();
+
+function covered(t, R, its, here) {
   const over = lain(t);
-  for (let i = 0; i < over.length; i++) { const o = over[i], L = o.motion.over; if (L !== undefined && L.since > since && (here ? L.weight === 1 && saidHere(o) : !heres.has(o)) && told.get(o).whole && !goes(o, L)) return true; }
+  for (let i = 0; i < over.length; i++) { const o = over[i], L = o.motion.over; if (L !== undefined && onTop(L, its) && (here ? L.weight === 1 && saidHere(o) : !heres.has(o)) && !goes(o, L)) { const O = told.get(o); if (O.whole && (O.begun > R.asked || O.asked < R.asked)) return true; } }
   return false;
 }
 
@@ -1123,10 +1211,16 @@ const nearer = (t, old, of, rig) => { const ids = modelsOf(t); return chose.get(
 
 const onto = (t, of, rig = worn(t, of)) => { const b = t.motion?.body, ids = modelsOf(t); if ((b === undefined || b.own === 0) && ids.includes(rig) && dueOf(t) !== 0) return b !== undefined && rigs.has(b.rig) ? b.rig : ids.find((i) => rigs.has(i) || !bare.get(i)); return b === undefined || (b.own === 0 && b.rig !== rig && (b.rig === 0 || left.get(t) === b.rig || ((astray(t, b.rig) || swapped(t, b.rig, rig)) && rigs.has(rig)) || nearer(t, b.rig, of, rig))) ? rig : b.rig; };
 
-const laysOver = (t, id, how, mine, here, lone, L, ends) => $spawnAt($s17, { "motion/over": { body: t, to: how?.to ?? null, motion: lowId(id), wide: wideId(id), blend: how?.blend ?? 0, weight: how?.weight ?? 1, late: later.has(-id), ...L }, ends, heldWith: mine ? undefined : t, "motion/here": here ? true : undefined, "motion/lone": lone ? true : undefined });
+
+const laysOver = (t, id, how, mine, here, lone, L, ends) => {
+  const over = { body: t, to: how?.to ?? null, motion: lowId(id), wide: wideId(id), blend: how?.blend ?? 0, weight: how?.weight ?? 1, late: later.has(-id), ...L }, n = $spawnAt($s20, { "motion/over": over, ends, heldWith: mine ? undefined : t, "motion/here": here ? true : undefined, "motion/lone": lone ? true : undefined });
+  if (n && Math.abs(n.ends - ends) * 60 > 1) { untells(n); n.ends = ends; n["motion/over"] = over; }
+  return n;
+};
 function begun(n, t, id, mine, lone, asks) {
-  untells(n); if (asks) askers.set(n, new Error()); if (mine) heres.add(n); if (!lone && !(n.ends > 0)) letsOf1.set(n, letsOf2(n, t, id));
-  if (mine) { listOf(unlisted, t).push(n); listedOn.set(n, t); } else { made.add(n); comes(n, "over"); }
+  untells(n); begunIn.set(n, sweep); if (asks) askers.set(n, new Error()); if (mine) heres.add(n); if (!lone && !(n.ends > 0)) letsOf1.set(n, letsOf2(n, t, id));
+  
+  if (mine) { listOf(unlisted, t).push(n); listedOn.set(n, t); resaid = true; rouses(); } else { made.add(n); comes(n, "over"); }
   keepsOn(t);
 }
 
@@ -1138,8 +1232,9 @@ export function play(t, id, how) {
 }
 
 bodies.lone = (t, id, how) => layed(t, id, how, true);
+
 function layed(t, id, how, lone) {
-  sweeps(); const now = swept[0], asked = motions.get(id)?.rig ?? owed.get(id); id = asOf(t, id); poses(id);
+  if (t.at === undefined) return true; sweeps(); const now = swept[0], asked = motions.get(id)?.rig ?? owed.get(id); id = asOf(t, id); poses(id);
   const m = motions.get(id), of = m?.rig ?? owed.get(id), mine = lone || how?.here === true; if (of === undefined) return true;
   
   if (how?.weight === 0 && how.fade > 0) { const o = plays(t, id, mine), L = o?.motion.over; if (L !== undefined && told.has(o)) outs(t, o, L, how.fade); else if (o !== null) { lists(t, o); destroy(o); } return true; }
@@ -1171,7 +1266,7 @@ function layed(t, id, how, lone) {
   
   const turned = L !== undefined && how?.to !== undefined && L.to !== how.to;
   
-  const under = !lone && L !== undefined && told.get(o)?.whole === true && (!mine || (how?.weight ?? L.weight) === 1) && covered(t, L.since, mine);
+  const R = L === undefined ? undefined : told.get(o), under = !lone && R?.whole === true && (!mine || (how?.weight ?? L.weight) === 1) && covered(t, R, L, mine); if (R !== undefined) R.asked = sweep;
   
   const anew = L !== undefined && !L.waits && start !== undefined && fade > 0 && rate > 0 && now - L.since >= L.fade && offBy(rate * (now - start) - phaseOf(L), m.loop) > rate / 20;
   
@@ -1250,7 +1345,7 @@ export function pose(t, bone, x, y, z, weight = 1, over = false, here = false) {
   const S = laid.get(t), R = (mine ? S?.local : S?.shared)?.[b];
   if (weight === 0) { if (R) { untells(R.o); destroy(R.o); } return; }
   euler(x, y, z, Q);
-  if (!R) { const o = $spawnAt($s18, { "motion/posed": { body: t, bone: b, turn: [Q[0], Q[1], Q[2], Q[3]], weight, over: !!over }, heldWith: mine ? undefined : t, "motion/here": mine || alone(t) ? true : undefined }); if (o) (mine ? heres : made).add(o); return void tells(o, "posed", t, b); }
+  if (!R) { const o = $spawnAt($s21, { "motion/posed": { body: t, bone: b, turn: [Q[0], Q[1], Q[2], Q[3]], weight, over: !!over }, heldWith: mine ? undefined : t, "motion/here": mine || alone(t) ? true : undefined }); if (o) (mine ? heres : made).add(o); return void tells(o, "posed", t, b); }
   const o = R.o, P = o.motion.posed; if (P === undefined) return;
   lets(o, R);
   const T = P.turn;
@@ -1297,7 +1392,7 @@ export function knock(t, at, v) {
   const pull = Math.hypot(...own.gravity), long = f32[data[r.at + 5] + bone * GIVE + 2] * sy;
   if (!(pull > 0)) throw sentence("motion-gravity", new Error("knock: this world has no gravity, and a blow comes back by it"));
   if (!(long > 0)) return;
-  const o = $spawnAt($s19, { "motion/knock": { body: t, bone, at: [ox, oy, oz], v: [W[0], W[1], W[2]], since: time.now }, heldWith: t, "motion/here": alone(t) ? true : undefined, ends: time.now + 10.3 / motionDies(pull, long) }); if (o) made.add(o); tells(o, "knock", t, 0);
+  const o = $spawnAt($s22, { "motion/knock": { body: t, bone, at: [ox, oy, oz], v: [W[0], W[1], W[2]], since: time.now }, heldWith: t, "motion/here": alone(t) ? true : undefined, ends: time.now + 10.3 / motionDies(pull, long) }); if (o) made.add(o); tells(o, "knock", t, 0);
 }
 
 
@@ -1363,7 +1458,7 @@ function beats() {
   if (saying === 0 && drawn && (said.size !== 0 || motions.size !== 0)) lays();
 }
 on("tick", () => {
-  if (before !== null) resumes();
+  resumes();
   
   if (bodies.still !== null) { bodies.still = null; for (let i = 0; i < states.length; i++) listens(states[i], 2); }
   { const ran = ((ran1 & 1) === 0 && (posing + last || (bared && !bodies.posed)) && passes[0].ran ? 1 : 0) | ((ran1 & 2) === 0 && many[0] !== 0 && goings?.[0].ran ? 2 : 0); if (ran !== 0) { ran1 |= ran; bodies.footed?.(1); } }
@@ -1413,14 +1508,14 @@ const WOKEN = 0xffff;
 
 const LAST = 2;
 let words = new Uint32Array(64); const wordOf = new Map(), spare = [], put = [], queued = [];
-let serial = 0, wordN = 2, plain = 0; const astir = { n: 0 };
+let serial = 0, wordN = 2, plain = 0; const astir = { n: 0, said: 0 };
 const says = (w, n) => { words[w] = n; if (queued[w] !== serial) { queued[w] = serial; span(put, w, 1); } rouses(); };
 
 
 
 
 const seeker = { on: 0, at: -9, is: new Uint32Array(4) }, came = () => { seeker.on = 3; seeker.at = frames; rouses(); }, soughts = new Set(); let boneAsks = new Uint32Array(64), seeking = 0, seekHi = 0;
-const seeks = (s, is) => { if (s.sought === is) return; s.sought = is; if (is) soughts.add(s); else soughts.delete(s); if (s.slot >= 0) slots[s.slot].motion.stirs.sought = is; };
+const seeks = (s, is) => { if (s.sought === is) return; s.sought = is; if (is) soughts.add(s); else soughts.delete(s); seatSays(s); };
 function marks(scan) {
   if (states.length === 0) { seeking = 0; for (const s of soughts) s.sought = false; soughts.clear(); return; }
   const now = time.now;
@@ -1431,15 +1526,15 @@ function marks(scan) {
   }
   seeking = soughts.size;
 }
-export const buffers = { motionData: data, motionSaid: () => (saidRows + states.length) * 16, motionAwake: words, motionSought: boneAsks, motionSeeker: () => { if (!seeker.on) { seeker.on = 1; rouses(); } return seeker.is; } };
-export const motionStirs = $havingAt($s20, "motion/stirs");
+export const buffers = { motionData: data, motionHangs: hangSeats, motionSaid: () => (saidRows + states.length) * 16, motionAwake: words, motionSought: boneAsks, motionSeeker: () => { if (!seeker.on) { seeker.on = 1; rouses(); } return seeker.is; } };
+export const motionStirs = $havingAt($s23, "motion/stirs");
 
 export const firstOf = (t) => sat.get(t);
-export const stillAt = (t) => awake.get(sat.get(t))?.whole !== false;
-export const nearSoles = (t) => { const s = awake.get(sat.get(t)); return (s !== undefined && s.slot >= 0 && slots[s.slot].motion.stirs.near !== 0) || (limps.size !== 0 && limps.has(t)); };
+export const stillAt = (t) => stateOf(t)?.whole !== false;
+export const nearSoles = (t) => { const s = stateOf(t); return (s !== undefined && s.slot >= 0 && s.near !== 0) || (limps.size !== 0 && limps.has(t)); };
 let strodes = () => 0;
 let unstrode = null;
-export function strodeBy(f, went) { strodes = f; unstrode = went ?? null; for (const s of awake.values()) if (s.slot >= 0) slots[s.slot].motion.stirs.strode = f(s.t); }
+export function strodeBy(f, went) { strodes = f; unstrode = went ?? null; awake.forEach(seatSays); }
 
 
 let lone = 0;
@@ -1451,10 +1546,10 @@ export function owns(pass, is = true) { owning[pass] = is; states.forEach(plains
 
 
 const stirAt = [], ownAt = []; let went = 0;
-export const counts = { stirred: stirAt, moved: ownAt, get went() { return went; }, get stirs() { return states.length; }, get waiting() { return hearing[2][0]; }, get lone() { return lone; }, get bones() { return lone * GROUP; }, get limp() { return limps.size; }, get posed() { return tallied; }, get said() { return saids.size; }, get onto() { return ontos.size; } };
+export const counts = { get hems() { return hems.size; }, get reaches() { return reaches; }, stirred: stirAt, moved: ownAt, get went() { return went; }, get stirs() { return states.length; }, get waiting() { return hearing[2][0]; }, get lone() { return lone; }, get bones() { return lone * GROUP; }, get limp() { return limps.size; }, get posed() { return tallied; }, get said() { return saids.size; }, get onto() { return ontos.size; } };
 
 
-export const passes = [{ label: "body poses", shader: "motionPose", count: () => (posing === 0 && frames >= last && (!bared || bodies.posed || passes[0].ran) ? 0 : states.length), awake: "motionAwake", ahead: true }];
+export const passes = [{ label: "body poses", shader: "motionPose", count: () => (posing === 0 && frames >= last && (!bared || bodies.posed || passes[0].ran) ? 0 : states.length), awake: "motionAwake", ahead: "wake" }];
 
 const turnsOf = new Map(), again = (first) => { const g = ((turnsOf.get(first) ?? 0) % SEATS) + 1; turnsOf.set(first, g); return g; };
 let seatsLength = 0;
@@ -1472,57 +1567,171 @@ const limps = new Set(), fallen = new Map(), rises = (t, first) => {
 
 
 const LAID = 1, downs = new Set();
-let before = null, olds = null;
 
-const lastStart = on("end", () => before ?? { laid: LAID, free, seated, sat, limpRows, saidOf, turnsOf, fallen, wordOf, spare, words, rows, saidRows, wordN, calls, rigs, fits, names: kept.names(), forgets, heres, lets: [...told].filter(([, R]) => R.lets !== null).map(([o, R]) => [o, R.lets]), saids: [...laid.values()].filter((S) => S.e !== null).map((S) => [S.rows, S.n]) });
-if (lastStart?.laid === LAID && lastStart.sat !== sat) {
-  const was = (before = olds = lastStart); ({ rows, saidRows, wordN } = was); spare.push(...was.spare); words = buffers.motionAwake = was.words; boneAsks = buffers.motionSought = larger(boneAsks, Math.ceil(rows / 8));
+const alone1 = (o) => { const L = o.motion?.over, P = o.motion?.posed, is = [o, !!o["motion/here"], !!o["motion/lone"], o.ends];
+  if (L !== undefined && L.gone === 0) { const { body, to, blend, weight, since, lead, rate, fade, out, late, waits, secs, nth } = L; return [[...is, body, idIn(L), { to, blend, weight }, { since, lead, rate, fade, out, late, waits, secs, nth }]]; }
+  return P === undefined ? [] : [[...is, P.body, 0, null, { bone: P.bone, turn: [P.turn.x, P.turn.y, P.turn.z, P.turn.w], weight: P.weight, over: P.over }]]; };
+
+
+const lastStart = { before: on("end", () => lastStart.before ?? { laid: LAID, free, seated, sat, awake, rested, limpRows, saidOf, turnsOf, fallen, wordOf, spare, words, rows, saidRows, wordN, calls, rigs, fits, names: kept.names(), forgets, heres, lets: [...told].filter(([, R]) => R.lets !== null).map(([o, R]) => [o, R.lets]), saids: [...laid.values()].filter((S) => S.e !== null).map((S) => [S.rows, S.n]), alones: [...heres].flatMap((o) => alone1(o)) }), olds: null };
+if (lastStart.before?.laid === LAID && lastStart.before.sat !== sat) {
+  const was = (lastStart.olds = lastStart.before); ({ rows, saidRows, wordN } = was); lastStart.again = was.awake; rested = was.rested ?? rested; spare.push(...was.spare); words = buffers.motionAwake = was.words; boneAsks = buffers.motionSought = larger(boneAsks, Math.ceil(rows / 8));
   for (const [to, of] of [[free, was.free], [seated, was.seated], [sat, was.sat], [limpRows, was.limpRows], [saidOf, was.saidOf], [turnsOf, was.turnsOf], [fallen, was.fallen], [wordOf, was.wordOf], [forgets, was.forgets], [letsOf1, was.lets]]) for (const [k, v] of of) to.set(k, v);
   for (const o of was.heres) heres.add(o);
   for (const [at, n] of was.saids) gives(at, n);
-}
+} else lastStart.before = null;
 
 function resumes() {
-  const { calls: was, names } = before; before = null;
+  if (lastStart.before === null) { leaving.held = false; return; } const { calls: was, names, alones } = lastStart.before; lastStart.before = null;
   
   for (const [id, [, r]] of was) if (id < 0 && r.path !== undefined && !rigs.has(r.id)) { r.rig = r.byName = null; $later("motion/stored.js", () => import("./stored.js")); }
   for (const [id, [a, b, ...more]] of was) if (id > 0 ? !rigs.has(id) : !said.has(-id) && !motions.has(-id)) hers(() => (id > 0 ? rig(a, b, ...more) : (a ? clip : motion)(b, ...more)));
   for (const [t, ...is] of names) { const b = t["motion/body"]; if (b !== undefined && !fits.has(b.own)) lends.push([t, ...is, false]); } bones1();
   for (const [t, first] of [...fallen]) { const L = t["motion/limp"]; if (L === undefined) rises(t, first); else { downs.add(t); L.parts = L.fell = 0; } }
   for (const t of [...sat.keys()]) if (t["motion/body"] === undefined) unseats(t); else seats(t);
-  olds = null;
+  
+  
+  lastStart.olds = null;
+  for (const [o, here, lone, ends, t, id, how, row] of alones ?? []) {
+    if (said1(o, id ? "over" : "posed") !== undefined || t?.motion?.body === undefined || (ends > 0 && ends <= time.now)) continue;
+    laysAgain(o, letsOf1.get(o), here, lone, ends, t, id, how, row);
+  }
+  leaving.held = false;
 }
 
 
 const basePose = new WeakMap();
 
 
-let bendWas = new Float32Array(256), bendWent = new Uint8Array(32), standWas = new Float32Array(256);
+let standWas = new Float32Array(256);
 
 const past = (at, r) => new RangeError(`offset is out of bounds: seat ${at / 4 - ROWS} of ${r.count} bones, a table of ${home.length}, ${rows} rows, ${seatsLength} said, ${seated.size} seated, ${free.size} free`);
-function bends(r, S, at, says) {
-  const len = 8 * r.count;
-  if (bendWas.length < len) bendWas = new Float32Array(len);
-  if (bendWent.length < r.count) bendWent = new Uint8Array(r.count);
-  bendWas.set(home.subarray(at, at + len));
-  bendWent.fill(0, 0, r.count);
-  const was = bendWas, went = bendWent;
-  for (let i = 0; i < r.count; i++) {
-    const b = r.at + RIG + i * BONE, o = 8 * i, h = at + o, up = data[b + 3], u = up === NONE ? o : 8 * up, p = at + u, w = says(i, p); if (!(went[i] = w > 0 || (up !== NONE && went[up]) ? 1 : 0)) continue;
-    for (let k = 0; k < 3; k++) V[k] = S[k] * f32[b + k]; turns(was, o + 4, V, 0, W, 0); for (let k = 0; k < 3; k++) W[k] += was[o + k] - was[u + k];
-    back(was, u + 4, A); mul(home, p + 4, A, 0, A, 0); turns(A, 0, W, 0, W, 0); mul(A, 0, was, o + 4, home, h + 4);
-    if (w > 0) { unit(); if (w < 1) { let same = 0; for (let k = 0; k < 4; k++) same += Q[k] * home[h + 4 + k]; for (let k = 0; k < 4; k++) Q[k] = Q[k] * (same < 0 ? -w : w) + home[h + 4 + k] * (1 - w); unit(); } if (h + 8 > home.length) throw past(at, r); home.set(Q, h + 4); }
-    turns(home, h + 4, V, 0, V, 0); for (let k = 0; k < 3; k++) home[h + k] = W[k] + home[p + k] - V[k];
+let poseRows, poseChanged, diagram, precise;
+function traceLimbs(r, rows, rest, limbs, wide, tall) {
+  
+  if (!diagram) { diagram = new Float32Array(93); precise = new Float64Array(70); }
+  const was = rest || home;
+  for (let i = 0; i < limbs.length; i++) {
+    const l = limbs[i], bone = boneIn(r, l[0]) * 8 + 4, j = rows + bone, k = rest ? bone : j;
+    const ax = home[j], ay = home[j+1], az = home[j+2], aw = home[j+3];
+    const bx = -was[k], by = -was[k+1], bz = -was[k+2], bw = was[k+3];
+    const x = timesX(ax,ay,az,aw,bx,by,bz,bw) || 0, y = timesY(ax,ay,az,aw,bx,by,bz,bw) || 0;
+    const z = timesZ(ax,ay,az,aw,bx,by,bz,bw) || 0, w = timesW(ax,ay,az,aw,bx,by,bz,bw) || 0;
+    const u = l[2] * wide * tall, v = l[3] * tall, p = l[1], at = 7*i;
+    let px = u, py = v, pz = 0, dx = 0, dy = 0, dz = 0;
+    if (p >= 0 && p < i) {
+      const b = 7*p, h = precise[b], q = precise[b+1], t = precise[b+2], s = precise[b+3];
+      px = axis(h,q,t,s,u,v,0); py = axis(q,t,h,s,v,0,u); pz = axis(t,h,q,s,0,u,v);
+      dx = precise[b+4]; dy = precise[b+5]; dz = precise[b+6];
+    }
+    precise[at] = x; precise[at+1] = y; precise[at+2] = z; precise[at+3] = w;
+    precise[at+4] = px - axis(x,y,z,w,u,v,0) + dx;
+    precise[at+5] = py - axis(y,z,x,w,v,0,u) + dy;
+    precise[at+6] = pz - axis(z,x,y,w,0,u,v) + dz;
+  }
+  diagram.set(precise,23);
+  return diagram;
+}
+
+
+function bends(r, S, at, arms, m, key, row, part = 0, w = 1, stand) {
+  const n = r.count, R = r.at + RIG, len = 8*n;
+  if (at + len > home.length) throw past(at, r);
+  
+  
+  
+  const saved = stand && (stand.sample ??= { rows: new Float32Array(len) });
+  if (saved && saved.revision === sampleRevision && saved.rig === R &&
+      saved.track === m && saved.key === key && saved.row === row &&
+      saved.part === part && saved.weight === w) {
+    home.set(saved.rows, at);
+    return;
+  }
+  if (saved) saved.revision = -1;
+  else if (!poseRows || poseRows.length < len) poseRows = new Float32Array(len);
+  if (!poseChanged || poseChanged.length < n) poseChanged = new Uint8Array(n);
+  const to = saved ? saved.rows : poseRows;
+  const from = stand ? stand.bones : home, first = stand ? 0 : at;
+  to.set(stand ? from : from.subarray(first, first + len));
+  let parent = -1, dx = 0, dy = 0, dz = 0, dw = 0;
+  for (let i = 0; i < n; i++) {
+    const b = R + BONE*i, o = 8*i, j = first + o;
+    const joint = arms && arms[i], t = arms ? (joint ? 1 : 0) : data[m+HEAD+i] & 511;
+    const up = data[b+3], root = up === NONE;
+    if (!(poseChanged[i] = t !== 0 || (up < i && poseChanged[up]))) continue;
+    if ((!root && up >= n) || t > n) throw new RangeError("invalid bone or track");
+    const p = root ? o : 8*up, prior = first + p;
+    const vx = S[0]*f32[b], vy = S[1]*f32[b+1], vz = S[2]*f32[b+2];
+    const x = from[j+4], y = from[j+5], z = from[j+6], s = from[j+7];
+    const px = to[p+4], py = to[p+5], pz = to[p+6], pw = to[p+7];
+    
+    if (p !== parent) {
+      const ax = -from[prior+4], ay = -from[prior+5], az = -from[prior+6], aw = from[prior+7];
+      dx = timesX(px,py,pz,pw,ax,ay,az,aw); dy = timesY(px,py,pz,pw,ax,ay,az,aw);
+      dz = timesZ(px,py,pz,pw,ax,ay,az,aw); dw = timesW(px,py,pz,pw,ax,ay,az,aw);
+    }
+    
+    parent = p === o ? -1 : p;
+    const sx = axis(x,y,z,s,vx,vy,vz) + (from[j]-from[prior]);
+    const sy = axis(y,z,x,s,vy,vz,vx) + (from[j+1]-from[prior+1]);
+    const sz = axis(z,x,y,s,vz,vx,vy) + (from[j+2]-from[prior+2]);
+    const hx = axis(dx,dy,dz,dw,sx,sy,sz), hy = axis(dy,dz,dx,dw,sy,sz,sx), hz = axis(dz,dx,dy,dw,sz,sx,sy);
+    let rx = 0, ry = 0, rz = 0, rw = 0;
+    if (!t || w < 1) {
+      rx = Math.fround(timesX(dx,dy,dz,dw,x,y,z,s)); ry = Math.fround(timesY(dx,dy,dz,dw,x,y,z,s));
+      rz = Math.fround(timesZ(dx,dy,dz,dw,x,y,z,s)); rw = Math.fround(timesW(dx,dy,dz,dw,x,y,z,s));
+    }
+    if (t) {
+      let qx, qy, qz, qw;
+      if (joint) {
+        qx = joint[0]; qy = joint[1]; qz = joint[2]; qw = joint[3];
+      } else {
+        const a = 2*key + 4*t;
+        let mx = i16[a], my = i16[a+1], mz = i16[a+2], mw = i16[a+3];
+        if (part > 0) {
+          const e = a + 2*row, ex = i16[e], ey = i16[e+1], ez = i16[e+2], ew = i16[e+3];
+          const sign = mx*ex + my*ey + mz*ez + mw*ew < 0 ? -1 : 1;
+          mx += part*(sign*ex-mx); my += part*(sign*ey-my); mz += part*(sign*ez-mz); mw += part*(sign*ew-mw);
+        }
+        
+        const bx = -f32[b+4], by = -f32[b+5], bz = -f32[b+6], bw = f32[b+7];
+        qx = timesX(mx,my,mz,mw,bx,by,bz,bw); qy = timesY(mx,my,mz,mw,bx,by,bz,bw);
+        qz = timesZ(mx,my,mz,mw,bx,by,bz,bw); qw = timesW(mx,my,mz,mw,bx,by,bz,bw);
+        if (!root) {
+          const h = R + BONE*up + 4, ux = f32[h], uy = f32[h+1], uz = f32[h+2], uw = f32[h+3];
+          const lx = timesX(ux,uy,uz,uw,qx,qy,qz,qw), ly = timesY(ux,uy,uz,uw,qx,qy,qz,qw);
+          const lz = timesZ(ux,uy,uz,uw,qx,qy,qz,qw), lw = timesW(ux,uy,uz,uw,qx,qy,qz,qw);
+          qx = timesX(px,py,pz,pw,lx,ly,lz,lw); qy = timesY(px,py,pz,pw,lx,ly,lz,lw);
+          qz = timesZ(px,py,pz,pw,lx,ly,lz,lw); qw = timesW(px,py,pz,pw,lx,ly,lz,lw);
+        }
+      }
+      let norm = Math.hypot(qx,qy,qz,qw) || 1;
+      qx /= norm; qy /= norm; qz /= norm; qw /= norm;
+      if (w < 1) {
+        const a = qx*rx + qy*ry + qz*rz + qw*rw < 0 ? -w : w, b = 1 - w;
+        qx = qx*a + rx*b; qy = qy*a + ry*b; qz = qz*a + rz*b; qw = qw*a + rw*b;
+        norm = Math.hypot(qx,qy,qz,qw) || 1;
+        qx /= norm; qy /= norm; qz /= norm; qw /= norm;
+      }
+      rx = Math.fround(qx); ry = Math.fround(qy); rz = Math.fround(qz); rw = Math.fround(qw);
+    }
+    to[o] = hx + to[p] - axis(rx,ry,rz,rw,vx,vy,vz);
+    to[o+1] = hy + to[p+1] - axis(ry,rz,rx,rw,vy,vz,vx);
+    to[o+2] = hz + to[p+2] - axis(rz,rx,ry,rw,vz,vx,vy);
+    to[o+4] = rx; to[o+5] = ry; to[o+6] = rz; to[o+7] = rw;
+  }
+  home.set(to.length === len ? to : to.subarray(0,len), at);
+  if (saved) {
+    saved.rig = R; saved.track = m; saved.key = key; saved.row = row;
+    saved.part = part; saved.weight = w; saved.revision = sampleRevision;
   }
 }
 
 const standing = new Map();
-function swings(r, S, at, o) {
-  const L = o.motion.over, m = L.keys, p = phaseOf(L), key = m + 6 + 2 * (r.count + Math.round((data[m + 3] & 1 ? p - Math.floor(p) : Math.min(p, 1)) * (data[m + 1] - 1)) * data[m + 4]), w = motionWeight(L.weight, L.fade, time.now - L.since, L.out / MS, (o.ends || Infinity) - time.now, L.gone && time.now - L.gone);
-  if (w > 0) bends(r, S, at, (i, u) => {
-    const t = data[m + 8 + i] & 511, R = r.at + RIG, b = R + i * BONE, up = data[b + 3], q = 2 * (key + 2 * t); if (t === 0) return 0;
-    for (let k = 0; k < 4; k++) Q[k] = i16[q + k]; back(f32, b + 4, A); mul(Q, 0, A, 0, Q, 0); if (up !== NONE) { mul(f32, R + up * BONE + 4, Q, 0, Q, 0); mul(home, u + 4, Q, 0, Q, 0); } return w;
-  });
+function swings(r, S, at, o, base) {
+  const L = o.motion.over, m = L.keys, p = phaseOf(L), y = Math.min(Math.max(L.blend, 0), 1) * (data[m + 2] - 1), low = Math.floor(y), part = y - low, row = 2 * data[m + 1] * data[m + 4], key = m + 6 + 2 * (r.count + Math.round((data[m + 3] & 1 ? p - Math.floor(p) : Math.min(p, 1)) * (data[m + 1] - 1)) * data[m + 4]) + low * row, w = motionWeight(L.weight, L.fade, time.now - L.since, L.out / MS, (o.ends || Infinity) - time.now, L.gone && time.now - L.gone);
+  if (w > 0) bends(r, S, at, null, m, key, row, part, w, base);
+  else if (base) home.set(base.bones, at);
 }
 
 const S3 = [0, 0, 0];
@@ -1539,7 +1748,8 @@ function hangs(t, r, first) {
   }
   
   const pose = kept ?? (g ? null : basePose.get(r)), pS = pose?.S;
-  if (pS !== undefined && pS[0] === S[0] && pS[1] === S[1] && pS[2] === S[2]) { if (rows + pose.bones.length > home.length) throw past(rows, r); home.set(pose.bones, rows); any = true; }
+  let original;
+  if (pS !== undefined && Object.is(pS[0], S[0]) && Object.is(pS[1], S[1]) && Object.is(pS[2], S[2])) { if (rows + pose.bones.length > home.length) throw past(rows, r); if (pose.bones.length === 8*r.count) original = pose; else home.set(pose.bones, rows); any = true; }
   const rests = () => { any = true; for (let i = 0; i < r.count; i++) { const w = rows + i * 8; home[w + 3] = home[w + 7] = 1; } };
   if (!any) {
     
@@ -1553,17 +1763,30 @@ function hangs(t, r, first) {
       const s = f32[U] < 0 ? 0 : 3, dx = g ? Math.sign(f32[U]) * g[s] : 0, dy = g ? g[s + 1] : -1, dz = g ? g[s + 2] : 0;
       arms[u] = [y * dz - w * dy, w * dx - x * dz, x * dy - y * dx, l + x * dx + y * dy + w * dz];
     }
-    if (any) bends(r, S, rows, (i) => (arms[i] ? (Q.set(arms[i]), 1) : 0));
-    if (any && !g) basePose.set(r, { S: [S[0], S[1], S[2]], bones: home.slice(rows, rows + 8 * r.count) });
+    if (any) bends(r, S, rows, arms);
+    if (any && !g) basePose.set(r, original = { S: [S[0], S[1], S[2]], bones: home.slice(rows, rows + 8 * r.count) });
   }
+  
   
   let stand;
-  if (laid.size !== 0) for (const o of lain(t)) if (o.motion.over?.keys > 1) {
-    if (!stand) { if (!any) rests(); standing.set(t, stand = { S: [S[0], S[1], S[2]], bones: home.slice(rows, rows + 8 * r.count) }); }
-    swings(r, S, rows, o);
+  
+  if (laid.size !== 0) for (const o of lain(t)) if (o.motion.over?.keys > 1 && suits(motionOf(o), r)) {
+    const firstClip = !stand;
+    if (firstClip) {
+      if (!any) rests();
+      
+      if (original && original === kept) stand = kept;
+      else {
+        stand = original ? { S: original.S, bones: original.bones }
+          : { S: [S[0], S[1], S[2]], bones: home.slice(rows, rows + 8*r.count) };
+        standing.set(t, stand);
+      }
+    }
+    swings(r, S, rows, o, firstClip ? stand : undefined);
   }
   
-  bodies.limbed?.(t, (bone) => { const b = 8 * boneIn(r, bone) + 4; back(stand ? stand.bones : home, stand ? b : rows + b, A); mul(home, rows + b, A, 0, Q, 0); return Q; });
+  if (!stand && original) home.set(original.bones, rows);
+  bodies.limbed?.(t, traceLimbs, r, rows, stand?.bones);
   
   if (any) { home[rows - 1] = r.count; if (!r.alone) { const h = first * 4; home[h + 1] = r.count; home[h + 2] = turnsOf.get(first); } }
   return any;
@@ -1587,33 +1810,34 @@ bodies.unposed = (t) => { const first = sat.get(t), r = rigOf(t); return r !== u
 const saysOf = (r) => (r.live === undefined ? 0 : r.said + r.live), keyOf = (r) => r.rows + saysOf(r) * 65536;
 function seats(t, came, batch) {
   const b = t.motion.body;
-  if (b === undefined || (before !== null && b.first !== 0 && sat.get(t) === b.first)) return;
+  if (b === undefined || (lastStart.before !== null && b.first !== 0 && sat.get(t) === b.first)) return;
   
-  if (b.first !== 0 && sat.get(t) !== b.first) { b.first = 0; b.said = 0; if (!fits.has(b.own)) b.own = 0; if (t.skeleton) t.skeleton = 0; }
+  if (b.own !== 0 && !fits.has(b.own)) { bodies.refits?.(t); if (!fits.has(b.own) && !unfits.has(b.own) && (b.first !== 0 || rigs.has(b.rig))) b.own = 0; }
+  
+  const stood = b.first !== 0 && sat.get(t) === b.first; if (b.first !== 0 && !stood) { b.first = 0; b.said = 0; if (t.skeleton) t.skeleton = 0; }
   
   
   const ms = b.own === 0 ? modelsOf(t) : empty;
   if (b.own === 0 && b.rig !== 0 && (astray(t, b.rig) || (ms.length === 1 && swapped(t, b.rig, worn(t, 0))))) { const due = dueOf(t), to = ms.length === 1 ? ms[0] : worn(t, 0); if (due !== 0) bonesOf(t, due); else { modeled.delete(t); if (hasAuthority(t)) { if (!rigs.has(b.rig) && left.get(t) !== b.rig) had.set(t, [b.rig, to]); b.rig = to; left.set(t, to); const S = laid.get(t); if (S !== undefined) S.came = came; } } }
   
-  const fit1of = b.first !== 0 && b.own !== 0 && b.rig !== 0 && rode.get(t) !== b.rig ? fits.get(b.own) : undefined; if (fit1of !== undefined && fit1of.id !== b.rig) b.own = 0;
+  const fit1of = stood && b.own !== 0 && b.rig !== 0 && rode.get(t) !== b.rig ? fits.get(b.own) : undefined; if (fit1of !== undefined && fit1of.id !== b.rig) b.own = 0;
   
   
-  if (b.first !== 0 && !rode.has(t)) {
-    if (b.own !== 0 && !fits.has(b.own)) { b.own = 0; bodies.refits?.(t); }
+  if (stood && !rode.has(t)) {
     const r = rigOf(t); if (!r) return void bonesOf(t, b.rig);
     rode.set(t, b.rig); satOwn.set(t, b.own); wentOn.add(t); if (b.own === 0 && ms.includes(b.rig)) modeled.add(t); if (b.tall !== !!r.tall) b.tall = !!r.tall;
-    if (seated.get(b.first) !== keyOf(r)) return reseats(t, batch); bonesCome(t); return;
+    if (seated.get(sat.get(t)) !== keyOf(r)) return reseats(t, batch); bonesCome(t); return;
   }
-  if (b.first !== 0) {
+  if (stood) {
     const r = rigOf(t); if (r && b.tall !== !!r.tall) b.tall = !!r.tall;
-    let own = satOwn.get(t); if (own === undefined) { const r0 = awake.get(b.first)?.rig; satOwn.set(t, (own = r0?.own !== undefined ? r0.at : 0)); }
+    let own = satOwn.get(t); if (own === undefined) { const r0 = stateOf(t)?.rig; satOwn.set(t, (own = r0?.own !== undefined ? r0.at : 0)); }
     return own === b.own && (b.own !== 0 || rode.get(t) === b.rig) ? undefined : reseats(t, batch);
   }
   if (sat.has(t)) return reseats(t, batch);
   
   if (b.rig === 0 && b.own === 0) return;
   const r = rigOf(t);
-  if (!r) { unposes(t); bonesOf(t, b.rig); if (b.own !== 0) { const list = listOf(waits, -b.own); if (!list.includes(t)) list.push(t); bodies.refits?.(t); } return; }
+  if (!r) { unposes(t); bonesOf(t, b.rig); if (b.own !== 0) { const list = listOf(waits, -b.own); if (!list.includes(t)) list.push(t); } return; }
   
   
   
@@ -1643,7 +1867,8 @@ const bonesCome = (t) => {const $r=$run.rule,$t=$run.thing;try{ stirs(t); soils(
 
 const slots = [], states = [];
 
-const awake = new Map();
+
+const awake = new Map(), stateOf = (t) => awake.get(sat.get(t));
 
 
 const trod = [];
@@ -1652,7 +1877,7 @@ export const footsteps = new Proxy(trod, { get: (l, k) => (hears(), (landing ||=
 
 export { lain, goes, phaseOf, HEAD, LIMB, HEEL };
 export const turnedBy = (t, v) => { const q = t.rotation; euler(q?.x ?? 0, q?.y ?? 0, q?.z ?? 0, Q); turns(Q, 0, v, 0, v, 0); };
-hands({ awake, footsteps: trod, slots, astir, stirred: stirAt });
+handsOver({ awake, footsteps: trod, seatSays, astir, stirred: stirAt });
 
 const relaid = new Set(), woken = new Map();
 let dueAt = -1;
@@ -1664,16 +1889,16 @@ function dues(s, at) { sooner(s.slot, s.due = Math.ceil(at * 4)); }
 const still = (s, is) => { const t = s.t, was = t["skeleton/still"]; if (typeof was !== "boolean" || was === is) return; if (is || s.watched) $z(s.own += $adds(1)); t["skeleton/still"] = is; };
 
 function touches(s, ground) {
-  if (ground) { s.news++; slots[s.slot].motion.stirs.held = holds(laid.get(s.t), s); }
+  if (ground) { s.news++; seatSays(s); }
   if (s.whole && s.unseen) return; still(s, false);
   const r = rigOf(s.t), at = (stirAt[s.rig.pass] = (Math.floor(time.now * 4) + 1) / 4), to = s.unseen ? 0 : at + (r === undefined ? 0 : (ground || s.live === 0) && r.lulls ? r.lulls : r.settles ?? 0); s.until = Math.max(ground ? s.until : 0, to); s.marked = false; if (!ground) ownAt[s.rig.pass] = went = at;
-  if (s.whole) { s.whole = false; slots[s.slot].motion.stirs.lies = 0; follows(s.t); }
+  if (s.whole) { s.whole = false; s.lies = 0; seatSays(s); follows(s.t); }
   carries(s); plains(s);
   if (s.due < 0 || s.due > s.until * 4) dues(s, s.until);
   listens(s, 2);
 }
 
-const resting = []; let settled = 0;
+const resting = [0];
 const hearing = [0, [0], [0]], listens = (s, k) => { if (!(s.heeds & k) && (k === 1 || bodies.still === null)) { s.heeds |= k; const H = hearing[k]; H[++H[0]] = s; if (k === 1) rouses(); } };
 
 const written = (s, t = s.t) => (t["motion/limp"]?.up === false ? listens(s, 1) : s.rig.hears && !t.at?.parent && stands(s, true) ? listens(s, 2) : stirs(t));
@@ -1684,13 +1909,13 @@ export function stirs(t, ground) {
 }
 
 bodies.stirs = stirs;
-bodies.unseen = (t, is, off) => { const s = awake.get(sat.get(t)); if (!s) return; if (s.unseen ^ is) { s.unseen = is; touches(s); } if (s.off ^ (s.off = off)) { weighs(s); const w = (s.first + s.rig.rows) * 4 - 5 - 8 * s.rig.treads?.length; if (w) { home[w] = 0; gpu.writeBuffer(home, w, 1); } } };
+bodies.unseen = (t, is, off) => { const s = stateOf(t); if (!s) return; if (s.unseen ^ is) { s.unseen = is; touches(s); } if (s.off ^ (s.off = off)) { weighs(s); const w = (s.first + s.rig.rows) * 4 - 5 - 8 * s.rig.treads?.length; if (w) { home[w] = 0; gpu.writeBuffer(home, w, 1); } } };
 const SEEN = 2;
 bodies.seen = SEEN;
 
 
 
-const splits = $havingAt($s21, "camera", "at"), LOOKS = new Float64Array(7), ONE = { x: 1, y: 1 }, SAID = 10, NOW = new Float64Array(SAID); let SAW = new Float64Array(SAID), viewed = 0, moved = false;
+const splits = $havingAt($s24, "camera", "at"), LOOKS = new Float64Array(7), ONE = { x: 1, y: 1 }, SAID = 10, NOW = new Float64Array(SAID); let SAW = new Float64Array(SAID), viewed = 0, moved = false;
 
 function views(n) { const i = n * SAID; if (i === SAW.length) { const was = SAW; (SAW = new Float64Array(2 * i)).set(was); } for (let k = 0; k < SAID; k++) if (SAW[i + k] !== NOW[k]) { SAW[i + k] = NOW[k]; moved = true; } }
 function viewLaid(o, i) {
@@ -1708,8 +1933,8 @@ $run.rule=2;on("draw", () => {const $r=$run.rule,$t=$run.thing;try{
   if (data[9] === VIEWS) { const v = n ? at : 0; if (data[8] !== v) { data[8] = v; gpu.writeBuffer(data, 8, 1); } };$run.rule=$r;
 }finally{$run.rule=$r;$run.thing=$t}});
 
-function reposes(t, ground, body = t.motion.body) {
-  const first = body?.first; if (!first) return false;
+function reposes(t, ground) {
+  const first = sat.get(t); if (first === undefined) return false;
   const s = awake.get(first);
   if (s !== undefined) touches(s, ground);
   else { woken.set(first, t); rouses(); }
@@ -1718,7 +1943,7 @@ function reposes(t, ground, body = t.motion.body) {
 function relays(S) { soils(S); reposes(S.t); }
 
 function plains(s) {
-  const t = s.t, stir = s.slot >= 0 && !s.whole, limp = stir && t.motion.limp !== undefined, p = stir && !limp && riders.on.get(t)?.motion?.limp === undefined, o = stir && (owning[s.live] || bodies.posed?.late === s.live) && !limp && !slots[s.slot].motion.stirs.over, w = stir && !s.rig.alone && !o, had = stir || (s.slot >= 0 && (frames < s.rest + LAST || (s.rig.treads && !goings?.at(-1).ran))) ? 2 : +(s.slot >= 0 && s.live < 2);
+  const t = s.t, stir = s.slot >= 0 && !s.whole, limp = stir && t.motion.limp !== undefined, p = stir && !limp && riders.on.get(t)?.motion?.limp === undefined, o = stir && (owning[s.live] || bodies.posed?.late === s.live) && !limp && !laid.get(t)?.first, w = stir && !s.rig.alone && !o, had = stir || (s.slot >= 0 && (frames < s.rest + LAST || (s.rig.treads && !goings?.at(-1).ran))) ? 2 : +(s.slot >= 0 && s.live < 2);
   if (stir !== s.stir) { s.stir = stir; astir.n += stir ? 1 : -1; }
   if (p !== s.plain) { s.plain = p; plain += p ? 1 : -1; rouses(); }
   if (w !== s.poses) { s.poses = w; posing += w ? 1 : -1; }
@@ -1726,7 +1951,15 @@ function plains(s) {
   if (had !== s.had) { s.had = had; weighs(s); }
 }
 
-const stirred = (t, gone) => { if (gone) return; const first = t["motion/body"]?.first; if (first === undefined) return; const s = awake.get(first); if (s !== undefined && s.own > 0) { $z(s.own -= $adds(1)); if (stands(s, false)) return void watch(t, stirred); } if (s === undefined) return void stirs(t); s.own = 0; s.watched = false; written(s); };
+const stirred = (t, gone) => {
+  if (gone || t["motion/body"] === undefined) return;
+  const s = stateOf(t); if (s === undefined) return void stirs(t);
+  
+  
+  const own = s.own > 0; if (own) $z(s.own -= $adds(1));
+  if ((own || (s.whole && s.rig.alone && !t.at?.parent && t.motion.limp === undefined && !riders.on.has(t))) && stands(s, false)) return void watch(t, stirred);
+  s.own = 0; s.watched = false; written(s);
+};
 const watches = (s) => {
   const t = s.t;
   if (!s.watched) { s.watched = true; watch(t, stirred); }
@@ -1750,46 +1983,76 @@ function goesBy(t, r) {
 }
 function lives(s) {
   const live = goesBy(s.t, s.rig); if (live === s.live) return;
-  s.live = live; slots[s.slot].motion.stirs.live = live; touches(s); plains(s); weighs(s);
+  s.live = live; seatSays(s); touches(s); plains(s); weighs(s);
 };$run.rule=3;
 
 bodies.apart = (t, bits) => { const b = t.motion?.body; if (b !== undefined && b.apart !== undefined && b.apart !== bits) b.apart = bits; };
-bodies.keeps = (t, bits) => { const b = t.motion?.body; if (b === undefined || b.keeps === bits) return; b.keeps = bits; const s = awake.get(b.first); if (s !== undefined) lives(s); };
+bodies.keeps = (t, bits) => { const b = t.motion?.body; if (b === undefined || b.keeps === bits) return; b.keeps = bits; const s = stateOf(t); if (s !== undefined) lives(s); };
 
 const handed = (t) => +(me != null && t.player === me);
 function wakes(t, first) {
   woken.delete(first); if (downs.has(t)) return;
-  const b = t.motion.body; if (b === undefined || b.first !== first || awake.has(first) || !seated.has(first)) return;
+  const b = t.motion.body; if (b === undefined || sat.get(t) !== first || awake.has(first)) return;
   const r = rigOf(t); if (!r) return;
-  const s = { t, first, rig: r, slot: -1, live: goesBy(t, r), until: 0, due: -1, marked: false, whole: false, stir: false, plain: false, poses: false, had: 0, homes: false, heeds: 0, watched: false, sought: false, mark: boneAsks[first >> 3], markAt: -SOUGHT, rest: -1, rests: false, asked: 0, was: [], tally: 0, posed: 0, own: 0, news: 0 };
-  places(s, 0); awake.set(first, s); touches(s); follows(t);
+  const s = { t, first, rig: r, hanger: -1, slot: -1, seatSaid: false, lies: 0, near: 0, feet: 0, live: goesBy(t, r), until: 0, due: -1, marked: false, whole: false, stir: false, plain: false, poses: false, had: 0, homes: false, heeds: 0, watched: false, sought: false, mark: boneAsks[first >> 3], markAt: -SOUGHT, rest: -1, rests: false, asked: 0, was: [], tally: 0, posed: 0, own: 0, news: 0 };
+  places(s, 0); awake.set(first, s);
+  
+  
+  
+  const was = lastStart.again?.get(first);
+  if (was?.whole && was.t === t && was.rig === r && was.live === s.live && wentOn.has(t) && !t.motion.limp && sameBody(was, b)) {
+    s.was = was.was; s.atRest = was.atRest; s.marked = true; settles(s, time.now);
+    if (s.whole) return;
+  }
+  touches(s); follows(t);
 }
 
-function places(s, lies) {const $r=$run.rule,$t=$run.thing;try{
-  const t = s.t, S = laid.get(t), end = states.length, at = s.rig.alone ? lone : end;
-  if (end === slots.length) slots.push($spawnAt($s22, { "motion/stirs": {} }));
-  if (at !== end) { states[end] = states[at]; takesPlace(at, end); }
-  if (s.rig.alone) lone++;
-  states[at] = s; s.slot = at; const sw = s.first >> 3; if (sw > seekHi) seekHi = sw; $run.rule=2;slotted(slots[at], t, lies, 0, 0, false, s.live, S?.first ?? null, holds(S, s), handed(t), strodes(t));;$run.rule=$r;
+
+
+const seatsOwe = []; let seated1 = 0;
+function seatSays(s) { astir.said++; if (s.seatSaid) return; s.seatSaid = true; seatsOwe.push(s); bodies.seated?.wake?.(); }
+function seatsSaid() {const $r=$run.rule,$t=$run.thing;try{
+  while (slots.length < states.length) slots.push($spawnAt($s25, { "motion/stirs": {} }));
+  
+  if (motionStirs.length > slots.length) { const own = new Set(slots); for (const e of [...motionStirs]) {let $g13=$run.rule=$runs($run.thing=e);if (!own.has(e)) destroy(e);;};$run.rule=$r;$run.thing=$t; }
+  for (let i = 0; i < seatsOwe.length; i++) {$run.rule=$r; const s = seatsOwe[i], S = laid.get(s.t); s.seatSaid = false; if (s.slot >= 0) {$run.rule=2;slotted(slots[s.slot], s.t, s.lies, s.near, s.feet, s.sought, s.live, S?.first ?? null, holds(S, s), handed(s.t), strodes(s.t));;$run.rule=$r;} };$run.rule=$r;
+  seatsOwe.length = 0;
+  
+  for (let i = states.length; i < seated1; i++) slotted(slots[i], null, 0, 0, 0, false, 0, null, 0, 0, 0);
+  seated1 = states.length;
 }finally{$run.rule=$r;$run.thing=$t}}
-
-function takesPlace(was, at) {
-  const s = states[at], from = slots[was]; s.slot = at; sooner(at, s.due); slotted(slots[at], s.t, from.motion.stirs.lies, from.motion.stirs.near, from.motion.stirs.feet, from.motion.stirs.sought, from.motion.stirs.live, from.motion.stirs.over, from.motion.stirs.held, from.motion.stirs.hand, from.motion.stirs.strode);
+function places(s, lies) {
+  const end = states.length, at = s.rig.alone ? lone : end;
+  if (at !== end) { states[end] = states[at]; takesPlace(end); }
+  if (s.rig.alone) lone++;
+  states[at] = s; s.lies = lies; s.near = s.feet = 0; const sw = s.first >> 3; if (sw > seekHi) seekHi = sw; takesPlace(at);
 }
+
+function takesPlace(at) { const s = states[at]; s.slot = at; if (s.hanger >= 0) hangSeat(s.hanger, s); sooner(at, s.due); seatSays(s); }
 function slotted(slot, t, lies, near, feet, sought, live, over, held, hand, strode) { slot["motion/stirs"] = { body: t, lies, near, feet, sought, live, over, held, hand, strode }; }
-function unsat(slot) { slotted(slot, null, 0, 0, 0, false, 0, null, 0, 0, 0); }
 
 function sleeps(s) {
   
   const at = s.slot, mid = at < lone ? --lone : at, last = states.length - 1; states[at] = states[mid]; states[mid] = states[last]; states.pop(); awake.delete(s.first); s.slot = -1;
-  if (mid !== at) takesPlace(mid, at);
-  if (last !== mid) takesPlace(last, mid);
+  if (mid !== at) takesPlace(at);
+  if (last !== mid) takesPlace(mid);
   seeks(s, false); s.live = 0; plains(s);
-  
-  unsat(slots[last]);
+  rouses();
 }
 
-const F = new Float64Array(10);
+
+const F = new Float64Array(11);
+function sameBody(s, b, keep = false) {
+  if (b === undefined) return false;
+  const w = s.atRest ??= [];
+  F[0] = b.rig; F[1] = b.first; F[2] = b.own; F[3] = b.said; F[4] = b.seat;
+  F[5] = b.keeps; F[6] = b.stood; F[7] = b.apart; F[8] = b.still; F[9] = b.neck; F[10] = b.tall;
+  for (let i = 0; i < 11; i++) {
+    if (keep) w[i] = F[i]; else if (!Object.is(w[i], F[i])) return false;
+  }
+  return true;
+}
+
 function stands(s, keep) {
   let same = true, n = 0; const over = lain(s.t), w = s.was ??= [];
   for (let k = -1; k < over.length; k++) for (let c = k < 0 ? s.t : toOf(over[k]); c != null && c.at !== undefined; c = c.at.parent) {
@@ -1811,17 +2074,17 @@ function goesOn(S) {
   for (let i = 0; i < S.over.length; i++) { const o = S.over[i], L = o.motion.over; if (L === undefined || L.gone !== 0) continue; const m = motions.get(idIn(L)); if ((L.rate !== 0 && !holding(m, L) && !m?.still) || (L.out !== 0 && L.out !== HOLDS && o.ends > 0)) return true; }
   return false;
 }
-function settles(s) {
+function settles(s, now = swept[0]) {
   if (s.slot < 0) return;
-  const t = s.t, b = t.motion.body, now = swept[0], L = t.motion.limp;
-  if (b === undefined || b.first !== s.first) return;
+  const t = s.t, b = t.motion.body, L = t.motion.limp;
+  if (b === undefined || sat.get(t) !== s.first) return;
   
   if (L !== undefined) { if (!L.up) return; if (now < L.till) return dues(s, L.till); $drop(t.motion, "limp"); return; }
   
   if (t.at === undefined) return dues(s, now + (rigOf(t)?.settles ?? 0));
   if (now < s.until) return dues(s, s.until);
   
-  if (s.rig.alone && !goings?.at(-1).ran) return dues(s, now + 0.25);
+  if (s.rig.alone && unposed(t, s.rig)) return dues(s, now + 0.25);
   const S = laid.get(t);
   if (S !== undefined) {
     if (S.held && saying !== 2) return dues(s, now + 0.25);
@@ -1834,16 +2097,17 @@ function settles(s) {
     }
   }
   
-  const it = awake.get(riders.on.get(t)?.motion?.body?.first); if (it !== undefined && !it.whole) return;
+  const it = stateOf(riders.on.get(t)); if (it !== undefined && !it.whole) return;
   
   if (!s.marked) { stands(s, true); s.marked = true; return dues(s, now + 0.25); }
   if (!stands(s, false)) { s.marked = false; went = now + 0.25; dues(s, went); return watches(s); }
   
   
-  rest1 = frames + LAST; rouses(); if (s.poses) last = rest1; s.whole = true; if (!s.rests) { s.rests = true; resting[settled++] = s; } s.rest = frames; slots[s.slot].motion.stirs.lies = rested = (rested % 16777215) + 1; plains(s); still(s, true); watches(s); follows(t);
+  sameBody(s, b, true);
+  rest1 = frames + LAST; rouses(); if (s.poses) last = rest1; s.whole = true; if (!s.rests) { s.rests = true; resting[++resting[0]] = s; } s.rest = frames; s.lies = rested = (rested % 16777215) + 1; seatSays(s); plains(s); still(s, true); watches(s); follows(t);
 }
 
-function follows(t) { const L = riders.of.get(t) ?? empty; for (let i = 0; i < L.length; i += 2) { const r = L[i]; if (r.motion?.body?.first) stirs(r); } }
+function follows(t) { const L = riders.of.get(t) ?? empty; for (let i = 0; i < L.length; i += 2) { const r = L[i]; if (sat.has(r)) stirs(r); } }
 
 
 
@@ -1866,9 +2130,9 @@ function rests(c, t) { const L = riders.of.get(c); if (!L) return; if (!boned(c)
 function heard(t, was) {
   const c = riders.on.get(t), b = t.motion?.body;
   for (const x of [was, c]) { const S = x && laid.get(x); if (S) asksBones(x, S); }
-  if (c !== undefined) { rests(c, t); const s = awake.get(c.motion?.body?.first); if (s !== undefined) carries(s); }
-  if (b === undefined || b.first === 0) return;
-  const s = awake.get(b.first);
+  if (c !== undefined) { rests(c, t); const s = stateOf(c); if (s !== undefined) carries(s); }
+  if (b === undefined || !sat.has(t)) return;
+  const s = stateOf(t);
   if (s !== undefined) lives(s);
   stirs(t);
 }
@@ -1909,8 +2173,8 @@ function homes() {
 }
 
 function unseats(t) {
-  const first = sat.get(t), n = seated.get(first), s = awake.get(first); if (n === undefined) return 0;
-  sat.delete(t); rode.delete(t); satOwn.delete(t); wentOn.delete(t); modeled.delete(t); chose.delete(t); seated.delete(first); gives(first, n); if (s !== undefined) sleeps(s); if (t.at !== undefined && t.skeleton) t.skeleton = 0;
+  const first = sat.get(t), n = seated.get(first), s = awake.get(first), rig = fits.get(satOwn.get(t))?.id ?? rode.get(t); if (n === undefined) return 0;
+  sat.delete(t); rode.delete(t); satOwn.delete(t); wentOn.delete(t); modeled.delete(t); chose.delete(t); seated.delete(first); gives(first, n); leaves(rig); if (s !== undefined) sleeps(s); if (t.at !== undefined && t.skeleton) t.skeleton = 0;
   if (unstrode !== null) unstrode(t);
   return first;
 }
@@ -1939,27 +2203,27 @@ function falls(t) {
   L.word = spare.pop() ?? wordN++; wordOf.set(L.first, L.word); L.late = Math.max(time.now - L.since, 0); L.fell = fells(t);
 }
 let fells = () => 0;
-export function fellBy(f, went) {const $r=$run.rule,$t=$run.thing;try{ fells = f; unfell = went ?? null; for (const t of $havingAt($s23, "motion/limp", "motion/body")) {let $g13=$run.rule=$runs($run.thing=t);if (t.motion.limp.first !== 0) t.motion.limp.fell = f(t);;};$run.rule=$r;$run.thing=$t; }finally{$run.rule=$r;$run.thing=$t}}
+export function fellBy(f, went) {const $r=$run.rule,$t=$run.thing;try{ fells = f; unfell = went ?? null; for (const t of $havingAt($s26, "motion/limp", "motion/body")) {let $g14=$run.rule=$runs($run.thing=t);if (t.motion.limp.first !== 0) t.motion.limp.fell = f(t);;};$run.rule=$r;$run.thing=$t; }finally{$run.rule=$r;$run.thing=$t}}
 on("kind", (t) => { if (t.motion?.body !== undefined) seats(t); rests(t); });
 let worded = -1;
 
 function arrives() {const $r=$run.rule,$t=$run.thing;try{
-  drawn = true; stood = time.now; for (const e of [...motionStirs, ...$havingAt($s24, "motion/said")]) destroy(e); let on = false; if (before !== null) resumes();
+  drawn = true; stood = time.now; for (const e of [...$havingAt($s27, "motion/said")]) {let $g15=$run.rule=$runs($run.thing=e);destroy(e);;};$run.rule=$r;$run.thing=$t; let on = false; resumes(); leaves();
   
   let n = rows; seatsLength = home.length;
-  for (const t of $havingAt($s25, "motion/body")) {let $g14=$run.rule=$runs($run.thing=t);
+  for (const t of $havingAt($s28, "motion/body")) {let $g16=$run.rule=$runs($run.thing=t);
     unposes(t); on ||= t.motion.body.first !== 0; if (!sat.has(t)) n += rigOf(t)?.rows ?? 0;
     if (4 * n > seatsLength) seatsLength = grown(home, 4 * n, seatsLength);
   };$run.rule=$r;$run.thing=$t;
   for (const c of riders.of.keys()) rests(c);
-  if (on) {for (const o of $havingAt($s26, "motion/over")) {let $g15=$run.rule=$runs($run.thing=o); const id = idIn(o.motion.over), i = wanted.indexOf(id); if (i >= 0) { wanted.splice(i, 1); poses(id); } };$run.rule=$r;$run.thing=$t;}
+  if (on) {for (const o of $havingAt($s29, "motion/over")) {let $g17=$run.rule=$runs($run.thing=o); const id = idIn(o.motion.over), i = wanted.indexOf(id); if (i >= 0) { wanted.splice(i, 1); poses(id); } };$run.rule=$r;$run.thing=$t;}
   return on;
 }finally{$run.rule=$r;$run.thing=$t}}
-function partsAll(m) {const $r=$run.rule,$t=$run.thing;try{ parted = m; downs.clear(); for (const t of $havingAt($s27, "motion/limp", "motion/body")) {let $g16=$run.rule=$runs($run.thing=t); const r = rigOf(t); if (r) parts1(r, t.motion.limp); stirs(t); };$run.rule=$r;$run.thing=$t; }finally{$run.rule=$r;$run.thing=$t}}
+function partsAll(m) {const $r=$run.rule,$t=$run.thing;try{ parted = m; downs.clear(); for (const t of $havingAt($s30, "motion/limp", "motion/body")) {let $g18=$run.rule=$runs($run.thing=t); const r = rigOf(t); if (r) parts1(r, t.motion.limp); stirs(t); };$run.rule=$r;$run.thing=$t; }finally{$run.rule=$r;$run.thing=$t}}
 
 
-on("draw", () => {const $r=$run.rule,$t=$run.thing;try{ for (const e of $goneAt($s28, "motion/stirs")) {let $g17=$run.rule=$runs($run.thing=e);if (slots.includes(e) && seatsMade()) seatsAnew(true);;};$run.rule=$r;$run.thing=$t; return "loop"; }finally{$run.rule=$r;$run.thing=$t}});
-bodies.frame = on("draw", () => {const $r=$run.rule,$t=$run.thing;try{
+on("draw", () => {const $r=$run.rule,$t=$run.thing;try{ for (const e of $goneAt($s31, "motion/stirs")) {let $g19=$run.rule=$runs($run.thing=e);if (slots.includes(e) && seatsMade()) seatsAnew(true);;};$run.rule=$r;$run.thing=$t; return "loop"; }finally{$run.rule=$r;$run.thing=$t}});
+const beating = (bodies.frame = on("draw", () => {const $r=$run.rule,$t=$run.thing;try{
   frames++; if (hearing[1][0] !== 0) heeds(1); if (given !== null) gives1(); if (lends.length !== 0) bones1(); if (bodies.still !== null) { const behind = time.now < swept[3]; swept[3] = time.now; if (behind) for (const o of heres) if (o["motion/lone"]) { untells(o); destroy(o); } for (const f of bodies.still) f(behind); beats(); }
   if (seeker.on === 3) { marks(true); if (states.length !== 0) { seeker.on = 2; gpu.readBuffer(boneAsks, 0, Math.min((rows >> 3) + 1, seekHi + 1), true, came); } else seeker.on = 1; }
   else if (seeking !== 0) marks(false);
@@ -1971,37 +2235,53 @@ bodies.frame = on("draw", () => {const $r=$run.rule,$t=$run.thing;try{
   const end = rows;
   try {
     let anyBody = false;
-    for (const t of $changedAt($s29, "motion/body")) {let $g18=$run.rule=$runs($run.thing=t); anyBody = true; if (!seats(t, undefined, raised)) stirs(t); rests(t); if (unfits.size !== 0) roomed(t); };$run.rule=$r;$run.thing=$t;
+    for (const t of $changedAt($s32, "motion/body")) {let $g20=$run.rule=$runs($run.thing=t);
+      anyBody = true;
+      if (!seats(t, undefined, raised)) {
+        const s = stateOf(t);
+        if (!s?.whole || !sameBody(s, t.motion.body)) stirs(t);
+      }
+      rests(t); if (unfits.size !== 0) roomed(t);
+    };$run.rule=$r;$run.thing=$t;
     if (anyBody) sweeps();
-    for (const t of $changedAt($s30, "size", "motion/body.rig", "motion/body.own")) {let $g19=$run.rule=$runs($run.thing=t); if (sat.get(t) < end) standing.set(t); rests(t); };$run.rule=$r;$run.thing=$t;
+    for (const t of $changedAt($s33, "size", "motion/body.rig", "motion/body.own")) {let $g21=$run.rule=$runs($run.thing=t); if (sat.get(t) < end) standing.set(t); rests(t); };$run.rule=$r;$run.thing=$t;
     
-    for (const [t] of standing) { const first = sat.get(t), r = first && rigOf(t), on = r && unposed(t, r), copy = !on && r && bodies.rough?.(t) > 1; if (on) stood1(t, r, first, raised); else if (copy) { const n = r.rows * 4; if (standWas.length < n) standWas = new Float32Array(n); standWas.set(home.subarray(first * 4, first * 4 + n)); firstly(t, r, first); home.set(standWas.subarray(0, n), first * 4); } if ((!on && !copy) || !lain(t).length) standing.delete(t); }
+    
+    for (const [t] of standing) { const first = sat.get(t), r = first && rigOf(t), hand = r && home[first * 4] < 0 && unposed(t, r), on = r && !hand && unposed(t, r), copy = !on && !hand && r && bodies.rough?.(t) > 1; if (on) stood1(t, r, first, raised); else if (copy) { const n = r.rows * 4; if (standWas.length < n) standWas = new Float32Array(n); standWas.set(home.subarray(first * 4, first * 4 + n)); firstly(t, r, first); home.set(standWas.subarray(0, n), first * 4); } if ((!on && !copy && !hand) || !lain(t).length) standing.delete(t); }
   } finally {$run.rule=$r; send(home, raised); }
-  if (relaid.size !== 0) { for (const t of $havingAt($s31, "motion/body")) {let $g20=$run.rule=$runs($run.thing=t);if (relaid.has(rigOf(t)?.id)) reseats(t);;};$run.rule=$r;$run.thing=$t; relaid.clear(); }
-  for (const t of $changedAt($s32, "player", "motion/body")) {let $g21=$run.rule=$runs($run.thing=t); const s = awake.get(t.motion.body.first); if (s !== undefined) {$run.rule=2;slots[s.slot].motion.stirs.hand = handed(t);;$run.rule=$g21;} };$run.rule=$r;$run.thing=$t;
-  for (const t of $goneAt($s33, "motion/body")) {let $g22=$run.rule=$runs($run.thing=t); if (shape.looks !== null) shape.looks(t); unseats(t); left.delete(t); had.delete(t); saidAhead.delete(t); if (unfits.size !== 0) roomed(t); };$run.rule=$r;$run.thing=$t;
+  if (relaid.size !== 0) { for (const t of $havingAt($s34, "motion/body")) {let $g22=$run.rule=$runs($run.thing=t);if (relaid.has(rigOf(t)?.id)) reseats(t);;};$run.rule=$r;$run.thing=$t; relaid.clear(); }
+  for (const t of $changedAt($s35, "player", "motion/body")) {let $g23=$run.rule=$runs($run.thing=t); const s = stateOf(t); if (s !== undefined) seatSays(s); };$run.rule=$r;$run.thing=$t;
+  for (const t of $goneAt($s36, "motion/body")) {let $g24=$run.rule=$runs($run.thing=t); if (shape.looks !== null) shape.looks(t); unseats(t); left.delete(t); had.delete(t); saidAhead.delete(t); if (unfits.size !== 0) roomed(t); };$run.rule=$r;$run.thing=$t;
   
-  for (const t of $goneAt($s34, "skeleton")) {let $g23=$run.rule=$runs($run.thing=t); const first = sat.get(t); if (first !== undefined) { t.skeleton = first + ROWS - 1; stirs(t); } };$run.rule=$r;$run.thing=$t;
+  for (const t of $goneAt($s37, "skeleton")) {let $g25=$run.rule=$runs($run.thing=t); const first = sat.get(t); if (first !== undefined) { t.skeleton = first + ROWS - 1; stirs(t); } };$run.rule=$r;$run.thing=$t;
   
   if (resaid) { resaid = false; sweeps(); }
+  
+  
+  if ((dirtied || ontos.size) && contacts !== (bodies.still !== null || overlain[1]?.ran === true)) {
+    contacts = !contacts;
+    for (const body of ontos) soils(body);
+  }
   if (dirtied !== 0) { const n = dirtied; for (let i = 0; i < n; i++) if (soiled[i].dirty) chains(soiled[i]); soiled.copyWithin(0, n, dirtied); dirtied -= n; }
-  for (const t of $changedAt($s35, "motion/limp")) {let $g24=$run.rule=$runs($run.thing=t);
+  for (const t of $changedAt($s38, "motion/limp")) {let $g26=$run.rule=$runs($run.thing=t);
     const L = t.motion.limp; limps.add(t);
     ragdoll ??= ($later("motion/fell.js", () => import("./fell.js")), $later("motion/ragdoll.js", () => import("./ragdoll.js")).then(yet(partsAll))); bodies.flooring ??= $later("motion/floors.js", () => import("./floors.js")).then(yet(() => { limps.forEach((one) => floored.add(one)); rouses(); })); falls(t); stirs(t); follows(t);
-    const s = awake.get(t.motion.body?.first); if (L.up && s !== undefined) dues(s, L.till);
+    const s = stateOf(t); if (L.up && s !== undefined) dues(s, L.till);
   };$run.rule=$r;$run.thing=$t;
-  for (const t of $goneAt($s36, "motion/limp")) {let $g25=$run.rule=$runs($run.thing=t); limps.delete(t); rises(t, t.motion.limp.first); stirs(t); follows(t); };$run.rule=$r;$run.thing=$t;
+  for (const t of $goneAt($s39, "motion/limp")) {let $g27=$run.rule=$runs($run.thing=t); limps.delete(t); rises(t, t.motion.limp.first); stirs(t); follows(t); };$run.rule=$r;$run.thing=$t;
   
   if (floored.size !== 0) { if (bodies.floors) for (const t of floored) if (limps.has(t) && bodies.floors(t)) { const L = t.motion.limp; if (wordOf.has(L.first)) says(L.word, WOKEN); } floored.clear(); }
-  if (woken.size !== 0) { woken.forEach(wakes); }
+  if (woken.size !== 0) woken.forEach(wakes); lastStart.again = null;
   
   const w = 2 * plain + +(frames < rest1); if (w !== worded) { worded = w; says(0, plain); says(1, w & 1); }
-  if (settled !== 0) { let n = 0; for (let i = 0; i < settled; i++) { const s = resting[i]; plains(s); if ((s.rests = s.whole && s.had > 1)) resting[n++] = s; } settled = n; }
+  if (resting[0] !== 0) { let n = 0; for (let i = 1; i <= resting[0]; i++) { const s = resting[i]; plains(s); if ((s.rests = s.whole && s.had > 1)) resting[++n] = s; } resting[0] = n; }
   if (put.length) { send(words, put); serial++; }
   }
   
-  if (!(hearing[1][0] + spans.length + standing.size + dirtied + resaid + woken.size + settled + (worded & 1) || bodies.still)) return seek || lends.length !== 0 || !bodies.frame.wake ? "pace" : "loop";
-}finally{$run.rule=$r;$run.thing=$t}});
+  if (!(hearing[1][0] + spans.length + standing.size + dirtied + resaid + woken.size + resting[0] + (worded & 1) || bodies.still)) return seek || lends.length !== 0 || !beating.wake ? "pace" : "loop";
+}finally{$run.rule=$r;$run.thing=$t}}));
+
+bodies.seated = on("draw", () => { seatsSaid(); return "loop"; });
 
 
 export const listed = ["boneAt", "boneTurn", "motionGround", "motionSunk", "motionFine", "motionWall", "motionRests", "motionStrides", "motionPulls", "motionLaid", "motionFind", "motionRig", "motionBy", "motionSince", "motionLeapt", "motionSeen", "motionEvery", "motionFalling", "motionMul", "motionV3", "motionV4", "motionF", "motionFade", "motionLifts", "motionOnIt", "motionUpright", "motionWay", "motionFromTo", "motionNear", "MotionAt", "motionWhen", "motionTurnAt", "motionPlaceAt", "motionSizeAt", "motionBends", "motionHinge", "motionAbout", "motionBack", "motionOver", "motionAsked", "motionPuts", "motionBare", "motionCarries", "motionStands","motionFollows", "motionWaist", "motionIth", "motionFollowed", "motionCameKeeps", "motionTreads", "motionTrod", "motionEyed", "motionDue", "motionTakes", "MotionCame", "motionCame", "motionCameBy", "motionHere", "motionRootQ", "motionRootAt", "motionRound", "MotionFoot", "motionWaits", "motionHolds", "motionSpins", "MotionRide", "motionRide", "motionAboard", "motionAshore", "motionCameAt", "motionHeldAt", "motionMakes", "motionOwns", "MotionBody", "motionP", "MotionSlot", "motionSlot", "motionLies", "motionFirst", "motionSwings", "motionTop", "motionBelow", "motionTopIs", "motionBelowIs", "motionDeep", "motionOwn", "motionKeeps", "motionRow", "motionStays", "motionSeenIn"];
@@ -2009,7 +2289,7 @@ export const listed = ["boneAt", "boneTurn", "motionGround", "motionSunk", "moti
 const WAYS = `let bx = rotate(vec3f(1.0, 0.0, 0.0), k); let by = rotate(vec3f(0.0, 1.0, 0.0), k);`, ROOT = `let came = motionCameBy(k, R, O, bx, bz); motionRootQ = came.turn; motionRootAt = came.off;`, RODE = (to, on) => `let bz = rotate(vec3f(0.0, 0.0, 1.0), p); ${to} MotionRide(${on}, motionSpot(vec3f(0.0), p), rotate(vec3f(1.0, 0.0, 0.0), p), rotate(vec3f(0.0, 1.0, 0.0), p), bz, atan2(bz.x, bz.z));`, CAMED = "let first = u32(motion_body_first(k)); let c = motionCameAt(first, R);", SEATED = "first != 0u && skeletons[c + 2u].w == motion_body_seat(k)";
 export const cameLag = (to) => CAMED + " if (" + SEATED + ") { let lag = skeletons[c].zw; " + to + " }";
 
-const keyAt = (name, type, at, n, wide, of, ahead = "", gives = (v) => v) => `fn ${name}(w: MotionAt, track: u32) -> ${type} {
+const keyAt = (name, type, at, n, wide, of, ahead = "", gives = (v) => v) => `fn motion${name}At(w: MotionAt, track: u32) -> ${type} {
   let a = w.${at} + (w.k0 * w.${n} + track) * ${wide}u; let b = w.${at} + (w.k1 * w.${n} + track) * ${wide}u; ${ahead}let one = mix(${of("a")}, ${of("b")}, w.kf); if (w.uf <= 0.0) { return ${gives("one")}; }
   let up = w.row * w.${n} * ${wide}u; return ${gives(`mix(one, mix(${of("a + up")}, ${of("b + up")}, w.kf), w.uf)`)};
 }`;
@@ -2114,9 +2394,12 @@ fn motionCameKeeps() { let c = motionCameOn; if (c != 0u) { skeletons[c] = motio
 fn motionFollowed(k: Thing, first: u32, R: u32, hand: f32, gait: f32, at: vec3f, up: vec3f, back: vec3f) {
   if (first == 0u || R == 0u) { return; }
   let c = motionCameAt(first, R); let r0 = skeletons[c]; let r1 = skeletons[c + 1u]; let r2 = skeletons[c + 2u]; let seat = motion_body_seat(k); let now = camera.time;
-  if (r2.w == seat && r1.w == now) { return; }
+  if (r2.w == seat && r1.w == now && distance(at.xz, r2.xz) < 1.0e-5) { return; }
   let h = atan2(back.x, back.z);
-  let gap = motionSince(r1.w); let dt = clamp(motionSpan(gap), 1.0e-6, 0.07);
+  // (HOW LONG IT TOOK TO GET HERE. One its own hand walks: its way by the pace the walk says it had (motion/went). The hand goes on over a tick whose step is late, where the picture's clock stands at that tick's end and makes it up after: by that
+  // clock one who ran at 5 m/s went 9 cm in 9 ms, and their body stood still for a frame, 7 cm behind their thing. A picture between two of its places shows it part of the way, and the pace tells that part's time. The two clocks lie apart by no more than the longest frame a hand goes in, 0.1 s (move.js): by more, or back, the place went by something else than the walk, and the picture's clock is asked)
+  let gap = motionSince(r1.w); let way = vec2f(motion_went_x(k), motion_went_z(k)); let took = dot(at.xz - r2.xz, way) / max(dot(way, way), 1.0e-6);
+  let dt = clamp(select(motionSpan(gap), took, (took > 0.0) & (abs(took - gap) < 0.1)), 1.0e-6, 0.07);
   var d = 0.0; var dd = 0.0; var e = vec2f(0.0); var u = vec2f(0.0); var head = h + 64.0; let mover = motionCarries(k);
   if (r2.w == seat && gap >= 0.0 && gap < 0.5 && up.y > 0.7 && u32(at_space(k)) != 0u && !has(at_parent(k)) && !motionLeapt(distance(at, r2.xyz), dt)) {
     let tall = max(size_y(k), 0.05); let pull = max(length(motionPulls()), 0.01); let own = sqrt(0.5 * tall / pull); let v = (at.xz - r2.xz - mover.xz * dt) / dt; let free = hand < 0.5 && motionData[motionData[R + 7u] + (motionData[R + 4u] & 0xffffu) * ${LOOSE}u + 1u] == 0u;
@@ -2305,14 +2588,15 @@ fn motionFind(id: u32) -> u32 {
   return out;
 }
 // (a body's rig: its own block where it has one, once its bones are here: a body fitted behind lib/motion's frame names it a frame before it comes, and stands by its rig's till then, as one whose fit is not made yet does)
-fn motionRig(k: Thing) -> u32 { let own = u32(motion_body_own(k)); if (own != 0u) { if (motionData[own] != 0u) { return own; } } return motionFind(u32(motion_body_rig(k))); }
+fn motionRig(k: Thing) -> u32 { let own = u32(motion_body_own(k)); let its = motionFind(u32(motion_body_rig(k))); return select(its, own, (own != 0u) & (motionData[own] != 0u)); }
 // (which pass says a rig's poses, loops of the whole body over them or not: 1 the going, nought none. Only a body of its own number has the rows a pass keeps)
 fn motionBy(R: u32) -> u32 { return (motionData[R + 4u] >> 20u) & 15u; }
 // HOW A BODY WENT. motionSince: seconds from a moment of camera.time to now, across the end of the clock's hour.
 // motionLeapt: it lies further from where it was dt seconds ago than a thing goes: it was put there.
 fn motionSince(then: f32) -> f32 { let d = camera.time - then; return d + select(0.0, 3600.0, d < -1800.0); }
 // (HOW LONG A POSE WAS, by the clock its things are drawn at: the frame's own length says the same but for this clock's grain, late in its hour, and is taken where it does. Where a frame comes late or early the two are apart by up to a half, and till 14 Dec the frame's was taken there: a body at one speed was read as slowing and speeding, and who runs at 10 m/s in uneven frames braked with every second one, their legs half as quick again)
-fn motionSpan(gap: f32) -> f32 { return select(gap, camera.dt, abs(gap - camera.dt) < 5.0e-4); }
+// (AND ONLY WHERE THAT LENGTH IS ONE. Two pictures laid at one moment of the glass are none apart by it while their poses are a hair, and a body that lay under a clip was then told by nought: no numbers, and its rows begun anew)
+fn motionSpan(gap: f32) -> f32 { return select(gap, camera.dt, (camera.dt > 0.0) & (abs(gap - camera.dt) < 5.0e-4)); }
 ${motionLeap.wgsl}
 fn motionLeapt(went: f32, dt: f32) -> bool { return went > motionLeap(dt); }
 // THE EYE. motionSeen: how tall a body at a place stands on the glass, as a share of the glass's height, by the pixels a meter
@@ -2363,9 +2647,9 @@ fn motionWhen(m: u32, n: u32, phase: f32, blend: f32, weight: f32) -> MotionAt {
   return MotionAt(m, turns + u0 * K * nt * 2u, places + u0 * K * np * 3u, nt, np, k0, k1, x - f32(k0), select(y - f32(u0), 0.0, u0 + 1u >= U), K, weight, sizes + u0 * K * ns * 2u, sizes + U * K * ns * 2u + u0 * K * na * 4u, ns, na, more >> 31u);
 }
 fn motionNear(a: vec4f, b: vec4f) -> vec4f { return select(b, -b, dot(a, b) < 0.0); }
-${keyAt("motionTurnAt", "vec4f", "turns", "nt", 2, (i) => (i === "a" ? "q0" : `motionNear(q0, motionTurnKey(${i}))`), "let q0 = motionTurnKey(a); ", (v) => `normalize(${v})`)}
-${keyAt("motionPlaceAt", "vec3f", "places", "np", 3, (i) => `motionV3(${i})`)}
-${keyAt("motionSizeAt", "vec2f", "sizes", "ns", 2, (i) => `bitcast<vec2f>(vec2u(motionData[${i}], motionData[${i} + 1u]))`)}
+${keyAt("Turn", "vec4f", "turns", "nt", 2, (i) => (i === "a" ? "q0" : `motionNear(q0, motionTurnKey(${i}))`), "let q0 = motionTurnKey(a); ", (v) => `normalize(${v})`)}
+${keyAt("Place", "vec3f", "places", "np", 3, (i) => `motionV3(${i})`)}
+${keyAt("Size", "vec2f", "sizes", "ns", 2, (i) => `bitcast<vec2f>(vec2u(motionData[${i}], motionData[${i} + 1u]))`)}
 // (a motion over a body now: it comes in over its fade, from when this device could first lay it (laid: seconds since), and one
 // that goes out, over its last seconds before it ends)
 fn motionOver(l: Thing, n: u32, laid: f32) -> MotionAt {
@@ -2734,20 +3018,24 @@ fn boneAt_rows(k: Thing, nth: u32) -> vec3f { motionSeeks(k); return motionBoneA
 fn boneTurn_rows(k: Thing, nth: u32) -> vec4f { motionSeeks(k); return motionBoneTurn(k, nth); }
 `;
 
-function seatsMade() { const live = new Set(motionStirs); if (slots.every((e) => live.has(e))) return false; for (const e of live) destroy(e); for (let i = 0; i < slots.length; i++) slots[i] = $spawnAt($s37, { "motion/stirs": {} }); return true; }
+function seatsMade() { const live = new Set(motionStirs); if (slots.every((e) => live.has(e))) return false; for (const e of live) destroy(e); for (let i = 0; i < slots.length; i++) slots[i] = $spawnAt($s40, { "motion/stirs": {} }); return true; }
 
 function seatsAnew(fresh) {
-  const here = new Set($havingAt($s38, "motion/body")), lain = new Map(); for (const [first, s] of awake) if (s.whole) lain.set(first, fresh ? (rested = (rested % 16777215) + 1) : slots[s.slot]?.motion.stirs.lies ?? 0);
-  hearing[1][0] = hearing[2][0] = resting.length = soiled.length = settled = dirtied = 0;
-  states.length = lone = 0; untallied(awake); seekHi = 0; soughts.clear(); posing = astir.n = 0; hanging.clear(); for (const S of laid.values()) { S.dirty = false; soils(S); if (S.e !== null) { saids.add(S); if (S.onto) ontos.add(S); } }
+  const here = new Set($havingAt($s41, "motion/body")), lain = new Map();
+  for (const [first, s] of awake) {
+    s.hanger = -1;
+    if (s.whole) lain.set(first, fresh ? (rested = (rested % 16777215) + 1) : s.lies ?? 0);
+  }
+  hearing[1][0] = hearing[2][0] = resting[0] = soiled.length = dirtied = 0;
+  states.length = lone = 0; untallied(awake); seekHi = 0; soughts.clear(); posing = astir.n = 0; hangers.length = hems.size = 0; for (const S of laid.values()) { S.dirty = false; soils(S); if (S.e !== null) { saids.add(S); if (S.onto) ontos.add(S); } }
   for (const [first, s] of awake) {
     if (!here.has(s.t)) { awake.delete(first); continue; }
     
     if (s.t.skeleton === 0) { relaid.add(s.rig.id); rouses(); }
-    places(s, lain.get(first) ?? 0); weighs(s); s.poses = s.stir = s.sought = false; plains(s); s.heeds = 0; listens(s, 2); if ((s.rests = s.whole)) resting[settled++] = s;
+    places(s, lain.get(first) ?? 0); weighs(s); s.poses = s.stir = s.sought = false; plains(s); s.heeds = 0; listens(s, 2); if ((s.rests = s.whole)) resting[++resting[0]] = s;
   }
   
-  if (!fresh) for (let i = states.length; i < slots.length; i++) unsat(slots[i]);
+  seatsOwe.length = 0; for (const s of states) { s.seatSaid = false; seatSays(s); } seated1 = slots.length; rouses();
 }
 
 {
@@ -2758,7 +3046,7 @@ function seatsAnew(fresh) {
     const R = rigs.get(f.id);
     if (gave(f) === GIVE) { f.give = GIVE; if (R !== undefined && R.count === f.count && f.count !== 0) { const g = data[R.at + 5], F = data[n + 5]; data.copyWithin(F, g, g + f.count * GIVE - (f.count > 1 ? 1 : 0)); gpu.writeBuffer(data, F, f.count * GIVE); } continue; }
     const to = R !== undefined && !f.lib ? fitLaid(R, f.own, f.manner, false) : 0, own = []; fits.delete(n); relaid.add(f.id); rouses();
-    for (const t of $havingAt($s39, "motion/body")) {let $g26=$run.rule=$runs($run.thing=t);if (t.motion.body.own === n) { if (to !== 0) t.motion.body.own = to; else own.push(t); };};$run.rule=3;$run.thing=null;
+    for (const t of $havingAt($s42, "motion/body")) {let $g28=$run.rule=$runs($run.thing=t);if (t.motion.body.own === n) { if (to !== 0) t.motion.body.own = to; else own.push(t); };};$run.rule=3;$run.thing=null;
     for (const t of own) bodies.refits?.(t);
   };$run.rule=3;
   for (const r of [...rigs.values(), ...fits.values()]) if (r.count > 1) { const g = heldOf(r) - 1; f32[g] = legOf(r.at, fillOf(r.manner)); wrote(g, 1); }
@@ -2767,11 +3055,11 @@ function seatsAnew(fresh) {
   seatsAnew(seatsMade());
   
   if (drawn) {
-    const own = new Set(slots); for (const S of laid.values()) own.add(S.e);
-    for (const e of [...motionStirs, ...$havingAt($s40, "motion/said")]) if (!own.has(e)) destroy(e);
-    for (const o of [...$havingAt($s41, "motion/over")]) {let $g27=$run.rule=$runs($run.thing=o);if (!told.has(o)) comes(o, "over");;};$run.rule=3;$run.thing=null;
-    for (const o of [...$havingAt($s42, "motion/posed")]) {let $g28=$run.rule=$runs($run.thing=o);if (!told.has(o)) comes(o, "posed");;};$run.rule=3;$run.thing=null;
-    for (const o of [...$havingAt($s43, "motion/knock")]) {let $g29=$run.rule=$runs($run.thing=o);if (!told.has(o)) comes(o, "knock");;};$run.rule=3;$run.thing=null;
+    const own = new Set(); for (const S of laid.values()) own.add(S.e);
+    for (const e of [...$havingAt($s43, "motion/said")]) {let $g29=$run.rule=$runs($run.thing=e);if (!own.has(e)) destroy(e);;};$run.rule=3;$run.thing=null;
+    for (const o of [...$havingAt($s44, "motion/over")]) {let $g30=$run.rule=$runs($run.thing=o);if (!told.has(o)) comes(o, "over");;};$run.rule=3;$run.thing=null;
+    for (const o of [...$havingAt($s45, "motion/posed")]) {let $g31=$run.rule=$runs($run.thing=o);if (!told.has(o)) comes(o, "posed");;};$run.rule=3;$run.thing=null;
+    for (const o of [...$havingAt($s46, "motion/knock")]) {let $g32=$run.rule=$runs($run.thing=o);if (!told.has(o)) comes(o, "knock");;};$run.rule=3;$run.thing=null;
     for (const [t, first] of sat) {
       if (t.motion?.body) seats(t);
       if (!awake.has(first)) reposes(t);

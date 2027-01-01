@@ -33,10 +33,10 @@ export function fanged(put, { kind, size }, up, ends, hs, lod, ahead) {
 
 export const mouth = `
 fn headMouth(k: Thing, what: vec4f, uv: vec2f, deep: f32) -> vec4f {
-  let maw = avatar_face(k, ${F.inside}); let dark = select(vec3f(0.12, 0.018, 0.02), avatarTone(max(maw, 0.0)), maw >= 0.0) * mix(1.0, 0.45, deep);
+  let maw = avatar_face(k, ${F.inside}); let dark = select(vec3f(0.19, 0.046, 0.049), avatarTone(max(maw, 0.0)), maw >= 0.0) * mix(1.0, 0.45, deep);
   // (one whom the guard holds has what they had: a band of one tone)
   if (what.g > 0.5 && what.a < 0.5) { return vec4f(0.78, 0.76, 0.7, 0.0); }
-  if (what.g > 0.5) { let wide = fwidth(uv.x); let line = smoothstep(0.86, 1.0, 2.0 * abs(fract(uv.x) - 0.5)) * (1.0 - smoothstep(0.08, 0.3, wide)); return vec4f(vec3f(0.78, 0.75, 0.68) * (1.0 - 0.2 * line) * mix(0.36, 1.0, smoothstep(0.1, 0.85, uv.y)) * (1.0 - 0.72 * smoothstep(2.4, 5.0, abs(uv.x))), 0.0); }
+  if (what.g > 0.5) { let wide = fwidth(uv.x); let line = smoothstep(0.86, 1.0, 2.0 * abs(fract(uv.x) - 0.5)) * (1.0 - smoothstep(0.08, 0.3, wide)); return vec4f(vec3f(0.59, 0.55, 0.49) * (1.0 - 0.28 * line) * mix(0.36, 1.0, smoothstep(0.1, 0.85, uv.y)) * (1.0 - 0.84 * smoothstep(1.6, 4.4, abs(uv.x))), 0.0); }
   if (what.b > 0.5) { return vec4f(mix(vec3f(0.5, 0.085, 0.1), dark, 0.6 * deep), 1.0); }
   return vec4f(dark, 1.0);
 }

@@ -1,4 +1,4 @@
-import{Date,changedAt as $changedAt,goneAt as $goneAt,havingAt as $havingAt,later as $later,module as $module,nearAt as $nearAt,on,time,worldPosition}from"../../../spawn/core/world.mjs";import{Audio,files}from"../../../spawn/device/device.mjs";import{WeakRef,WeakSet}from"../../../spawn/core/weak.mjs";import{adds as $adds,run as $run,site as $site}from"../../../spawn/core/run.mjs";import{runs as $runs}from"../../../spawn/net/authority.mjs";import*as $m from"./core.js";$run.rule=3;const $z=(v)=>{$run.add=0;return v};const $s0=$site("sound/core.js",912,0),$s1=$site("sound/core.js",956,1),$s2=$site("sound/core.js",986,2),$s3=$site("sound/core.js",1034,3),$s4=$site("sound/core.js",1061,4),$s5=$site("sound/core.js",1063,5),$s6=$site("sound/core.js",1089,6),$s7=$site("sound/core.js",1131,7),$s8=$site("sound/core.js",1132,8),$s9=$site("sound/core.js",1136,9),$s10=$site("sound/core.js",1137,10),$s11=$site("sound/core.js",1138,11),$s12=$site("sound/core.js",1139,12),$s13=$site("sound/core.js",1140,13),$s14=$site("sound/core.js",1143,14),$s15=$site("sound/core.js",1145,15),$s16=$site("sound/core.js",1146,16),$s17=$site("sound/core.js",1147,17),$s18=$site("sound/core.js",1149,18),$s19=$site("sound/core.js",1150,19),$s20=$site("sound/core.js",1151,20),$s21=$site("sound/core.js",1153,21),$s22=$site("sound/core.js",1154,22),$s23=$site("sound/core.js",1156,23);
+import{Date,changedAt as $changedAt,goneAt as $goneAt,havingAt as $havingAt,later as $later,module as $module,nearAt as $nearAt,on,time,worldPosition}from"../../../spawn/core/world.mjs";import{Audio,files,page}from"../../../spawn/device/device.mjs";import{WeakMap,WeakRef,WeakSet}from"../../../spawn/core/weak.mjs";import{adds as $adds,caught as $caught,held as $held,run as $run,site as $site,woke as $woke}from"../../../spawn/core/run.mjs";import{runs as $runs}from"../../../spawn/net/authority.mjs";import*as $m from"./core.js";$run.rule=3;const $z=(v)=>{$run.add=0;return v};const $s0=$site("sound/core.js",931,0),$s1=$site("sound/core.js",976,1),$s2=$site("sound/core.js",979,2),$s3=$site("sound/core.js",1009,3),$s4=$site("sound/core.js",1057,4),$s5=$site("sound/core.js",1084,5),$s6=$site("sound/core.js",1086,6),$s7=$site("sound/core.js",1112,7),$s8=$site("sound/core.js",1155,8),$s9=$site("sound/core.js",1156,9),$s10=$site("sound/core.js",1160,10),$s11=$site("sound/core.js",1161,11),$s12=$site("sound/core.js",1162,12),$s13=$site("sound/core.js",1163,13),$s14=$site("sound/core.js",1164,14),$s15=$site("sound/core.js",1167,15),$s16=$site("sound/core.js",1169,16),$s17=$site("sound/core.js",1170,17),$s18=$site("sound/core.js",1171,18),$s19=$site("sound/core.js",1173,19),$s20=$site("sound/core.js",1174,20),$s21=$site("sound/core.js",1174,21),$s22=$site("sound/core.js",1175,22),$s23=$site("sound/core.js",1176,23),$s24=$site("sound/core.js",1178,24),$s25=$site("sound/core.js",1179,25),$s26=$site("sound/core.js",1181,26);
 import * as game from "./mix.js";
 import * as START from "./start.js";
 import { flat } from "./flat.js";
@@ -14,6 +14,7 @@ import { mine as mineOf, whose } from "../lib/own.mjs";
 import { own } from "../lib/viewer.mjs";
 import { bodies as people } from "../lib/bodies.mjs";
 import { own as physics } from "../physics/share.js";
+import { HEAD, worn } from "./eared.js";
 import { path, fresh, look, lends, stirs as stirred, breaks, search, ear, ready, asked, bent, through, opens, posted } from "./ways.js";
 import { here, hears, stands, within, stirs, ages, probe, wide, echoes, nearest, FAR, DEEP, SPREAD, shape } from "./place.js";
 import * as ROOM from "./place.js";
@@ -70,7 +71,7 @@ context.audioWorklet.addModule("sound/air.js").then(() => {
   airs.connect(output);
   
   unjoins(was);
-  const last = limit; limit = new AudioWorkletNode(context, "ceiling", { outputChannelCount: [2], channelCount: 2, channelCountMode: "clamped-max" }); limit.connect(context.destination); output.connect(limit); output.disconnect(last);
+  const last = limit; limit = new AudioWorkletNode(context, "ceiling", { outputChannelCount: [2], channelCount: 2, channelCountMode: "clamped-max" }); limit.connect(context.destination); output.connect(limit); for (const n of new Set([last, context.destination])) output.disconnect(n);
   for (const s of slots) { s.ins.forEach((inn, side) => { if (inn.sum !== null) inn.connect(side < 2 ? airs : friends(), 0, 2 * s.k + (side & 1)); }); if (s.v !== null) { NONE[0] = s.side; NONE[1] = 0; says(CLEAR + s.k, NONE); s.v.snap = true; } }
   for (let o = 10; o < HAD.length; o += 16) HAD[o] = NaN;
   DUE[8] = DUE[9] = -1; again = freed = true; acts++;
@@ -109,7 +110,7 @@ function group(name) {
   if (g === undefined) {
     const set = GROUPS[name] ?? {}, node = context.createGain(), sum = context.createGain(), now = down(set.duck, context.currentTime);
     let level = set.gain ?? 1;
-    g = groups[name] = { node, sum, get gain() { return level; }, set gain(to) { to = told(name, "a gain", +to); if (to !== level) { level = to; acts++; ease(node.gain, level * g.now, 0.03); } }, duck: set.duck ?? null, spoken: set.spoken ?? name === "voice", near: set.near ?? 1, late: set.late ?? 1, ear: null, sides: null, beds: null, now, by: BY.has(name), n: 0 };
+    g = groups[name] = { node, sum, get gain() { return level; }, set gain(to) { to = told(name, "a gain", +to); if (to === to && to !== level) { level = to; acts++; ease(node.gain, level * g.now, 0.03); } }, duck: set.duck ?? null, spoken: set.spoken ?? name === "voice", near: set.near ?? 1, late: set.late ?? 1, ear: null, sides: null, beds: null, now, by: BY.has(name), n: 0 };
     if (DIALS.includes(name)) node[name] = true;
     node.gain.value = level * now; node.connect(output); node.connect(sum);
   }
@@ -160,7 +161,7 @@ const slots = Array.from({ length: VOICES }, (_, k) => { const ins = [door(), do
 
 function takes(u, now) {
   if (airs === null) return null;
-  let least = null, most = taken === VOICES ? (u.norm * u.gain * u.grp.near) / Math.max(u.grp.near, apart(u.x, u.y, u.z)) / 2 : 0, best = null; const rung = now - RING / RATE;
+  let least = null, most = taken === VOICES ? (u.norm * u.gain * wholeTo(u)) / Math.max(wholeTo(u), apart(u.x, u.y, u.z)) / 2 : 0, best = null; const rung = now - RING / RATE;
   for (let k = 0; k < VOICES; k++) { const s = slots[k], v = s.v; if (v === null) { if (best === null || s.free < best.free) best = s; if (s.free <= rung) break; } else if (taken === VOICES) { const l = worth(v); if (l < most) { most = l; least = s; } } }
   if (best !== null || least === null) return best;
   cedes(least.v);
@@ -184,9 +185,9 @@ function drops(s, w, n = WAYS) { for (; w < n; w++) if ((s.on >> w) & 1) { s.on 
 const cache = new Map();
 function sound(name, first = 0, asks = true, e = cache.get(name)) {
   
-  if (e !== undefined) { if (first > e.first) { const was = farOf(e); e.first = first; if (farOf(e) < was && e.state === 0) nearOf(e, farOf(e)); } if (first > 0) { e.used = time.now; if (e.state === 4) fetches(e); } if (e.state === 3 && e.fn === null && time.now - e.at > 5) fetches(e); return e; }
+  if (e !== undefined) { if (first > e.first) { const was = farOf(e); e.first = first; if (farOf(e) < was && e.state === 0) { nearOf(e, farOf(e)); turns(); } } if (first > 0) { e.used = time.now; if (e.state === 4) fetches(e); } if (e.state === 3 && e.fn === null && time.now - e.at > 5) fetches(e); return e; }
   const { file, fn, gain, group, ungrouped } = named(name);
-  e = { name, file, asks: null, first, state: 4, at: 0, buffer: null, audio: null, waits: null, norm: 1, bed: 1, rms: LOUD, mean: LOUD, a: 0, b: 0, soft: true, fn, stream: null, gain, group, ungrouped, bar: 0, used: time.now, size: 0, long: 0 };
+  e = { name, file, asks: null, first, state: 4, at: 0, buffer: null, held: null, audio: null, waits: null, norm: 1, bed: 1, rms: LOUD, mean: LOUD, a: 0, b: 0, soft: true, fn, stream: null, gain, group, ungrouped, bar: 0, used: time.now, size: 0, long: 0 };
   cache.set(name, e);
   if (fn !== null) { e.state = 2; return e; }
   if (MUSIC.test(file)) { const bpm = /(\d+)bpm/.exec(file); e.stream = file; e.state = 2; e.long = Infinity; e.mean = e.rms = 0.07; if (bpm) e.bar = 240 / +bpm[1]; return e; }
@@ -205,52 +206,61 @@ const named_ = (name) => cache.get(name) ?? sound(name, 0, false);
 const LATER = 1024, PIECE = 2 ** 17, SPAN = 2 * PIECE, SLOTS = 4, CUT = /^cdn\/[^?]*\.mp3$/, farOf = (e) => (e.first >= 2 ? 0 : e.first > 0 ? LATER : Infinity);
 const nearOf = (e, far) => { if (e.asks !== null) for (const a of e.asks) files.nears(a, far); };
 const asksOf = (e, path, saved) => { const list = (e.asks ??= []); list.push(path); return files.bytes(path, saved, undefined, farOf(e)).finally(() => { const i = list.indexOf(path); if (i >= 0) list.splice(i, 1); }); };
-async function brought(e) {
+async function brought(e) {const $r=$run.rule,$t=$run.thing;try{
   if (e.first === 0 || e.first >= 2 || !CUT.test(e.file)) return asksOf(e, e.file, (e.saved ??= (bytes) => anew(e, bytes)));
-  const b0 = await asksOf(e, `${e.file}.0_${PIECE - 1}`);
+  const b0 = $woke($held(),await $caught( asksOf(e, `${e.file}.0_${PIECE - 1}`),$r,$t));
   if (!(b0?.length > 0)) return null;
   const total = b0.total;
   if (Number.isSafeInteger(total) && total > 0) {
     if (b0.length >= total) return b0;
     const is = new Uint8Array(total); is.set(b0, 0);
     let next = b0.length, ok = true;
-    const go = async () => {
+    const go = async () => {const $r=$run.rule,$t=$run.thing;try{
       while (ok && next < total) {
         const lo = next, hi = Math.min(total, lo + SPAN) - 1; next = hi + 1;
-        const b = await asksOf(e, `${e.file}.${lo}_${hi}`);
+        const b = $woke($held(),await $caught( asksOf(e, `${e.file}.${lo}_${hi}`),$r,$t));
         if (b?.length !== hi - lo + 1) { ok = false; return; }
         is.set(b, lo);
       }
-    };
+    }finally{$run.rule=$r;$run.thing=$t}};
     const jobs = []; for (let k = Math.min(SLOTS, Math.ceil((total - b0.length) / SPAN)); k-- > 0; ) jobs.push(go());
-    await Promise.all(jobs);
+    $woke($held(),await $caught( Promise.all(jobs),$r,$t));
     return ok ? is : null;
   }
   const all = [b0]; let n = b0.length - 1;
-  for (let b = b0; b.length === PIECE; n += b.length - 1) { b = await asksOf(e, `${e.file}.${n}_${n + PIECE - 1}`); if (!(b?.length > 0)) return null; all.push(b); }
+  for (let b = b0; b.length === PIECE; n += b.length - 1) { b = $woke($held(),await $caught( asksOf(e, `${e.file}.${n}_${n + PIECE - 1}`),$r,$t)); if (!(b?.length > 0)) return null; all.push(b); }
   if (all.length === 1) return b0;
   const is = new Uint8Array(n + 1); n = 0; for (const b of all) { is.set(b, n); n += b.length - 1; } return is;
-};$run.rule=3;
+}finally{$run.rule=$r;$run.thing=$t}}
 
 const EARLY = 4, wanted = [], came = [];
-let ranked = 0, turn = false, coming = 0, taken = 0, resident = 0;
+let ranked = 0, turn = false, coming = 0, taken = 0, resident = 0, full = false;
 const roomy = () => taken + coming < VOICES;
 
 context.wants = (file) => { for (const e of cache.values()) if (e.first > 0 && e.file === file) return true; return false; };
-function fetches(e) { const b = e.was?.deref(); coming++; if (b !== undefined) return brings(e, b); e.state = 0; e.at = time.now; e.asks = null; wanted.push(e); }
+function fetches(e) { const b = e.was?.deref(); coming++; if (b !== undefined) return brings(e, b); e.state = 0; e.at = time.now; e.asks = null; if (e.held === null) wanted.push(e); else { came.push([e, e.held]); turns(); } }
 function pumps() {
   wanted.sort((a, b) => b.first - a.first);
-  for (const e of wanted) brought(e).then((bytes) => (bytes?.length ? (came.push([e, bytes]), turns()) : lacks(e)), (x) => lacks(e, x));
+  for (const e of wanted) brought(e).then((bytes) => (bytes?.length ? comes_(e, bytes) : lacks(e)), (x) => lacks(e, x));
   wanted.length = 0;
+}
+
+function comes_(e, bytes) { filed(e, bytes); if (full && e.first === 0) { coming--; e.state = 4; refill(); } else { came.push([e, bytes]); turns(); } }
+
+function filed(e, bytes) {
+  e.held = bytes; let sum = 0; for (const o of cache.values()) sum += o.held?.length ?? 0;
+  if (sum > KEPT) { early = null; for (const o of [...cache.values()].filter((o) => o.held && o !== e).sort((a, b) => a.used - b.used)) { if (sum <= KEPT) break; sum -= o.held.length; o.held = null; } }
 }
 function lacks(e, x = "its file did not come") { coming--; e.was = null; e.state = 3; e.at = time.now; again = freed = true; console.warn(`lib/sound: no sound at ${e.file}: ${x}`); refill(); }
 
 function turns() {
-  if (turn || !came.length) return;
+  if (!came.length) return;
   let k = 0; for (let i = 1; i < came.length && came[k][0].first < 2; i++) if (came[i][0].first > came[k][0].first) k = i;
-  const [e, bytes] = came.splice(k, 1)[0], n = bytes.length; turn = true;
+  const at = +(came[k][0].first < 2); if (at && turn) return;
+  const [e, bytes] = came.splice(k, 1)[0], n = bytes.length; if (at) turn = true;
   
-  Object.assign(context.decodeAudioData(bytes.buffer), { file: e.file }).then((buffer) => lands(e, buffer, n), (x) => lacks(e, x)).catch((x) => { if (e.state === 0) lacks(e); console.warn(`lib/sound: the sound at ${e.file} threw as it landed: ${x}`); }).finally(() => { if (bytes.length) bytes.buffer.transfer?.(0); turn = false; turns(); });
+  const own = e.held === bytes ? bytes.slice() : bytes;
+  Object.assign(context.decodeAudioData(own.buffer), { file: e.file }).then((buffer) => lands(e, buffer, n), (x) => lacks(e, x)).catch((x) => { if (e.state === 0) lacks(e); console.warn(`lib/sound: the sound at ${e.file} threw as it landed: ${x}`); }).finally(() => { if (own.length) own.buffer.transfer?.(0); if (at) turn = false; turns(); });
 }
 
 
@@ -263,7 +273,7 @@ function lets(e) {
   for (const v of voices) busy.add(v.e);
   for (const o of cache.values()) if (o.buffer) { if (busy.has(o)) sum -= o.size; else idle.push(o); }
   if (sum <= KEPT) return;
-  early = null;
+  full = true;
   idle.sort((a, b) => a.used - b.used);
   for (const o of idle) { if (sum <= KEPT) return; sum -= o.size; resident -= o.size; if (o.size) o.was = new WeakRef(o.buffer); o.buffer = null; o.state = 4; o.first = 0; alls.delete(o); }
 }
@@ -278,11 +288,12 @@ function lands(e, buffer, n) {
 
 function brings(e, buffer, size = e.size) { const was = e.buffer; charge(e, size); e.size = size; coming--; e.buffer = buffer; e.was = null; e.long = e.b > 0 ? e.b - e.a : buffer.duration; e.state = 2; again = freed = true; if (was !== null && was !== buffer) lost_(e); lets(e); }
 function lost_(e) { alls.delete(e); voices.filter((v) => v.e === e && v.loop).forEach(cedes); }
-function anew(e, bytes) { charge(e, 0); e.size = 0; e.was = null; if (e.buffer === null) { if (e.state === 3) fetches(e); return; } coming++; if (bytes !== null && bytes.length > 0) { came.push([e, bytes]); turns(); } else { e.buffer = null; lost_(e); lacks(e); } }
+function anew(e, bytes) { charge(e, 0); e.size = 0; e.was = e.held = null; if (e.buffer === null) { if (e.state === 3) fetches(e); return; } coming++; if (bytes !== null && bytes.length > 0) { filed(e, bytes); came.push([e, bytes]); turns(); } else { e.held = null; e.buffer = null; lost_(e); lacks(e); } }
 
 
-let making = null;
-const MAKERS = ["createBufferSource", "createOscillator", "createConstantSource"].map((name) => { const makes = Object.getPrototypeOf(context)[name]; return [name, makes, function () { const s = makes.apply(context, arguments); making.push(s); watches(s); return s; }]; });
+
+let making = null; const started = new WeakMap();
+const MAKERS = ["createBufferSource", "createOscillator", "createConstantSource"].map((name) => { const makes = Object.getPrototypeOf(context)[name]; return [name, makes, function () { const s = makes.apply(context, arguments); making.push(s); watches(s); const starts = s.start; s.start = function () { if (started.get(s) === 0) { started.set(s, 1); if (arguments[0] || arguments[1] || arguments[2]) Promise.reject(unfit("lib/sound: a source a program's sound answers with samples in it has begun with that sound, so the moment, offset and length of a later start are not kept: start it before the function answers it, or lay its samples as it is started")); } else { started.set(s, 1); return starts.apply(s, arguments); } }; return s; }]; });
 
 const makers = (k) => { for (const M of MAKERS) context[M[0]] = M[k]; }, unfit = (words) => sentence("sound-ask", new Error(words)); makers(1);
 
@@ -296,9 +307,11 @@ export const voices = [];
 const spare = [], OUT = new Float64Array(7), W = new Float64Array(4), held = new Set();
 let again = true, freed = false, acts = 0;
 
-const VOICE = { slot: null, grp: null, e: null, was: null, kind: 0, all: null, thing: null, of: null, h: null, wide: null, bed: null, src: null, audio: null, play: null, own: null, row: null, gate: null, made: null,
+
+const wholeTo = (v) => v.near || v.grp.near;
+const VOICE = { slot: null, near: 0, grp: null, e: null, was: null, kind: 0, all: null, thing: null, of: null, h: null, wide: null, bed: null, src: null, audio: null, play: null, own: null, row: null, gate: null, made: null,
   on: false, loop: false, over: false, fed: false, off: false, snap: true, stirred: false, stepped: false, keep: false, placed: false, box: false, inbox: false, sounds: false, state: 2, echoes: 0, es: 0, ps: -1, hs: -1, ws: -1, rq: -1, mid: 0, how: 4,
-  due: -0, until: -0, dies: -0, space: -0, x: -0, y: -0, z: -0, gain: -0, norm: -0, loud: -0, nigh: -0, hg: NaN, lv: NaN, sx: NaN, sy: NaN, sz: NaN, gs: NaN, front: -0, across: -0, lead: -0, to: -0, far: -0, wx: -0, wy: -0, wz: -0, when: -0, rests: -0, retry: -0, rate: -0, from: -0, t0: -0, dated: -0, had: -0, drift: -0, goes: Infinity, skin: 0.45, tau: 0.03, tail: 0.02 };
+  due: -0, until: -0, dies: -0, space: -0, x: -0, y: -0, z: -0, gain: -0, norm: -0, loud: -0, nigh: -0, hg: NaN, lv: NaN, sx: NaN, sy: NaN, sz: NaN, gs: NaN, front: -0, across: -0, lead: -0, to: -0, far: -0, wx: -0, wy: -0, wz: -0, when: -0, rests: -0, retry: -0, failed: -0, rate: -0, from: -0, t0: -0, dated: -0, had: -0, drift: -0, goes: Infinity, skin: 0.45, tau: 0.03, tail: 0.02 };
 function voice(e, kind = e.fn !== null ? 3 : +(e.stream !== null), h = null, p = null) {
   const v = Object.assign(spare.pop() ?? { ...VOICE, p: path(), id: 1, b: new Float64Array(6), c: new Float64Array(9) }, VOICE);
   v.e = e; v.kind = kind; v.h = h; v.loop = h?.loop ?? false; v.front = h?.front ?? 0; v.rate = h?.r ?? 1; v.gain = h ? e.gain * h.g : 1; v.norm = !h || kind !== 0 ? 1 : v.loop ? e.bed : e.norm;
@@ -333,10 +346,10 @@ function frees(v, now = context.currentTime) {
   if (v.sounds) { v.sounds = false; $z(v.grp.n -= $adds(1)); if (v.grp.by) duckers--; }
   if (v.grp.spoken && v.src !== null) people.speaks?.(null, v.src, true);
   
-  if (v.src !== null && (v.until === 0 || now < v.until)) { if (v.kind === 0) v.src.stop(); if (v.fed && v.slot.v === v) v.src.disconnect(v.slot.inn); else v.src.disconnect(); if (v.audio !== null) { v.audio.pause(); v.e.audio ??= v.audio; } }
+  if (v.src !== null && (v.until === 0 || now < v.until)) { if (v.kind === 0) v.src.stop(); if (v.fed && v.slot.v === v) v.src.disconnect(v.slot.inn); else v.src.disconnect(); if (v.audio !== null) { v.audio.pause(); if (v.failed !== 2) v.e.audio ??= v.audio; } }
   if (v.bed !== null) lulls(v.bed);
   
-  if (v.gate !== null) { v.gate.disconnect(); v.gate.port.close(); }
+  if (v.gate !== null) { v.gate.disconnect(); v.gate.port.close(); v.gate.goes?.(); }
   
   if (v.own !== null) { v.own.disconnect(); v.own.goes?.(); }
   for (const n of v.wide?.of ?? NO) n.disconnect();
@@ -376,13 +389,14 @@ const apart = (x, y, z) => { const a = x - lx, b = y - ly, c = z - lz; return Ma
 const from = (p) => { p[0] = space; p[1] = lx; p[2] = ly; p[3] = lz; return p; }, far = (p) => p[0] !== space || Math.abs(lx - p[1]) + Math.abs(ly - p[2]) + Math.abs(lz - p[3]) > 1;
 
 const heads = (b) => {
+  if (worn()) { let turned = false; for (let k = 0; k < 9; k++) if (b[k] !== HEAD[k]) { b[k] = HEAD[k]; turned = true; } return turned; }
   const ct = Math.cos(eye.turn), st = Math.sin(eye.turn), cp = Math.cos(eye.tilt), sp = Math.sin(eye.tilt);
   if ((sp + ct) * 0 !== 0 || (b[0] === ct && b[2] === -st && b[4] === cp && b[7] === sp)) return false;
   b[0] = ct; b[1] = 0; b[2] = -st; b[3] = sp * st; b[4] = cp; b[5] = sp * ct; b[6] = -cp * st; b[7] = sp; b[8] = -cp * ct; return true;
 };
-function ears() {
+function ears() {const $r=$run.rule,$t=$run.thing;try{
   eyeAt = eye.space; looked = -1;
-  if (heads(B)) faced++;
+  $run.rule=2;if (heads(B)) faced++;;$run.rule=$r;
   if (!listens()) { if (space !== 0) again = true; space = 0; if (eyeAt === 0) looked = eye.looks | 0; return; }
   const x = EAR[1], y = EAR[2], z = EAR[3], back = flat();
   const dx = x - B[6] * back, dy = y - B[7] * back, dz = z - B[8] * back, all = dx + dy + dz + eye.turn + eye.tilt;
@@ -395,7 +409,7 @@ function ears() {
   space = eye.space; lx = x; ly = y; lz = z; ox = dx; oy = dy; oz = dz; heard++; acts++;
   if (far(P)) again = true;
   hears(space, lx, ly, lz);
-}
+}finally{$run.rule=$r;$run.thing=$t}}
 
 
 function away(v) { return space !== 0 && v.space !== space; }
@@ -461,7 +475,7 @@ function tune(v, now, gain = v.grp.gain) {const $r=$run.rule,$t=$run.thing;try{
   } else {
     const dx = v.x - lx, dy = v.y - ly, dz = v.z - lz, ex = v.x - ox, ey = v.y - oy, ez = v.z - oz, el = Math.sqrt(ex * ex + ey * ey + ez * ez);
     d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-    const nr = v.grp.near, fall = Math.max(nr, Math.sqrt(d * d + v.across * v.across)) / nr, k = el > 0.05 ? 1 / el : 0;
+    const nr = wholeTo(v), fall = Math.max(nr, Math.sqrt(d * d + v.across * v.across)) / nr, k = el > 0.05 ? 1 / el : 0;
     
     if (k > 0) { ux = ex * k; uy = ey * k; uz = ez * k; } else mid = 1;
     const direct = LAID; direct[6] = ux; direct[7] = uy; direct[8] = uz;
@@ -516,6 +530,7 @@ const other = (to, was) => !(Math.abs(to - was) <= 0.01 * Math.abs(was));
 
 
 
+
 function echoes_(v, s, snap) {
   const on = (v.es = v.echoes) > 0 && v.p.vis > 0 ? here.planes : NO;
   let w = MAIN; const nr = v.grp.near, x = v.x, y = v.y, z = v.z, seen = Math.sqrt(v.p.vis) * nr, wide2 = v.across * v.across;
@@ -563,6 +578,8 @@ function program(v, e, to) {
   
   let src, threw = null; making = made; makers(2); try { src = e.fn(context); } catch (x) { threw = x; } finally { making = null; makers(1); }
   if (typeof src?.connect !== "function") { e.state = 3; e.at = time.now; Promise.reject(threw ?? unfit(`lib/sound: "${e.name}" gives no node: a program's sound answers the node it is heard by`)); return false; }
+  
+  if (made.includes(src) && !started.has(src) && src.buffer !== null) { src.start(); started.set(src, 0); }
   v.src = src;
   v.made = made; watches(src);
   v.tail += late + (made.includes(v.src) ? 0 : HELD);
@@ -612,7 +629,7 @@ function begins(v, when, offset, now = context.currentTime) {
 
 function plays1(v, now = context.currentTime) {
   if (v.play !== null || now < v.retry) return;
-  const a = v.audio, p = a.play();
+  const a = v.audio; if (v.failed === 2) { v.failed = 1; a.src = v.e.stream; } const p = a.play();
   if (p?.then) {
     v.play = p;
     p.then(
@@ -621,9 +638,11 @@ function plays1(v, now = context.currentTime) {
     );
   } else v.retry = a.paused ? now + 1 : 0;
 }
+
+function streamFails(v, id) { if (v.id !== id) return; if (!v.loop) { v.failed = 2; v.tail = 1; ends(v, id); } else if (v.state === 2 || v.failed !== 0) { v.retry = v.failed === 0 ? 0 : context.currentTime + 1; v.failed = 2; v.state = v.rests = v.due = DUE[0] = 0; } }
 function streams(v) {
   let a = v.audio;
-  if (a === null) { const e = v.e, id = v.id; a = v.audio = e.audio ?? new Audio(e.stream); e.audio = null; a.loop = v.loop; a.currentTime = 0; a.onended = () => ends(v, id); const out = context.createMediaElementSource(a); out.disconnect(); out.connect(v.src); }
+  if (a === null) { const e = v.e, id = v.id; a = v.audio = e.audio ?? new Audio(e.stream); e.audio = null; a.loop = v.loop; a.currentTime = 0; a.onended = () => ends(v, id); a.onerror = () => streamFails(v, id); const out = context.createMediaElementSource(a); out.disconnect(); out.connect(v.src); }
   v.stepped = false; v.t0 = 0; v.play = null; v.retry = 0; if (v.loop) a.dated = v.dated = date(); plays1(v);
 }
 function audible(v) {
@@ -949,24 +968,28 @@ function writes(t) {
 
 
 
-const talk = new Map();
-let folk = false, mixed = null;
+
+const talk = new Map(), FEW = 10;
+let folk = false, mixed = null, here_ = 0, counts = true;
 
 const inPlace = (b) => !worldPosition(b, W) || W[0] !== 0;
 function alone() { for (const b of $havingAt($s1, "at", "size", "player")) if (b.player !== null && inPlace(b)) return false; return true; }
 function chats() {
   if (GROUPS !== mixed) { mixed = GROUPS; folk = true; }
+  if (counts && talk.size !== 0) { counts = false; const all = new Set(); for (const t of $havingAt($s2, "player")) if (t.player !== null) all.add(t.player); here_ = all.size; }
+  const whole = GROUPS.voice.near ?? (here_ > FEW ? 4 : 1e6);
   let none = false;
   for (const [t, c] of talk) {
     if (GROUPS.voice.placed === false) { if (c.v !== null && c.v.id === c.id) frees(c.v); c.v = null; if (c.node !== null) for (const track of c.node.mediaStream.getTracks()) track.stop(); c.node = null; continue; }
     c.node ??= context.createMediaStreamSource(t);
     if (c.body !== null && (c.body.at === undefined || c.body.player !== t.voice.player || !inPlace(c.body))) { c.body = null; folk = true; }
     if (c.body === null && folk) { const b = whose(t.voice.player); if (b !== null && b.size !== undefined && inPlace(b)) c.body = b; }
-    const b = c.body, near = b !== null && worldPosition(b, W) && W[0] === space && apart(W[1], W[2], W[3]) < 1 / FLOOR, on = near || (b === null && alone());
+    const b = c.body, near = b !== null && worldPosition(b, W) && W[0] === space && apart(W[1], W[2], W[3]) < whole / FLOOR, on = near || (b === null && alone());
     if (c.v !== null && c.v.id !== c.id) c.v = null;
     if (c.v !== null && (!on || c.v.over || c.v.thing !== b)) { frees(c.v); c.v = null; }
+    if (c.v !== null && c.v.near !== whole) { c.v.near = whole; c.v.stirred = true; acts++; }
     if (on && c.v === null) {
-      const v = voice(null, 2); v.src = c.node; v.loop = true;
+      const v = voice(null, 2); v.src = c.node; v.loop = true; v.near = whole;
       if (near) { rides(v, b); places(v); v.placed = true; v.skin = Math.max(0.45, Math.min(b.size.x, b.size.z) / 2 + 0.2); }
       if (begins(v, context.currentTime, 0)) { c.v = v; c.id = v.id; } else { v.src = null; frees(v); none = true; }
     }
@@ -983,7 +1006,7 @@ function keeps(t) { const b = t.physics?.body; if (b === undefined || b.fixed) r
 function body(t) { const k = keeps(t), was = kept.get(t) ?? 0; if (k !== was) { owing = true; soft = Math.max(0, soft + k - was); if (k > 0) kept.set(t, k); else kept.delete(t); } }
 function bodies() {
   soft = 0; kept.clear(); bodiedAt = here.radius; owing = true; if (space === 0) return;
-  for (const t of $nearAt($s2, from(PLACED), here.radius + 2, "physics/body")) { const k = keeps(t); if (k > 0) { soft += k; kept.set(t, k); } }
+  for (const t of $nearAt($s3, from(PLACED), here.radius + 2, "physics/body")) { const k = keeps(t); if (k > 0) { soft += k; kept.set(t, k); } }
 }
 
 const landKeeps = (sp, x, y, z) => KEEPS[(MATTER[LAND.matter(sp, x, y, z, 0)] ?? -1) + 1];
@@ -1031,7 +1054,7 @@ function shaped(R) {
     if (kind === 2) continue;
     lines();
     const by = x0 < lx + FAR && x1 > lx - FAR && y0 < ly + FAR && y1 > ly - FAR && z0 < lz + FAR && z1 > lz - FAR, on = lineN > 0 && inside(ALL); if (!by && !on && !posted()) continue;
-    if (kind === 0) for (const t of $havingAt($s3, "at", "size", "player")) {
+    if (kind === 0) for (const t of $havingAt($s4, "at", "size", "player")) {
       const a = t.at, s = t.size, r = 2 * (S.REACH + 2) * S.CELL[l], w = Math.sqrt(s.x * s.x + s.z * s.z) + r;
       if (a.space === space && a.x > x0 && a.x < x1 && a.y > y0 && a.y < y1 && a.z > z0 && a.z < z1 && wx <= w && wy <= s.y + r && wz <= w) continue rows;
     }
@@ -1058,9 +1081,9 @@ function touches(v) {
 
 const bulk = (s) => (s !== undefined ? Math.sqrt(s.x * s.x + s.y * s.y + s.z * s.z) / 2 : 0.5);
 function moved() {const $r=$run.rule,$t=$run.thing;try{
-  for (const t of $changedAt($s4, "size", "physics/body")) {let $g1=$run.rule=$runs($run.thing=t);body(t);;};$run.rule=$r;$run.thing=$t;
+  for (const t of $changedAt($s5, "size", "physics/body")) {let $g1=$run.rule=$runs($run.thing=t);body(t);;};$run.rule=$r;$run.thing=$t;
   let sp, ex, ey, ez, r, rim;
-  for (const t of $changedAt($s5, CELL[0] / 2, "at", "physics/body")) {let $g2=$run.rule=$runs($run.thing=t);
+  for (const t of $changedAt($s6, CELL[0] / 2, "at", "physics/body")) {let $g2=$run.rule=$runs($run.thing=t);
     if (r === undefined) { sp = space; ex = lx; ey = ly; ez = lz; r = here.radius + 2; }
     const a = t.at; if (a.space !== sp) { if (kept.has(t)) body(t); continue; }
     const x = a.x;
@@ -1080,13 +1103,13 @@ let early = Object.keys(game.sounds ?? {}), earlied = 0;
 function earlies() {
   while (early !== null && coming < EARLY && roomy()) {
     if (earlied >= early.length) { early = null; return; }
-    const e = sound(early[earlied++], 0, false); if (e.state === 4) { e.used = -earlied; fetches(e); }
+    const e = sound(early[earlied++], 0, false); if (e.state === 4 && e.held === null) { e.used = -earlied; fetches(e); }
   }
 }
 function refill() { if (early !== null && coming < EARLY && roomy()) { earlies(); if (wanted.length) pumps(); } }
 function asks() {const $r=$run.rule,$t=$run.thing;try{
   const here = [];
-  for (const t of $havingAt($s6, "sound/source")) {let $g3=$run.rule=$runs($run.thing=t);
+  for (const t of $havingAt($s7, "sound/source")) {let $g3=$run.rule=$runs($run.thing=t);
     const e = its(t); if (!e) continue;
     const each = e.gain * t.sound.source.gain;
     if (nowhere.has(t)) { if (e.stream === null) sound(e.name, 1); else if (each * group(e.group).gain > 0 && !byThing.has(t)) e.audio ??= new Audio(e.stream); }
@@ -1104,7 +1127,7 @@ function led() {
 
 function waits(v, now = v.p.at) {
   if (v.slot === null || v.inbox || v.all !== null || v.space !== space) return -1;
-  const p = v.p, nr = v.grp.near, x = v.x - lx, y = v.y - ly, z = v.z - lz, level = v.norm * v.gain;
+  const p = v.p, nr = wholeTo(v), x = v.x - lx, y = v.y - ly, z = v.z - lz, level = v.norm * v.gain;
   if (!(2 * level * v.grp.gain * nr >= FLOOR * Math.max(nr, Math.sqrt(x * x + y * y + z * z)))) return (p.owes = false), -1;
   const step = Math.max(0.2, (Math.abs(x) + Math.abs(y) + Math.abs(z)) / 16);
   if (!(p.dirty || p.space !== space || Math.abs(lx - p.lx) + Math.abs(ly - p.ly) + Math.abs(lz - p.lz) >= step || Math.abs(v.x - p.sx) + Math.abs(v.y - p.sy) + Math.abs(v.z - p.sz) >= step)) return -1;
@@ -1114,7 +1137,7 @@ function waits(v, now = v.p.at) {
 let madeIn = null;
 function resumes() {
   if (airs !== null && airs.context !== context) airs = null;
-  for (const v of [...voices]) if (v.slot !== null ? slots[v.slot.k].v !== v : v.own?.context !== context) cedes(v);
+  for (const v of [...voices]) if (v.slot !== null ? slots[v.slot.k].v !== v || !v.slot.ins.includes(v.slot.inn) || v.slot.inn.sum === null : v.own?.context !== context) cedes(v);
   for (const c of talk.values()) if (c.node !== null && c.node.context !== context) c.node = null;
   taken = duckers = 0; for (const s of slots) if (s.v !== null) taken++;
   for (const name in groups) groups[name].n = 0; for (const v of voices) if (v.sounds) { $z(v.grp.n += $adds(1)); if (v.grp.by) duckers++; }
@@ -1125,35 +1148,37 @@ const DUE = new Float64Array(16).fill(1, 4, 5).fill(NaN, 6, 7).fill(-1, 8);
 let can = false, went = false, pending = false, chatHeard = -1, skyWas = -1, rings = 0, hitsAsked = false, echoAt = -9, frames = 0, rests = Infinity, landAt = -1, landOwes = 0, owing = true, share = 1, shareAt = 0, shareOf = 0;
 on("frame", () => { const p = physics; if (p.broken.length !== 0) went = true; p.frames = (p.frames ?? 0) + 1; p.clock ??= () => performance.now(); return "tick"; });
 
-on("end", () => { physics.frames = null; eye.ear = null; });
+
+on("end", () => { physics.frames = null; eye.ear = null; for (const h of [...held, ...voices.map((v) => v.h)]) if (h && !h.loop) h.gone = true; });
 function written() {const $q=$run.rule,$t=$run.thing;let $r=$q;try{
   if (looped.size !== 0) {
-    for (const t of $goneAt($s7, "sound/loop")) {let $g4=$run.rule=$runs($run.thing=t); const h = loopEnds(t); if (h !== undefined) { h.gone = true; parts(h); } };$run.rule=$r;$run.thing=$t;
-    for (const t of $changedAt($s8, "sound/loop")) {let $g5=$run.rule=$runs($run.thing=t);loops(t);;};$run.rule=$r;$run.thing=$t;
+    for (const t of $goneAt($s8, "sound/loop")) {let $g4=$run.rule=$runs($run.thing=t); const h = loopEnds(t); if (h !== undefined) { h.gone = true; parts(h); } };$run.rule=$r;$run.thing=$t;
+    for (const t of $changedAt($s9, "sound/loop")) {let $g5=$run.rule=$runs($run.thing=t);loops(t);;};$run.rule=$r;$run.thing=$t;
     if (renamed.length + given.length !== 0) others();
   }
   
-  for (const t of $changedAt($s9, "sound/hit")) {let $g6=$run.rule=$runs($run.thing=t);if (t.sound.hit) loads(t.sound.hit);;};$run.rule=$r;$run.thing=$t;
-  for (const t of $changedAt($s10, "sound/source")) {let $g7=$run.rule=$runs($run.thing=t); finds(t); bare.delete(t); if (t.at === undefined) writes(t); };$run.rule=$r;$run.thing=$t;
-  for (const t of $changedAt($s11, 2, "at", "sound/source")) {let $g8=$run.rule=$runs($run.thing=t);if (t.size === undefined) writes(t);;};$run.rule=$r;$run.thing=$t;
-  for (const t of $changedAt($s12, 2, "at", "size", "sound/source")) {let $g9=$run.rule=$runs($run.thing=t);writes(t);;};$run.rule=$r;$run.thing=$t;
-  for (const t of $goneAt($s13, "sound/source")) {let $g10=$run.rule=$runs($run.thing=t); const v = byThing.get(t), r = ridden.get(t); if (r) bare.set(t, r); nowhere.delete(t); large.delete(t); untaken.delete(t); unfolds(t); gave.delete(t); sounded.delete(t); if (v !== undefined) quits(v, 0.1); };$run.rule=$r;$run.thing=$t;
+  for (const t of $changedAt($s10, "sound/hit")) {let $g6=$run.rule=$runs($run.thing=t);if (t.sound.hit) loads(t.sound.hit);;};$run.rule=$r;$run.thing=$t;
+  for (const t of $changedAt($s11, "sound/source")) {let $g7=$run.rule=$runs($run.thing=t); finds(t); bare.delete(t); if (t.at === undefined) writes(t); };$run.rule=$r;$run.thing=$t;
+  for (const t of $changedAt($s12, 2, "at", "sound/source")) {let $g8=$run.rule=$runs($run.thing=t);if (t.size === undefined) writes(t);;};$run.rule=$r;$run.thing=$t;
+  for (const t of $changedAt($s13, 2, "at", "size", "sound/source")) {let $g9=$run.rule=$runs($run.thing=t);writes(t);;};$run.rule=$r;$run.thing=$t;
+  for (const t of $goneAt($s14, "sound/source")) {let $g10=$run.rule=$runs($run.thing=t); const v = byThing.get(t), r = ridden.get(t); if (r) bare.set(t, r); nowhere.delete(t); large.delete(t); untaken.delete(t); unfolds(t); gave.delete(t); sounded.delete(t); if (v !== undefined) quits(v, 0.1); };$run.rule=$r;$run.thing=$t;
   
   let n = ridden.size;
-  if (n > bare.size) { for (const t of $changedAt($s14, 0, "at", "sound/source")) {let $g11=$run.rule=$runs($run.thing=t); if (!n--) {$run.rule=$r=$g11;break;} rode(ridden.get(t)); };$run.rule=$r;$run.thing=$t; }
+  if (n > bare.size) { for (const t of $changedAt($s15, 0, "at", "sound/source")) {let $g11=$run.rule=$runs($run.thing=t); if (!n--) {$run.rule=$r=$g11;break;} rode(ridden.get(t)); };$run.rule=$r;$run.thing=$t; }
   if (n < 0) ridden.forEach(rode);
-  for (const t of $changedAt($s15, 0, "at", "sound/loop")) {let $g12=$run.rule=$runs($run.thing=t);rode(ridden.get(t.sound.loop.of));;};$run.rule=$r;$run.thing=$t;
-  for (const t of $goneAt($s16, "at")) {let $g13=$run.rule=$runs($run.thing=t); lost(t); if (talk.size !== 0) folk = true; };$run.rule=$r;$run.thing=$t;
-  if (fronts) { for (const t of $changedAt($s17, 0, "rotation")) { const r = ridden.get(t); if (r !== undefined) for (const v of r.of) if (v.front > 0) { v.ps = -1; acts++; } } }
+  for (const t of $changedAt($s16, 0, "at", "sound/loop")) {let $g12=$run.rule=$runs($run.thing=t);rode(ridden.get(t.sound.loop.of));;};$run.rule=$r;$run.thing=$t;
+  for (const t of $goneAt($s17, "at")) {let $g13=$run.rule=$runs($run.thing=t); lost(t); if (talk.size !== 0) folk = true; };$run.rule=$r;$run.thing=$t;
+  if (fronts) { for (const t of $changedAt($s18, 0, "rotation")) { const r = ridden.get(t); if (r !== undefined) for (const v of r.of) if (v.front > 0) { v.ps = -1; acts++; } } }
   
-  if (talk.size !== 0) { for (const t of $changedAt($s18, 0, "at", "player")) folk = true; }
-  for (const t of $changedAt($s19, "voice")) {let $g14=$run.rule=$runs($run.thing=t);if (t.voice.player !== null && !talk.has(t)) { talk.set(t, { v: null, id: 0, node: null, body: null }); t.voice.gain = 1; t.voice.send = true; folk = true; };};$run.rule=$r;$run.thing=$t;
-  for (const t of $goneAt($s20, "voice")) {let $g15=$run.rule=$runs($run.thing=t); const c = talk.get(t); talk.delete(t); if (c !== undefined && c.v !== null && c.v.id === c.id) frees(c.v); };$run.rule=$r;$run.thing=$t;
+  if (talk.size !== 0) { for (const t of $changedAt($s19, 0, "at", "player")) folk = true; }
+  for (const t of $changedAt($s20, "player")) counts = folk = true; for (const t of $goneAt($s21, "player")) counts = folk = true;
+  for (const t of $changedAt($s22, "voice")) {let $g14=$run.rule=$runs($run.thing=t);if (t.voice.player !== null && !talk.has(t)) { talk.set(t, { v: null, id: 0, node: null, body: null }); t.voice.gain = 1; t.voice.send = true; folk = true; };};$run.rule=$r;$run.thing=$t;
+  for (const t of $goneAt($s23, "voice")) {let $g15=$run.rule=$runs($run.thing=t); const c = talk.get(t); talk.delete(t); folk = true; if (c !== undefined && c.v !== null && c.v.id === c.id) frees(c.v); };$run.rule=$r;$run.thing=$t;
   
-  for (const t of $changedAt($s21, "size", "camera")) looked = -1;
-  for (const t of $goneAt($s22, "size")) if (t.camera !== undefined) looked = -1;
+  for (const t of $changedAt($s24, "size", "camera")) looked = -1;
+  for (const t of $goneAt($s25, "size")) if (t.camera !== undefined) looked = -1;
   
-  for (const t of $goneAt($s23, "physics/body")) {let $g16=$run.rule=$runs($run.thing=t);
+  for (const t of $goneAt($s26, "physics/body")) {let $g16=$run.rule=$runs($run.thing=t);
     const k = kept.get(t), s = t.size; if (k !== undefined) { owing = true; soft = Math.max(0, soft - k); kept.delete(t); }
     if (t.at !== undefined && t.at.space === space) { AT[0] = t.at.x; AT[1] = t.at.y; AT[2] = t.at.z; AT[3] = bulk(s); lines(); if (inside(ALL)) strikes(null); }
   };$run.rule=$r;$run.thing=$t;
@@ -1164,7 +1189,7 @@ $run.rule=2;const news = on("draw", (at) => {const $r=$run.rule,$t=$run.thing;tr
   if (!hitsAsked && physics.asked !== null) { hitsAsked = true; $later("sound/hits.js", () => import("./hits.js")); }
   D[15] = 0; if (k !== D[13]) { D[13] = k; written(); }
   if (bare.size) rove(bare, rode);
-  const stood = eye.looks === looked && eye.space === eyeAt; $run.rule=2;if (!stood) ears();
+  const stood = eye.looks === looked && eye.space === eyeAt && page.head === null; $run.rule=2;if (!stood) ears();
   const sounds = context.state === "running", sp = space, eyed = sp !== 0 ? 2 : 1;;$run.rule=$r;
   if (ranked < eyed) { ranked = eyed; asks(); }
   earlies();

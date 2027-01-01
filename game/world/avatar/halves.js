@@ -28,7 +28,7 @@ import { footOf } from "./toes.js";
 const RIGGED = rigged.RIGGED;
 const SHOULDERS = rigged.SHOULDERS ?? RIGGED; export const HINGES = rigged.HINGES ?? RIGGED; const SWAYS = rigged.SWAYS ?? RIGGED, CAPED = rigged.CAPED ?? RIGGED, THIGHS = rigged.THIGHS ?? RIGGED;
 
-export const HALF = [[BI.leftUpperArm, SHOULDERS, 0.15], [BI.rightUpperArm, SHOULDERS + 1, 0.15], [BI.leftLowerArm, HINGES, 0.5], [BI.rightLowerArm, HINGES + 1, 0.5], [BI.leftLowerLeg, HINGES + 2, 0.5], [BI.rightLowerLeg, HINGES + 3, 0.5], [BI.leftUpperArm, CAPED, 0], [BI.rightUpperArm, CAPED + 1, 0]].map(([of, bone, share]) => ({ of, bone, share })).filter((h) => h.bone < RIGGED);
+export const HALF = [[BI.leftUpperArm, SHOULDERS, 0.15], [BI.rightUpperArm, SHOULDERS + 1, 0.15], [BI.leftLowerArm, HINGES, 0.5], [BI.rightLowerArm, HINGES + 1, 0.5], [BI.leftLowerLeg, HINGES + 2, 0.5], [BI.rightLowerLeg, HINGES + 3, 0.5], [BI.leftUpperArm, CAPED, 0], [BI.rightUpperArm, CAPED + 1, 0], [BI.leftUpperArm, rigged.PLATED, 1], [BI.rightUpperArm, rigged.PLATED + 1, 1]].map(([of, bone, share]) => ({ of, bone, share })).filter((h) => h.bone < RIGGED);
 
 
 const OUT = 0.2, DOWN = -0.97, BACK = 0.12, LETS = 0.45;

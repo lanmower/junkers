@@ -1,15 +1,17 @@
 import{run as $run}from"../../../spawn/core/run.mjs";import{module as $module}from"../../../spawn/core/world.mjs";import*as $m from"./spinning.js";$run.rule=3;
 
 
-import "../motion/skin.js";
+import * as skin from "../motion/skin.js";
 import "./spins.js";
 import "./corner.js";
 import { LID, SPIN_AT } from "./spun.js";
+
+export const pose = /\bfn\s+motionPose_\s*\(/.test(skin.shader) ? "motionPose_" : "motionSkin";
 export const LIDS = SPIN_AT + LID, lid = (p, at, way, over) => `let up = normalize(vec3f(0.0, 1.0, 0.0) - ${way} * ${way}.y); ${p} = ${at} - up * (${over} * 0.9 * avatarShut(k, 0u));`;
 export const shader = `
 fn avatarTurn(v: vec3f, d: vec3f, c: f32, s: f32) -> vec3f { return v * c + cross(d, v) * s + d * (dot(d, v) * (1.0 - c)); }
 // (over: how high it is over an eye's lower edge, of the size box. shut: how much of it the lid takes, all but a line)
-fn avatarPosed(at: vec3f, normal: vec3f, bones: vec4u, weights: vec4f, over: f32, k: Thing) -> MotionSkin {
+fn avatarSpun(at: vec3f, normal: vec3f, bones: vec4u, weights: vec4f, over: f32, k: Thing) -> MotionSkin {
   var p = at; var n = normal;
   if (bones.y >= ${SPIN_AT}u) {
     let part = bones.y - ${SPIN_AT}u;
@@ -22,7 +24,13 @@ fn avatarPosed(at: vec3f, normal: vec3f, bones: vec4u, weights: vec4f, over: f32
       }
     }
   }
-  return motionSkin(p, n, bones, weights, k);
+  return ${pose}(p, n, bones, weights, k);
+}
+// (a game's own older art poses its body by this word and names no unseen_ itself: without it here they saw their own head from within)
+fn avatarPosed(at: vec3f, normal: vec3f, bones: vec4u, weights: vec4f, over: f32, k: Thing) -> MotionSkin { _ = unseen_; return avatarSpun(at, normal, bones, weights, over, k); }
+// (of the arms a device sees of its own player, eyearms.js: this hand holds nothing, or the camera is no eye of theirs)
+fn avatarIdle(k: Thing, right: bool) -> bool {
+  return (avatar_move(k, select(11u, 15u, right)) < 1.0 && avatar_move(k, select(61u, 62u, right)) >= 0.0) || distance(camera.at, toWorld(vec3f(0.0), k)) > 0.6 * size_y(k);
 }
 `;
 

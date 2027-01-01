@@ -2,7 +2,12 @@ import{run as $run}from"../../../spawn/core/run.mjs";import{module as $module}fr
 
 export const WEARS = ['top', 'legs', 'skirt', 'shoes', 'gloves', 'cape', 'scarf', 'belt', 'socks', 'plate', 'own', 'veil', 'band'];
 
-const single = (w) => (/(?:ss|us|is)$/.test(w) ? w : /(?:[cs]h|x|z|ss)es$/.test(w) ? w.slice(0, -2) : w.length > 3 && w.endsWith("s") ? w.slice(0, -1) : w); export function plain(s) { return s.toLowerCase().replaceAll("armour", "armor").split(/[^a-z0-9]+/).filter(Boolean).map(single).join(" ").replace(/^(?:an? |the |some )?(?:pair of )?/, ""); }
+const single = (w) => (!w.endsWith("s") || /(?:ss|us|is)$/.test(w) ? w : /(?:[cs]h|x|z|ss)es$/.test(w) ? w.slice(0, -2) : w.length > 3 ? w.slice(0, -1) : w);
+export function plain(s) {
+  const k = s.toLowerCase().replaceAll("armour", "armor");
+  if (!/[^a-z0-9]/.test(k)) return single(k);
+  return k.split(/[^a-z0-9]+/).filter(Boolean).map(single).join(" ").replace(/^(?:an? |the |some )?(?:pair of )?/, "");
+}
 
 
 export const CALLED = new Map([

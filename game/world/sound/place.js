@@ -19,6 +19,8 @@ for (let k = 0; k < RAYS; k++) { const y = 1 - (2 * k + 1) / RAYS, r = Math.sqrt
 const roofed = new Uint8Array(RAYS), took = new Float32Array(RAYS), stale = new Uint8Array(RAYS).fill(1), owed = new Float64Array(RAYS), read = new Uint8Array(RAYS);
 let rung = false;
 
+let again = false, moved = true, turn = 0;
+
 
 
 
@@ -59,7 +61,7 @@ function clears(ux, uy, uz) {
 
 
 export function hears(sp, x, y, z) {
-  if (sp !== space || (x - px) ** 2 + (y - py) ** 2 + (z - pz) ** 2 > step * step) { space = sp; EAR[0] = px = x; EAR[1] = py = y; EAR[2] = pz = z; left = RAYS * (rung && next - at < RAYS ? 2 : 1); at = next; stale.fill(1); }
+  if (sp !== space || (x - px) ** 2 + (y - py) ** 2 + (z - pz) ** 2 > step * step) { space = sp; EAR[0] = px = x; EAR[1] = py = y; EAR[2] = pz = z; left = RAYS * (rung && next - at < RAYS ? 2 : 1); at = next; stale.fill(1); again = false; moved = true; }
 }
 
 export function ages(x, y, z, r) {
@@ -70,11 +72,11 @@ export function ages(x, y, z, r) {
   }
 }
 
-export function stirs() { if (left < RAYS) left = RAYS; }
+export function stirs() { if (left === 0) left = RAYS; else again = true; }
 
 export function probe(n, soft, depth) {
   if (space === 0) return 0;
-  if (fall === null) { if (held && !sent) { sent = true; Promise.all([$later("sound/fall.js", () => import("./fall.js")), marches()]).then(([s, m]) => { LINE = m.AT; march = m.march; fall = s; left = RAYS; stale.fill(1); }); } here.whole = true; return 0; }
+  if (fall === null) { if (held && !sent) { sent = true; Promise.all([$later("sound/fall.js", () => import("./fall.js")), marches()]).then(([s, m]) => { LINE = m.AT; march = m.march; fall = s; left = RAYS; stale.fill(1); moved = true; }); } here.whole = true; return 0; }
   const still = left === 0 && soft === softWas && fall.rests();
   if (here.whole && still) return 0;
   SPOT[0] = px; SPOT[1] = py; SPOT[2] = pz;
@@ -83,7 +85,9 @@ export function probe(n, soft, depth) {
   here.whole = knows && left === 0;
   if (!knows || still) return 0;
   softWas = soft; land = depth;
-  if (left === 0) { const went = fall.bounced(n); rung ||= fall.rests(); return went; }
+  if (left === 0) { const went = fall.bounced(n); rung ||= fall.ended(); return went; }
+  
+  const all = n; if (!moved && !fall.rests()) { const half = (n + (turn ^= 1)) >> 1; if (half > 0) { fall.bounced(half); rung ||= fall.ended(); n -= half; } }
   let boxed = null;
   for (let i = 0; i < n && left > 0; i++, left--) {
     const k = (73 * next++) % RAYS;
@@ -95,7 +99,7 @@ export function probe(n, soft, depth) {
     roofed[k] = a + d >= 8 && a + d < FAR ? 2 : 0;
     if (out_(k) !== was) skies++;
   }
-  if (left > 0 && boxed === null) return n;
+  if (left > 0 && boxed === null) return all;
   here.whole = left === 0;
   if (left === 0) { let m = FAR; for (let k = 0; k < RAYS; k++) if (far[k] >= 0 && far[k] < m) m = far[k]; step = Math.max(DEEP, (2 * m) / Math.sqrt(RAYS)); }
   if (left === 0 || !rung) for (let k = 0; k < RAYS; k++) {
@@ -104,8 +108,9 @@ export function probe(n, soft, depth) {
     SPOT[0] = px + ux * t; SPOT[1] = py + uy * t; SPOT[2] = pz + uz * t; took[k] = KEEPS[f < 0 || f >= FAR ? 0 : met(space)];
     if (f >= 0 && f < FAR) fall.faced(k);
   }
-  fall.lined(left === 0);
-  return n;
+  fall.lined(left === 0, moved);
+  if (left === 0) { moved = false; if (again) { again = false; left = RAYS; } }
+  return all;
 }
 let softWas = 0, land = null;
 export { space, took, roofs, softWas, LINE, SPOT, held };

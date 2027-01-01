@@ -23,15 +23,14 @@ export function room(s, words) {
 export const shorter = (slots) => { const least = Math.max((4 * slots) / 3, 1024); let n = Math.floor(PIECES.u.length / PIECE_WORDS); while (n >> 1 >= least) n >>= 1; if (n * PIECE_WORDS < PIECES.u.length) stands(PIECES, new Uint32Array(n * PIECE_WORDS)); };
 export const BOX = store(BOX_WORDS * 256), INKS = store(INK_WORDS * 64), GLYPH = store(GLYPH_WORDS * 1024), LIST = store(LIST_WORDS * 1024), PIECES = store(PIECE_WORDS * 1024), SLOTS = store(256);
 
-export const SIZES = [[512, 64], [256, 64]], PICTURE = SIZES[1].slice(), SIDE = 8192, sheets = [new Uint8Array(SIZES[0][0] * SIZES[0][1]), new Uint8Array(0)];
-export function sheeted(to) { const was = sheets[0]; sheets[0] = textures.boxesLetters.source = to; if (was !== to) setTimeout(() => was.buffer.transfer?.(0)); }
+export const SIZES = [[512, 64], [256, 64]], EXTENTS = SIZES.map((s) => s.slice()), SIDE = 8192, sheets = [new Uint8Array(0), new Uint8Array(0)];
 
 export const listed = ["BoxLaid", "boxes_lays", "boxes_laid", "boxes_light", "boxes_inks", "boxes_inks_flat", "boxes_inks_mid", "boxes_inks_cut", "boxes_shape", "boxes_shape_mid", "boxes_hued"];
 
 
 export const buffers = { boxesInks: INKS.u, boxesPieces: PIECES.u, boxesSlots: SLOTS.u };
 
-export const textures = { boxesLetters: { source: sheets[0], size: SIZES[0], format: "r8unorm" }, boxesPictures: { source: sheets[1], size: PICTURE, format: "rgba8unorm" } };
+export const textures = { boxesLetters: { source: sheets[0], size: EXTENTS[0], format: "r8unorm" }, boxesPictures: { source: sheets[1], size: EXTENTS[1], format: "rgba8unorm" } };
 
 
 

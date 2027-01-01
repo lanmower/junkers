@@ -5,7 +5,7 @@ import {types as frames,prices,ownsFrame} from "./chassis.js"
 import {sound} from "./sound/sound.js"
 import {tape} from "./recordings.js"
 const roomBox=$spawnAt($s0, {class:'closed',style:`position:absolute;inset:0;z-index:90;font:14px/17px "cdn/value.f6487eb0bba4bb55425d96d2c0b81043324c2d35eca6083ec8ff7d7197c3e05b.ttf";color:#ffdf9d;&.closed{display:none}`})
-const counter=$spawnAt($s1, {style:`position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 10px);width:min(446px,90%);transform:translateX(-50%);border:2px solid #b87a42;border-radius:2px;padding:10px;background:#171723f5;display:flex;flex-direction:column;gap:4px;@media(min-width:670px) and (max-height:770px){left:auto;right:58px;transform:none;width:376px;font-size:14px;}@media(max-width:580px){left:47%;width:78%;font-size:13px;left:42%;bottom:172px}@media(max-height:500px){padding:5px;gap:3px;font-size:14px;}`})
+const counter=$spawnAt($s1, {scroll:{},style:`max-height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 18px);overflow-y:auto;& > *{flex-shrink:0}@media(max-width:580px){max-height:calc(100% - 182px - env(safe-area-inset-top))}position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 10px);width:min(446px,90%);transform:translateX(-50%);border:2px solid #b87a42;border-radius:2px;padding:10px;background:#171723f5;display:flex;flex-direction:column;gap:4px;@media(min-width:670px) and (max-height:770px){left:auto;right:calc(env(safe-area-inset-right) + 80px);transform:none;width:376px;font-size:14px;}@media(max-width:580px){left:7px;transform:none;width:calc(100% - 78px);font-size:13px;bottom:172px}@media(max-height:500px){padding:5px;gap:3px;font-size:14px;}`})
 const header=$spawnAt($s2, {text:'',style:'text-align:center;color:#ffdc94;letter-spacing:0px'}),stock=$spawnAt($s3, {text:'',style:'color:#aaf0eb;text-align:center'}),speech=$spawnAt($s4, {text:'',style:'text-align:center;color:#fff2cf'})
 import {plates} from "./chime.js"
 const descriptions=['','Fast starts · 2 legs','Saves 43% fuel + water','Carry Pip’s coil to Crown · halve boiler use']
@@ -55,6 +55,7 @@ export function market(p){const $r=$run.rule,$t=$run.thing;try{
  if(k.draw){for(let i=0;i<5;i++)deals[i]=i<3?(k.perks&(1<<choices[i])?'Supplies · 1 water + shine':perks[choices[i]]):'—';response=k.ordered?frames[k.ordered].name+' ready · pick a perk':'pick one for this run'}
  else if(near)caption+='  ·  PERK '+(k.deals%3)+'/3'
  if(!near&&!k.draw){supply='3 trades unlock a perk';if(!response.startsWith('Delivered')&&!response.startsWith(complete))response='← pip · water     /     bram · frames →'}else if(response.startsWith('←'))response=left?'pip: topped up your canteen.':'bram: shine or a new walker?'
+ if(!k.freight&&!k.draw)response=!k.junk?'Find junk above for freight':!near?'↖ Walk left to Pip for freight':left?'Trade 1 junk to start freight':'Trade to start freight'
  const atBram=near&&!left&&!k.draw
  elevator.class='hide'
  elevator.text=(pointer.touch?'':'F   ')+'WORKSHOP LIFT   ↓'

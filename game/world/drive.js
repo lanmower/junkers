@@ -1,4 +1,4 @@
-import{me,room}from"../../spawn/net/players.mjs";import{havingAt as $havingAt,module as $module,spawnAt as $spawnAt,time}from"../../spawn/core/world.mjs";import{pointer}from"../../spawn/device/device.mjs";import{mainCamera}from"../../spawn/draw/gpu.mjs";import{adds as $adds,run as $run,site as $site}from"../../spawn/core/run.mjs";import*as $m from"./drive.js";$run.rule=3;const $z=(v)=>{$run.add=0;return v};const $s0=$site("drive.js",11,0),$s1=$site("drive.js",14,1),$s2=$site("drive.js",20,2),$s3=$site("drive.js",26,3),$s4=$site("drive.js",34,4),$s5=$site("drive.js",42,5),$s6=$site("drive.js",48,6);import {controlsFor} from "./personalRigs.js"
+import{me,room}from"../../spawn/net/players.mjs";import{havingAt as $havingAt,module as $module,spawnAt as $spawnAt,time}from"../../spawn/core/world.mjs";import{canvas,pointer}from"../../spawn/device/device.mjs";import{mainCamera}from"../../spawn/draw/gpu.mjs";import{adds as $adds,run as $run,site as $site}from"../../spawn/core/run.mjs";import*as $m from"./drive.js";$run.rule=3;const $z=(v)=>{$run.add=0;return v};const $s0=$site("drive.js",11,0),$s1=$site("drive.js",14,1),$s2=$site("drive.js",20,2),$s3=$site("drive.js",26,3),$s4=$site("drive.js",34,4),$s5=$site("drive.js",42,5),$s6=$site("drive.js",48,6);import {controlsFor} from "./personalRigs.js"
 import {tandem} from "./tandem.js"
 import {sticks} from "./console.js"
 import {fitCab} from "./catalogue.js"
@@ -8,10 +8,10 @@ import {dismount} from "./landing.js"
 import {crawl,forwardCap} from "./footing.js"
 export const schema={postReceipt:"u32",grabAt:"time",grabKind:"u8",grabCount:"u8",prizeId:"u8",prizeQty:"u8",prizeSite:"u8",receipt:"time",paidAt:"time",hitPower:"u8",hitAngle:"f32",striker:"player",coldHit:"bool",shotPower:"u8",arcPower:"u8",blastKind:"u8",pullKind:"u8",damage:"u8",wins:"u16",hitAt:"time",safeUntil:"time",shortUntil:"time",downUntil:"time",defeatedBy:"player",boltVictim:"player",arcVictim:"player",bx:"f32",by:"f32",bz:"f32",blastAt:"time",pullAt:"time",pullHit:"bool",px:"f32",py:"f32",pz:"f32",assigned:"bool",nest:'position',bearing:'f32',breakTurn:'f32',dodge:'bool',raid:'time',raidNext:'time',prey:'u8',escape:'u8',repel:'time',boiler:'u8',legs:'u8',deck:'u8',lungs:'bool',charge:'f32',boostUntil:'time',brew:'f32',braced:'bool',launchAt:'time',fan:'f32',deckAt:'time',deckUntil:'time',aimX:'f32',aimY:'f32',aimZ:'f32',reserve:'bool',tried:'bool',jammed:'bool',sputterAt:'time',model:"u8",water:"f32",fuel:"f32",parked:'bool',exitAt:'time',rising:'bool',boardAt:'time',coastUntil:'time',engaged:'bool',wrecked:'bool',impactAt:'time',force:'f32',passenger:'player',ticket:'time',admit:'time',driver:'player',heading:'f32',speed:'f32',steer:'f32',used:'bool',fired:'time',ignited:'bool'}
 export const starts={water:85,fuel:75}
-export const pilot=$spawnAt($s0, {press:{},text:'PILOT  [E]',style:'position:absolute;z-index:2;right:14px;bottom:calc(env(safe-area-inset-bottom) + 15px);background:#ffce59;color:#192033;padding:11px 12px;border-radius:2px;font:16px/20px "cdn/value.f6487eb0bba4bb55425d96d2c0b81043324c2d35eca6083ec8ff7d7197c3e05b.ttf";border-bottom:3px solid #ac592b;&.off{display:none}'})
+export const pilot=$spawnAt($s0, {press:{},text:'PILOT  [E]',style:'position:absolute;z-index:2;right:calc(env(safe-area-inset-right) + 10px);max-width:136px;text-align:center;bottom:calc(env(safe-area-inset-bottom) + 5px);@media(max-height:480px){font-size:13px;padding:8px 6px};background:#ffce59;color:#192033;padding:11px 12px;border-radius:2px;font:16px/20px "cdn/value.f6487eb0bba4bb55425d96d2c0b81043324c2d35eca6083ec8ff7d7197c3e05b.ttf";border-bottom:3px solid #ac592b;&.off{display:none}'})
 import {sound} from "./sound/sound.js"
 import {tape} from "./recordings.js"
-const fit=$spawnAt($s1, {class:'off',press:{},text:'',style:`position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 58px);height:max-content;@media(max-width:620px){top:calc(env(safe-area-inset-top) + 117px);font-size:12px;padding:6px;}transform:translateX(-50%);background:#1c202eed;color:#ffde98;padding:9px;border:1px solid #af733e;font:14px/18px "cdn/value.f6487eb0bba4bb55425d96d2c0b81043324c2d35eca6083ec8ff7d7197c3e05b.ttf";white-space:nowrap;@media(max-width:620px){top:calc(env(safe-area-inset-top) + 143px)}&.off{display:none}&.cab{height:auto;top:67%;left:8px;transform:none;z-index:3;font-size:12px;padding:5px;background:#231b16;border:3px ridge #b28352}&:active{background:#633824}`})
+const fit=$spawnAt($s1, {class:'off',press:{},text:'',style:`position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 58px);height:max-content;@media(max-width:620px){top:calc(env(safe-area-inset-top) + 117px);font-size:12px;padding:6px;}transform:translateX(-50%);background:#1c202eed;color:#ffde98;padding:9px;border:1px solid #af733e;font:14px/18px "cdn/value.f6487eb0bba4bb55425d96d2c0b81043324c2d35eca6083ec8ff7d7197c3e05b.ttf";white-space:nowrap;@media(max-width:620px){top:calc(env(safe-area-inset-top) + 154px)}@media(max-height:480px){top:calc(env(safe-area-inset-top) + 103px);font-size:12px;padding:6px}&.off{display:none}&.cab{height:auto;top:calc(env(safe-area-inset-top) + 154px);left:50%;transform:translateX(-50%);@media(max-height:480px){top:calc(env(safe-area-inset-top) + 57px)}z-index:3;font-size:12px;padding:5px;background:#231b16;border:3px ridge #b28352}&:active{background:#633824}&.shoulder{top:calc(env(safe-area-inset-top) + 76px);left:12px;transform:none;font-size:12px;padding:5px}`})
 let previewUntil=0,previewModel=-1
 export function command(t,dt,H){const $q=$run.rule,$t=$run.thing;let $r=$q;try{
  const m=t.drive
@@ -47,7 +47,7 @@ export function command(t,dt,H){const $q=$run.rule,$t=$run.thing;let $r=$q;try{
  const locked=m.launchAt>0||m.deckUntil>time.now
  for(const p of $havingAt($s6, 'walk','player')){$run.thing=p;if(p.player===me){
 
- if(p.kit?.below||p.noBoardUntil>time.now){pilot.class='off';continue}
+ if(p.ridingBike||p.kit?.below||p.noBoardUntil>time.now){fit.class=pilot.class='off';continue}
  const sn=Math.sin(m.heading),cs=Math.cos(m.heading),dx=p.at.x-t.at.x,dz=p.at.z-t.at.z
  const rear=-dx*sn-dz*cs,side=dx*cs-dz*sn
  const distance=Math.hypot(rear-3.7,side)
@@ -142,7 +142,9 @@ export function command(t,dt,H){const $q=$run.rule,$t=$run.thing;let $r=$q;try{
  }
  }
  };};$run.thing=$t;
- if(fit.class!==fitClass)fit.class=fitClass
+ if(fitClass===''&&m.driver===me&&!mainCamera?.eye?.bridge&&canvas.height<=480&&canvas.width>620)fitClass='shoulder'
+ if(!fit.originalSkin)fit.originalSkin=fit.style
+ if(fit.class!==fitClass){fit.class=fitClass;fit.style=fitClass==='shoulder'?'position:absolute;top:calc(env(safe-area-inset-top) + 76px);left:calc(env(safe-area-inset-left) + 12px);background:#1c202eed;color:#ffde98;white-space:nowrap;border:1px solid #af733e;font:bold 12px/18px monospace;padding:6px;':fit.originalSkin}
  pilot.text=tandemLabel||(m.driver===me&&m.parked?'CLIMBING OUT':m.driver===me?(m.passenger?'2/2 · ':'')+(pointer.touch||tandemLabel||pilot.waiting?'EXIT':'E  EXIT'):m.driver?'PILOTED':board);$run.rule=$r;
 }finally{$run.rule=$q;$run.thing=$t}}
 

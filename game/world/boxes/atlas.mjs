@@ -1,18 +1,16 @@
 import{module as $module,time}from"../../../spawn/core/world.mjs";import{canvas}from"../../../spawn/device/device.mjs";import{adds as $adds,run as $run}from"../../../spawn/core/run.mjs";import*as $m from"./atlas.mjs";$run.rule=3;const $z=(v)=>{$run.add=0;return v};
 
 
-
-
 import { P, BOX_WORDS, INK_WORDS, W, H, INKS, WORDS_AT, WORDS_N, CELL_WORDS, CELL_COLORS, CELL_WHOLE, C_SPOT, C_WIDE, C_HOW, C_BOX, CAST_WORDS, GLYPH_WORDS, G_LETTER, G_CELL, RULE, L_HOW, L_STOPS, L_SPOT, L_FIT, FIT, AGAIN, F_CELL, F_MIDDLE, FRAME_WORDS, BITS, BIT_ROUND, LAYER, LAYER_HEAD, LAYER_WORDS, SHADOW_HEAD, SHADOW_WORDS } from "./form.mjs";
-import { cells, celled, hands as inks, reach, blurs, movesOf, PARTS, KEPT } from "./paints.mjs";
+import { cells, celled, hands as inks, reach, blurs, movesOf, PARTS, OPAQUE, ANEW, KEPT } from "./paints.mjs";
 import { layerAt, LACKED, RELAYS } from "./lays.mjs";
 import { GLYPH, LETTER, LETTER_WORDS, L_FACE, L_FAR, SOFT, used } from "./letters.mjs";
 import { INKS as STYLES, GLASS, pics, lends, spares, lengthOf, isLength } from "./styles.mjs";
 import { JOINED, textOf, metrics, bounds, BOUNDS, font, came, lone } from "./faces.mjs";
 import { BOX, OF, gone } from "./rows.mjs";
-import { SIZES, PICTURE, sheets as kept, sheeted, SIDE as MOST } from "./pane.js";
+import { SIZES, textures, sheets as kept, SIDE as MOST } from "./pane.js";
 import { PAD } from "./pads.mjs";
-import { formed } from "./pics.mjs";
+import { enough, formed } from "./pics.mjs";
 import * as cut from "./threads.js";
 
 
@@ -27,31 +25,28 @@ let tall = 512, highest = 0, rows = 0;
 
 const ample = () => (GLASS.share || 1) * Math.min(MOST * MOST, Math.max(8 * GLASS.wide * GLASS.high * GLASS.dense ** 2, (MOST / GLASS.dense) ** 2)), sides = () => { const n = ample(), wide = Math.max(256, 256 * Math.floor(Math.sqrt(n) / 256)); return [wide, Math.min(MOST, Math.floor(n / wide))]; };
 export const sheets = kept;
-sheets[0].fill(0);
+
+const PICTURE = textures.boxesPictures.size, EXTENTS = [textures.boxesLetters.size, PICTURE];
 
 
-export const hands = { letter: () => {}, whole: () => {}, picture: () => {}, wants: null, again: null, gave: () => {}, goes: null, near: () => 1, held: () => false, ebbs: () => {}, smooth: "medium" };
+export const hands = { picture: () => {}, wants: null, again: null, gave: () => {}, goes: null, near: () => 1, held: () => false, ebbs: () => {}, smooth: "medium" };
 
 export const biding = new Set();
-
 function grows(which, wide, high) {
-  const size = SIZES[which], was = size[0], rows = size[1], from = sheets[0];
-  if (which === 0) { const to = new Uint8Array(wide * high); for (let y = 0; y < rows; y++) to.set(from.subarray(y * was, (y + 1) * was), y * wide); if (wide === was) to.begins = from.length; sheeted(to); }
-  else { PICTURE[0] = Math.min(PICTURE[0], wide); PICTURE[1] = Math.min(PICTURE[1], high); }
+  const size = SIZES[which], extent = EXTENTS[which];
+  extent[0] = Math.min(extent[0], wide); extent[1] = Math.min(extent[1], high);
   size[0] = wide; size[1] = high;
 }
 
-export function picture(x, y, wide, high, texels) {
-  if (x + wide > PICTURE[0] || y + high > PICTURE[1]) { PICTURE[0] = SIZES[1][0]; PICTURE[1] = SIZES[1][1]; }
-  hands.picture(x, y, wide, high, texels);
+
+export function picture(x, y, wide, high, texels, which = 1) {
+  const extent = EXTENTS[which], size = SIZES[which];
+  if (x + wide > extent[0] || y + high > extent[1]) { extent[0] = size[0]; extent[1] = size[1]; }
+  hands.picture(x, y, wide, high, texels, which);
 }
-
-
-
-let worn = false;
 function fresh() {
-  const size = SIZES[0]; shelves.length = 0; free[0].clear(); rooms[0].clear(); if (size[0] * size[1] <= 4 * live) { worn = true; return; }
-  const wide = Math.max(256, size[0] >> 1), high = Math.max(64, size[1] >> 1); worn = false; sheeted(new Uint8Array(wide * high)); size[0] = wide; size[1] = high; hands.whole();
+  const [w, h] = SIZES[0]; shelves.length = strips.length = 0; free[0].clear(); rooms[0].clear();
+  if (w * h > 4 * live) grows(0, Math.max(256, w >> 1), Math.max(64, h >> 1));
 }
 
 
@@ -62,7 +57,7 @@ const LEAST = 1 << 21, asked = [0, 0]; let stood = 0, live = LEAST, crest = 0, r
 
 export function begins(d, ends) {
   const area = PICTURE[0] * PICTURE[1]; if (area !== carried) { prior = area < carried ? 0 : prior + carried; carried = area; }
-  beat++; was = null; drew = d; if (moving.length) moves(); if (back.length !== 0) lands(); if (landed.length !== 0) { letters(ends); handsInk(); }
+  beat++; was = null; drew = d; ANEW.clear(); if (moving.length) moves(); if (back.length !== 0) lands(); if (landed.length !== 0) { letters(ends); handsInk(); }
   
   
   if (asked[0] - stood > live) live = asked[0] - stood;
@@ -143,8 +138,7 @@ export const outgrew = (b) => { const s = took.get(b); if (s === undefined || s[
 const held = (b, n) => { if (went !== null && (n < 0 || pics[n].by.has(b))) for (let i = 3; i < went.length; i += 2) if (went[i] === n) return went[i + 1]; return 0; };
 
 
-const unwaited = (q, waits) => { if (waits === undefined || q.out.size === 0) return false; for (const name of q.out) if (waits(name)) return false; return true; };
-export const comes = (pic, at, waits) => !(pic.ask?.since > at && time.now > at) && ((pic.ask?.asking > 0 && !pic.ask.far && !unwaited(pic.ask, waits)) || UNDER.get(pic)?.size > 0 || biding.has(pic));
+export const comes = (pic, at, waits) => !(pic.ask?.since > at && time.now > at) && ((pic.ask?.asking && !pic.ask.far && (!waits || waits(pic.ask.asking))) || UNDER.get(pic)?.size > 0 || biding.has(pic));
 export const showing = (n) => { for (const b of pics[n].by) if (shows(b, n)) return true; return false; };
 function shows(b, n) {
   const U = STYLES.u, ink = BOX.u[b * BOX_WORDS + INKS] * INK_WORDS; if (ink === 0) return false; if (movesOf(b) !== 0) return true;
@@ -171,7 +165,7 @@ function left(wide, high) {
     const key = castKeyOf.get(c); if (key !== undefined) { castAt.delete(key); castKeyOf.delete(c); undraws(c); } spares(c, CAST_WORDS);
   }
   R.set(X | y, wide + 1); if (rest < 0) S.x = X + wide + 1; else if (rest > 0) { R.set((X + wide + 1) | y, rest); F.set((X + wide + 1) | y, EMPTY); }
-  worn = true; asked[0] += wide * high;
+  asked[0] += wide * high;
   return [X, S.y];
 }
 
@@ -239,7 +233,7 @@ function seats1(wide, high, again) {const $r=$run.rule,$t=$run.thing;try{
 
 
 let prior = 0, carried = PICTURE[0] * PICTURE[1];
-function widened(n, wide, high, foot, base) {const $r=$run.rule,$t=$run.thing;try{
+function widened(n, wide, high, foot, base) {
   const size = SIZES[1], was = size[0], [broad, tall] = sides(), more = Math.max(n, carried + prior), pitch = wide + 1;
   const side = Math.min(broad, Math.max(Math.ceil(more / tall), 1 + Math.round((Math.sqrt(n) - 1) / pitch) * pitch));
   if (broad < was || tall < size[1]) return false;
@@ -250,8 +244,8 @@ function widened(n, wide, high, foot, base) {const $r=$run.rule,$t=$run.thing;tr
     if (!i || x + pitch <= was) break; y = Math.max(y, sky[--i][2]);
   }
   if (w === was && h === size[1]) return false;
-  $run.rule=2;grows(1, w, h); const last = sky[sky.length - 1]; if (w > was && last !== undefined) { if (last[2] === 1) last[1] += w - was; else sky.push([was, w - was, 1]); } return true;
-}finally{$run.rule=$r;$run.thing=$t}}
+  grows(1, w, h); const last = sky[sky.length - 1]; if (w > was && last !== undefined) { if (last[2] === 1) last[1] += w - was; else sky.push([was, w - was, 1]); } return true;
+}
 
 const needs = () => 1.2 * (sums[0] + sums[1]) + dozes();
 
@@ -370,7 +364,7 @@ let anew = false; for (let i = 1; i < pics.length; i++) for (const [key, c] of p
 
 function lends1(at) {
   const [c, n] = free[1].get(at); free[1].delete(at);
-  if (c !== 0) { const pic = pics[n], key = sizedKeyOf.get(c); if (key !== undefined) { pic.sized.delete(key); sizedKeyOf.delete(c); } spares(c, CELL_WORDS); PARTS.delete(c); if (pic.sized.size === 0 && !showing(n)) { pic.by.clear(); pixelled(pic, null); pic.ask = undefined; } }
+  if (c !== 0) { const pic = pics[n], key = sizedKeyOf.get(c); if (key !== undefined) { pic.sized.delete(key); sizedKeyOf.delete(c); } spares(c, CELL_WORDS); PARTS.delete(c); OPAQUE.delete(c); if (pic.sized.size === 0 && !showing(n)) { pic.by.clear(); pixelled(pic, null); pic.ask = undefined; } }
 }
 
 
@@ -387,7 +381,7 @@ const awayDel = (n) => { const j = AWAY.get(n); if (j === undefined) return unde
 const awayClear = () => { AWAY.clear(); lacking = casting = 0; };
 const asks = (pic, key, at, wide, high, lies, smooth, how, part = null) => { let of = UNDER.get(pic); if (of === undefined) UNDER.set(pic, (of = new Map())); const u = { pic, key, at, wide, high, lies, smooth, how, part, old: false, left: high, cell: 0 }; of.set(key, u); const n = cut.next(); JOBS.set(n, u); ASKED.push(n); };
 
-const holds = (pic) => !!pic.bitmap || THERE.has(pic) || HOMING.has(pic), lacks = (pic, key) => !UNDER.get(pic)?.has(key) && holds(pic), bides = (pic) => { if (!holds(pic)) { pic.again = pic.once === true; pic.once = true; AGAINS.add(pic); } return has(pic); };
+const holds = (pic) => !!pic.bitmap || THERE.has(pic) || HOMING.has(pic), lacks = (pic, key) => !UNDER.get(pic)?.has(key) && holds(pic), bides = (pic) => { if (!holds(pic)) { pic.again = pic.once === true; pic.once = true; AGAINS.add(pic); } return none(); };
 
 const has = (pic) => { let c = none(); mean = true; for (const [key, of] of pic.sized) if (typeof key === "number" && !PARTS.has(of)) c = of; return c; }, crowds = (pic) => { short.add(pic); return has(pic); };
 
@@ -463,12 +457,12 @@ function eases() {const $r=$run.rule,$t=$run.thing;try{
 }finally{$run.rule=$r;$run.thing=$t}}
 
 function evens() {const $r=$run.rule,$t=$run.thing;try{
-  const n = weighs(sums[0], sums[1]); if (JOBS.size !== 0 || n >= stuck || olds()) return; for (const e of WISHES) if (e.at !== null && (e.pic.ask?.asking > 0 || biding.has(e.pic))) return;
+  const n = weighs(sums[0], sums[1]); if (JOBS.size !== 0 || n >= stuck || olds()) return; for (const e of WISHES) if (e.at !== null && (e.pic.ask?.asking || biding.has(e.pic))) return;
   $run.rule=2;if (stuck !== Infinity || short.size < tried) tried = short.size; else { tried = Infinity; if (!regrains(finest(Math.min(FULL * ample(), n) * FULL))) { stuck = n; return; } } stuck = Infinity;
   for (const pic of short) { pic.once = pic.again = false; biding.add(pic); } short.clear();;$run.rule=$r;
 }finally{$run.rule=$r;$run.thing=$t}}
 
-const waits = () => { for (const e of WISHES) if (e.kind === GUESS && !e.pic.ask?.lack && (e.pic.wide !== 0 || (e.pic.ask?.asking > 0 && !e.pic.ask.plain))) return true; return false; };
+const waits = () => { for (const e of WISHES) if (e.kind === GUESS && !e.pic.ask?.lack && (e.pic.wide !== 0 || (e.pic.ask?.asking && !e.pic.ask.plain))) return true; return false; };
 
 const olds = () => { for (const { pic, at } of WISHES) if (!short.has(pic) && !pic.ask?.lack && (at !== null || UNDER.get(pic)?.size > 0 || biding.has(pic) || LATER.has(pic))) { let top = 0; for (const e of pic.wishes.values()) top = Math.max(top, e.now); if (larger1(pic, 1.2 * top + 64)) return true; } return false; };
 function calls() {const $r=$run.rule,$t=$run.thing;try{
@@ -476,15 +470,20 @@ function calls() {const $r=$run.rule,$t=$run.thing;try{
   for (const e of loose) if (e.n === 0) { WISHES.delete(e); e.pic.wishes.delete(e.key); sums[SUM[e.kind]] -= e.now; unbooks(e); } loose.clear();
   if (LATER.size + AGAINS.size !== 0) called(); if (short.size !== 0) {$run.rule=2;evens();;$run.rule=$r;} else if (tried !== Infinity) { for (const e of WISHES) if (!e.seated && e.kind !== GUESS && !e.pic.ask?.lack) return; tried = Infinity; }
 }finally{$run.rule=$r;$run.thing=$t}}
+const demand = (e, g = grain(e)) => (e.pic.lines ? e.long : e.kind === PIXEL ? Infinity : Math.min(e.long, Math.max(e.pic.wide, e.pic.high))) * g;
 function called() {const $r=$run.rule,$t=$run.thing;try{
   const most = FULL * ample(), sure = weighs(sums[0], sums[1] + sums[2]) <= most;
-  for (const pic of LATER) if (pic.wide === 0 || pic.high === 0) { for (const e of pic.wishes?.values() ?? []) {$run.rule=2;hands.wants?.(pic, sure ? e.long : Math.min(16, e.long), sure ? e.fit : null, e.seen);;$run.rule=$r;};$run.rule=$r; LATER.delete(pic); };$run.rule=$r;
+  for (const pic of LATER) if (pic.wide === 0 || pic.high === 0) { let best, seen = false;
+    for (const e of pic.wishes?.values() ?? []) { seen ||= e.seen; if (!best || best.long < e.long) best = e; }
+    
+    if (best) {$run.rule=2;hands.wants?.(pic, sure ? best.long : Math.min(16, best.long), sure ? best.fit : null, seen);;$run.rule=$r;}
+    LATER.delete(pic); };$run.rule=$r;
   $run.rule=2;if (sure || !waits()) {
     if (weighs(sums[0], sums[1]) > most) regrains(finest(most * FULL));
     
     const late = [...LATER].filter((pic) => short.has(pic)); if (books() && !olds() && regrains(finest(Math.min(most, weighs(sums[0], sums[1])) * FULL))) books();
-    for (const pic of LATER) if (!short.has(pic)) { let long = 0, seen = false; for (const e of pic.wishes?.values() ?? []) if (((seen ||= e.seen), e.kind !== GUESS)) long = Math.max(long, (pic.lines ? e.long : e.kind === PIXEL ? Infinity : Math.min(e.long, Math.max(pic.wide, pic.high))) * grain(e)); hands.wants?.(pic, long, null, seen); } LATER.clear();
-    for (const pic of late) if (!short.has(pic) && !(pic.ask?.asking > 0)) biding.add(pic);
+    for (const pic of LATER) if (!short.has(pic)) { let long = 0, seen = false; for (const e of pic.wishes?.values() ?? []) if (((seen ||= e.seen), e.kind !== GUESS)) long = Math.max(long, demand(e)); hands.wants?.(pic, long, null, seen); } LATER.clear();
+    for (const pic of late) if (!short.has(pic) && !pic.ask?.asking) biding.add(pic);
   };$run.rule=$r;
   for (const pic of AGAINS) if (!short.has(pic)) hands.again?.(pic); AGAINS.clear();
 }finally{$run.rule=$r;$run.thing=$t}}
@@ -494,7 +493,7 @@ const ends1 = (n, u) => { JOBS.delete(n); if (!u.old) UNDER.get(u.pic)?.delete(u
 function brings(pic, came, given) { if (THERE.has(pic)) return true; if (!pic.bitmap) return false; const is = pics.indexOf(pic); THERE.add(pic); inHand.add(pic); GONE.delete(is); came.push([is, pic.bitmap]); given.push(pic.bitmap); pic.bitmap = null; return true; }
 function posts() {
   if (ASKED.length + GONE.size !== 0) {
-    const came = [], given = [], asked = []; let late = 0; for (const n of ASKED) { const u = JOBS.get(n), { pic } = u; if (HOMING.has(pic)) { ASKED[late++] = n; continue; } if (brings(pic, came, given)) asked.push([n, pics.indexOf(pic), u.wide, u.high, u.lies, u.smooth, u.how, pic.solid]); else ends1(n, u); } ASKED.length = late;
+    const came = [], given = [], asked = []; let late = 0; for (const n of ASKED) { const u = JOBS.get(n), { pic } = u; if (HOMING.has(pic)) { ASKED[late++] = n; continue; } if (brings(pic, came, given)) asked.push([n, pics.indexOf(pic), u.wide, u.high, u.lies, u.smooth, u.how, u.solid = pic.solid]); else ends1(n, u); } ASKED.length = late;
     if (asked.length + GONE.size !== 0) told([came, asked, [...GONE], []], given); else for (const b of given) b.close(); GONE.clear();
   }
   rests();
@@ -516,8 +515,10 @@ function hears({ data: [cells, letters, home] }) {
   for (const d of cells) if (JOBS.has(d[0])) back.push(d); if (letters !== null) landed.push(letters); drew?.wake?.();
 }
 
-function laid1(pic, key, at, wide, high, part) {
-  const c = celled(at[0], at[1], wide, high, (pic.wide || pic.w) - 32768, (pic.high || pic.h) - 32768, CELL_COLORS | (64 << 8)); if (part === null) PARTS.delete(c); else PARTS.set(c, part); setSized(pic, key ?? -c, c); calm = false; return c;
+
+
+function laid1(pic, key, at, wide, high, part, solid) {
+  const c = celled(at[0], at[1], wide, high, (pic.wide || pic.w) - 32768, (pic.high || pic.h) - 32768, CELL_COLORS | (64 << 8)); if (part === null) PARTS.delete(c); else PARTS.set(c, part); if (solid && part === null && typeof key === "number") OPAQUE.add(c); else OPAQUE.delete(c); ANEW.add(c); setSized(pic, key ?? -c, c); calm = false; return c;
 }
 
 function coarser(pic, key, e, wide, high, part) {const $r=$run.rule,$t=$run.thing;try{
@@ -526,7 +527,7 @@ function coarser(pic, key, e, wide, high, part) {const $r=$run.rule,$t=$run.thin
     if (k === -c) continue; const at = U[c + C_WIDE], cw = at & 65535, ch = at >>> 16, of = PARTS.get(c), [px, py, pw, ph] = of ?? [0, 0, cw, ch], x = (ox * pw) / fw - px, y = (oy * ph) / fh - py, w = (wide * pw) / fw, h = (high * ph) / fh, over = of === undefined ? 0 : 2;
     if (w < wide || h < high || x < -over || y < -over || x + w > cw + over || y + h > ch + over) continue;
     $run.rule=2;const spot = U[c + C_SPOT], seat1 = seat(e, wide, high); if (seat1 === null) return crowds(pic);
-    drawnOf(seat1, wide, high, spot, cw, ch, x, y, w, h); return laid1(pic, key, seat1, wide, high, part);
+    drawnOf(seat1, wide, high, spot, cw, ch, x, y, w, h); return laid1(pic, key, seat1, wide, high, part, OPAQUE.has(c));
   };$run.rule=$r;
   return 0;
 }finally{$run.rule=$r;$run.thing=$t}}
@@ -542,14 +543,14 @@ function moves() {
   for (const [pic, key, c, at, wide, high] of moving) {
     if (pic.sized.get(key) !== c) { empties(at[0] | (at[1] << 16)); continue; }
     drawnOf(at, wide, high, STYLES.u[c + C_SPOT], wide, high);
-    pic.sized.delete(key); setSized(pic, -c, c); laid1(pic, key, at, wide, high, PARTS.get(c) ?? null);
+    pic.sized.delete(key); setSized(pic, -c, c); laid1(pic, key, at, wide, high, PARTS.get(c) ?? null, OPAQUE.has(c));
   }
   moving.length = 0;
 }
 function lands() {
   for (const [n, y0, rows, texels] of back) {
     const u = JOBS.get(n), { pic, at, wide, high } = u; picture(at[0] - 1, at[1] + y0 - +(y0 === 0), wide + 2, texels.length / (4 * wide + 8), texels); if (($z(u.left -= $adds(rows))) !== 0) continue;
-    u.cell = laid1(pic, u.old ? null : u.key, at, wide, high, u.part); WHOLE.add(n); if (!u.old) UNDER.get(pic).delete(u.key); biding.add(pic);
+    u.cell = laid1(pic, u.old ? null : u.key, at, wide, high, u.part, u.solid); WHOLE.add(n); if (!u.old) UNDER.get(pic).delete(u.key); biding.add(pic);
   }
   back.length = 0;
 }
@@ -561,7 +562,7 @@ const inHand = new Set();
 export const inHands = () => { let n = 0; for (const p of inHand) if (!p.again) n += p.w * p.h; return n; };
 export function pixelled(pic, bitmap, same = false) {
   pic.bitmap?.close(); HOMING.delete(pic); if (THERE.delete(pic)) GONE.set(pics.indexOf(pic), 0); if (bitmap) inHand.add(pic); else { inHand.delete(pic); pic.keeps = false; } pic.bitmap = bitmap; pic.w = bitmap?.width ?? 0; pic.h = bitmap?.height ?? 0; if (same) return;
-  const had = [...pic.sized.values()]; pic.sized.clear(); for (const c of had) setSized(pic, -c, c); for (const u of UNDER.get(pic)?.values() ?? []) u.old = true; UNDER.delete(pic);
+  crops.delete(pic); const had = [...pic.sized.values()]; pic.sized.clear(); for (const c of had) setSized(pic, -c, c); for (const u of UNDER.get(pic)?.values() ?? []) u.old = true; UNDER.delete(pic);
 }
 function yields() { for (const pic of inHand) { const u = UNDER.get(pic); if (biding.has(pic) || (u !== undefined && u.size !== 0)) continue; if (pic.once) rings(); if (pic.again) continue; inHand.delete(pic); if (THERE.delete(pic)) { const home = pic.keeps ? cut.next() : 0; GONE.set(pics.indexOf(pic), home); if (home !== 0) HOMING.set(pic, home); } else if (!pic.keeps) { pic.bitmap?.close(); pic.bitmap = null; } } hands.gave(); }
 
@@ -636,21 +637,31 @@ export function letters(ends, here) {
   nearWide = 0; tells(); lands1(ends); if (lacking === 0) NEAR.length = nearTold = 0; return lacking + (!here && cut.begun() ? casting : 0);
 }
 export function inked() {
-  if (TOLD.length + strips.length + WHOLE.size + inHand.size + ASKED.length + GONE.size + LATER.size + AGAINS.size + leaving.size + loose.size + short.size === 0 && tried === Infinity) return;
+  if (TOLD.length + strips.length + WHOLE.size + inHand.size + ASKED.length + crops.size + GONE.size + LATER.size + AGAINS.size + leaving.size + loose.size + short.size === 0 && tried === Infinity) return;
   tells(); handsInk();
   for (const n of WHOLE) { const { pic, at, cell } = JOBS.get(n), spot = at[0] | (at[1] << 16); if (biding.has(pic)) continue; WHOLE.delete(n); JOBS.delete(n); if (JOBS.size === 0) rings(); if (!named.has(cell) && !free[1].has(spot) && sizedKeyOf.has(cell)) free[1].set(spot, [cell, pics.indexOf(pic)]); }
+  if (crops.size) askCrops();
   if (inHand.size !== 0) yields(); calls(); posts();
 }
 
-const strips = [];
-function handsInk() { for (let i = 0; i < strips.length; i += 4) hands.letter(strips[i + 1], strips[i], strips[i + 2] - strips[i + 1], strips[i + 3]); strips.length = 0; }
 
-function stores(at, D, o, wide, high) {
-  const to = sheets[0], side = SIZES[0][0]; let [x, y] = at;
-  for (let v = 0; v < high; v++) to.set(D.subarray(o + v * wide, o + (v + 1) * wide), (y + v) * side + x);
-  if (worn) { for (let row = y - 1; row <= y + high; row++) { const q = row * side + x - 1, edge = row < y || row === y + high; to.fill(0, q, q + (edge ? wide + 2 : 1)); if (!edge) to[q + wide + 1] = 0; } x--; y--; wide += 2; high += 2; }
-  for (let i = 0; i < strips.length; i += 4) if (strips[i] === y) { strips[i + 1] = Math.min(strips[i + 1], x); strips[i + 2] = Math.max(strips[i + 2], x + wide); strips[i + 3] = Math.max(strips[i + 3], high); return; }
-  strips.push(y, x, x + wide, high);
+const strips = [];
+function stores([x, y], data, at, wide, high) { strips.push(x, y, data, at, wide, high); }
+function handsInk() {
+  for (let i = 0; i < strips.length;) {
+    const x = strips[i] - 1, y = strips[i + 1];
+    let end = i, right = x + 1, high = 0;
+    do { right += strips[end + 4] + 1; high = Math.max(high, strips[end + 5]); end += 6; }
+    while (end < strips.length && strips[end] === right && strips[end + 1] === y);
+    const wide = right - x, texels = new Uint8Array(wide * (high + 2));
+    for (; i < end; i += 6) {
+      const data = strips[i + 2], w = strips[i + 4], h = strips[i + 5];
+      for (let r = 0, from = strips[i + 3], to = wide + strips[i] - x; r < h; r++, from += w, to += wide)
+        texels.set(data.subarray(from, from + w), to);
+    }
+    picture(x, y - 1, wide, high + 2, texels, 0);
+  }
+  strips.length = 0;
 }
 
 
@@ -813,7 +824,7 @@ inks.casts = (b, list, k) => {const $r=$run.rule,$t=$run.thing;try{
   for (const t of tiles) if (t.pic !== null && !holds(t.pic)) { bides(t.pic); const i = was === null ? -1 : was.indexOf(cast - k), c = i < 3 ? 0 : was[i + 1]; return c !== 0 && castKeyOf.has(c) ? takes(b, cast - k, c, true) : 0; }
   const at = seats(0, wide, high, 1); if (at === null) return 0;
   
-  const c = lends(CAST_WORDS), n = cut.next(); cells(c, at[0], at[1], wide, high, -far, -far, CELL_WHOLE | (Math.round(kx * 64) << 8)); STYLES.f[c + C_BOX] = STYLES.f[c + C_BOX + 1] = 0; castAt.set(key, c); castKeyOf.set(c, key); LACKED.set(c, new Set()); awaySet(n, { at, c, w, h });
+  const c = lends(CAST_WORDS), n = cut.next(); cells(c, at[0], at[1], wide, high, -far, -far, CELL_WHOLE | (Math.round(kx * 64) << 8)); STYLES.f[c + C_BOX] = STYLES.f[c + C_BOX + 1] = 0; castAt.set(key, c); castKeyOf.set(c, key); ANEW.add(c); LACKED.set(c, new Set()); awaySet(n, { at, c, w, h });
   for (const t of tiles) if (t.pic !== null) CAST.add(t.pic);
   TOLD.push([n, wide, high, { w, h, far, kx, ky, sigma, ground, ring, round, alone, smooth: hands.smooth, tiles: tiles.map(({ pic, cell, ...t }) => ({ ...t, n: pic === null ? -1 : pics.indexOf(pic) })) }]);
   return takes(b, cast - k, c, true);
@@ -829,16 +840,16 @@ const none = () => (blank !== 0 ? blank : (blank = celled(0, 0, 0, 0, 0, 0, CELL
 
 
 const larger1 = (pic, n) => { const U = STYLES.u; for (const c of pic.sized.values()) if ((named.has(c) || was?.includes(c)) && (U[c + C_WIDE] & 65535) * (U[c + C_WIDE] >>> 16) > n) return true; return false; };
+const sizeKey = (w, h, smooth, kind) => w * 65536 + h + (smooth === "low" ? 2 ** 40 : 0) + (kind === PIXEL ? 2 ** 41 : 0);
 
 function sized(pic, wide, high, long, smooth = hands.smooth, kind = PAINT, keeps = true, part = null) {const $r=$run.rule,$t=$run.thing;try{
   
   wide = Math.max(1, Math.ceil(wide)); high = Math.max(1, Math.ceil(high)); if (!pic.lines) { wide = Math.min(wide, Math.ceil(pic.wide)); high = Math.min(high, Math.ceil(pic.high)); }
-  const as = (smooth === "low" ? 2 ** 40 : 0) + (kind === PIXEL ? 2 ** 41 : 0), side = Math.max(wide, high), g = grain({ kind, whole: wide * high, side, long, pic }); $run.rule=2;const e = part ?? wishes(pic, wide * 65536 + high + as, wide, high, wide * high, kind, long, side);;$run.rule=$r;
-  
-  if (pic.w === 0) return none(); const whole = pic.w + 1 >= Math.ceil(wide * g); wide = Math.max(1, Math.min(pic.w, Math.ceil(wide * g))); high = Math.max(1, Math.min(pic.h, Math.ceil(high * g)));
-  const key = wide * 65536 + high + as; let c = pic.sized.get(key); $run.rule=2;if (c !== undefined) { if (whole) sits(e); return c; } if (keeps && stays !== 0) return stays;
-  if (whole && (c = coarser(pic, key, e, wide, high, null)) !== 0) return stays !== 0 ? stays : c;
-  if (lacks(pic, key)) { const at = whole ? seat(e, wide, high) : seats(1, wide, high); if (at === null) { c = crowds(pic); return stays !== 0 ? stays : c; } asks(pic, key, at, wide, high, [wide, high, 0, 0], kind !== PIXEL, smooth); } else if (whole && UNDER.get(pic)?.has(key)) sits(e);
+  const side = Math.max(wide, high), g = grain({ kind, whole: wide * high, side, long, pic }); $run.rule=2;const e = part ?? wishes(pic, sizeKey(wide, high, smooth, kind), wide, high, wide * high, kind, long, side);
+  if (!enough(pic, demand(e, g))) return none(); wide = Math.max(1, Math.min(pic.w, Math.ceil(wide * g))); high = Math.max(1, Math.min(pic.h, Math.ceil(high * g)));
+  const key = sizeKey(wide, high, smooth, kind); let c = pic.sized.get(key); if (c !== undefined) { sits(e); return c; } if (keeps && stays !== 0) return stays;
+  if ((c = coarser(pic, key, e, wide, high, null)) !== 0) return stays !== 0 ? stays : c;
+  if (lacks(pic, key)) { const at = seat(e, wide, high); if (at === null) { c = crowds(pic); return stays !== 0 ? stays : c; } asks(pic, key, at, wide, high, [wide, high, 0, 0], kind !== PIXEL, smooth); } else if (UNDER.get(pic)?.has(key)) sits(e);
   c = bides(pic); return stays !== 0 ? stays : c;
 }finally{$run.rule=$r;$run.thing=$t}}
 
@@ -846,22 +857,55 @@ function sized(pic, wide, high, long, smooth = hands.smooth, kind = PAINT, keeps
 
 
 const roams = new Map();
+
+
+const crops = new Map();
 function parts(pic, fw, fh, ox, oy, cw, ch, key, e) {const $r=$run.rule,$t=$run.thing;try{
-  let c = pic.sized.get(key); $run.rule=2;if (c !== undefined) { sits(e); return c; } if ((c = coarser(pic, key, e, cw, ch, [ox, oy, fw, fh])) !== 0) return c;
-  if (lacks(pic, key)) { const at = seat(e, cw, ch); if (at === null) return crowds(pic); asks(pic, key, at, cw, ch, [fw, fh, ox, oy], e.kind !== PIXEL, e.kind === PIXEL ? "low" : hands.smooth, [ox, oy, fw, fh]); } else if (UNDER.get(pic)?.has(key)) sits(e);
+  if (!enough(pic, demand(e))) return none();
+  const smooth = e.kind === PIXEL ? "low" : hands.smooth, sheet = sizeKey(fw, fh, smooth, e.kind);
+  let c = pic.sized.get(key) ?? pic.sized.get(sheet);
+  $run.rule=2;if (c !== undefined) { sits(e); return c; }
+  const under = UNDER.get(pic);
+  if (under?.has(key) || under?.has(sheet)) { sits(e); return bides(pic); }
+  const part = [ox, oy, fw, fh];
+  if ((c = coarser(pic, key, e, cw, ch, part)) !== 0) return c;
+  if (holds(pic)) {
+    let groups = crops.get(pic);
+    if (!groups) crops.set(pic, groups = new Map());
+    let group = groups.get(sheet);
+    if (!group) groups.set(sheet, group = { fw, fh, smooth, pixel: e.kind === PIXEL, area: 0, cells: new Map() });
+    if (!group.cells.has(key)) { group.area += (cw + 2) * (ch + 2); group.cells.set(key, { e, cw, ch, part }); }
+  }
   return bides(pic);
+}finally{$run.rule=$r;$run.thing=$t}}
+function askCrops() {const $r=$run.rule,$t=$run.thing;try{
+  for (const [pic, groups] of crops) {for (const [sheet, { fw, fh, smooth, pixel, area, cells }] of groups) {$run.rule=$r;
+    let shared = UNDER.get(pic)?.has(sheet) || pic.sized.has(sheet);
+    $run.rule=2;if (!shared && area >= (fw + 2) * (fh + 2)) {
+      for (const { e } of cells.values()) unbooks(e);
+      const at = seats(1, fw, fh, 1, larger1(pic, fw * fh));
+      if (at !== null) { asks(pic, sheet, at, fw, fh, [fw, fh, 0, 0], !pixel, smooth); shared = true; }
+    };$run.rule=$r;
+    for (const [key, { e, cw, ch, part }] of cells) {$run.rule=$r;
+      $run.rule=2;if (shared || UNDER.get(pic)?.has(key)) { sits(e); continue; }
+      const at = seat(e, cw, ch);
+      if (at === null) short.add(pic);
+      else asks(pic, key, at, cw, ch, [fw, fh, part[0], part[1]], !pixel, smooth, part);;$run.rule=$r;
+    };$run.rule=$r;
+  };$run.rule=$r;};$run.rule=$r;
+  crops.clear();
 }finally{$run.rule=$r;$run.thing=$t}}
 
 
 function spaced(pic, wide, high, perWide, perHigh) {const $r=$run.rule,$t=$run.thing;try{
-  const W = Math.max(1, Math.ceil(perWide - 0.001)), H = Math.max(1, Math.ceil(perHigh - 0.001)), key = `${wide}/${high}/${perWide}/${perHigh}`; const e = wishes(pic, key, W, H, W * H, FIXED, Math.max(wide, high)); if (pic.w === 0) return none(); pic.keeps = true;
+  const W = Math.max(1, Math.ceil(perWide - 0.001)), H = Math.max(1, Math.ceil(perHigh - 0.001)), key = `${wide}/${high}/${perWide}/${perHigh}`; const e = wishes(pic, key, W, H, W * H, FIXED, Math.max(wide, high)); if (!enough(pic, demand(e))) return none(); pic.keeps = true;
   const c = pic.sized.get(key); if (c !== undefined) { sits(e); return c; }
   if (lacks(pic, key)) { $run.rule=2;const at = seat(e, W, H); if (at === null) { if (Math.max(W, H) + 2 <= Math.min(...sides())) crowds(pic); return none(); } asks(pic, key, at, W, H, [(wide * W) / perWide, (high * H) / perHigh, 0, 0], true, hands.smooth);;$run.rule=$r; } else if (UNDER.get(pic)?.has(key)) sits(e);
   $run.rule=2;bides(pic); return none();
 }finally{$run.rule=$r;$run.thing=$t}}
 
 const snapped = (v, dense) => (v > 0 ? Math.max(1, Math.floor(v * dense + 0.001)) / dense : 0);
-const most = (wide, high) => Math.max(wide, high), whole1 = (pic, kind, part) =>{const $r=$run.rule,$t=$run.thing;try{$run.rule=2;return  sized(pic, pic.wide, pic.high, most(pic.wide, pic.high), "low", kind, true, part);}finally{$run.rule=$r;$run.thing=$t}};
+const most = Math.max, whole1 = (pic, kind, part) =>{const $r=$run.rule,$t=$run.thing;try{$run.rule=2;return  sized(pic, pic.wide, pic.high, most(pic.wide, pic.high), "low", kind, true, part);}finally{$run.rule=$r;$run.thing=$t}};
 
 inks.shows = (b, y, i) => {const $r=$run.rule,$t=$run.thing;try{ const n = STYLES.u[y + L_STOPS]; who = b; mean = false; stays = held(b, n); parted = false; $run.rule=2;const c = cellOf(b, y); stays = 0; return stands(b, i, y, LAYER_WORDS, L_STOPS, c, (STYLES.u[y + L_HOW] & 128) === 0 || parted); }finally{$run.rule=$r;$run.thing=$t}};
 const cellOf = (b, y) => {const $r=$run.rule,$t=$run.thing;try{
@@ -878,7 +922,7 @@ const cellOf = (b, y) => {const $r=$run.rule,$t=$run.thing;try{
     const k = dense * larger(b), sx = isLength(y + L_FIT), sy = isLength(y + L_FIT + 2);
     const fits = fit === FIT.cover || fit === FIT.contain ? (fit === FIT.cover ? "cover=" : "contain=") + Math.ceil(roomW * dense) + "x" + Math.ceil(roomH * dense) : null, w = fits === null && sx ? Math.max(0, lengthOf(y + L_FIT, roomW)) : 0, h = fits === null && sy ? Math.max(0, lengthOf(y + L_FIT + 2, roomH)) : 0, wide = (w || h || roomW) * k, high = (h || w || roomH) * k;
     
-    wishes(pic, `?${fits}/${wide}/${high}`, wide, high, wide * high, GUESS, fits !== null || sx || sy ? most(wide, high) : Infinity, 0, fits); return none();
+    wishes(pic, `?${fits}/${wide}/${high}`, wide, high, wide * high, GUESS, fits || sx || sy ? (fit === FIT.contain ? Math.min : most)(wide, high) : Infinity, 0, fits); return none();
   }
   let wide = pic.wide, high = pic.high;
   let sx = false, sy = false;
@@ -928,12 +972,12 @@ const cellOf = (b, y) => {const $r=$run.rule,$t=$run.thing;try{
     const x0 = lengthOf(y + L_SPOT, roomW - was), y0 = lengthOf(y + L_SPOT + 2, roomH - wasHigh), bw = BOX.f[o + W], bh = BOX.f[o + H], n = U[y + L_STOPS];
     
     const part = (fw, fh) => { const ox = Math.max(0, Math.floor((Math.max(0, -left - x0) * fw) / wide + 1 / 32) - 1), oy = Math.max(0, Math.floor((Math.max(0, -top - y0) * fh) / high + 1 / 32) - 1), cw = Math.min(fw, Math.ceil((Math.min(wide, bw - left - x0) * fw) / wide - 1 / 32) + 1) - ox, ch = Math.min(fh, Math.ceil((Math.min(high, bh - top - y0) * fh) / high - 1 / 32) + 1) - oy; return [ox, oy, cw, ch, cw >= 1 && ch >= 1 && 2 * cw * ch <= fw * fh]; };
-    const of = roams.get(b) ?? roams.set(b, new Map()).get(b), had = of.get(n), all = part(hw, hh), g = grain(pixel ? { kind: PIXEL, whole: all[2] * all[3], side: Math.max(all[2], all[3]), pic } : { kind: PAINT, whole: hw * hh, side: 0, long, pic }), fw = Math.max(1, Math.min(pic.w || hw, Math.ceil(hw * g))), fh = Math.max(1, Math.min(pic.h || hh, Math.ceil(hh * g))), [ox, oy, cw, ch, small] = part(fw, fh), same = had !== undefined && had[3] === fw && had[4] === fh && had[5] === ox && had[6] === oy && had[7] === cw && had[8] === ch;
+    const of = roams.get(b) ?? roams.set(b, new Map()).get(b), had = of.get(n), all = part(hw, hh), g = grain(pixel ? { kind: PIXEL, whole: all[2] * all[3], side: Math.max(all[2], all[3]), pic } : { kind: PAINT, whole: hw * hh, side: 0, long, pic }), fw = Math.max(1, Math.min(pic.w || hw, Math.ceil(hw * g))), fh = Math.max(1, Math.min(pic.h || hh, Math.ceil(hh * g))), [ox, oy, cw, ch, small] = part(fw, fh), same = had !== undefined && had[3] === fw && had[4] === fh && had[5] === ox && had[6] === oy && had[7] === cw && had[8] === ch && had[13] === pixel;
     if (small && had !== undefined && (had[3] === 0 || (!same && had[1] === bw && had[2] === bh && had[9] === wide && had[10] === high && (had[11] !== x0 || had[12] !== y0)))) had[3] = 0;
     else if (!goes || same) {
       
       if (all[4] && had?.[3] !== 0) { whole = pixel ? wishes(pic, `@${hw},${hh},${all}p`, all[2], all[3], all[2] * all[3], PIXEL, long, Math.max(all[2], all[3])) : wishes(pic, `@${hw},${hh},${all}`, all[2], all[3], hw * hh, PAINT, long); if (pic.w === 0) return none(); }
-      if (small) { const key = same ? had[0] : `@${fw},${fh},${ox},${oy},${cw},${ch}${pixel ? "p" : hands.smooth === "low" ? "l" : ""}`; if (!same) of.set(n, [key, bw, bh, fw, fh, ox, oy, cw, ch, wide, high, x0, y0]); parted = pixel; return parts(pic, fw, fh, ox, oy, cw, ch, key, whole ?? (pixel ? wishes(pic, key, cw, ch, cw * ch, PIXEL, long, Math.max(cw, ch)) : wishes(pic, key, cw, ch, hw * hh, PAINT, long))); }
+      if (small) { const key = same ? had[0] : `@${fw},${fh},${ox},${oy},${cw},${ch}${pixel ? "p" : hands.smooth === "low" ? "l" : ""}`; if (!same) of.set(n, [key, bw, bh, fw, fh, ox, oy, cw, ch, wide, high, x0, y0, pixel]); parted = pixel; return parts(pic, fw, fh, ox, oy, cw, ch, key, whole ?? (pixel ? wishes(pic, key, cw, ch, cw * ch, PIXEL, long, Math.max(cw, ch)) : wishes(pic, key, cw, ch, hw * hh, PAINT, long))); }
     }
   }
   return pixel ? own(whole) : sized(pic, hw, hh, long, hands.smooth, PAINT, false, whole);

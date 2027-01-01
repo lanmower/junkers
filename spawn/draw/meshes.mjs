@@ -6,6 +6,7 @@ import { modelOf, onModel, MODEL } from "./models.mjs";
 import * as memory from "../core/memory.mjs";
 import * as world from "../core/world.mjs";
 import { files } from "../device/device.mjs";
+import { lacks } from "../device/faults.mjs";
 
 export const MARK_MESH = 32;
 const USE = 4 | 8 | 32 | 128, EMPTY = 6, LONE = 7, MIB = 1048576, KEEP_BYTES = 96 * MIB, RINGS = 9, CHUNK = 32, NEAR = 2, SPARE_FORMS = 128, SPARE_BYTES = 32 * MIB, REST_MS = 1000, TRIM_FRAMES = 30, ASKED_FRAMES = 600, MANY = 4, FRESH_FRAMES = 16, READ_FRAMES = 600, TABLE_MS = 2000, PROOF_MS = 3000;
@@ -83,7 +84,11 @@ function shareName(p, lod, list, key, everyLevel) {
 }
 
 function childOf(p, mesh) {
-  if (typeof mesh === "function") { const to = byMesh.get(mesh); if (to) return { to }; throw new Error("m.instance: that mesh is exported by no file: export it as mesh or <name>_mesh"); }
+  if (typeof mesh === "function") {
+    const to = byMesh.get(mesh); if (to) return { to };
+    const made = desk.registry.unnamed(p, mesh); if (made) return { to: addPart(made, {}) };
+    throw new Error("m.instance: the file of this mesh is gone");
+  }
   if (typeof mesh !== "string") throw new Error("m.instance takes a mesh, its local name, or the path of a .js or .glb file");
   if (/\.glb(\?|$)/.test(mesh)) return { to: looseModels(), model: joinPath(p.file, mesh) };
   const at = joinPath(p.file, mesh), lib = p.file.startsWith("lib/"), to = parts.get(p.file + "#" + mesh) ?? parts.get(at) ?? (lib ? parts.get("lib/" + at) : undefined) ?? parts.get(at + ".js");
@@ -108,12 +113,20 @@ function tableOf(p, name, f) {
 }
 
 const quaternion = new Float64Array(4);
+function lentSurfaces(p) {
+  const first = desk.registry.world.files.get(p.path)?.items.get("meshFirst_"); if (!first) return undefined;
+  for (const at of first.names) for (const file of desk.registry.files.values()) if (file.exports.surfaces?.[first.words[at]] !== undefined) return file.exports.surfaces;
+  return undefined;
+}
+
 function run(p, fn, lod, of, f, level) {
   const { shape } = p; out.top = 0; const made = { bytes: null, instances: [], solid: Infinity, kept: false, waits: false, isHeld: false, canHold: f?.id > 0 && !f.isChunk && f.users?.size === 0 }, lists = new Map(), was = f?.keys[level];
   if (f) f.waits = false; const asks = f?.asks; let madeFrom = 0, asksAt = 0;
   const vertex = (p.vertexOf ??= shape.make(out)), stride = shape.layout.stride;
   vertex.places ??= (array, from = 0, count = array.length / 3) => { const n = count > array.length / 3 ? Math.floor(count / 3) : count; out.need(n * stride); for (let i = 0, k = from; i < n; i++) vertex(array[k++], array[k++], array[k++]); };
+  const own = desk.registry.files.get(p.file)?.exports;
   const m = {
+    lod, surfaces: p.e.surfaces ?? own?.surfaces ?? lentSurfaces(p), textures: p.e.textures ?? own?.textures,
     vertex, dye(r, g, b) { made.dye = [r, g, b]; }, within(meters) { made.within = meters; }, none() { made.none = true; }, drawn() { if (made.solid === Infinity) { made.solid = out.top / stride; for (const one of lists.values()) one.solid = one.copies.length / 10; made.drawnFrom = true; } },
     table: (name) => tableOf(p, name, f ?? made), waits: (name) => waitsFor(p, name, made),
     same(list, key, keysOfLevels) {
@@ -132,7 +145,7 @@ function run(p, fn, lod, of, f, level) {
     },
   };
   const before = making; making = made; made.asks = [];
-  try { fn(m, lod, of); } catch (error) { if (error !== HOLDS) { made.fault = error; if (!made.isHeld) tell(error, p.path); } } finally { making = before; }
+  try { fn(m, lod, of); } catch (error) { if (error !== HOLDS) { made.fault = error; if (!made.isHeld) { tell(error, p.path); lacks(error, p.path); } } } finally { making = before; }
   if (made.isHeld) { made.waits = true; f.keys[level] = undefined; return made; }
   made.bytes = made.kept ? null : out.taken(); made.instances = [...lists.values()]; if (out.room > 1 << 25) out.lay(new ArrayBuffer(65536));
   if (made.kin) { const { bytes, reads, ms, ...its } = made.kin; Object.assign(made, its); made.bytes = bytes.slice(); }
@@ -169,6 +182,8 @@ function build(f, level) {
   setLevel(f, level, made);
 }
 
+const NOBODY = Object.freeze({});
+
 function setLevel(f, level, made, corner = null) {
   const { p } = f, stride = p.shape.layout.stride, bytes = made.bytes, was = f.levels[level], again = was !== null;
   const s = made.stock ?? twinOf(f, level, made) ?? stockOf(p, made, corner, stride); s.uses++;
@@ -178,7 +193,7 @@ function setLevel(f, level, made, corner = null) {
   finishForm(f);
   for (const parent of f.users) if (parent.id) for (let k = 0; k < parent.levels.length; k++) if (parent.levels[k]) { layCopies(parent, k, parent.corner ?? null); finishForm(parent); }
   if (p.kind === "each") for (const [row, g] of p.rows) if (g === f) p.told.delete(row);
-  if (p.kind !== "chunk") world.emit("meshed", p.fn, p.kind === "each" ? f.of : undefined, level + 1, again);
+  if (p.kind !== "chunk") world.emit("meshed", p.fn, p.kind === "each" ? f.of : NOBODY, level + 1, again);
 }
 function twinOf(f, level, made) {
   if (made.instances.length > 0) return null;
@@ -189,9 +204,13 @@ const isEqual = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]
 function stockOf(p, made, corner, stride) {
   const { bytes } = made, reach = [0, 0, 0]; extents(reach, bytes, stride);
   const s = { p, buffer: EMPTY, count: bytes.length / stride, size: 0, bytes: null, solid: made.solid, instances: made.instances, reach, uses: 0, name: null, keys: null, born: desk.frame };
-  if (s.count > 0) { s.buffer = newId("buffer"); s.size = bytes.length + (-bytes.length & 15); room.held += s.size; desk.engine.draw_buffer(s.buffer, s.size, USE); desk.engine.draw_write(s.buffer, 0, bytes.length & 3 ? padded(bytes) : bytes); if (!corner) { s.bytes = bytes; keptBytes += bytes.length; } }
+  if (s.count > 0) { s.buffer = newId("buffer"); s.size = bytes.length + (-bytes.length & 15); room.held += s.size; desk.engine.draw_buffer(s.buffer, s.size, USE); desk.engine.draw_write(s.buffer, 0, bytes.length & 3 ? padded(bytes) : bytes); if (!corner) { s.bytes = bytes; keptBytes += bytes.length; } weld(s, bytes, stride); }
   if (made.name && !made.waits && !made.fault) { s.name = made.name; s.keys = made.keys; shares.set(s.name, s); }
   return s;
+}
+function weld(s, bytes, stride) {
+  if (desk.registry.isNumbered(s.p.path)) return;
+  const more = desk.engine.draw_weld?.(s.buffer, bytes, stride) ?? 0; s.size += more; room.held += more;
 }
 const padded = (bytes) => { const whole = new Uint8Array((bytes.length + 3) & ~3); whole.set(bytes); return whole; };
 function lightens() { for (const f of forms.values()) { if (keptBytes < KEEP_BYTES * 0.8) return; for (const l of f.levels) if (l?.stock?.bytes && l.bytes.length > 65536) { keptBytes -= l.bytes.length; l.bytes = null; } } }
@@ -251,7 +270,7 @@ function buildModel(f) {
   f.levels[0] = l; layCopies(f, 0, null); f.made = true; f.version++;
   const reach = l.reach; f.reach = reach.slice(); desk.forms++; desk.engine.draw_form(f.id, new Float32Array(reach), new Uint32Array([own ? l.buffer : EMPTY, 0, own ? l.count : 0]), new Uint32Array(l.placed.flat()));
   for (const parent of f.users) if (parent.id) for (let k = 0; k < parent.levels.length; k++) if (parent.levels[k]) { layCopies(parent, k, parent.corner ?? null); finishForm(parent); }
-  world.emit("meshed", f.path, p.kind === "each" ? f.of : undefined, 1, false);
+  world.emit("meshed", f.path, p.kind === "each" ? f.of : NOBODY, 1, false);
 }
 onModel(modelCame);
 function modelCame(model) { for (const f of model.forms) if (f.id) order(f, 0, true); model.forms.clear(); }

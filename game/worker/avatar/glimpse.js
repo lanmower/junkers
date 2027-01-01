@@ -12,7 +12,16 @@ export const local = ["n"];
 
 export const PRINTS = ["none", "stripes", "pins", "checks", "dots", "plaid", "speckle", "camo", "flowers", "leopard", "zebra", "stars", "hearts", "argyle", "chevron", "houndstooth", "waves", "scales", "herringbone", "flames", "fade", "dye",  "", "polka", "web", "snake", "tartan"];
 
-export const shared = (kind) => (/stripes|pins|checks|zebra|chevron|houndstooth|waves|herringbone|dye/.test(kind) ? 0.5 : 0);
+
+export const shared = (kind) => kind === "dots" ? Math.PI * 0.3 ** 2
+  : kind === "plaid" ? 11 / 32
+  : kind === "speckle" ? 0.65 * Math.PI * 0.16 ** 2
+  : /stripes|pins|checks|zebra|chevron|houndstooth|waves|herringbone|dye/.test(kind) ? 0.5 : 0;
+
+export function avatarDye(s, light) {
+  const by = s[3] * light;
+  return [1 - s[3], by * s[0], by * s[1], by * s[2]];
+}
 
 export const capes = (kind) => kind === "flames" || kind === "fade";
 

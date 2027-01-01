@@ -1,10 +1,10 @@
 import { facesHere } from "./natives.mjs";
+import { unfinished } from "./whole.mjs";
 
 export const glass = { element: null, drawn: false, making: false, laid: 0, holding: false, opened: false, share: 0, capture: null };
 
 const counters = new Set();
-let painted = false, drawnAt = 0;
-const PAINTED_AT_LATEST = 12;
+let painted = false;
 const sameRow = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 let safeArea = [0, 0, 0, 0], cutouts = [], covers = null, probe = null, width = 0, height = 0;
 const cursor = { get cursor() { return glass.element?.style.cursor ?? "default"; }, set cursor(to) { if (glass.element && glass.element.style.cursor !== to) glass.element.style.cursor = to; } };
@@ -49,12 +49,14 @@ export function measure() {
   width = element.clientWidth; height = element.clientHeight;
   const view = globalThis.visualViewport, inset = probe ? getComputedStyle(probe) : null;
   const px = (name) => (inset ? parseFloat(inset[name]) || 0 : 0);
-  const left = px("paddingLeft"), top = px("paddingTop");
+  const left = px("paddingLeft"), top = px("paddingTop"), right = px("paddingRight");
   let bottom = height - px("paddingBottom");
   if (view && view.scale < 1.01) bottom = Math.min(bottom, view.offsetTop + view.height);
-  const now = [left, top, Math.max(0, width - left - px("paddingRight")), Math.max(0, bottom - top)];
+  const now = [left, top, Math.max(0, width - left - right), Math.max(0, bottom - top)];
   if (!sameRow(now, safeArea)) safeArea = now;
-  const over = (covers?.() ?? []).filter((r) => r.width > 0).map((r) => [r.x, r.y, r.width, r.height]);
+  const rail = (covers?.() ?? []).filter((r) => r.width > 0).map((r) => [r.x, r.y, r.width, r.height]);
+  const camera = [[0, 0, width, top], [0, 0, left, height], [width - right, 0, right, height]].filter((r) => r[2] > 0 && r[3] > 0);
+  const over = [...rail, ...camera];
   if (over.length !== cutouts.length || over.some((r, i) => !sameRow(r, cutouts[i]))) cutouts = over;
 }
 
@@ -71,9 +73,17 @@ export function mount(element, coveredBy) {
   measure();
 }
 
-export function looksWhole(seconds, worldNow, faulted) {
-  if (painted || !glass.drawn) return painted;
-  drawnAt ||= seconds || 1e-9;
-  if ((!glass.making && pendings(false, worldNow, undefined, faulted) === 0) || seconds - drawnAt > PAINTED_AT_LATEST) painted = true;
-  return painted;
+export const showAnyway = () => { painted = true; };
+
+const GAME_STILL_PREPARING_MS = 20000;
+let onlyTheGameSince = 0, gameCounted = 0;
+
+export function settles(drawing, worldNow, faulted, now = performance.now()) {
+  if (painted) return [];
+  const mine = glass.drawn ? unfinished(drawing, glass.making, glass.left, 0) : ["the first picture", ...unfinished(drawing, false, 0, 0)];
+  const theirs = glass.drawn ? pendings(false, worldNow, undefined, faulted) : 0;
+  if (mine.length > 0 || theirs !== gameCounted || onlyTheGameSince === 0) { onlyTheGameSince = now; gameCounted = theirs; }
+  const left = theirs > 0 ? unfinished(null, false, 0, theirs) : [];
+  if (mine.length === 0 && (theirs === 0 || now - onlyTheGameSince >= GAME_STILL_PREPARING_MS)) { painted = true; return []; }
+  return [...mine, ...left];
 }

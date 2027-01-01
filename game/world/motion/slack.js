@@ -1,7 +1,7 @@
-import{run as $run}from"../../../spawn/core/run.mjs";import{module as $module}from"../../../spawn/core/world.mjs";import*as $m from"./slack.js";$run.rule=3;
+import{module as $module,within as $within}from"../../../spawn/core/world.mjs";import{run as $run}from"../../../spawn/core/run.mjs";import*as $m from"./slack.js";$run.rule=3;
 
 
-import { counts, hanging } from "./motion.js";
+import { buffers, counts, hanging } from "./motion.js";
 import { sleeved } from "./sleeves.js";
 import { BI, J0, STD, TALL } from "../avatar/person.js";
 import { WIDES, BACK, BACKS, CHAINS, EACH, LOCKS, RINGS, ROUND, SLEEVES, swung } from "../avatar/soft.js";
@@ -27,10 +27,19 @@ const TURNS = (w, open) => { const R = FOLDS[w], F = open ? R.open : R.fan ? R :
 const SWAYS = rigged.SWAYS ?? rigged.RIGGED;
 export const listed = [];
 
+
+
+const indexed = $within("motionHangs" , buffers);
 const goes = pose.passes?.find((p) => p.shader === "avatarGoes");
 
 
-export const passes = [["people hang", "avatarHangs"], ["people's locks and sleeves hang", "avatarHangsLocks"]].map(([label, shader], i) => ({ label, shader, count: () => (hanging.size === 0 || goes?.ran === false || (i === 1 && !passes[0].ran) ? 0 : 16 * counts.stirs), awake: "motionAwake", ahead: true, spared: true }));
+export const passes = [["people hang", "avatarHangs"], ["people's locks and sleeves hang", "avatarHangsLocks"]].map(([label, shader], i) => ({
+  label, shader, awake: "motionAwake", ahead: i ? true : "wake", spared: true,
+  count() {
+    const cloth = counts.hems ?? hanging.size, n = i ? hanging.size : cloth;
+    return n && goes?.ran !== false && (!i || !cloth || passes[0].ran) ? 16 * (indexed ? n : counts.stirs) : 0;
+  }
+}));
 
 const STEADY = { shut: "hangShut", leans: "leans", on: "on", back: "back", open: "open9", inner: "inner", tail: "tail", anew: "anew", taut: "hangTaut", fore: "fore", close: "hangClose", lap: "lap > 0.0", part: "part > 0.0", both: "both > 0.0", mount: "mount.x > 0.0", ahead: "ahead9 > 0.0", twin: "twin9 > 0.0", parted: "word != 1.0", even: "evens9 > 0.0", laid: "max(laid9, lies9) > 0.0", over: "over", right: "on9R" }, ASKED = Object.fromEntries(Object.keys(STEADY).map((k, i) => [k, `hangIs(col, ${2 ** i}u)`]));
 
@@ -44,15 +53,24 @@ const KEPT = (n) => `soft + ${AT.hung ?? 12}u + 2u * (${n} - ${CHAINS}u)`, JOINT
       // (and it lies on them, not in them, from a finger under the root, or the jaw, on. No joint is under the face of what it was laid on, which holds the way the lock runs there and looks out from what is nearer of them: their neck, or the plate of their trunk with the shoulders for its upper edge)
       let holds = smoothstep(0.02, 0.07, along); let side = vec3f(r.x, 0.0, r.z - hangRest(4u).z); let plate = hangPast(r, shoulder); var faces = motionTurns(normalize(A3), motionWay(mix(motionWay(plate, vec3f()), motionWay(side, vec3f()), 1.0 / (1.0 + exp2(((length(side) - length(plate)) / u + 0.015) / 0.015))), vec3f()));
       let runs = motionWay(motionPut(T3, A3, hangRest(min(n + 1u, n0 + ${EACH - 1}u))) - motionPut(T3, A3, rest), -axis); faces = motionWay(faces - runs * dot(faces, runs), axis);
-      home += faces * (max(dot(lies - home, faces), 0.0) * holds); let runs0 = select(2.0, (r.y - rest.y) / L, grown); let d = hangDown(motionWay(home - ph, -hangUp), axis, runs0, 0.35); home = ph + d * L; let d0 = d;
+      let away = motionTurns(normalize(A3), vec3f(0.0, 0.0, sign(r.z - chest9.z)));
+      let tipDown = smoothstep(0.06, 0.55, -dot(away, hangUp));
+      let freeDown = tipDown * smoothstep(0.12, 0.26, along);
+      let arch = tipDown * smoothstep(0.0, 0.06, along) * (1.0 - smoothstep(0.16, 0.32, along));
+      lies += away * (0.032 * u * arch);
+      faces = motionWay(mix(faces, away, arch), faces);
+      home += away * (0.038 * u * arch);
+      let downAxis = motionWay(mix(axis, hangUp, freeDown), axis);
+      home = mix(home, ph - hangUp * L, freeDown);
+      home += faces * (max(dot(lies - home, faces), 0.0) * holds); let runs0 = select(2.0, (r.y - rest.y) / L, grown); let d = hangDown(motionWay(home - ph, -hangUp), downAxis, runs0, 0.35); home = ph + d * L; let d0 = d;
       // (it is turned as the head is at its root and as their trunk is a hand down, and so that it runs its own way)
       let q5 = normalize(A5); var Qn = normalize(mix(motionNear(q5, normalize(A3)), q5, 1.0 - smoothstep(0.0, 0.16, along))); Qn = motionMul(motionFromTo(motionWay(motionTurns(Qn, r - rest), d), d), Qn);
     // (a lock's next joint hangs from where this was made, not where what stands behind put it: as long as made, its turn off its own way)
-    let made = home;` : `lain = 0.0; even9 = evens9; var carried9 = 0.0; let left = f32(rows - j);
+    let made = home;` : `lain = 0.0; even9 = 0.28 * evens9; var carried9 = 0.0; let left = f32(rows - j);
       let seg = motionTurns(Q, r - rest) - hangUp * (level9 * (1.0 - lap)); var L = max(length(seg), 1.0e-4); var d = seg / L; let d0 = d;
       if (${is.part}) {
         let off = motionTurns(Q, vec3f(r.x, 0.0, r.z)); let way = d * L; let across = (off - line * dot(off, line)) * mix(1.0, hangRound(line, length(r.xz), select(select(thick.z, thick.y, j == 1u), thick.x, j == 0u), dot(prev + way, hangUp)), part); let flat9 = line * dot(way, line) + across - stood;
-        let l9 = min(length(flat9), 0.95 * L); d = (motionWay(flat9, hangOut) * l9 - hangUp * sqrt(L * L - l9 * l9)) / L; stood = across;
+        let l9 = min(length(flat9), mix(0.83, 0.95, lap) * L); d = (motionWay(flat9, hangOut) * l9 - hangUp * sqrt(L * L - l9 * l9)) / L; stood = across;
       }
       if (${is.lap} && ${is.back}) { d = motionWay(d - hangOut * (0.85 * lap * dot(d, hangOut)), d); }
       else if (${is.lap}) { along += L; let past8 = along - span; let at8 = along - past8 * (1.0 - smoothstep(0.3, 0.5, abs(past8) / L)) * over8 * f32(j + 1u < rows); /* (over the knee of one lifted thigh, over8, the joint nearest to it lies on it: a joint before it and one behind it had the cloth go straight between them, and the knee stood out) */ let q = at8 / span; on9 = clear * max(f32(q < 1.0), rides); let s = at8 - span; let lies = rides * min(s, reach); let falls = normalize(d - hangOut * (max(hangOut0.z, 0.6) * dot(d, hangOut))); var to = select(edge + shin * lies + falls * (s - lies), mix(start, edge, q) - cap9 * (q - q * q * q * q) + bow * (6.75 * q * (1.0 - q) * (1.0 - q)), q < 1.0);
@@ -68,7 +86,8 @@ const KEPT = (n) => `soft + ${AT.hung ?? 12}u + 2u * (${n} - ${CHAINS}u)`, JOINT
     if (${is.on}${lock ? "" : ` && !(${is.leans} && dot(prev, hangUp) < floorY + 0.35 * L)`}) {
       let st = ${KEPT("n")}; let s0 = motionSaid[st]; let s1 = motionSaid[st + 1u]; let had = !${is.anew} && s0.w > 0.5 && abs(camera.time - s1.w) < 0.3 && hangReal(s0.xyz) && hangReal(s1.xyz);
       // (its pace is that of what hangs from there; a push and the air come to each by its share, so a thread leans as one. A lock is stiff as hair and goes no further)
-      ${lock ? "let most = 0.6 * mix(0.02, 0.17, t) * u * (0.45 + 0.55 * word); let pace = 6.2832 * mix(3.2, 1.35, t) / beat;" : `let part = min(1.0, 1.5 / left); let most = select(0.35, 0.9, ${is.back}) * L; let pace = sqrt(1.5 * weighs9 / (L * left));`}
+      // Lock travel and period grow with the free length below the jaw.
+      ${lock ? "let flex = along / (along + 0.12); let most = mix(0.012, 0.15, flex) * u * (0.45 + 0.55 * word); let pace = 6.2832 * 3.2 * inverseSqrt(1.0 + along / 0.08) / beat;" : `let part = min(1.0, 1.5 / left); let most = select(0.35, 0.9, ${is.back}) * L; let pace = sqrt(1.5 * weighs9 / (L * left));`}
       var o = vec3f(); var v = vec3f(); if (had) { o = hangIn(s0.xyz) - home; v = hangIn(s1.xyz - kick * (${lock ? "0.73 * mix(0.3, 1.0, t)" : "0.6 * part"})); } let far = length(o); if (!(far < 3.0 * S)) { o = vec3f(); v = vec3f(); }
       ${lock ? "" : `{ var vr = v + wind * shade; if (${is.back}) { vr -= hangOut * (1.2 * max(-dot(wind, hangUp), 0.0)); } if (!${is.back}) { vr = mix(hangOut * dot(vr, hangOut), vr, 0.15); } v -= vr * (part * (1.0 - 1.0 / (1.0 + air * length(vr) * dt))); /* (and what goes through the air beats in it: a wave that runs down it, the stronger the faster they go) */ if (${is.back}) { v += hangOut * (sin(7.0 * camera.time - 1.1 * f32(j) + 0.7 * f32(col) + f32(wg.x)) * 9.0 * part * length(wind) / (1.0 + length(wind)) * dt); } }`}
       let moved = swung(o, v, swungAt(o, v, pace, most), ${lock ? "mix(0.5, 0.28, t)" : `select(0.55, 0.22, ${is.back})`}, dt); v = moved[1]; let gone = length(moved[0]);
@@ -84,11 +103,14 @@ const KEPT = (n) => `soft + ${AT.hung ?? 12}u + 2u * (${n} - ${CHAINS}u)`, JOINT
         let b2 = hangIn(o2.xyz); next9[e] = b2; let free = 1.0 - select(lap, 0.0, ${is.back}); x += (b2 + motionTurns(Q, r - r2) - x) * (free * (1.0 - exp(-select(4.0, 2.0, ${is.back}) * dt))); let way = x - b2; let l = length(way); let wide = select(1.7, 1.1, ${is.back}) * distance(r, r2); if (l > wide) { x -= way * (free * select(0.5, 0.7, ${is.back}) * (l - wide) / l); }
       } }`}
       x = prev + motionWay(x - prev, d) * L; var n9 = hangOut; var need = -1.0e6;
-      ${lock ? `n9 = faces; let sunk = dot(lies - x, faces) * holds; if (sunk > 0.0) { x = prev + hangDown(motionWay(x + faces * sunk - prev, d), axis, runs0, 0.35) * L; need = 0.0; }
+      ${lock ? `n9 = faces; let sunk = dot(lies - x, faces) * holds; if (sunk > 0.0) { let ray = (x - prev) / L;
+        let reach9 = clamp(dot(ray, faces) + sunk / L, -1.0, 1.0);
+        let slide9 = motionWay(ray - faces * dot(ray, faces), runs);
+        x = prev + L * (slide9 * sqrt(max(1.0 - reach9 * reach9, 0.0)) + faces * reach9); need = 0.0; }
       // (WHO WEARS A CAPE HAS THE LOCKS BEHIND THEM ON IT, where it hangs in this frame: a lock's joint is no nearer them than the cape's own joints about it, which the program before this one has laid, carry the place it was made at. A cape hangs straight from the shoulders and swings; laid on the trunk alone, hair went into it from the shoulder blades to the hips)
       if (caped) { let f = clamp((cape0.x - r.y) / cape0.y, 0.0, ${BACK[1] - 1}.0); let i = min(u32(f), ${BACK[1] - 2}u); let q = f - f32(i); let wide = mix(hangRest(${BACKS}u + i).x, hangRest(${BACKS}u + i + 1u).x, q); let g = clamp((1.0 - r.x / wide) * ${((BACK[0] - 1) / 2).toFixed(1)}, 0.0, ${BACK[0] - 1}.0); let c = min(u32(g), ${BACK[0] - 2}u); let m = ${BACKS}u + c * ${BACK[1]}u + i; let p = g - f32(c);
         let on9 = mix(mix(hangPut(m, r), hangPut(m + 1u, r), q), mix(hangPut(m + ${BACK[1]}u, r), hangPut(m + ${BACK[1] + 1}u, r), q), p); let way9 = on9 + behind9 * (0.02 * u) - x; let out9 = smoothstep(0.0, 0.01 * u, dot(way9, behind9)) * smoothstep(0.0, 0.03 * u, r.z) * smoothstep(0.0, 0.06 * u, cape0.x + cape0.y - r.y); if (out9 > 0.0) { x = prev + motionWay(x + way9 * out9 - prev, d) * L; need = 0.0; } }
-      /* (an arm that reaches ahead goes under the locks before its shoulder, not through them: no joint is nearer its upper arm's line than that is thick, or than it was made. It goes out before the arm, and up over a shoulder that is drawn up; where the arm leaves no way ahead it goes to the side it was made on, inside the shoulder or outside, and not to the side of the line it stands on now: a lock's threads went off to both sides of the arm, and the lock tore open) */ for (var a = 0u; a < 2u; a++) { let b = 6u + 3u * a; let off = hangOff(x, upper[a], lower[a]); let l9 = length(off); let R9 = min(length(hangOff(r, hangRest(b), hangRest(b + 1u))), arm9); if (l9 < R9) { let of9 = hangRest(b).x; let to9 = beside9 * (sign(of9) * select(0.2 * clamp((abs(r.x) - abs(of9)) / (0.03 * u), -1.0, 1.0), clamp((abs(r.x) - abs(of9)) / (0.15 * u), -0.6, 0.2), grown)) + faces; let line9 = motionWay(lower[a] - upper[a], axis); n9 = motionWay(to9 - line9 * (dot(to9, line9) + saturate(-dot(x - upper[a], line9) / R9) * max(-dot(line9, axis), 0.0)), faces); let c9 = dot(off, n9); /* (and from there it hangs: over a folded arm it stood up off the shoulder as high as the mouth) */ x = prev + hangDown(motionWay(x + n9 * ((sqrt(c9 * c9 + R9 * R9 - l9 * l9) - c9) * select(1.0, min((R9 - l9) / (0.3 * R9), 1.0), c9 < 0.0)) - prev, d), axis, runs0, 1.1) * L; need = 0.0; } } /* (and a head that turns comes over the lock beside its face, and its chin presses it down: what stands before the face nearer its middle than it was made goes under the chin, three fingers of it, as a lock is thick. It hung across the chin and the mouth) */ { let q9 = motionTurns(motionBack(head9), x - T5.xyz) / T5.w; let in9 = ((q9.y - hangRest(5u).y) / u - ${CHIN} + select(0.0, 0.03, grown)) * holds * smoothstep(0.015, 0.05, abs(r.x) / u - q9.x * sign(r.x) / u) * (1.0 - smoothstep(0.03, 0.13, abs(q9.x) / u)) * smoothstep(0.0, 0.04, -q9.z / u); if (in9 > 0.0) { x = prev + motionWay(x - motionTurns(head9, vec3f(0.0, in9 * u * T5.w, 0.0)) - prev, d) * L; need = 0.0; } }` : `{
+      /* (an arm that reaches ahead goes under the locks before its shoulder, not through them: no joint is nearer its upper arm's line than that is thick, or than it was made. It goes out before the arm, and up over a shoulder that is drawn up; where the arm leaves no way ahead it goes to the side it was made on, inside the shoulder or outside, and not to the side of the line it stands on now: a lock's threads went off to both sides of the arm, and the lock tore open) */ for (var a = 0u; a < 2u; a++) { let b = 6u + 3u * a; let off = hangOff(x, upper[a], lower[a]); let l9 = length(off); let R9 = min(length(hangOff(r, hangRest(b), hangRest(b + 1u))), arm9); if (l9 < R9) { let of9 = hangRest(b).x; let to9 = beside9 * (sign(of9) * select(0.2 * clamp((abs(r.x) - abs(of9)) / (0.03 * u), -1.0, 1.0), clamp((abs(r.x) - abs(of9)) / (0.15 * u), -0.6, 0.2), grown)) + faces; let line9 = motionWay(lower[a] - upper[a], axis); n9 = motionWay(to9 - line9 * (dot(to9, line9) + saturate(-dot(x - upper[a], line9) / R9) * max(-dot(line9, axis), 0.0)), faces); let c9 = dot(off, n9); /* (and from there it hangs: over a folded arm it stood up off the shoulder as high as the mouth) */ x = prev + hangDown(motionWay(x + n9 * ((sqrt(c9 * c9 + R9 * R9 - l9 * l9) - c9) * select(1.0, min((R9 - l9) / (0.3 * R9), 1.0), c9 < 0.0)) - prev, d), downAxis, runs0, 1.1) * L; need = 0.0; } } /* (and a head that turns comes over the lock beside its face, and its chin presses it down: what stands before the face nearer its middle than it was made goes under the chin, three fingers of it, as a lock is thick. It hung across the chin and the mouth) */ { let q9 = motionTurns(motionBack(head9), x - T5.xyz) / T5.w; let in9 = ((q9.y - hangRest(5u).y) / u - ${CHIN} + select(0.0, 0.03, grown)) * holds * smoothstep(0.015, 0.05, abs(r.x) / u - q9.x * sign(r.x) / u) * (1.0 - smoothstep(0.03, 0.13, abs(q9.x) / u)) * smoothstep(0.0, 0.04, -q9.z / u); if (in9 > 0.0) { x = prev + motionWay(x - motionTurns(head9, vec3f(0.0, in9 * u * T5.w, 0.0)) - prev, d) * L; need = 0.0; } }` : `{
         hangFrom = prev; hangFrom0 = rest; hangTo0 = r; let long = L * select(left, 1.0, ${is.back} && hangOut0.z < 0.0); hangBy = 0.0; if (${is.open} && (j > 0u || !${is.inner})) { let to2 = hangRest(select(n + rows, n - rows, col % (cols / 2u) == cols / 2u - 1u)) - r; hangNext = length(to2); hangEdge = ${is.fore} || (${is.tail} && ${is.inner}); hangSag = select(0.0, dot(to2, hangOut0) / max(abs(to2.x), 1.0e-3), hangEdge); hangSide = right9 * select(1.0, -1.0, col < cols / 2u);
           hangSelf = dot(x - prev, hangAcross); let no9 = vec2f(distance(next9[0], own9), distance(next9[1], own9)) < vec2f(1.0e-6); let at9 = select(vec2f(dot(next9[0] - prev, hangAcross), dot(next9[1] - prev, hangAcross)), hangSelf + vec2f(-hangNext, hangNext), no9); let over9 = select(vec2f(dot(aft9 - prev, hangAcross), dot(next8 - prev, hangAcross)), at9, no9 | vec2<bool>(j == 0u)); hangPrior = vec2f(over9.x, at9.x); hangAfter = vec2f(over9.y, at9.y); }
         aft9 = next9[0]; next8 = next9[1];
@@ -148,7 +170,22 @@ const KEPT = (n) => `soft + ${AT.hung ?? 12}u + 2u * (${n} - ${CHAINS}u)`, JOINT
     // (ON A MOUNT it lies on its top or hangs beside it, whichever is nearer; what goes out before them or behind them, at its top. So a hem ends where it comes down, before their knees, and what is longer lies there in folds, and what hangs from their shoulders lies out behind them: laid on as long as it is it went over the mount's neck and out past its end. And it lies flat there, lain, as on the ground: its folds went into the mount's back)
 ${lock ? "" : `    if (${is.mount}) { let far = mount.x + 0.045 * S; let q = vec2f(dot(x, right9), dot(x, hangUp) - mount.y + mount.x) / far; let high = sqrt(sqrt(max(1.0 - q.x * q.x * q.x * q.x, 0.0))) - q.y; let wide = 1.0 - abs(q.x); if (min(high, wide) > 0.0) { if (abs(hangOut0.x) < 0.5) { lain = 1.0; } x = select(x + far * select(right9 * (sign(q.x) * wide), hangUp * high, high < wide || abs(hangOut0.x) < 0.5), hangLift(x, prev, L, hangUp, dot(x - prev, hangUp) + far * high, hangOut), ${is.back}); } }`}
     // (a joint is bent half way from the thread over it to the one under)
-    let bn = ${lock ? "motionMul(" : ""}motionFromTo(d0, motionWay(${lock ? "x - prev" : "hangDrawn(x) - hangDrawn(prev) - hangAcross * (even9 * dot(x - prev - seg, hangAcross))"}, d0))${lock ? ", Qn)" : ""}; ${lock ? "" : "if (j != 0u) "}{ motionPuts(hangRows + 2u * row, ${lock ? "prev" : "hangDrawn(prev)"}, ${lock ? "normalize(bs + motionNear(bs, bn)), 1.0" : `motionMul(normalize(bs + motionNear(bs, bn)), Q), flat8 * (1.0 - select(laps * select(0.75, 0.4, j == 1u), 0.7 * smoothstep(0.0, 0.5, lain), ${is.back}))`}, 1.0, rest); }
+    ${lock ? `// The collision is on the outside of a curved lock. A short
+      // segment at the neck may have less reach than the cloth beneath it.
+      let pressOut = min(0.075 * u, max(dot(lies - x, away), 0.0)) * tipDown * holds;
+      x += away * pressOut;` : `
+    // Above the gluteal fold, the rear of a closed skirt follows
+    // the seat as it tips. A thigh capsule there would push the
+    // first free row out behind the wearer like a horizontal shelf.
+    if (!open9 && !back && hangOut0.z > 0.0) {
+      let fold = smoothstep(0.0, 0.45, dot(feet9, hangOut)) * (1.0 - lap);
+      let hip = hangRest(1u);
+      let radius = length(r.xz);
+      let close = smoothstep(-2.0 * radius, -0.5 * radius, r.y - hip.y) * fold;
+      let plumb = hangPut(1u, hip) + motionTurns(Q, r - hip);
+      x -= hangOut * (close * max(0.0, dot(x - plumb, hangOut)));
+    }`}
+      let bn = ${lock ? "motionMul(" : ""}motionFromTo(d0, motionWay(${lock ? "x - prev" : "hangDrawn(x) - hangDrawn(prev) - hangAcross * (even9 * dot(x - prev - seg, hangAcross))"}, d0))${lock ? ", Qn)" : ""}; ${lock ? "" : "if (j != 0u) "}{ motionPuts(hangRows + 2u * row, ${lock ? "prev" : "hangDrawn(prev)"}, ${lock ? "normalize(bs + motionNear(bs, bn)), 1.0" : `motionMul(normalize(bs + motionNear(bs, bn)), Q), flat8 * (1.0 - select(laps * select(0.75, 0.4, j == 1u), 0.7 * smoothstep(0.0, 0.5, lain), ${is.back}))`}, 1.0, rest); }
     bs = bn; row = n; prev = x; rest = r;${lock ? " ph = made;" : ""}
   }
   // (and its folds lie flat: the columns' shares are linear, so a smaller joint takes from their depth alone)
@@ -165,9 +202,9 @@ ${lock ? "" : `  prev = hangDrawn(prev); var ends = motionMul(normalize(mix(bs, 
 `}  motionPuts(hangRows + 2u * row, prev, ${lock ? "bs, 1.0" : "ends, flat8 * (1.0 - max(0.7 * smoothstep(0.0, 0.5, lain), 0.6 * both))"}, 1.0, rest);
 `;
 
-const BODY = `let s = motionStirs_k(who); let k = motion_stirs_body(s); let live = u32(motion_stirs_live(s)); let first = u32(motion_body_first(k)); let said = u32(motion_body_said(k)); let R = motionRig(k);
+const BODY = `let seat = ${indexed ? "motionHangs[who]" : "who"}; let s = motionStirs_k(seat); let k = motion_stirs_body(s); let live = u32(motion_stirs_live(s)); let first = u32(motion_body_first(k)); let said = u32(motion_body_said(k)); let R = motionRig(k);
   let kept = said + ${AT.said}u; let soft = kept + ${AT.own + AT.soft}u; let posed = motionSaid[soft + ${(AT.hung ?? 12) - 1}u]; let lays = skeletons[first + 4u].w; var word = 0.0;
-  if (who < motionStirs_count() && has(k) && first != 0u && said != 0u && R != 0u && motionBy(R) == ${PASS}u && (live == ${PASS}u || live == 0u) && lays != 2.0 && !(abs(camera.time - posed.z) > 0.5 * camera.dt)) {
+  if (seat < motionStirs_count() && has(k) && first != 0u && said != 0u && R != 0u && motionBy(R) == ${PASS}u && (live == ${PASS}u || live == 0u) && lays != 2.0 && !(abs(camera.time - posed.z) > 0.5 * camera.dt)) {
     hangS = size_y(k); hangRig = R; hangRows = first + motionHead;`;
 
 const AXES = "for (var a = 0u; a < 3u; a++) { let w = rotate(vec3f(vec3u(a) == vec3u(0u, 1u, 2u)), k); if (a == 0u) { hangX = w; } else if (a == 1u) { hangY = w; } else { hangZ = w; } }";
@@ -188,6 +225,7 @@ ${of.lies}
 ${lines}}
 `;
 export const shader = `
+${indexed ? "var<storage, read> motionHangs: array<u32>;" : ""}
 var<storage, read> motionData: array<u32>;
 var<storage, read_write> motionSaid: array<vec4f>;
 var<storage, read_write> skeletons: array<vec4f>;
@@ -341,7 +379,8 @@ ${LINES("avatarHangs", {
   let tail = word == 3.0 && !back; let open9 = word != 1.0 && !back; let inner = col + 1u == cols / 2u || col == cols / 2u; let fore = open9 && (col == 0u || col + 1u == cols);
   // (what hangs from their shoulders lies between them and it and on the seat under them; a lock before it, as thick as it is)
   // (WHAT CLOTH WEIGHS, AND WHICH WAY IS DOWN TO IT, IS ITS WEIGHT AND THE AIR TOGETHER: air that comes along them from their head draws it to their feet, by its pace twice over and by how much air the cloth takes. One who lies on the air at pace has it back along their legs and closed over them, as one who stands has it, and as much harder to swing aside. Air from before or beside them swings it and no more: one who stands, walks or runs has their feet under them, where its weight goes. weighs9: meters a second, each second)
-  let feet9 = motionTurns(hangTurn(1u), vec3f(0.0, -1.0, 0.0)); let along9 = max(-dot(hangIn(goes), feet9), 0.0); let pull9 = 9.8 * hangUp - feet9 * (avatar_move(k, select(23u, 27u, back)) * along9 * along9); let weighs9 = length(pull9); hangUp = motionWay(pull9, hangUp);
+  // (One who lies on the ground has it along their legs too, lain9: their hips level, and no higher over the floor under their thing than a trunk is thick. The ground bears it as they lay down in it; drawn straight down it fell from their waist into the floor and left their legs bare. Who sits has their hips upright; who is limp has the fall's own ground)
+  let feet9 = motionTurns(hangTurn(1u), vec3f(0.0, -1.0, 0.0)); let lain9 = smoothstep(0.7, 0.95, 1.0 - abs(dot(feet9, hangUp))) * (1.0 - smoothstep(0.11 * S, 0.2 * S, dot(hangPut(1u, hangRest(1u)), hangUp) + 0.5 * S)) * f32(u32(motion_limp_first(k)) == 0u); let along9 = max(-dot(hangIn(goes), feet9), 0.0); let pull9 = 9.8 * mix(hangUp, -feet9, lain9) - feet9 * (avatar_move(k, select(23u, 27u, back)) * along9 * along9); let weighs9 = length(pull9); hangUp = motionWay(pull9, hangUp);
   ${WALL("0.02", "back && ")}
   var Q = vec4f(0.0, 0.0, 0.0, 1.0); var prev: vec3f; var rest: vec3f; var mA: vec4f; var air = 0.0; var over = false; let wind = hangIn(goes); var shade = 0.0; var lap = 0.0; /* (as plainly grown: they alone are told how high they sit, 35) */ var grown9 = 0.0; var evens9 = 0.0; var even9 = 0.0; var clear = 0.0; var both = 0.0; var edge = vec3f(); var bow = vec3f(); var start = vec3f(); var rode = 0.0; var cap9 = vec3f(); var laid9 = 0.0; var lies9 = 0.0; var gives = 1.0; var on9R = false; var span = 1.0; var shin = vec3f(); var rides = 0.0; var reach = 1.0; var beside = 0.0; var part = 0.0; var line = vec3f(); var right9 = vec3f(); var stood = vec3f(); var worn9 = 0.0; var thick: vec3f; var ahead9 = 0.0; var limb: vec3f; var shoe = 0.0; var footGoes = 1.0; var fore9 = 1.0; var thighs = 0.0; var trail9 = 0.0; var dragged9 = vec4f(); var rose9 = vec3f(); var twin9 = 0.0; var seat9 = 0.0; var sunk9 = 0.0; var hollow9 = 0.0; var level9 = 0.0; var over8 = 0.0; var rides9 = 0.0; var lie9 = 0.0; var off9 = 0.0;
   // (the floor: under their thing; of one who sits, their feet's. mount: WHAT ONE WHO RIDES IS ASTRIDE LIES UNDER THEIR CLOTH, as broad to each side as lib/avatar/sits.js found it, under nought in avatar.aft: a thing along them as round as a trunk and as square as a box, whose top is their seat: how thick, and how high that is. Cloth lies on it and falls down its two sides, and most of the way from a joint to the next lies on it as the joint does: the first is half a gown's length from the belt)
@@ -359,7 +398,7 @@ ${LINES("avatarHangs", {
     ahead9 = S * max(-mB.z, 0.0) * f32(!back); let said31 = mA.w; let m28 = mA.x; let m29 = mA.y; let m30 = mA.z; let m34 = mC.z; grown9 = f32(mC.w > 0.0); let m57 = floor(mE.x); let hem = hangRest(n0 + rows - 1u); worn9 = max(select(-said31, said31 - 1.0, said31 > 0.0), 0.0); air = mB.w; over = back && said31 > 0.0;
     rest = S * vec3f(0.0, mB.y, 0.0); { let r1 = r0.xz; let in1 = select(S / length(r1 / vec2f(mD.z, select(mD.y, mD.x, r1.y < 0.0))), mB.z, back); rest.x = in1 * r1.x; rest.z = in1 * r1.y; }
     // (A HEM HANGS LEVEL WHATEVER THE HIPS DO, level9: where one hip stands higher than the other a thread is held as much higher there, and comes down by that much more, the same share at each of its joints: cloth falls straight down, and the raised side only lies closer. Hung as long as it was made all round, a skirt's hem stood as askew as its waist, 5 to 7 cm from side to side of one who stands on one leg. Of who leans far over or lies it hangs as it was made)
-    prev = hangPut(holder, rest); if (!back) { let up9 = motionTurns(motionBack(A), hangUp); level9 = dot(rest.xz, up9.xz) * smoothstep(0.7, 0.9, up9.y) / f32(rows); } hangOut0 = normalize(select(vec3f(rest.x, 0.0, rest.z), vec3f(0.0, 0.0, rest.z), back)); hangOut = motionTurns(Q, hangOut0); hangAcross = cross(hangUp, hangOut); right9 = motionTurns(Q, vec3f(1.0, 0.0, 0.0));
+    prev = hangPut(holder, rest); if (!back) { let up9 = motionTurns(motionBack(A), hangUp); level9 = dot(rest.xz, up9.xz) * smoothstep(0.28, 0.82, up9.y) / f32(rows); } hangOut0 = normalize(select(vec3f(rest.x, 0.0, rest.z), vec3f(0.0, 0.0, rest.z), back)); hangOut = motionTurns(Q, hangOut0); hangAcross = cross(hangUp, hangOut); right9 = motionTurns(Q, vec3f(1.0, 0.0, 0.0));
     // (A TRAIN, trail9: how far what lies on the floor behind them goes past this thread's end: the number's own rest, a quarter of it over their height, and by how far behind them the thread is, as lib/avatar/dressed cuts it. dragged9: where this thread's end stood a frame ago and its train's way from there, read before it is laid again)
     trail9 = 4.0 * S * fract(mE.x) * pow(max(hangOut0.z, 0.0), 1.6) * f32(!back); if (trail9 > 0.0) { let st = ${KEPT("n0 + rows - 1u")}; let s0 = motionSaid[st]; if (!anew && s0.w > 1.5 && abs(camera.time - motionSaid[st + 1u].w) < 0.3 && hangReal(s0.xyz)) { dragged9 = s0; } }
     // (what is behind them goes in their wake)

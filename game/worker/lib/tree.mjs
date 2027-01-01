@@ -8,10 +8,7 @@ export const read = (n, lod = 1) => gpu.readMesh(n, null).then((got) => {
     const stood = [], models = [];
     for (let k = 0; k < ns.length; k++) {
       if (ns[k] === 0) continue;
-      const c = instances[k][1];
-      const model = typeof instances[k][0] === "string";
-      if (model) for (let i = 0; i < c.length; i += 7) c[i + 4] = c[i + 6] = c[i + 5];
-      stood.push(ns[k], c); models.push(model);
+      stood.push(ns[k], instances[k][1]); models.push(typeof instances[k][0] === "string");
     }
     return [vertices, stood, models];
   });

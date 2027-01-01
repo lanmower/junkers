@@ -4,6 +4,7 @@ import{run as $run}from"../../../spawn/core/run.mjs";import{module as $module}fr
 
 
 
+
 import { BOX, ROW, ROW_WORDS, FIRST, NEXT, SID, SAID, OF } from "./rows.mjs";
 import { BOX_WORDS, INK_WORDS, INKS, BITS, P, BIT_HIDDEN, LAYER, LAYER_HEAD, LAYER_WORDS, L_HOW, L_STOPS, longer } from "./form.mjs";
 import { INKS as INK, GLASS } from "./styles.mjs";
@@ -31,8 +32,15 @@ function clear(ink) {
   for (let i = 0, n = list === 0 ? 0 : U[list]; i < n; i++) { const a = list + LAYER_HEAD + i * LAYER_WORDS, how = U[a + L_HOW] & 15; if (how !== LAYER.none && (how !== LAYER.radial || U[U[a + L_STOPS]] >>> 24 >= HALF_SEEN)) return false; }
   return true;
 }
+
+function held(b, ink) {
+  const U = INK.u, list = U[ink + LAYERS]; if (list === 0 || AT[3] < 2 * midY - 1 || AT[3] - AT[1] < near || AT[2] - AT[0] < near || U[ink + GROUND] >>> 24 >= HALF_SEEN) return false;
+  for (let i = 0; i < U[list]; i++) if ((U[list + LAYER_HEAD + i * LAYER_WORDS + L_HOW] & 15) !== LAYER.picture) return false;
+  return bare(b);
+}
 function lies(b) {
   const ink = inkOf(b); if (ink === 0 || gone(b) || hidden(b) || !draws(b * BOX_WORDS, ink) || !spans(b, 0, AT, false, true)) return NONE;
+  if (held(b, ink)) return OVER;
   const [left, top, right, bottom] = AT, across = left <= midX - near && right >= midX + near, down = top <= midY - near && bottom >= midY + near;
   if (!holds(AT, 0) || !(across || down)) return left >= midX - near && right <= midX + near && top >= midY - near && bottom <= midY + near ? SMALL : NONE;
   

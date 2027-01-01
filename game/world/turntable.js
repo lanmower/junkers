@@ -4,13 +4,13 @@ import {frame} from "./footing.js"
 import {linkage,setShadow} from "./linkage.js"
 import {readPart} from "./catalogue.js"
 const display={at:{space:2,x:24,y:0,z:0},drive:{},parts:[]}
-export function clearStand(){
+export function clearStand(){const $r=$run.rule,$t=$run.thing;try{
  for(const piece of display.parts)if(piece.at)destroy(piece)
  display.parts.length=0
  display.drive.boiler=display.drive.legs=display.drive.deck=0
- if(display.body)mounts(display,display.body,0,0,0,display.shell,[])
-}
-export function present(p,id,yaw,choice,slot){
+ if(display.body){$run.rule=2;mounts(display,display.body,0,0,0,display.shell,[]);$run.rule=$r;}
+}finally{$run.rule=$r;$run.thing=$t}}
+export function present(p,id,yaw,choice,slot){const $r=$run.rule,$t=$run.thing;try{
  const t=display,m=t.drive,k=p.kit
  const age=time.now-(p.shopBolt??-10)
  const bolt=Math.max(0,1-age/1.25)
@@ -42,7 +42,7 @@ export function present(p,id,yaw,choice,slot){
  while(parts.length>i){const old=parts.pop();if(old.at)destroy(old)}
  t.body=body;t.shell=shell;t.pads=pads
  setShadow(1,m,body,pads)
- mounts(t,body,yaw,0,0,shell,pads)
-}
+ $run.rule=2;mounts(t,body,yaw,0,0,shell,pads);$run.rule=$r;
+}finally{$run.rule=$r;$run.thing=$t}}
 
 ;$run.rule=2;$module("turntable.js",$m,{"game":true});

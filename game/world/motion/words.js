@@ -28,9 +28,10 @@ fn motionTook() -> f32 { return motionShare; }
 fn motionSide(lo: u32) -> f32 { return f32(motionData[lo + 7u] & 3u) - 1.0; }
 // motionSpot: WHERE A POINT OF A THING IS, for what is kept of it from a pose to the next or held against another. toWorld tells a picture, and lays all that
 // stands in another space than its camera 1e31 m away, so no picture has it: told by that, one posed in the frame the camera was not with it yet had gone that far, and kept it. There it is told by its own place and ways.
+// (toWorld is asked in the return and never ahead of the test: laid there, an Adreno 840 poses nobody, the kernel's page)
 // motionElsewhere: whether that is so of a space (nought, the screen: never).
 fn motionElsewhere(space: f32) -> bool { return (space != 0.0) & (space != f32(camera.space)); }
-fn motionSpot(p: vec3f, k: Thing) -> vec3f { let w = toWorld(p, k); if (motionElsewhere(at_space(k))) { return vec3f(at_x(k), at_y(k), at_z(k)) + rotate(p * vec3f(size_x(k), size_y(k), size_z(k)), k); } return w; }
+fn motionSpot(p: vec3f, k: Thing) -> vec3f { if (motionElsewhere(at_space(k))) { return vec3f(at_x(k), at_y(k), at_z(k)) + rotate(p * vec3f(size_x(k), size_y(k), size_z(k)), k); } return toWorld(p, k); }
 fn motionTurn(every: f32) -> bool { return floor(camera.time / every) != floor((camera.time - camera.dt) / every); }
 `;
 

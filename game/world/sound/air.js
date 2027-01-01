@@ -438,12 +438,13 @@ class Air extends AudioWorkletProcessor {
   }
   process(inputs, outputs) {
     const at = this.at, frame = (this.frame = currentFrame), T = talk;
+     
     this.block++; this.boxed();
     let held = 0;
     for (let v = 0; v < VOICES; v++) {
        
-      const on = 2 * v + 1 - (this.side[v] & 1), mine = inputs[on][0], next = mine ?? (T === null ? null : T.is[on]); if (next && frame - this.from[v] > RING && (next[BLOCK >> 1] !== 0 || next[BLOCK - 1] !== 0)) this.begins(v, (on & 1) + (mine === undefined ? 2 : 0));
-      const side = this.side[v], is = side < 2 ? inputs[2 * v + side][0] : T?.is[2 * v + side - 2] ?? undefined, from = is === undefined || numbers(is, 0, BLOCK) ? is : this.none(v); let ring = this.rings[v];
+      const on = 2 * v + 1 - (this.side[v] & 1), mine = inputs[on][0], next = mine ?? T?.is[on]; if (next && frame - this.from[v] > RING && (next[BLOCK >> 1] !== 0 || next[BLOCK - 1] !== 0)) this.begins(v, (on & 1) + (mine === undefined ? 2 : 0));
+      const side = this.side[v], is = side < 2 ? inputs[2 * v + side][0] : T?.is[2 * v + side - 2], from = is === undefined || numbers(is, 0, BLOCK) ? is : this.none(v); let ring = this.rings[v];
       if (from !== undefined && sounds(from)) { if (this.block - this.sounded[v] > 1) { this.woke[v] = frame; this.on[v] |= this.wake[v]; this.wake[v] = 0; } this.sounded[v] = this.heard[v] = this.block; ring ??= this.rings[v] = this.pool.pop()?.fill(0) ?? new Float32Array(RING); }
       else if (ring && this.block - this.heard[v] > RING / BLOCK) { this.pool.push(ring); ring = this.rings[v] = null; }
       if (ring !== null) { held++; if (from !== undefined) ring.set(from, at); else ring.fill(0, at, at + BLOCK); }
@@ -488,13 +489,13 @@ class Air extends AudioWorkletProcessor {
 registerProcessor("air", Air);
  
 class Talk extends AudioWorkletProcessor {
-  constructor(how) { super(how); this.mix = new Mix(); this.had = Array(2 * VOICES).fill(null); this.is = Array(2 * VOICES).fill(null); this.left = new Float32Array(BLOCK); this.right = new Float32Array(BLOCK); for (const is of air?.rung ?? []) if (is[1] === is[1]) air.places(this.mix, is); talk = this; }
+  constructor(how) { super(how); this.mix = new Mix(); this.had = []; this.is = []; this.left = new Float32Array(BLOCK); this.right = new Float32Array(BLOCK); for (const is of air?.rung ?? []) if (is[1] === is[1]) air.places(this.mix, is); talk = this; }
   process(inputs, outputs) {
     const left = outputs[0][0], right = outputs[0][1];
     for (let k = 0; k < 2 * VOICES; k++) { const x = inputs[k][0]; if (x !== undefined) (this.is[k] = this.had[k] ??= new Float32Array(BLOCK)).set(x); }
     left.set(this.left); right.set(this.right); return true;
   }
-  heard(head) { this.is.fill(null); this.left.fill(0); this.right.fill(0); this.mix.ends(head, this.left, this.right); }
+  heard(head) { this.is.fill(); this.left.fill(0); this.right.fill(0); this.mix.ends(head, this.left, this.right); }
 }
 registerProcessor("talk", Talk);
  

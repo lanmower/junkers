@@ -2,7 +2,7 @@ import{destroy,havingAt as $havingAt,module as $module,random as $random,spawnAt
 import {labels,readPart,insert,socket,fitCab} from "./catalogue.js"
 import {sound} from "./sound/sound.js"
 const cry='cdn/sfx-two-short-harsh-hawk-cries.mp3',rush='cdn/sfx-large-bird-diving-wing-flutter-swoosh.mp3',horn='cdn/sfx-short-steam-train-whistle-blast.mp3',rip='cdn/sfx-metal-bolts-snap-and-clatter.mp3'
-const warning=$spawnAt($s0, {class:'off',press:{},text:'',style:`position:absolute;top:64%;left:50%;transform:translateX(-50%);z-index:7;background:#231924ec;color:#ffda93;border:2px ridge #dd9852;padding:8px 12px;text-align:center;white-space:pre;font:15px/19px "cdn/value.f6487eb0bba4bb55425d96d2c0b81043324c2d35eca6083ec8ff7d7197c3e05b.ttf";&.off{display:none}&.fire{background:#ad3721;color:white;border-color:#ffdf82}&:active{background:#196365}@media(max-width:650px){font-size:12px;padding:5px;top:62%}`})
+const warning=$spawnAt($s0, {class:'off',press:{},text:'',style:`position:absolute;top:35%;max-width:55%;text-align:center;left:50%;transform:translateX(-50%);z-index:7;background:#231924ec;color:#ffda93;border:2px ridge #dd9852;padding:8px 12px;text-align:center;white-space:pre;font:15px/19px "cdn/value.f6487eb0bba4bb55425d96d2c0b81043324c2d35eca6083ec8ff7d7197c3e05b.ttf";&.off{display:none}&.fire{background:#ad3721;color:white;border-color:#ffdf82}&:active{background:#196365}@media(max-width:650px){font-size:12px;padding:5px;top:62%}`})
 let flock=[],heard=0,stage=0,own=false
 function hide(){const $r=$run.rule,$t=$run.thing;try{$run.rule=2;if(own)warning.class='off';;$run.rule=$r;for(const bird of flock)destroy(bird);flock.length=0}finally{$run.rule=$r;$run.thing=$t}}
 export function raid(t,dt,H){const $q=$run.rule,$t=$run.thing;let $r=$q;try{

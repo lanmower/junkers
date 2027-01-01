@@ -1,4 +1,4 @@
-import{WeakMap}from"../../../spawn/core/weak.mjs";import{changedAt as $changedAt,goneAt as $goneAt,groupOf,havingAt as $havingAt,module as $module,nearAt as $nearAt,worldPosition}from"../../../spawn/core/world.mjs";import{mainCamera}from"../../../spawn/draw/gpu.mjs";import{me}from"../../../spawn/net/players.mjs";import{run as $run,site as $site}from"../../../spawn/core/run.mjs";import*as $m from"./inside.mjs";$run.rule=3;const $s0=$site("lib/inside.mjs",101,0),$s1=$site("lib/inside.mjs",103,1),$s2=$site("lib/inside.mjs",108,2),$s3=$site("lib/inside.mjs",109,3),$s4=$site("lib/inside.mjs",112,4),$s5=$site("lib/inside.mjs",120,5),$s6=$site("lib/inside.mjs",126,6),$s7=$site("lib/inside.mjs",141,7),$s8=$site("lib/inside.mjs",156,8),$s9=$site("lib/inside.mjs",157,9);
+import{WeakMap}from"../../../spawn/core/weak.mjs";import{hasAuthority}from"../../../spawn/net/authority.mjs";import{changedAt as $changedAt,goneAt as $goneAt,groupOf,havingAt as $havingAt,module as $module,nearAt as $nearAt,worldPosition}from"../../../spawn/core/world.mjs";import{mainCamera}from"../../../spawn/draw/gpu.mjs";import{me}from"../../../spawn/net/players.mjs";import{run as $run,site as $site}from"../../../spawn/core/run.mjs";import*as $m from"./inside.mjs";$run.rule=3;const $s0=$site("lib/inside.mjs",103,0),$s1=$site("lib/inside.mjs",105,1),$s2=$site("lib/inside.mjs",110,2),$s3=$site("lib/inside.mjs",111,3),$s4=$site("lib/inside.mjs",114,4),$s5=$site("lib/inside.mjs",122,5),$s6=$site("lib/inside.mjs",128,6),$s7=$site("lib/inside.mjs",143,7),$s8=$site("lib/inside.mjs",158,8),$s9=$site("lib/inside.mjs",159,9);
 
 
 
@@ -10,7 +10,7 @@ import { bent, own } from "./viewer.mjs";
 
 const THICK = 0.085, EIGHTH = 0.125, LEADS = 3;
 
-const B = new Float64Array(7), V = new Float64Array(8), P = new Float64Array(13);
+const B = new Float64Array(8), V = new Float64Array(8), P = new Float64Array(13);
 
 
 
@@ -19,7 +19,7 @@ const reachBucket = new Map(), bucketCounts = new Int32Array(96);
 const PAD = 0.5, reachOf = (x, y, z) => Math.max(Math.hypot(x, y, z) / 2 + LEADS * Math.min(Math.min(x, y, z) / 2, EIGHTH * Math.max(x, y, z)), (1 + LEADS * THICK) * y);
 const bucketOf = (r) => (r <= 16 ? Math.max(0, Math.ceil(r * 4) - 1) : Math.min(95, 63 + Math.ceil(Math.log2(r / 16))));
 const reachAt = (b) => (b < 64 ? (b + 1) * 0.25 : 16 * 2 ** (b - 63));
-let camera = null, who = null, most = 0, topBucket = -1, room = 0, stir = true, fresh = true, is = [], had = [], pasts = 0, rigs, saw = NaN, nz;
+let camera = null, who = null, most = 0, topBucket = -1, room = 0, stir = true, fresh = true, glides = false, is = [], had = [], pasts = 0, rigs, saw = NaN, nz;
 function setReach(t, r) {
   const b = r > 0 ? bucketOf(r) : -1, prev = reachBucket.get(t);
   if (prev === b) return;
@@ -67,28 +67,30 @@ function lies(A) {
 function holds(t, was, o) {const $r=$run.rule,$t=$run.thing;try{
   const p = t.at, s = t.size; if (p === undefined || s === undefined) return 0;
   
-  const rides = p.parent !== null;
-  if (rides) { if (!worldPosition(t, B)) return 0; } else { B[0] = p.space; B[1] = p.x; B[2] = p.y; B[3] = p.z; }
+  const rides = p.parent !== null, asked = rides || !hasAuthority(t); let yet = 0;
+  if (asked) { if (!worldPosition(t, B)) return 0; yet = B[7]; } else { B[0] = p.space; B[1] = p.x; B[2] = p.y; B[3] = p.z; }
   for (let n = 4; --n; ) P[n - 1] = B[n] = V[n] - (o[n + 8] = B[n]);
   if (B[0] !== V[0]) return 0;
-  for (let n = rides ? 7 : 4; --n; ) o[n] = B[n];
+  for (let n = asked ? 7 : 4; --n; ) o[n] = B[n];
+  
+  const left = yet === 0 ? 0 : rides ? Infinity : Math.hypot(p.x - V[1] + P[0], p.y - V[2] + P[1], p.z - V[3] + P[2]);
   
   const x = s.x, y = s.y, z = s.z, off = Math.hypot(P[0], P[1], P[2]); let out = off - reachOf(x, y, z);
-  if (!(out <= 0 || out < room)) return 0;
+  if (!(out <= 0 || out - left < room)) return 0;
   o[0] = o[7] = o[8] = -1;
   $run.rule=2;const rest = t["motion/body"] === undefined || bodies.rest === null ? null : bodies.rest(t);
   let A = rest === null ? null : lines.get(rest); if (A === undefined) lines.set(rest, (A = lays(rest)));
   const most = Math.max(x, y, z), tall = A !== null && rest.tall, thick = tall ? THICK * y : Math.min(Math.min(x, y, z) / 2, EIGHTH * most);
   if (A !== null && rigs !== undefined) { const R = (tall ? y : most) * A[0] + LEADS * thick; if (out > 0 || off > R) { out = Math.max(out, off - R); past[pasts] = t; reach[pasts++] = off - out; } }
-  if (out > 0) { if (out < room) room = out; return 0; }
+  if (out > 0) { if (out - left < room) room = out - left; if (out < left) glides = true; return 0; }
   const came = was.includes(t), limp = t["motion/limp"];
   if (!came && limp !== undefined && !limp.up) return 1;
   let sx = tall ? y : x, sy = y, sz = tall ? y : z;
   if (A === null) { A = BARS[y === most ? 1 : x === most ? 0 : 2]; sx = sy = sz = Math.max(0, most - 2 * thick); }
-  if (!rides) { B[4] = t.rotation?.y ?? 0; B[5] = t.rotation?.x ?? 0; B[6] = t.rotation?.z ?? 0; }
+  if (!asked) { B[4] = t.rotation?.y ?? 0; B[5] = t.rotation?.x ?? 0; B[6] = t.rotation?.z ?? 0; }
   P[3] = eye.fx; P[4] = Math.sin(eye.tilt); P[5] = eye.fz; turns(); P[9] = sx; P[10] = sy; P[11] = sz; P[12] = thick;
   const k = lies(A), d = Math.hypot(P[6], P[7], P[8]), group = k && groupOf(t), sole = group === 0 || rest === null, stood = k > 2 || (group !== 0 && (came || k > 1));
-  o[0] = Math.min(-out, k === 0 ? d - LEADS * thick : stood && !sole && was !== none ? LEADS * thick - d : k > 2 ? thick - d : -1); o[7] = rides || B[5] || B[6] ? -1 : o[0]; o[8] = B[4];
+  if (yet !== 0) glides = true; o[0] = yet !== 0 ? -1 : Math.min(-out, k === 0 ? d - LEADS * thick : stood && !sole && was !== none ? LEADS * thick - d : k > 2 ? thick - d : -1); o[7] = rides || B[5] || B[6] ? -1 : o[0]; o[8] = B[4];
   return (o[12] = stood ? (sole ? 3 : 2) : 1);
 }finally{$run.rule=$r;$run.thing=$t}}
 
@@ -96,7 +98,7 @@ const FEW = 64;
 export function stoodIn(news) {const $q=$run.rule,$t=$run.thing;let $r=$q;try{
   if (bodies.rigged !== rigs) { rigs = bodies.rigged; stir = true; }
   $run.rule=2;const k = news && eye.led === saw ? news("lib/inside.mjs") : NaN;
-  if ((slept = k === nz && eye.space === V[6] && !stir)) return is; nz = NaN;
+  if ((slept = !glides && k === nz && eye.space === V[6] && !stir)) return is; nz = NaN;
   if (byIdx.size !== by.length) { byIdx.clear(); for (let i = 0; i < by.length; i++) byIdx.set(by[i], i); }
   if (topBucket < 0 && most > 0) { most = 0; for (const t of $havingAt($s0, "size", "motion/body")) {$run.thing=t; const s = t.size, r = reachOf(s.x, s.y, s.z); if (r > 0) setReach(t, r); };$run.thing=$t; }
   
@@ -108,7 +110,7 @@ export function stoodIn(news) {const $q=$run.rule,$t=$run.thing;let $r=$q;try{
   for (const t of $changedAt($s2, "player")) stir = true;
   for (const t of $changedAt($s3, "camera")) if (t.camera > 0 === (V[0] === 0)) stir = true;
   
-  let few = FEW, went = false, search = stir, moved = false;
+  let few = FEW, went = false, search = stir, moved = glides; glides = false;
   for (const t of $goneAt($s4, "motion/body")) {$run.thing=t; setReach(t, 0); if (!search && V[0] !== 0) went = true; };$run.thing=$t;
   if (eye.looks !== saw || eye.space !== V[6]) {
     room -= Math.hypot(V[1] - (V[1] = eye.x - bent.x), V[2] - (V[2] = eye.y - bent.y), V[3] - (V[3] = eye.z - bent.z));

@@ -37,7 +37,7 @@ fn headMoves(f: Feels, m: f32, n: f32, fx: f32, fy: f32, side: f32, cheek: f32, 
   var d = headMouthMoves(f, m, n, side, hung);
   if (inner) { return d; }
   let glad = max(f.jaw.y, 0.0); let squint = f.brow.z; let a = abs(m);
-  d += cheek * (0.7 * glad + 0.3 * max(squint, 0.0) + side * 0.3 * f.lip.w) * vec3f(side * 0.0014, 0.0046, 0.0032);
+  d += cheek * (glad + 0.3 * max(squint, 0.0) + side * 0.3 * f.lip.w) * vec3f(side * 0.002, 0.006, 0.004);
   // (brows go up by their outer half, over the iris and beyond it, and their inner ends by half as much: with those up alone who laughs looks worried)
   let brow = f.brow.x; let knit = f.brow.y; let over = avatarBand(fy, 3.0, 12.0, 30.0, 58.0) * (1.0 - smoothstep(50.0, 70.0, fx)) * mix(0.45, 1.0, smoothstep(-36.0, 8.0, fx)); let ends = avatarBand(fy, 2.0, 11.0, 24.0, 44.0) * avatarBand(fx, -51.0, -36.0, -20.0, 4.0);
   d += vec3f(0.0, 0.0085 * (brow + side * 0.5 * f.odd.x) * over, 0.0) + ends * (vec3f(-side * 0.003 * max(knit, 0.0), -0.0048 * knit, 0.0012 * max(knit, 0.0)) + vec3f(-side * 0.0026, -0.0006, 0.0014) * max(f.odd.z, 0.0));

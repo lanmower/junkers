@@ -1,7 +1,7 @@
 import{havingAt as $havingAt,module as $module}from"../../spawn/core/world.mjs";import{run as $run,site as $site}from"../../spawn/core/run.mjs";import*as $m from"./impostor.js";$run.rule=3;const $s0=$site("impostor.js",7,0);import {hardware} from "./airlock.js"
 export const local=true
 export const schema='u8'
-export const textures={ankleSkin:{source:'cdn/value.6fc74c9a3f4b5a80de07647038d86f44d4d80f3733ec41c31f03905717395775.png'},ankleFinish:{source:'cdn/value.391056dec728a6ec294136f747e947372fac57855c80e7e423406d0353a64013.png',format:'rgba8unorm'},boilerSkin:{source:'cdn/value.9c54678a5a3c387c7ed757de5ad215f4f52a160c8279ddb8d8ef40cd71773c34.png'},boilerFinish:{source:'cdn/value.66be058d25dd1107df30a89a078a8dcc93928aed131d58bff025e6c02f4283e4.png',format:'rgba8unorm'},pressureLeaf:{source:hardware()},telescopeAtlas:{source:'cdn/value.4742b9a564fc2e5479f075e6095c3b32e509878b5cc884eecebf76b60a11ac47.png'}, alloyNormals:{source:'cdn/value.862412e24a480b5a251d93b4fa2899f742b106a8e7a3e2cd1feca096f5ad5324.png',format:'rgba8unorm'},gateDepth:{source:'cdn/value.2caadb517b8acb95941d4dd8b52b3ef9f5397da0e365a8a9e0d42bf32063fe8a.png'},gateNormals:{source:'cdn/value.0282c3172f1430378bc32a44b53726e085f9ba1960012f3adf0100d8984a897f.png',format:'rgba8unorm'}}
+export const textures={gearReserve:{source:'cdn/value.90be02011c177c0f2d1c6e2ae10dede5e51d3c5ab3b77bd2d7e3f43dfa566c90.png',format:'rgba8unorm'},ankleSkin:{source:'cdn/value.6fc74c9a3f4b5a80de07647038d86f44d4d80f3733ec41c31f03905717395775.png'},ankleFinish:{source:'cdn/value.391056dec728a6ec294136f747e947372fac57855c80e7e423406d0353a64013.png',format:'rgba8unorm'},boilerSkin:{source:'cdn/value.9c54678a5a3c387c7ed757de5ad215f4f52a160c8279ddb8d8ef40cd71773c34.png'},boilerFinish:{source:'cdn/value.66be058d25dd1107df30a89a078a8dcc93928aed131d58bff025e6c02f4283e4.png',format:'rgba8unorm'},pressureLeaf:{source:hardware()},telescopeAtlas:{source:'cdn/value.4742b9a564fc2e5479f075e6095c3b32e509878b5cc884eecebf76b60a11ac47.png'}, alloyNormals:{source:'cdn/value.862412e24a480b5a251d93b4fa2899f742b106a8e7a3e2cd1feca096f5ad5324.png',format:'rgba8unorm'},gateDepth:{source:'cdn/value.2caadb517b8acb95941d4dd8b52b3ef9f5397da0e365a8a9e0d42bf32063fe8a.png'},gateNormals:{source:'cdn/value.0282c3172f1430378bc32a44b53726e085f9ba1960012f3adf0100d8984a897f.png',format:'rgba8unorm'}}
 export const vertexCount=6
 export const instances='rivets_cells'
 export const wheelSheets=$havingAt($s0, 'weldSlot','impostor','rivets','plateAngle')
@@ -11,7 +11,7 @@ struct JointPrint{tags:array<vec4u,64>,sun:array<vec4f,64>,frames:array<mat4x4f,
 var<storage,read_write> weldCache:JointPrint;
 fn partTag(tile:u32,width:u32)->vec4u{
  let level=select(0u,select(1u,2u,camera.detail>=.85),camera.detail>=.75);
- return vec4u(tile,width,textureDimensions(telescopeAtlas,0).x+level*16384u,textureDimensions(gateDepth,0).x+textureDimensions(ankleSkin,0).y+textureDimensions(ankleFinish,0).y+textureDimensions(boilerSkin,0).x);
+ return vec4u(tile,width,textureDimensions(telescopeAtlas,0).x+level*16384u+textureDimensions(gearReserve,0).x*65536u+select(0u,2147483648u,textureDimensions(alloyNormals,0).x==4992u),textureDimensions(gateDepth,0).x+textureDimensions(ankleSkin,0).y+textureDimensions(ankleFinish,0).y+textureDimensions(boilerSkin,0).x);
 }
 fn alloyBevel(pos:vec2i,tile:vec2i,edge:i32,baseN:vec3f,z:f32,code:i32)->vec4f{
  let atlasSpan=f32(edge*48);let taps=9;
@@ -258,11 +258,17 @@ fn alloyPixel(uv:vec2f)->vec4f{
  if(uv.y>=4./6.&&uv.y<5./6.&&textureDimensions(ankleSkin,0).y==832u&&textureDimensions(ankleFinish,0).y==832u){return textureSampleLevel(ankleFinish,nearestSampler,vec2f(uv.x,uv.y*6.-4.),0.);}
  if(uv.y>=1.3333333){return textureSampleLevel(boilerFinish,nearestSampler,vec2f(uv.x,uv.y*2.-8./3.),0.);}
  if(uv.y>=1.){return textureSampleLevel(gateNormals,nearestSampler,gateAddress(uv),0.);}
+ if(reserveGear()){return textureSampleLevel(gearReserve,nearestSampler,vec2f(uv.x,.5+.5*uv.y),0.);}
  return textureSampleLevel(alloyNormals,nearestSampler,uv,0.);
 }
 // All 384 views of parts 1–5 encode depths 24..246; an opaque
 // placeholder (255) is not a surface. Zero it before welding as well
 // as in the colour / depth / shadow passes. Body 0 has real 255s.
+// Both halves come from the same 384 views, sampled at 32 pixels per tile.
+// Keep the pair together; normal codes and depth must be read as linear bytes.
+fn reserveGear()->bool{
+ return textureDimensions(gearReserve,0).x==1536u && (textureDimensions(telescopeAtlas,0).x!=4992u || textureDimensions(alloyNormals,0).x!=4992u);
+}
 fn runningGearPixel(uv:vec2f,texel:vec4f)->vec4f{
  return select(texel,vec4f(0.),uv.y>=1./6. && texel.a>.998);
 }
@@ -270,6 +276,10 @@ fn botPixel(uv:vec2f)->vec4f{
  if(uv.y>=4./6.&&uv.y<5./6.&&textureDimensions(ankleSkin,0).y==832u&&textureDimensions(ankleFinish,0).y==832u){return runningGearPixel(uv,textureSampleLevel(ankleSkin,nearestSampler,vec2f(uv.x,uv.y*6.-4.),0.));}
  if(uv.y>=1.3333333){return textureSampleLevel(boilerSkin,nearestSampler,vec2f(uv.x,uv.y*2.-8./3.),0.);}
  if(uv.y>=1.){return textureSampleLevel(gateDepth,nearestSampler,gateAddress(uv),0.);}
+ if(reserveGear()){
+  let c=textureSampleLevel(gearReserve,nearestSampler,vec2f(uv.x,.5*uv.y),0.);
+  return vec4f(pow(c.rgb,vec3f(2.2)),c.a);
+ }
  return runningGearPixel(uv,textureSampleLevel(telescopeAtlas,nearestSampler,uv,0.));}
 // Transparent samples already collapse to a single point in vertex.
 fn castShadow(c:VertexOutput)->bool{return true;}

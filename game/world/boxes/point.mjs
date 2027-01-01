@@ -44,7 +44,7 @@ function room(b) {
   const n = Math.max(2 * KNOWN.length, b + 1), r = new Float32Array(4 * n), rr = new Float32Array(4 * n), ru = new Int32Array(2 * n), k = new Uint8Array(n), m = new Float64Array(2 * n);
   r.set(REACH); rr.set(RUNR); ru.set(RUN); k.set(KNOWN); m.set(MET); REACH = r; RUNR = rr; RUN = ru; KNOWN = k; MET = m;
 }
-hung.at = (u) => { if (u < KNOWN.length) KNOWN[u] &= ~4; };
+hung.at = (u) => { stale.n++; if (u < KNOWN.length) KNOWN[u] &= ~4; };
 export function unbounds(b) {
   for (let k = b; k !== 0; k = holderOf(k)) {
     const was = k < KNOWN.length ? KNOWN[k] : 0, u = holderOf(k);
@@ -160,6 +160,34 @@ function meetsAll(x, y) {
   for (let i = 0; i < screen.backs.length; i++) { const f = screen.backs[i]; if (cutAway(f, x, y)) continue; const back = meets(f, x, y); if (back !== 0) return back; }
   return 0;
 }
+
+
+let shelfAt = -1, shelfL, shelfR, shelfY, shelfH, foot;
+export function shelf(left, right, top, h) {
+  if (shelfAt === stale.n && shelfL === left && shelfR === right && shelfY === top && shelfH === h) return foot;
+  shelfAt = stale.n; shelfL = left; shelfR = right; shelfY = top; shelfH = h; foot = 0;
+  for (let i = -1; i < screen.fronts.length; i++) {
+    const root = i < 0 ? screen.main : screen.fronts[i];
+    if (!root) continue;
+    for (let a = cut(root); a; a = RUN[2*a + 1]) {
+      const q = ran(a);
+      if (RUNR[q] >= right || RUNR[q+2] <= left || RUNR[q+3] <= top) continue;
+      for (let b = a, end = RUN[2*a + 1]; b !== end; b = nextTo(b)) {
+        const k = 4*b;
+        if (REACH[k] < right && REACH[k+2] > left && REACH[k+3] > top) footOf(b);
+      }
+    }
+  }
+  return foot;
+}
+function footOf(b) {
+  const o = b * BOX_WORDS, ink = BOX.u[o + INKS] * INK_WORDS;
+  if ((FLAGS[b] & ENDED) || !shown(b) || (ink && INK.f[ink + P.opacity.w] === 0)) return;
+  if ((OF[b]?.press || BOX.u[o + WORDS_N]) && !(BOX.u[o + BITS] & BIT_HIDDEN) &&
+    spans(b, 0, CUT, false, true) && CUT[0] < shelfR && CUT[2] > shelfL && CUT[1] >= shelfY && CUT[1] < shelfH)
+    foot = Math.max(foot, shelfH - CUT[1]);
+  for (let k = firstIn(b); k; k = nextTo(k)) footOf(k);
+}
 let mRoot = -1, mX = 0, mY = 0, mN = -1, mOn = false, mHit = 0, mHX = 0, mHY = 0, mT = -1;
 export function under(root, x, y) {const $r=$run.rule,$t=$run.thing;try{
   if (root === mRoot && x === mX && y === mY && mN === stale.n && mOn === sight.on) { HIT[0] = mHX; HIT[1] = mHY; return mHit; }
@@ -250,12 +278,14 @@ export function scrolls(b, x, y) {
   if (BOX.f[o + SX] === x && BOX.f[o + SY] === y) return false;
   BOX.f[o + SX] = x; BOX.f[o + SY] = y; writes(b, 0); stale.n++; says(b, SCROLL, x, y); return true;
 }
+
+export const handOn = (b) => (handed(b) ? STATE[b] : 0);
 const tints = (b, bit, on) => { const s = STATE[b] ?? 0, to = on ? s | bit : s & ~bit; if (to !== s) states(b, to);
   
-  const t = OF[b], is = handed(b) ? to : 0; if (t !== undefined && (t["boxes/hand"]?.on ?? 0) !== is) says(b, HAD, is, 0); };
+  const t = OF[b], is = handOn(b); if (t !== undefined && (t["boxes/hand"]?.on ?? 0) !== is) says(b, HAD, 0, 0); };
 
 const theirs = new Set(); let wasX = 0, wasY = 0;
-export const hadBy = (b, on) => { if ((handed(b) ? STATE[b] : 0) === on) return; states(b, on); theirs.add(b); };
+export const hadBy = (b, on) => { if (handOn(b) === on) return; states(b, on); theirs.add(b); };
 
 const onFirst = (h) => (rootOf(h) === PT[0] || (onScreen(PT[0]) && onScreen(rootOf(h)))) && spot(h, PT[1], PT[2]);
 const overAt = (h, x, y) => { const o = h * BOX_WORDS, w = BOX.f[o + W], tall = BOX.f[o + H]; says(h, HOVER, w > 0 ? x / w : 0, tall > 0 ? 1 - y / tall : 0); };

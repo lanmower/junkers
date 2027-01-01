@@ -3,6 +3,9 @@ import{module as $module,on}from"../../../spawn/core/world.mjs";import{run as $r
 
 
 
+
+
+
 import { larger } from "../lib/larger.mjs";
 import { BONE, walk } from "./ways.js";
 
@@ -15,15 +18,20 @@ export let home = rowsLeft?.home ?? new Float32Array(256);
 export const buffers = { skeletons: home };
 export function lengthens(n) { home = buffers.skeletons = larger(home, n); }
 
-export const listed = ["skinned", "boned", "skinnedNormal", "bonedNormal", "motionPut", "motionTurns", "motionSize", "motionHead", "motionShown", "motionUnseen", "motionRested", "motionAtRest", "skeletons", "motionTime", "MotionSkin", "motionSkin"];
+const SKIN = "motionSkin", POSE = "motionPose_";
+export const listed = ["skinned", "boned", "skinnedNormal", "bonedNormal", "motionPut", "motionTurns", "motionSize", "motionHead", "motionShown", "motionUnseen", "motionAtRest", "motionRested", POSE, "skeletons", "motionTime", "MotionSkin", SKIN];
 
-export const puts = (said, rows = said || BONE) => `fn bonedNormal(normal: vec3f, nth: u32, k: Thing) -> vec3f { let first = u32(motion_body_first(k)); ${rows("nth")} return motionTurns(normalize(A), normal); }
+export const puts = (said, rows = said || BONE, rest = "motionAtRest") => `fn bonedNormal(normal: vec3f, nth: u32, k: Thing) -> vec3f { let first = u32(motion_body_first(k)); ${rows("nth")} return motionTurns(normalize(A), normal); }
 fn boned(at: vec3f, nth: u32, k: Thing) -> vec3f {
+  _ = unseen_;
   let first = u32(motion_body_first(k)); let h = skeletons[first]; if (!motionShown(k, first, h)) { return vec3f(0.0); }
-  let own = motionSize(k); ${rows("nth")} return motionPut(T, A, motionRested(at, own, motion_body_tall(k) > 0.5, k)) / own;
+  let own = motionSize(k); ${rows("nth")} return motionPut(T, A, ${rest}(at, own, motion_body_tall(k) > 0.5, k)) / own;
 }
-${walk("motionSkin", "MotionSkin", [["normal", "n"]], MADE, said)}
-fn skinned(at: vec3f, bones: vec4u, weights: vec4f, k: Thing) -> vec3f { return motionSkin(at, vec3f(0.0), bones, weights, k).at; }
+${walk(POSE, "MotionSkin", [["normal", "n"]], MADE, said, rows, rest)}
+fn ${SKIN}(at: vec3f, normal: vec3f, bones: vec4u, weights: vec4f, k: Thing) -> MotionSkin {
+  _ = unseen_; return ${POSE}(at, normal, bones, weights, k);
+}
+fn skinned(at: vec3f, bones: vec4u, weights: vec4f, k: Thing) -> vec3f { return ${SKIN}(at, vec3f(0.0), bones, weights, k).at; }
 fn skinnedNormal(normal: vec3f, bones: vec4u, weights: vec4f, k: Thing) -> vec3f { return motionWays(normal, vec3f(0.0), vec3f(0.0), bones, weights, k).x; }`;
 export const shader = `
 var<storage, read> skeletons: array<vec4f>;
@@ -44,7 +52,7 @@ fn motionShown(k: Thing, first: u32, h: vec4f) -> bool { return first != 0u && h
 // (unseen_: what names it is drawn in no view of this device's own while it looks out of that body, camera/inside: the engine lists it for none. A mirror's, a doorway's and a shadow's have it. motionUnseen: that word, as a game's own copy of a body's shader asks it)
 fn motionUnseen(k: Thing) -> bool { return unseen_; }
 // (where a vertex of a body lies at rest, meters: a model's where its file's own skeleton has it, the engine's one rest for it (rested_); else in the size box, as its box or, tall, as its height)
-// (motionAtRest: that place by itself, for what is drawn of a body in the view of the device that looks out of it too: lib/avatar/eyearms)
+// Camera visibility belongs to the draw. The pose is shared with first-person arms.
 fn motionAtRest(at: vec3f, own: vec3f, tall: bool, k: Thing) -> vec3f { let r = rested_(at, own.y, k); return select(select(own, vec3f(own.y), tall) * at, r.xyz, r.w > 0.5); }
 fn motionRested(at: vec3f, own: vec3f, tall: bool, k: Thing) -> vec3f { _ = unseen_; return motionAtRest(at, own, tall, k); }
 ${puts()}

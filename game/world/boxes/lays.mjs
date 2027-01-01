@@ -1,4 +1,4 @@
-import{adds as $adds,run as $run}from"../../../spawn/core/run.mjs";import{module as $module}from"../../../spawn/core/world.mjs";import*as $m from"./lays.mjs";$run.rule=3;const $z=(v)=>{$run.add=0;return v};
+import{cpu}from"../../../spawn/device/cpu.mjs";import{adds as $adds,run as $run}from"../../../spawn/core/run.mjs";import{module as $module}from"../../../spawn/core/world.mjs";import*as $m from"./lays.mjs";$run.rule=3;const $z=(v)=>{$run.add=0;return v};
 
 
 
@@ -9,7 +9,7 @@ import { INKS as STYLES, GLASS, lengthOf, isLength } from "./styles.mjs";
 import { BOX, ROW, ROW_WORDS, ASKW, NEVER, up as holderOf, first as firstIn, next as nextTo } from "./rows.mjs";
 import { pad, layOf } from "./layout.mjs";
 import { GLYPH, LETTER, LETTER_WORDS, L_CELL, SOFT, cellOf } from "./letters.mjs";
-import { groupEnd, LIST, turnOf, reversed, deeps, T, nows, NOW, MP, MQ, MF, heldBy, frees, movesOf, runOf, stills, spares, shapeOf, scrolling, PARTS, KEPT } from "./paints.mjs";
+import { coreOf, hands, OPAQUE, groupEnd, LIST, turnOf, reversed, deeps, T, nows, NOW, MP, MQ, MF, heldBy, frees, movesOf, runOf, stills, spares, shapeOf, scrolling, PARTS, KEPT } from "./paints.mjs";
 import { PIECES, room, SLOTS } from "./pane.js";
 import { soils } from "./dirt.mjs";
 
@@ -67,7 +67,7 @@ function widths(dense) {
   BW[2] = c > 0 ? Math.max(Math.floor(c * dense + 0.001), 1) / dense : 0; BW[3] = d > 0 ? Math.max(Math.floor(d * dense + 0.001), 1) / dense : 0;
 }
 
-const RX = new Float64Array(4), RY = new Float64Array(4), RW = new Uint32Array(4), r16 = (v) => Math.min(65535, Math.max(0, Math.round(v * 32))), R0 = RADIUS[0], R1 = RADIUS[1], R2 = RADIUS[2], R3 = RADIUS[3], Y0 = RADIUS_Y[0], Y1 = RADIUS_Y[1], Y2 = RADIUS_Y[2], Y3 = RADIUS_Y[3];
+const RX = new Float64Array(4), RY = new Float64Array(4), RW = new Uint32Array(4), r16 = (v) => (Math.trunc(Math.min(131070, Math.max(0, v * 64))) + 1) >> 1, R0 = RADIUS[0], R1 = RADIUS[1], R2 = RADIUS[2], R3 = RADIUS[3], Y0 = RADIUS_Y[0], Y1 = RADIUS_Y[1], Y2 = RADIUS_Y[2], Y3 = RADIUS_Y[3];
 function radii(wide, high) {
   const r = NOW.row, x0 = Math.max(lengthOf(r + R0, wide), 0), x1 = Math.max(lengthOf(r + R1, wide), 0), x2 = Math.max(lengthOf(r + R2, wide), 0), x3 = Math.max(lengthOf(r + R3, wide), 0);
   const y0 = Math.max(lengthOf(r + Y0, high), 0), y1 = Math.max(lengthOf(r + Y1, high), 0), y2 = Math.max(lengthOf(r + Y2, high), 0), y3 = Math.max(lengthOf(r + Y3, high), 0);
@@ -98,7 +98,7 @@ function cuts(x0, y0, x1, y1, r, square, sl, gx, gy, p = 0) {
   if (WK.deep && sl !== 0) return false;
   let k = CA1;
   if (k.n !== 0 && !meets(k, square, sl)) { k = CB1; if (k.n !== 0 && !meets(k, square, sl)) { if (third(x0, y0, x1, y1, r, square, sl, gx, gy, p)) return true; k = CC1; if (stripped !== 0 || (k.n !== 0 && !meets(k, square, sl))) return false; } }
-  if (k.n === 0) { k.a = WK.a; k.b = WK.b; k.c = WK.c; k.d = WK.d; k.vx = WK.tx; k.vy = WK.ty; k.x0 = x0; k.y0 = y0; k.x1 = x1; k.y1 = y1; k.r.set(r); k.n = square ? 1 : p !== 0 ? 3 : 2; k.p = p; k.at = WK.turned; k.deep = WK.deep; k.sl = sl; k.go = passed; k.out = WK.out; k.gx = gx; k.gy = gy; k.open = true; return true; }
+  if (k.n === 0) { k.a = WK.a; k.b = WK.b; k.c = WK.c; k.d = WK.d; k.vx = WK.tx; k.vy = WK.ty; k.x0 = x0; k.y0 = y0; k.x1 = x1; k.y1 = y1; k.r.set(r); k.n = square ? 1 : p !== 0 ? 3 : 2; k.p = p; k.core = undefined; k.at = WK.turned; k.deep = WK.deep; k.sl = sl; k.go = passed; k.out = WK.out; k.gx = gx; k.gy = gy; k.open = true; return true; }
   const dx = (WK.tx - k.vx) / WK.hz, dy = (WK.ty - k.vy) / WK.hz; k.x0 = Math.max(k.x0, x0 - dx); k.y0 = Math.max(k.y0, y0 - dy); k.x1 = Math.min(k.x1, x1 - dx); k.y1 = Math.min(k.y1, y1 - dy); return true;
 }
 
@@ -230,7 +230,17 @@ export function reposes(b, clock, stood = false) {
   seen(c); gone(c); return true;
 }
 
-export function fades(b, clock) { if (carried(b)) return reposes(b, clock); if (movesOf(b) !== 0) return false; carrier(b, false); reposes(b, clock); return false; }
+export function fades(b, clock) {
+  if (carried(b)) return reposes(b, clock);
+  if (movesOf(b) !== 0) return false;
+  
+  
+  if (!firstIn(b) && !BOX.u[b * BOX_WORDS + WORDS_N]) {
+    runOf(b, RUN);
+    if (RUN[1] && hollow(LIST.u[2 * RUN[0]], RUN[0])) return false;
+  }
+  carrier(b, false); reposes(b, clock); return false;
+}
 
 export function goes(b, again, clock) {
   let c = bearerOf(b); const is = V_IS[c]; if ((is & V_MOVES) !== 0) { if ((is & V_RUNS) === 0) V_IS[c] |= V_GOES; return reposes(b, clock); }
@@ -503,7 +513,23 @@ function spares3(x0, y0, x1, y1) {
   }
   return false;
 }
-function cutTo(PF, PU, m, half, round, k) { const mx = (k.x0 + k.x1) * 0.5, my = (k.y0 + k.y1) * 0.5, h = k.deep ? WK : FLAT; PF[m] = k.a - mx * h.hx; PF[m + 1] = k.b - my * h.hx; PF[m + 2] = k.c - mx * h.hy; PF[m + 3] = k.d - my * h.hy; PF[m + 4] = k.vx - mx * h.hz; PF[m + 5] = k.vy - my * h.hz; const hx = (k.x1 - k.x0) * 0.5, hy = (k.y1 - k.y0) * 0.5; PF[half + 1] = hy; if (k.n === 3) { PF[half] = -hx; PU[round] = k.p; } else { if (hx >= 0) PF[half] = hx; else { PF[half] = 0; PF[half + 1] = Math.min(hy, hx); } if (k.n === 1 && WK.plain && !WK.slid && !ending) { PU[round] = PU[round + 1] = 65537; } else rounds(PU, round, k.r); } }
+
+
+const stamp = new Uint32Array(PIECE_WORDS), stampF = new Float32Array(stamp.buffer);
+let stamped = -1;
+function glyphRow(PU, at) {
+  if (stamped !== walked) { stamp.fill(0); mapBox(stampF, stamp, 0, CA1, CB1); stamped = walked; }
+  
+  if (at + PIECE_WORDS <= PU.length) PU.set(stamp, at);
+}
+function mapBox(PF, PU, at, ka, kb) {
+  PF[at + MAP] = WK.a; PF[at + MAP + 1] = WK.b; PF[at + MAP + 2] = WK.c; PF[at + MAP + 3] = WK.d; PF[at + MAP + 4] = WK.tx; PF[at + MAP + 5] = WK.ty;
+  if (WK.deep) { PF[at + EYE] = WK.hx; PF[at + EYE + 1] = WK.hy; PF[at + EYE + 2] = WK.hz; } else { if (ka.n !== 0) PU[at + EYE] = V_PLACE[PASS[ka.go]]; if (kb.n !== 0) PU[at + EYE + 1] = V_PLACE[PASS[kb.go]]; } PF[at + SEEN] = WK.seen;
+  
+  PF[at + CH] = PF[at + CH + 1] = PF[at + CH + 2] = PF[at + CH + 3] = FARTHER;
+  if (ka.n !== 0) mapCut(PF, PU, at + CUT_A, at + CH, at + CUTS, ka); if (kb.n !== 0) mapCut(PF, PU, at + CUT_B, at + CH + 2, at + CUTS + 2, kb);
+}
+function mapCut(PF, PU, m, half, round, k) { const mx = (k.x0 + k.x1) * 0.5, my = (k.y0 + k.y1) * 0.5, h = k.deep ? WK : FLAT; PF[m] = k.a - mx * h.hx; PF[m + 1] = k.b - my * h.hx; PF[m + 2] = k.c - mx * h.hy; PF[m + 3] = k.d - my * h.hy; PF[m + 4] = k.vx - mx * h.hz; PF[m + 5] = k.vy - my * h.hz; const hx = (k.x1 - k.x0) * 0.5, hy = (k.y1 - k.y0) * 0.5; PF[half + 1] = hy; if (k.n === 3) { PF[half] = -hx; PU[round] = k.p; PU[round + 1] = ending ? 0 : (k.core ??= coreOf(k.p, hx, hy)); } else { if (hx >= 0) PF[half] = hx; else { PF[half] = 0; PF[half + 1] = Math.min(hy, hx); } if (k.n === 1 && WK.plain && !WK.slid && !ending) { PU[round] = PU[round + 1] = 65537; } else rounds(PU, round, k.r); } }
 
 
 
@@ -607,6 +633,8 @@ export function ready(b) {
   for (let i = head; i < n; i++) { const g = (first + i) * GLYPH_WORDS, id = GLYPH.u[g + G_LETTER], cell = GLYPH.u[g + G_CELL]; if (id === 0 || cell === 0 || cell >>> 31 !== 0) continue; const at = Math.floor(GLYPH.f[g + G_X] * dense * parts + 0.5), k = at - Math.floor(at / parts) * parts; if (k !== 0 && !LETTER.u[id * LETTER_WORDS + L_CELL + k]) cellOf(id, k); }
 }
 
+
+const hollow = (e, s) => (e >>> 26) === DRAWN.panel * 4 + 1 && !(LIST.u[s * 2 + 1] & 4);
 const CORNER = 1 - Math.SQRT1_2;
 
 
@@ -614,8 +642,10 @@ function lay(slot, clock, at) {
   const e0 = LIST.u[slot * 2], e1 = LIST.u[slot * 2 + 1], kind = e0 >>> 28, which = (e0 >>> 24) & 15, b = e0 & 0xffffff;
   const none = kind === 0 || b === 0 || (kind === DRAWN.letter && e1 >= BOX.u[b * BOX_WORDS + WORDS_N]) || !boxed(b, kind === DRAWN.letter, clock);
   
-  let PF = PIECES.f, PU = PIECES.u; PU.fill(0, at, at + PIECE_WORDS); FROM[slot * 3 + 2] = 0; const frost = kind === DRAWN.panel && e1 === 8; if (at === slot * PIECE_WORDS) { if (frost && !none && (V_IS[BX.carrier] & V_DARK) === 0) { FROSTS.at.add(slot); FROSTS.owed = true; } else if (FROSTS.at.delete(slot)) FROSTS.owed = true; } if (none) return;
+  const letters = !none && kind === DRAWN.letter && CC1.n === 0 && BOX.u[b * BOX_WORDS + WORDS_N] > 1;
+  let PF = PIECES.f, PU = PIECES.u; if (!letters) PU.fill(0, at, at + PIECE_WORDS); FROM[slot * 3 + 2] = 0; const frost = kind === DRAWN.panel && e1 === 8; if (at === slot * PIECE_WORDS) { if (frost && !none && (V_IS[BX.carrier] & V_DARK) === 0) { FROSTS.at.add(slot); FROSTS.owed = true; } else if (FROSTS.at.delete(slot)) FROSTS.owed = true; } if (none) return;
   const U = STYLES.u, dense = BX.dense, bits = BX.bits, lx = BX.lx, ly = BX.ly, hx = BX.hx, hy = BX.hy, padx = BX.padx, pady = BX.pady;
+  let strip = 0, mx0 = 0, my0 = 0, mx1 = 0, my1 = 0;
   let qx0 = lx, qy0 = ly, qx1 = hx, qy1 = hy, mx = (lx + hx) * 0.5, my = (ly + hy) * 0.5, halfx = (hx - lx) * 0.5, halfy = (hy - ly) * 0.5, sigma = 0, how = kind, rx = RX, ry = RY, inset = false;
   if (kind < DRAWN.letter && BX.round !== walked) { BX.round = walked; if ((bits & BIT_ROUND) !== 0) radii(BOX.f[b * BOX_WORDS + W] + NOW.w, BOX.f[b * BOX_WORDS + H] + NOW.h); else RX[0] = RX[1] = RX[2] = RX[3] = RY[0] = RY[1] = RY[2] = RY[3] = 0; }
   if (kind === DRAWN.panel) {
@@ -625,7 +655,7 @@ function lay(slot, clock, at) {
     if ((e1 & 1) !== 0) { if (NOW.n !== 0) post(color(GROUND), PU, at + HOW + 3); else { const c = U[own + GROUND]; if (c >>> 24 !== 0) PU[at + HOW + 3] = c; } }
     
     
-    const list = (e1 & 4) !== 0 ? word(LAYERS) : 0, layer = list === 0 || which >= U[list] ? 0 : KEPT.get(b)?.get(which) ?? list + LAYER_HEAD + which * LAYER_WORDS, boxed_ = layer === 0 ? 0 : U[layer + L_HOW] >>> 20, cut = (e1 & 4) === 0 ? which : (boxed_ >>> 2) & 3, wide0 = halfx, high0 = halfy;
+    const list = (e1 & 4) !== 0 ? word(LAYERS) : 0, layer = list === 0 || which >= U[list] ? 0 : KEPT.get(b)?.get(which) ?? list + LAYER_HEAD + which * LAYER_WORDS, boxed_ = layer === 0 ? 0 : U[layer + L_HOW] >>> 20, cut = (e1 & 4) === 0 ? (which < 4 ? which : 0) : (boxed_ >>> 2) & 3, wide0 = halfx, high0 = halfy;
     let sx = 0, sy = 0; if (cut === 2 || (boxed_ & 3) === 2) pads(b);
     const round = cut === 0 && (bits & BIT_ROUND) !== 0 && (BW[0] > 0 || BW[1] > 0 || BW[2] > 0 || BW[3] > 0);
     if ((e1 & 2) !== 0 || round) for (let i = 0; i < 4; i++) LINES[i] = lined(word(LINE[i]), BW[i] * dense);
@@ -667,7 +697,7 @@ function lay(slot, clock, at) {
       
       
       
-      if ((pic ? (n0 === 0 || veils(0, dense)) && (n1 === 0 || veils(1, dense)) && (n2 === 0 || veils(2, dense)) && (n3 === 0 || veils(3, dense)) : (groups === 1 || groups === 2) && (U[y + L_HOW] & 16) === 0) && !WK.deep && !ending && (cut === 0 || pic)) {
+      if ((pic ? (n0 === 0 || veils(0, dense)) && (n1 === 0 || veils(1, dense)) && (n2 === 0 || veils(2, dense)) && (n3 === 0 || veils(3, dense)) : (groups === 1 || groups === 2)) && !WK.deep && (!ending || turning) && (cut === 0 || pic)) {
         const rim = (Math.max(n0, n1, n2, n3) + (pic || 0.001)) / dense, w = halfx - rim, h = halfy - rim;
         const x = G[0] <= -w && G[0] + G[2] >= w, y = G[1] <= -h && G[1] + G[3] >= h;
         if (x && y) { if (pic) how &= ~(96 << 8); how |= 1 << 21; }
@@ -681,7 +711,7 @@ function lay(slot, clock, at) {
       PF[o + 11] = groups === 0 ? 0 : s; LIED.push(o, 12 + groups * 8);
     }
   } else if (kind === DRAWN.shadow || kind === DRAWN.inside) {
-    shade(e1 === 5 && kind === DRAWN.shadow ? CASTS : SHADOWS, which, SHADOW_WORDS); if (e1 === 5 && kind === DRAWN.shadow) { const a = color(GROUND)[3]; for (let i = 0; i < 4; i++) SC[i] *= a; } sigma = SV[2] * 0.5; const grow = SV[3], ox = SV[0], oy = SV[1]; let mx0 = 0, my0 = 0, mx1 = 0, my1 = 0; post(SC, PU, at + HOW + 3);
+    shade(e1 === 5 && kind === DRAWN.shadow ? CASTS : SHADOWS, which, SHADOW_WORDS); if (e1 === 5 && kind === DRAWN.shadow) { const a = color(GROUND)[3]; for (let i = 0; i < 4; i++) SC[i] *= a; } if (SC[3] <= 0) return; sigma = SV[2] * 0.5; const grow = SV[3], ox = SV[0], oy = SV[1]; strip = e1; post(SC, PU, at + HOW + 3);
     if (kind === DRAWN.shadow) {
       
       const sx0 = lx + ox - grow, sy0 = ly + oy - grow, sx1 = hx + ox + grow, sy1 = hy + oy + grow, grown = (r) => (r <= 0 ? 0 : grow < 0 ? Math.max(r + grow, 0) : Math.max(r + grow * (r < grow ? 1 + (r / Math.max(grow, 0.0001) - 1) ** 3 : 1), 0));
@@ -709,10 +739,6 @@ function lay(slot, clock, at) {
       mx0 = mx + ox - halfx + grow + inx; my0 = my + oy - halfy + grow + iny; mx1 = mx + ox + halfx - grow - inx; my1 = my + oy + halfy - grow - iny;
     }
     
-    let ix0 = Math.min(Math.max(mx0, qx0), qx1), iy0 = Math.min(Math.max(my0, qy0), qy1), ix1 = Math.min(Math.max(mx1, qx0), qx1), iy1 = Math.min(Math.max(my1, qy0), qy1);
-    if (ix1 <= ix0 || iy1 <= iy0) { ix0 = ix1 = qx1; iy0 = iy1 = qy1; }
-    if (e1 === 1) qy1 = iy0; else if (e1 === 2) qy0 = iy1; else if (e1 === 3) { qy0 = iy0; qy1 = iy1; qx1 = ix0; } else if (e1 === 4) { qy0 = iy0; qy1 = iy1; qx0 = ix1; }
-    
     how |= RING_OWN[e1] << 4;
     
     rounds(PU, at + MORE, R4); rounds(PU, at + MORE + 2, S1);
@@ -734,9 +760,9 @@ function lay(slot, clock, at) {
     PF[at + TEX] = U[e1 + C_SPOT] & 0xffff; PF[at + TEX + 1] = U[e1 + C_SPOT] >>> 16; PF[at + TEX + 2] = U[e1 + C_WIDE] & 0xffff; PF[at + TEX + 3] = U[e1 + C_WIDE] >>> 16; how = DRAWN.letter | ((U[e1 + C_HOW] & 2) << 5);
   } else if (kind === DRAWN.letter) {
     
-    const BU = BOX.u, o = b * BOX_WORDS, GU = GLYPH.u, GF = GLYPH.f; if (e1 >= BU[o + WORDS_N]) return;
+    const BU = BOX.u, o = b * BOX_WORDS, GU = GLYPH.u, GF = GLYPH.f;
     const row = BU[o + WORDS_AT] + e1, g = row * GLYPH_WORDS; let cell = GU[g + G_CELL];
-    if (cell === 0) return;
+    if (cell === 0) { PU.fill(0, at, at + PIECE_WORDS); return; }
     let penx = GF[g + G_X], peny = GF[g + G_Y]; const line = cell >>> 31 === 1;
     
     const lo = which > GROUPS ? which - GROUPS - 1 : which - 1; let hi = lo, gx0 = 0, gy0 = 0, gx1 = 0, gy1 = 0, list = 0;
@@ -750,14 +776,16 @@ function lay(slot, clock, at) {
       
       
       if (SV[2] !== 0) {
-        if (line) { if (SV[2] < 0) return; sigma = SV[2] * 0.5; }
+        if (line) { if (SV[2] < 0) { PU.fill(0, at, at + PIECE_WORDS); return; } sigma = SV[2] * 0.5; }
         else {
           const softs = GU[BU[o + WORDS_AT] * GLYPH_WORDS + G_LETTER], bit = 1 << lo; let below = softs & (bit - 1), n = 0; while (below !== 0) { n += below & 1; below >>>= 1; }
           const table = GU[(BU[o + WORDS_AT] + n) * GLYPH_WORDS + G_CELL], id = GU[g + G_LETTER]; cell = (softs & bit) !== 0 && table !== 0 && id < U[table + 1] ? U[U[table] + id] : 0;
-          if (cell === 0) return;
+          if (cell === 0) { PU.fill(0, at, at + PIECE_WORDS); return; }
         }
       }
     }
+    if (!line && lacks(b, cell)) { PU.fill(0, at, at + PIECE_WORDS); return; }
+    if (letters) glyphRow(PU, at);
     rx = ry = NONE4;
     if (line) {
       const wide = ((cell >>> 12) & 0x3ffff) / 16, high = (cell & 0xfff) / 16; qx0 = penx; qy0 = peny; qx1 = penx + wide; qy1 = peny + high;
@@ -766,7 +794,6 @@ function lay(slot, clock, at) {
       if (hi !== lo) { qx0 += gx0; qy0 += gy0; qx1 += gx1; qy1 += gy1; }
       how = DRAWN.letter | 32;
     } else {
-      if (lacks(b, cell)) return;
       
       if (WK.plain && ending >= 0) { peny = snapped(peny, WK.ty, dense); if (which === 0 || SV[2] === 0) { const px = GF[g + G_X]; cell = standsAt(b, GU[g + G_LETTER], cell, px, WK.tx, dense); penx += PENX - px; } }
       how = letterAt(PF, at, cell, penx, peny); qx0 = L4[0]; qy0 = L4[1]; qx1 = L4[2]; qy1 = L4[3];
@@ -785,17 +812,34 @@ function lay(slot, clock, at) {
     mx = (qx0 + qx1) * 0.5; my = (qy0 + qy1) * 0.5; halfx = (qx1 - qx0) * 0.5; halfy = (qy1 - qy0) * 0.5;
     if ((how & 32) !== 0) { const x = padx + sigma * 3, y = pady + sigma * 3; qx0 -= x; qy0 -= y; qx1 += x; qy1 += y; }
   }
+  
+  
+  
+  if (hollow(e0, slot)) {
+    const k = CA1.n === 3 ? CA1 : CB1;
+    if (k.n === 3 && !ending && !BX.carrier && !WK.deep && WK.b === 0 && WK.c === 0 && WK.a > 0 && WK.d > 0
+      && k.a === 1 && k.b === 0 && k.c === 0 && k.d === 1) {
+      const hx = (k.x1 - k.x0) / 2, hy = (k.y1 - k.y0) / 2, core = k.core ??= coreOf(k.p, hx, hy);
+      if (core > 0 && core < 0x80000000) {
+        const pad = 1 / (dense * Math.min(WK.a, WK.d)), x = k.x0 + hx - k.vx, y = k.y0 + hy - k.vy;
+        const dx = hx * (core & 32767) / 32768 - pad, dy = hy * (core >>> 16) / 32768 - pad;
+        mx0 = x - dx; mx1 = x + dx; my0 = y - dy; my1 = y + dy; strip = which - 3;
+      }
+    }
+    if (!strip && which !== 4) return;
+  }
+  if (strip > 0 && strip <= 4) {
+    let ix0 = Math.min(Math.max(mx0, qx0), qx1), iy0 = Math.min(Math.max(my0, qy0), qy1), ix1 = Math.min(Math.max(mx1, qx0), qx1), iy1 = Math.min(Math.max(my1, qy0), qy1);
+    if (ix1 <= ix0 || iy1 <= iy0) { ix0 = ix1 = qx1; iy0 = iy1 = qy1; }
+    if (strip === 1) qy1 = iy0; else if (strip === 2) qy0 = iy1; else if (strip === 3) { qy0 = iy0; qy1 = iy1; qx1 = ix0; } else if (strip === 4) { qy0 = iy0; qy1 = iy1; qx0 = ix1; }
+  }
   ka = CA1; kb = CB1; if (CC1.n !== 0 && !spares3(qx0, qy0, qx1, qy1)) { stripped = b; BX.pass = -1; lay(slot, clock, at); stripped = 0; BX.pass = -1; return; }
   PF[at + Q] = qx0; PF[at + Q + 1] = qy0; PF[at + Q + 2] = qx1; PF[at + Q + 3] = qy1; PF[at + MID] = mx; PF[at + MID + 1] = my;
-  PF[at + MAP] = WK.a; PF[at + MAP + 1] = WK.b; PF[at + MAP + 2] = WK.c; PF[at + MAP + 3] = WK.d; PF[at + MAP + 4] = WK.tx; PF[at + MAP + 5] = WK.ty;
-  if (WK.deep) { PF[at + EYE] = WK.hx; PF[at + EYE + 1] = WK.hy; PF[at + EYE + 2] = WK.hz; } else { if (ka.n !== 0) PU[at + EYE] = V_PLACE[PASS[ka.go]]; if (kb.n !== 0) PU[at + EYE + 1] = V_PLACE[PASS[kb.go]]; } PF[at + SEEN] = WK.seen;
-  
-  PF[at + CH] = PF[at + CH + 1] = PF[at + CH + 2] = PF[at + CH + 3] = FARTHER;
-  if (ka.n !== 0) cutTo(PF, PU, at + CUT_A, at + CH, at + CUTS, ka); if (kb.n !== 0) cutTo(PF, PU, at + CUT_B, at + CH + 2, at + CUTS + 2, kb);
+  if (!letters) mapBox(PF, PU, at, ka, kb);
   
   
   if (WK.plain && !ending) how |= PLAIN;
-  if (ka.n === 0 && kb.n === 0) how |= 1 << 26; else if (trims(qx0, qy0, qx1, qy1)) how |= SQUARE | (1 << 26); else if (WK.deep ? ka.deep : ka.n < 2 && kb.n < 2 && !ending) how |= SQUARE;
+  if (ka.n === 0 && kb.n === 0) how |= 1 << 26; else if (trims(qx0, qy0, qx1, qy1)) how |= SQUARE | (1 << 26); else if (WK.deep ? ka.deep : ka.n < 2 && kb.n < 2 && (!ending || turning)) how |= SQUARE;
   if (!WK.turned && !WK.slid && !ending && (bits & BIT_ROUND) === 0 && (kind === DRAWN.panel || kind === DRAWN.frame) && !inset) how |= 1 << 27;
   if (WK.deep) how |= 1 << 28;
   
@@ -809,26 +853,29 @@ function lay(slot, clock, at) {
   if ((bits & BIT_ROUND) !== 0 && rx !== NONE4) { if (rx === RX) for (let i = 0; i < 4; i++) PU[at + ROUND + i] = RW[i]; else { rounds(PU, at + ROUND, rx); rounds(PU, at + ROUND + 2, ry); } }
   PF[at + HALF] = halfx; PF[at + HALF + 1] = halfy; PF[at + HALF + 2] = sigma; PF[at + HALF + 3] = FAR;
   
-  if (kind === DRAWN.panel) insides(PF, PU, at, WK.deep || ending ? FAR : WK.turned ? padx + pady : Math.max(padx, pady, 1 / dense));
+  if (kind === DRAWN.panel) insides(PF, PU, at, WK.deep || (ending && !turning) ? FAR : turning ? 0 : WK.turned ? padx + pady : Math.max(padx, pady, 1 / dense));
   else if ((kind === DRAWN.shadow || kind === DRAWN.inside) && (how & (PLAIN | (1 << 26))) === (PLAIN | (1 << 26)) && circles(PU, at + ROUND) && circles(PU, at + MORE)) PU[at + HOW] = (PU[at + HOW] | HANDED) >>> 0;
   if (WK.deep && kb.deep) PU[at + HOW] |= 1 << 27;
   
   const is = PU[at + HOW]; if ((is & FROST) === 0 && ((is & TONED) !== 0 || ((is & 15) !== DRAWN.letter ? (is & HANDED) === 0 : (is & (GROUPED | (1 << 26) | (1 << 28))) !== 1 << 26 || ((is & 32) !== 0 && (sigma !== 0 || ((is & PLAIN) === 0 && (ending <= 0 || WK.hard))))))) PU[at + HOW] = (is | (1 << 30)) >>> 0;
   
+  
+  if (!ending && kind === DRAWN.panel && (how & (1 << 21)) && OPAQUE.has(e1 >>> 3)) {
+    const g = hands.screen(BX.root), area = halfx * halfy * Math.abs(WK.a * WK.d);
+    if (g && (g.cover === slot || !(g.coverArea > area) || !OPAQUE.has(LIST.u[g.cover * 2 + 1] >>> 3))) {
+      g.cover = slot; g.coverArea = area;
+    }
+  }
+  
   if (BX.carrier !== 0 && raw(at)) widened(BX.carrier, slot);
 }
 
+let arc;
 
+const equalRadii = (a, b) => a === b && (a & 0xffff) === a >>> 16;
+const circles = (PU, o) => PU[o] === PU[o + 2] && PU[o + 1] === PU[o + 3] && equalRadii(PU[o], PU[o + 1]);
 
-function arc(ax, ay) { return ax <= 0 || ay <= 0 ? 0 : chords(ax, ay, 0, ax, 0, 1, 0, ay, 0); }
-function chords(ax, ay, t0, x0, y0, t1, x1, y1, halved) {
-  const t = (t0 + t1) * 0.5, u = 1 - t, k = 1.41421356 * t * u, w = u * u + k + t * t, x = ax * (u * u + k) / w, y = ay * (k + t * t) / w;
-  if (halved < 8 && Math.max(Math.abs(x - (x0 + x1) * 0.5), Math.abs(y - (y0 + y1) * 0.5)) > 0.5) return chords(ax, ay, t0, x0, y0, t, x, y, halved + 1) + chords(ax, ay, t, x, y, t1, x1, y1, halved + 1);
-  return Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
-}
-
-const circles = (PU, o) => PU[o] === PU[o + 1] && PU[o] === PU[o + 2] && PU[o] === PU[o + 3] && (PU[o] & 0xffff) === PU[o] >>> 16;
-
+const same = (x, y, rx, ry) => x * y === 0 || (x === rx && y === ry);
 const dots = (lines) => (lines & 15) === 3 || (lines & 15) === 4;
 
 const FIT2 = new Float64Array(8);
@@ -846,29 +893,39 @@ const once = (PF, PU, how, lay, l, hid) => (how & (1 << 21)) !== 0 && (lay === L
 
 function insides(PF, PU, at, reach) {
   const r0 = PU[at + ROUND], r1 = PU[at + ROUND + 1], r2 = PU[at + ROUND + 2], r3 = PU[at + ROUND + 3], x0 = r0 & 0xffff, x1 = r0 >>> 16, x2 = r1 & 0xffff, x3 = r1 >>> 16, y0 = r2 & 0xffff, y1 = r2 >>> 16, y2 = r3 & 0xffff, y3 = r3 >>> 16;
-  const how = PU[at + HOW], own = (how >>> 4) & 15, per = 32 / PF[at + MORE + 2], n0 = PU[at + MORE] & 0xffff, n1 = PU[at + MORE] >>> 16, n2 = PU[at + MORE + 1] & 0xffff, n3 = PU[at + MORE + 1] >>> 16, lines = PU[at + MORE + 3], line = lines & 15;
+  const how = PU[at + HOW], own = (how >>> 4) & 15, n0 = PU[at + MORE] & 0xffff, n1 = PU[at + MORE] >>> 16, n2 = PU[at + MORE + 1] & 0xffff, n3 = PU[at + MORE + 1] >>> 16, lines = PU[at + MORE + 3], line = lines & 15;
   const even = (own & 2) !== 0 && PU[at + TINT] === PU[at + TINT + 1] && PU[at + TINT] === PU[at + TINT + 2] && PU[at + TINT] === PU[at + TINT + 3] && lines === line * 0x1111, one = even && (line === 2 || line === 5) && n0 > 0 && n1 > 0 && n2 > 0 && n3 > 0;
-  const top = n0 * per, right = n1 * per, low = n2 * per, left = n3 * per, ring = n0 === n1 && n0 === n2 && n0 === n3 && x0 === y0 && x1 === y1 && x2 === y2 && x3 === y3;
-  const filled = one && !ring && Math.max(x0, left) === Math.max(x3, left) && Math.max(x1, right) === Math.max(x2, right) && Math.max(y0, top) === Math.max(y1, top) && Math.max(y2, low) === Math.max(y3, low);
-  const circle = circles(PU, at + ROUND), lay = (how >>> 8) & 15, over = (own & 2) !== 0, rx = Math.max(x0, x1, x2, x3), ry = Math.max(y0, y1, y2, y3);
-  
-  const same = (x, y) => x * y === 0 || (x === rx && y === ry);
-  const alike = same(x0, y0) && same(x1, y1) && same(x2, y2) && same(x3, y3), four = !alike && lay === 0 && x0 === y0 && x1 === y1 && x2 === y2 && x3 === y3;
-  const rim = n0 === n1 && n0 === n2 && n0 === n3, sides = over && (how & (1 << 27)) !== 0, l = PU[at + HOW + 1] * 4;
-  const handed = (alike || four) && (how & ((1 << 26) | TONED | FROST | (1 << 30))) === 1 << 26 && ((how & PLAIN) !== 0 || (ending > 0 && !WK.hard && lay === 0)) && (over ? even && line === 2 && (sides || (one && rim)) : (own & 8) === 0 || rim) && (lay === 0 || once(PF, PU, how, lay, l, over ? PU[at + TINT] >>> 24 === 255 : (own & 8) !== 0 || (n0 | n1 | n2 | n3) === 0));
-  if (handed && sides) { const d = PF[at + MORE + 2]; PF[at + CUTS] = n0 / d; PF[at + CUTS + 1] = n1 / d; PF[at + CUTS + 2] = n2 / d; PF[at + CUTS + 3] = n3 / d; }
-  else if (handed && four) { PF[at + CUTS] = x0 / 32; PF[at + CUTS + 1] = x1 / 32; PF[at + CUTS + 2] = x2 / 32; PF[at + CUTS + 3] = x3 / 32; PF[at + TEX] = n0 / PF[at + MORE + 2]; }
-  else if (handed) { PF[at + CUTS] = rx / 32; PF[at + CUTS + 1] = ry / 32; PF[at + CUTS + 2] = n0 / PF[at + MORE + 2]; PF[at + CUTS + 3] = (x0 * y0 !== 0 ? 1 : 0) + (x1 * y1 !== 0 ? 2 : 0) + (x2 * y2 !== 0 ? 4 : 0) + (x3 * y3 !== 0 ? 8 : 0); }
+  const rim = n0 === n1 && n0 === n2 && n0 === n3, round = r0 === r2 && r1 === r3;
+  let filled = false;
+  if (one && !(rim && round)) {
+    const per = 32 / PF[at + MORE + 2], top = n0 * per, right = n1 * per, low = n2 * per, left = n3 * per;
+    filled = Math.max(x0, left) === Math.max(x3, left) && Math.max(x1, right) === Math.max(x2, right) && Math.max(y0, top) === Math.max(y1, top) && Math.max(y2, low) === Math.max(y3, low);
+  }
+  const circle = round && equalRadii(r0, r1), lay = (how >>> 8) & 15, over = (own & 2) !== 0;
+  const sides = over && (how & (1 << 27)) !== 0;
+  const rx = circle ? x0 : Math.max(x0, x1, x2, x3), ry = round ? rx : Math.max(y0, y1, y2, y3);
+  let handed = false, four = false;
+  if ((how & ((1 << 26) | TONED | FROST | (1 << 30))) === 1 << 26 && ((how & PLAIN) !== 0 || (ending > 0 && !WK.hard && lay === 0)) && (over ? even && line === 2 && (sides || (one && rim)) : (own & 8) === 0 || rim)) {
+    
+    const alike = circle || (same(x0, y0, rx, ry) && same(x1, y1, rx, ry) && same(x2, y2, rx, ry) && same(x3, y3, rx, ry));
+    four = !alike && lay === 0 && round;
+    handed = (alike || four) && (lay === 0 || once(PF, PU, how, lay, PU[at + HOW + 1] * 4, over ? PU[at + TINT] >>> 24 === 255 : (own & 8) !== 0 || (n0 | n1 | n2 | n3) === 0));
+    if (handed && sides) { const d = PF[at + MORE + 2]; PF[at + CUTS] = n0 / d; PF[at + CUTS + 1] = n1 / d; PF[at + CUTS + 2] = n2 / d; PF[at + CUTS + 3] = n3 / d; }
+    else if (handed && four) { PF[at + CUTS] = x0 / 32; PF[at + CUTS + 1] = x1 / 32; PF[at + CUTS + 2] = x2 / 32; PF[at + CUTS + 3] = x3 / 32; PF[at + TEX] = n0 / PF[at + MORE + 2]; }
+    else if (handed) { PF[at + CUTS] = rx / 32; PF[at + CUTS + 1] = ry / 32; PF[at + CUTS + 2] = n0 / PF[at + MORE + 2]; PF[at + CUTS + 3] = (x0 * y0 !== 0 ? 1 : 0) + (x1 * y1 !== 0 ? 2 : 0) + (x2 * y2 !== 0 ? 4 : 0) + (x3 * y3 !== 0 ? 8 : 0); }
+  }
   PU[at + HOW] = ((how & ~(SLOPE | ONE | FILLED | HANDED | (lay === 0 ? GROUPED : 0))) | (handed ? HANDED | (four ? GROUPED : 0) : 0) | (one ? ONE : 0) | (filled ? FILLED : 0) | (!circle && ((own & 5) !== 0 || filled) ? SLOPE : 0)) >>> 0;
   if ((own & 2) !== 0 && (r0 | r1 | r2 | r3) !== 0 && ((dots(lines) && n0 > 0) || (dots(lines >>> 4) && n1 > 0) || (dots(lines >>> 8) && n2 > 0) || (dots(lines >>> 12) && n3 > 0))) {
     const dense = PF[at + MORE + 2] / 32, t = Math.floor(n0 / 2 + 0.001), r = Math.floor(n1 / 2 + 0.001), b = Math.floor(n2 / 2 + 0.001), l = Math.floor(n3 / 2 + 0.001);
+    arc ??= cpu("./arc.c")().arc;
     PF[at + TEX] = arc(x0 * dense - l, y0 * dense - t); PF[at + TEX + 1] = arc(x1 * dense - r, y1 * dense - t); PF[at + TEX + 2] = arc(x2 * dense - r, y2 * dense - b); PF[at + TEX + 3] = arc(x3 * dense - l, y3 * dense - b);
   }
-  const none = (how & (1 << 27)) !== 0 && (own & 10) === 0; PF[at + HALF + 2] = none ? -1 : reach + Math.max(n0, n1, n2, n3) / PF[at + MORE + 2]; PF[at + HALF + 3] = none ? -1 : reach + Math.max(x0, x1, x2, x3, y0, y1, y2, y3) / 32;
+  const none = (how & (1 << 27)) !== 0 && (own & 10) === 0; PF[at + HALF + 2] = none ? -1 : reach + (rim ? n0 : Math.max(n0, n1, n2, n3)) / PF[at + MORE + 2]; PF[at + HALF + 3] = none ? -1 : reach + Math.max(rx, ry) / 32;
+  if (turning && !WK.deep) PF[at + HALF + 2] = -2 - PF[at + HALF + 2];
 }
 
 
-export const laying = [lay, lies, insides, arc, chords, lengthOf];
+export const laying = [lay, lies, insides, lengthOf];
 
 
 
@@ -883,7 +940,28 @@ let FROM = new Uint32Array(3 * 1024), fromRound = 0;
 let GID = new Uint16Array(1024), MEM = new Uint32Array(256), BY = new Uint16Array(256), SCRATCH = new Uint32Array(PIECE_WORDS * 16), SCRATCH_F = new Float32Array(SCRATCH.buffer);
 const G_IS = [0], G_BOX = [0], G_ROW = [0], G_SIZE = [0], G_N = [0], G_CLOCK = [0], G_ASKED = [0], G_BY = [0], G_ARC = [0], G_SAID = [], blocks = [];
 const C_AT = [0], C_RATE = [0], C_E = [0, 0, 0, 0], C_N = [0], C_ASK = [0], C_ASKS = [0], C_AT2 = [0], C_RATE2 = [0], C_WAS = [0];
-let ending = 0, ATS = 0, atRows = 0, nowWas = 0, turn = 1;
+let freeGlide = 1, freeClock = 1;
+
+
+const C_NEXT = [], clocks = indexClocks();
+function indexClocks() {
+  const index = new Map();
+  
+  
+  for (let c = C_N.length - 1; c > 0; c--) if (C_N[c]) clockLink(c, true, index);
+  return index;
+}
+function clockLink(c, keep, index = clocks) {
+  const key = C_AT[c] + C_RATE[c];
+  let prior = 0, at = index.get(key) ?? 0;
+  while (at && at < c) { prior = at; at = C_NEXT[at]; }
+  if (keep) { C_NEXT[c] = at; at = c; }
+  else at = C_NEXT[c];
+  if (prior) C_NEXT[prior] = at;
+  else if (at) index.set(key, at);
+  else index.delete(key);
+}
+let ending = 0, turning = false, ATS = 0, atRows = 0, nowWas = 0, turn = 1;
 export let broken = 0;
 export const BROKE = [];
 
@@ -903,14 +981,24 @@ export function richest(g, at, end) {
 }
 
 
+
 export function packs(G, wrote) {
-  let anew = false, at = 0;
+  let anew = false, end = 0;
   for (const g of G) {
     if (g.k >= 0 && (turned1 < g.at || turned0 >= g.at + g.n)) continue;
     g.is = 0; for (let w = g.at >> 5, last = g.at + g.n - 1; g.n > 0 && w <= last >> 5; w++) $z(g.is += $adds(ones(among(w, g.at, last))));
-    if (g.is > g.most || (g.most > 64 && 4 * g.is < g.most)) { g.most = Math.ceil(Math.max(g.is, 1) * 1.5 / 64) * 64; anew = true; }
+    
+    
+    
+    let most = Math.min(g.most, g.n);
+    if (g.is > most) most = Math.min(g.n, Math.max(g.is, Math.ceil(most * 1.5)));
+    else if ((g.is || g.k < 0) && 4 * g.is < most) most = g.is;
+    if (g.from !== g.at || most !== g.most) {
+      g.from = g.at; g.most = most; g.k = -1; anew = true;
+      if (most) end = Math.max(end, g.from + most);
+    }
   }
-  if (anew) { for (const g of G) { g.from = at; at += g.most; g.k = -1; } room(SLOTS, at); }
+  if (end) room(SLOTS, end);
   const U = SLOTS.u;
   for (const g of G) {
     if (g.k >= 0 && (turned1 < g.at || turned0 >= g.at + g.n)) continue;
@@ -949,15 +1037,17 @@ export function rode(b, k, s) { const g = glideOf(b); return k < G_N[g] && MEM[G
 export function loses(b) { G_IS[glideOf(b)] = 3; broken++; }
 
 export function glides(b, n, at, rate, e0, e1, e2, e3) {
-  let g = 1, c = 0, spare = 0;
-  stops(b); while (g < G_IS.length && G_IS[g] !== 0) g++;
+  stops(b);
+  let g = freeGlide, c = 0;
+  while (g < G_IS.length && G_IS[g] !== 0) g++;
+  freeGlide = g + 1;
   
   let row = 0, size = Math.max(16, n), best = -1; for (let i = 0; i < blocks.length; i += 2) if (blocks[i + 1] >= size && (best < 0 || blocks[i + 1] < blocks[best + 1])) best = i;
   if (best < 0) row = rowsFor(size); else { row = blocks[best]; const left = blocks[best + 1] - size; if (left >= 16) { blocks[best] += size; blocks[best + 1] = left; } else { size += left; blocks.splice(best, 2); } }
   if (b >= BY.length) BY = longer(BY, Math.max(b + 1, BY.length * 2));
   gliding++; G_BOX[g] = b; G_ROW[g] = row; G_SIZE[g] = size; G_N[g] = 0; G_SAID[g * 9] = Infinity; BY[b] = g;
-  for (let k = 1; k < C_N.length && c === 0; k++) { if (C_N[k] === 0) { if (spare === 0) spare = k; } else if (C_AT[k] === at && C_RATE[k] === rate && C_ASK[k] !== turn && C_E[k * 4] === e0 && C_E[k * 4 + 1] === e1 && C_E[k * 4 + 2] === e2 && C_E[k * 4 + 3] === e3) c = k; }
-  if (c === 0) { c = spare !== 0 ? spare : C_N.length; C_AT[c] = at; C_RATE[c] = rate; C_E[c * 4] = e0; C_E[c * 4 + 1] = e1; C_E[c * 4 + 2] = e2; C_E[c * 4 + 3] = e3; C_N[c] = 0; C_ASK[c] = 0; }
+  for (let k = clocks.get(at + rate); k && c === 0; k = C_NEXT[k]) { if (C_AT[k] === at && C_RATE[k] === rate && C_ASK[k] !== turn && C_E[k * 4] === e0 && C_E[k * 4 + 1] === e1 && C_E[k * 4 + 2] === e2 && C_E[k * 4 + 3] === e3) c = k; }
+  if (c === 0) { c = freeClock; while (C_N[c]) c++; freeClock = c + 1; C_AT[c] = at; C_RATE[c] = rate; C_E[c * 4] = e0; C_E[c * 4 + 1] = e1; C_E[c * 4 + 2] = e2; C_E[c * 4 + 3] = e3; C_N[c] = 0; C_ASK[c] = 0; clockLink(c, true); }
   C_N[c]++;
   G_IS[g] = 1; G_CLOCK[g] = c; G_ASKED[g] = 0;
   return g;
@@ -994,7 +1084,15 @@ function ends(g) {
   blocks.splice(i, 0, row, G_SIZE[g]);
   if (i + 2 < blocks.length && row + G_SIZE[g] === blocks[i + 2]) { blocks[i + 1] += blocks[i + 3]; blocks.splice(i + 2, 2); }
   if (i > 0 && blocks[i - 2] + blocks[i - 1] === row) { blocks[i - 1] += blocks[i + 1]; blocks.splice(i, 2); }
-  BY[G_BOX[g]] = 0; G_IS[g] = G_ARC[g] = 0; gliding--; C_N[G_CLOCK[g]]--;
+  BY[G_BOX[g]] = 0; G_IS[g] = G_ARC[g] = 0; gliding--;
+  while (G_IS.length > 1 && !G_IS[G_IS.length - 1]) G_IS.pop();
+  const c = G_CLOCK[g];
+  if (--C_N[c] === 0) {
+    clockLink(c, false);
+    while (C_N.length > 1 && !C_N[C_N.length - 1]) C_N.pop();
+    freeClock = Math.min(c, freeClock, C_N.length);
+  }
+  freeGlide = Math.min(g, freeGlide, G_IS.length);
 }
 export function stops(b) { const g = glideOf(b); if (g === 0) return; if (G_IS[g] === 3) broken--; if (G_IS[g] >= 2) shows(g, PIECES.f[ATS * PIECE_WORDS + G_CLOCK[g]]); ends(g); }
 const RUN = new Uint32Array(4);
@@ -1006,7 +1104,16 @@ export function owesWords(b) { runOf(b, RUN); owes(RUN[2], RUN[3]); }
 
 
 
-const hued = (at, c, tells) => { const w = at + HOW + 3, v = c >>> 24 === 0 ? 0 : c; if (PIECES.u[w] === v) return 0; PIECES.u[w] = v; if (tells && spans(at)) stretchTo(IS4, SPAN[0], SPAN[1], SPAN[2], SPAN[3]); return w; };
+const hued = (at, c, tells) => {
+  const w = at + HOW + 3, v = c >>> 24 === 0 ? 0 : c; if (PIECES.u[w] === v) return 0;
+  PIECES.u[w] = v;
+  if (tells && visibleSpan(at)) {
+    const s = at / PIECE_WORDS;
+    if (hollow(LIST.u[s * 2], s)) soils(s, SPAN[0], SPAN[1], SPAN[2], SPAN[3]);
+    else stretchTo(IS4, SPAN[0], SPAN[1], SPAN[2], SPAN[3]);
+  }
+  return w;
+};
 export function hues(b, wrote, tells) {
   const BU = BOX.u, o = b * BOX_WORDS; runOf(b, RUN); const o0 = RUN[0], on = RUN[1], w0 = RUN[2], wn = RUN[3];
   if (BU[o + MOVES] !== 0) { owes(o0, on); owes(w0, wn); return; }
@@ -1089,7 +1196,34 @@ function raw(at) {
   SPAN[0] = x0; SPAN[1] = y0; SPAN[2] = x1; SPAN[3] = y1; return x1 > x0 && y1 > y0;
 }
 
-const showed = (s) => { if (spans(s * PIECE_WORDS)) soils(s, SPAN[0], SPAN[1], SPAN[2], SPAN[3]); };
+
+
+function visibleSpan(at) {
+  if (!spans(at)) return false;
+  const F = PIECES.f, U = PIECES.u, how = U[at + HOW];
+  if ((how & (SQUARE | (1 << 26))) === (1 << 26) || (how & (1 << 28)) || U[at + PIECE_SLIDE] || U[at + PIECE_TO]) return true;
+  
+  
+  const q = at + MAP;
+  for (let k = 0; k < 2; k++) {
+    const r = at + CH + 2 * k, w = F[r], h = F[r + 1];
+    if (!(w >= 0 && w < FARTHER / 2 && h >= 0)) continue;
+    const t = at + (k ? CUT_B : CUT_A), a = F[t], b = F[t + 1], c = F[t + 2], d = F[t + 3], det = a * d - b * c;
+    if (!(Math.abs(det) > 1e-12)) continue;
+    const x = (F[q] * d - F[q + 2] * b) / det, y = (F[q + 1] * d - F[q + 3] * b) / det;
+    const u = (F[q + 2] * a - F[q] * c) / det, v = (F[q + 3] * a - F[q + 1] * c) / det;
+    
+    const scale = Math.abs(x * v - y * u);
+    if (!(scale > 0)) continue;
+    const pad = Math.max(1, (Math.abs(x) + Math.abs(y) + Math.abs(u) + Math.abs(v)) / scale) / BOX.f[GLASS_DENSE];
+    const mx = F[q + 4] - x * F[t + 4] - u * F[t + 5], my = F[q + 5] - y * F[t + 4] - v * F[t + 5];
+    const ex = Math.abs(x) * (w + pad) + Math.abs(u) * (h + pad), ey = Math.abs(y) * (w + pad) + Math.abs(v) * (h + pad);
+    SPAN[0] = Math.max(SPAN[0], mx - ex); SPAN[1] = Math.max(SPAN[1], my - ey);
+    SPAN[2] = Math.min(SPAN[2], mx + ex); SPAN[3] = Math.min(SPAN[3], my + ey);
+  }
+  return SPAN[2] > SPAN[0] && SPAN[3] > SPAN[1];
+}
+const showed = (s) => { if (visibleSpan(s * PIECE_WORDS)) soils(s, SPAN[0], SPAN[1], SPAN[2], SPAN[3]); };
 
 const WAS4 = new Float64Array(4), IS4 = new Float64Array(4);
 
@@ -1098,9 +1232,46 @@ const stretchTo = (R, x0, y0, x1, y1) => { if (x0 < R[0]) R[0] = Math.floor(x0);
 
 
 const SLOTS_STEP = 64;
-function flushSoil(first, A, B) {
+
+
+function behind(first, last, x0, y0, x1, y1) {
+  const g = hands.screen(BX.root), s = g?.cover;
+  if (!(s > last) || !g.runs || isOwed(s) || GID[s]) return false;
+  let k = 0;
+  while (k < g.runs.length && !(first >= g.runs[k].at && s < g.runs[k].at + g.runs[k].n)) k++;
+  if (k === g.runs.length || !(PAIRS[(s >> 5) * 2] & (1 << (s & 31)))) return false;
+  const a = s * PIECE_WORDS, U = PIECES.u, F = PIECES.f, h = U[a + HOW], m = a + MAP, scale = F[m];
+  if ((h & 15) !== DRAWN.panel || ((h >>> 8) & 15) !== LAYER.picture || !(h & (1 << 21))
+    || (h & (TONED | FROST | (1 << 28) | (96 << 8))) || !OPAQUE.has(LIST.u[s * 2 + 1] >>> 3)
+    || (k !== 1 && !(h & HANDED)) || !(h & (SQUARE | (1 << 26))) || F[a + SEEN] !== 1
+    || U[a + PIECE_SLIDE] || U[a + PIECE_TO] || U[a + EYE] || U[a + EYE + 1]
+    || !(scale > 0) || F[m + 1] || F[m + 2] || F[m + 3] !== scale) return false;
+  const pad = 1 / BOX.f[GLASS_DENSE], inset = Math.max(pad, F[a + HALF + 2], F[a + HALF + 3]);
+  const w = F[a + HALF] - inset, b = F[a + HALF + 1] - inset, x = F[a + MID], y = F[a + MID + 1];
+  let left = Math.max(F[a + Q], x - w), right = Math.min(F[a + Q + 2], x + w);
+  let top = Math.max(F[a + Q + 1], y - b), bottom = Math.min(F[a + Q + 3], y + b);
+  if (!(h & (1 << 26))) for (let i = 0; i < 2; i++) {
+    const c = a + (i ? CUT_B : CUT_A), hw = F[a + CH + i * 2], hh = F[a + CH + i * 2 + 1];
+    if (hw >= FARTHER / 2) continue;
+    if (!(F[c] > 0 && F[c + 3] === F[c]) || F[c + 1] || F[c + 2]) return false;
+    left = Math.max(left, (-hw - F[c + 4]) / F[c]); right = Math.min(right, (hw - F[c + 4]) / F[c]);
+    top = Math.max(top, (-hh - F[c + 5]) / F[c]); bottom = Math.min(bottom, (hh - F[c + 5]) / F[c]);
+  }
+  const l = Math.max(x0, Math.ceil(scale * left + F[m + 4] + pad)), r = Math.min(x1, Math.floor(scale * right + F[m + 4] - pad));
+  const t = Math.max(y0, Math.ceil(scale * top + F[m + 5] + pad)), btm = Math.min(y1, Math.floor(scale * bottom + F[m + 5] - pad));
+  if (!(l < r && t < btm)) return false;
+  if (t > y0) soils(first, x0, y0, x1, t);
+  if (btm < y1) soils(first, x0, btm, x1, y1);
+  if (l > x0) soils(first, x0, t, l, btm);
+  if (r < x1) soils(first, r, t, x1, btm);
+  return true;
+}
+function flushSoil(first, last, A, B) {
   const was = A[2] > A[0], is = B[2] > B[0];
-  if (was && is && A[0] <= B[2] && A[2] >= B[0] && A[1] <= B[3] && A[3] >= B[1]) soils(first, Math.min(A[0], B[0]), Math.min(A[1], B[1]), Math.max(A[2], B[2]), Math.max(A[3], B[3]));
+  if (was && is && A[0] <= B[2] && A[2] >= B[0] && A[1] <= B[3] && A[3] >= B[1]) {
+    const x0 = Math.min(A[0], B[0]), y0 = Math.min(A[1], B[1]), x1 = Math.max(A[2], B[2]), y1 = Math.max(A[3], B[3]);
+    if (!OPAQUE.size || !behind(first, last, x0, y0, x1, y1)) soils(first, x0, y0, x1, y1);
+  }
   else { if (was) soils(first, A[0], A[1], A[2], A[3]); if (is) soils(first, B[0], B[1], B[2], B[3]); }
 }
 export function laysOwed(clock, wrote, tells, most = 0, ends_) {
@@ -1114,9 +1285,13 @@ export function laysOwed(clock, wrote, tells, most = 0, ends_) {
       while (w <= end && (m = OWED[w]) === 0) w++;
       const s = m === 0 ? -1 : w * 16 + 31 - Math.clz32(m & -m), e0 = s < 0 ? 0 : LU[s * 2], b = e0 & 0xffffff; OWED[w] = m & (m - 1);
       if (s !== last + 1) { if (from >= 0) wrote(from * PIECE_WORDS, (last + 1 - from) * PIECE_WORDS); from = s; }
-      if (of >= 0 && (s < 0 || b !== of || b === 0)) { of = -1; flushSoil(first, A, B); }
+      
+      
+      if (of >= 0 && (s < 0 || b !== of || b === 0 || hollow(e0, s))) {
+        of = -1; flushSoil(first, last, A, B);
+      }
       if (s < 0) break;
-      if (most !== 0 && (b !== on || laid >= SLOTS_STEP)) { on = b; laid = 0; const left = end - w + 1; if (left < most && ends_()) { OWED[w] = m; if (of >= 0) { of = -1; flushSoil(first, A, B); } if (s === last + 1) wrote(from * PIECE_WORDS, (s - from) * PIECE_WORDS); return left; } }
+      if (most !== 0 && (b !== on || laid >= SLOTS_STEP)) { on = b; laid = 0; const left = end - w + 1; if (left < most && ends_()) { OWED[w] = m; if (of >= 0) { of = -1; flushSoil(first, last, A, B); } if (s === last + 1) wrote(from * PIECE_WORDS, (s - from) * PIECE_WORDS); return left; } }
       laid++;
       const at = s * PIECE_WORDS, g = GID[s]; last = s;
       
@@ -1131,18 +1306,12 @@ export function laysOwed(clock, wrote, tells, most = 0, ends_) {
         for (let turn = 0; turn < 2; turn++) {
           const how = PU[at + HOW], R = turn === 0 ? A : B;
           if (how !== 0) {
-            let x0 = 0, y0 = 0, x1 = 0, y1 = 0;
-            if ((how & (1 << 28)) !== 0) { if (spans(at)) { x0 = SPAN[0]; y0 = SPAN[1]; x1 = SPAN[2]; y1 = SPAN[3]; } }
-            else {
+            if ((how & (PLAIN | SQUARE | (1 << 26) | (1 << 28))) === (PLAIN | (1 << 26))) {
               const q0 = PF[at + Q], q1 = PF[at + Q + 1], q2 = PF[at + Q + 2], q3 = PF[at + Q + 3], sl = PU[at + PIECE_SLIDE] * 4, tx = PF[at + MAP + 4], ty = PF[at + MAP + 5];
-              if ((how & PLAIN) !== 0) { x0 = Math.min(q0, q2) + tx; x1 = Math.max(q0, q2) + tx; y0 = Math.min(q1, q3) + ty; y1 = Math.max(q1, q3) + ty; }
-              else {
-                const a = PF[at + MAP], m = PF[at + MAP + 1], c = PF[at + MAP + 2], d = PF[at + MAP + 3], ax = a * q0, bx = a * q2, cx = c * q1, dx = c * q3, ay = m * q0, by = m * q2, cy = d * q1, dy = d * q3;
-                x0 = Math.min(ax, bx) + Math.min(cx, dx) + tx; x1 = Math.max(ax, bx) + Math.max(cx, dx) + tx; y0 = Math.min(ay, by) + Math.min(cy, dy) + ty; y1 = Math.max(ay, by) + Math.max(cy, dy) + ty;
-              }
+              let x0 = Math.min(q0, q2) + tx, x1 = Math.max(q0, q2) + tx, y0 = Math.min(q1, q3) + ty, y1 = Math.max(q1, q3) + ty;
               if (sl !== 0) { const s = PF[sl + 2], x = PF[sl], y = PF[sl + 1]; x0 = x0 * s + x; x1 = x1 * s + x; y0 = y0 * s + y; y1 = y1 * s + y; }
-            }
-            if (x1 > x0 && y1 > y0) stretchTo(R, x0, y0, x1, y1);
+              if (x1 > x0 && y1 > y0) stretchTo(R, x0, y0, x1, y1);
+            } else if (visibleSpan(at)) stretchTo(R, SPAN[0], SPAN[1], SPAN[2], SPAN[3]);
           }
           if (turn === 0) { lay(s, clock, at); fills(s); PF = PIECES.f; PU = PIECES.u; LU = LIST.u; }
         }
@@ -1200,15 +1369,15 @@ function straight(a, b, m, tol) {
 
 const farOf = (c, now) => boxes_ease(Math.min(1, Math.max(0, C_AT[c] + now * C_RATE[c])), C_E[c * 4], C_E[c * 4 + 1], C_E[c * 4 + 2], C_E[c * 4 + 3]);
 export function ticks(now, wrote) {
-  nowWas = now; let most = 0, split = false;
+  nowWas = now; let first = 0, most = 0, split = false;
   for (let c = 1; c < C_N.length; c++) if (C_N[c] !== 0) {
-    if (C_ASK[c] === turn) { if (C_ASKS[c] === C_N[c]) { C_AT[c] = C_AT2[c]; C_RATE[c] = C_RATE2[c]; } else split = true; }
-    if (ATS !== 0) { const o = ATS * PIECE_WORDS + c, f = Math.fround(farOf(c, now)); C_WAS[c] = PIECES.f[o]; if (C_WAS[c] !== f) { PIECES.f[o] = f; most = c; } }
+    if (C_ASK[c] === turn) { if (C_ASKS[c] === C_N[c]) { clockLink(c, false); C_AT[c] = C_AT2[c]; C_RATE[c] = C_RATE2[c]; clockLink(c, true); } else split = true; }
+    if (ATS !== 0) { const o = ATS * PIECE_WORDS + c, f = Math.fround(farOf(c, now)); C_WAS[c] = PIECES.f[o]; if (C_WAS[c] !== f) { PIECES.f[o] = f; first ||= c; most = c; } }
   }
   if (most !== 0 || broken !== 0) for (let g = 1; g < G_IS.length; g++) if (G_IS[g] >= 2) { const c = G_CLOCK[g], was = C_WAS[c], is = PIECES.f[ATS * PIECE_WORDS + c]; if (was !== is && G_ARC[g]) turns(g, is, wrote); else if (was !== is || G_IS[g] === 3) shows(g, was, is); }
   if (split) for (let g = 1; g < G_IS.length; g++) if (G_IS[g] === 2 && G_ASKED[g] === turn && C_ASKS[G_CLOCK[g]] !== C_N[G_CLOCK[g]]) { G_IS[g] = 3; broken++; }
   turn++;
-  if (most !== 0) wrote(ATS * PIECE_WORDS + 1, most);
+  if (most !== 0) wrote(ATS * PIECE_WORDS + first, most - first + 1);
 }
 
 function fits(c) {
@@ -1252,7 +1421,7 @@ function turns(g, f, wrote) {
   for (let k = 0; k < n; k++) {
     const s = MEM[row + k], a = s * PIECE_WORDS; if (GID[s] !== g) continue;
     const b = (row + k) * PIECE_WORDS, to = F[b + PIECE_WORDS - 1], end = Math.abs(to); if (end === MAP) continue;
-    if (spans(a)) soils(s, SPAN[0], SPAN[1], SPAN[2], SPAN[3]);
+    showed(s);
     for (let i = MAP, j = b; i < end; i++) if (i !== SEEN) { F[a + i] = F[j] + F[j + AXES] * x + F[j + 2 * AXES] * y; j++; }
     let first = MAP;
     if (to < 0) {
@@ -1263,7 +1432,7 @@ function turns(g, f, wrote) {
     }
     wrote(a + first, end - first);
     const sl = PIECES.u[a + PIECE_SLIDE]; if (sl !== 0 && raw(a)) reach(PLACES.get(sl), SPAN[0], SPAN[1], SPAN[2], SPAN[3]);
-    if (spans(a)) soils(s, SPAN[0], SPAN[1], SPAN[2], SPAN[3]);
+    showed(s);
   }
 }
 
@@ -1284,7 +1453,7 @@ function begins(g, clock, wrote, tells) {
   }
   let angle = lone && word >= 0 && K.length === count ? spin : 0;
   for (let i = 0, U = STYLES.u, p = MP[0], q = MQ[0]; angle !== 0 && i < INK_WORDS; i++) if (i !== INK_BITS && i !== word && U[p + i] !== U[q + i]) angle = 0;
-  const sample = angle > Math.PI ? Math.PI / angle : 1;
+  turning = !!angle; const sample = angle > Math.PI ? Math.PI / angle : 1;
   stills(b, 0); pass++; for (const k of K) { const s = MEM[row + k], at = s * PIECE_WORDS; if (tells) showed(s); lay(s, clock, at); fills(s); }
   stills(b, 0.5 * sample); pass++; for (const k of K) lay(MEM[row + k], clock, (row + k) * PIECE_WORDS);
   SCRATCH.set(PIECES.u.subarray(row * PIECE_WORDS, (row + count) * PIECE_WORDS));
@@ -1295,7 +1464,7 @@ function begins(g, clock, wrote, tells) {
     MIDS_U.set(PIECES.u.subarray(from, from + long), n); SCRATCH[o] = n; n += long;
   }
   stills(b, sample); pass++; for (const k of K) lay(MEM[row + k], clock, (row + k) * PIECE_WORDS);
-  stills(0, 0); ending = 0; pass++;
+  stills(0, 0); ending = 0; turning = false; pass++;
   if (angle && around(g, angle)) { const f = PIECES.f[ATS * PIECE_WORDS + c] = Math.fround(farOf(c, nowWas)); turns(g, f, wrote); G_IS[g] = 2; return; }
   let holds = !angle && spin <= Math.PI; for (const k of K) holds &&= straight(MEM[row + k] * PIECE_WORDS, (row + k) * PIECE_WORDS, k * PIECE_WORDS, tol);
   if (!holds) {

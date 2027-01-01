@@ -1221,7 +1221,11 @@ fn castShadow(c: VertexOutput) -> bool { return true; }
 
 // (the sky's light on a face by 8 rows: skies.js. Nought: all alike. A row's step: a draw's)
 fn skyRow_(k: i32, x: f32) -> vec3f { return skyCorners[k].rgb + (skyCorners[k + 1].rgb - skyCorners[k].rgb) * x; }
-fn skyOn(normal: vec3f) -> vec3f { let s = saturate(0.5 + 0.8660254 * normal); return mix(mix(skyRow_(0, s.x), skyRow_(2, s.x), s.y), mix(skyRow_(4, s.x), skyRow_(6, s.x), s.y), s.z); }
+var<uniform> skySH: array<vec4f, 4>;
+fn skyOn(n: vec3f) -> vec3f {
+  let v = vec4f(1.0, n);
+  return max(vec3f(0.0), vec3f(dot(v, skySH[0]), dot(v, skySH[1]), dot(v, skySH[2])));
+}
 fn skylight(normal: vec3f) -> vec3f { return skyOn(normal) * partOpen(normal); }
 // (irradiance where no shape says it, the linker: none, and the sky's share)
 fn openAt(at: vec3f, normal: vec3f) -> vec4f { return vec4f(0.0, 0.0, 0.0, skyShare(at + normal * 0.06)); }
@@ -1450,5 +1454,9 @@ fn eyeAt(at: vec3f) -> u32 {
   return best;
 }
 `;
+
+import { shortLine as shortLine } from "./now.js";
+Object.assign(textures, { overMoving: { format: "depth16unorm", size: [OVER_PX, OVER_PX] } });
+passes.push({ label: "sky shade of what moves", quicker: shortLine, shader: "castShadow", target: "overMoving", camera: [overs, "overView"], pipeline: { cullMode: "none" }, moving: true });
 
 ;$run.rule=2;$module("light/light.js",$m,{"game":true});

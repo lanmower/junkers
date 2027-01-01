@@ -1,21 +1,40 @@
-import { desk, newId, dropId, tell, isView, numberOf } from "./desk.mjs";
-import { bufferOf, previousOf, listOf, buffers } from "./buffers.mjs";
-import { textures, textureOf, copyOf, formatOf, surfacesNeeded, isFiltered } from "./textures.mjs";
-import { stateOf, makeProgram, makeGroup, bufferRow, viewRow, OVER } from "./programs.mjs";
+import { desk, broken, newId, dropId, tell, isView, numberOf } from "./desk.mjs";
+import { bufferOf, previousOf, listOf, buffers, zerosOf } from "./buffers.mjs";
+import { pictureState, textures, textureOf, copyOf, formatOf, surfacesNeeded, isFiltered } from "./textures.mjs";
+import { standingIn } from "./stand.mjs";
+import { stateOf, makeProgram, pendingPrograms, allPrograms, makeGroup, bufferRow, viewRow, OVER, blendOf } from "./programs.mjs";
 import { sampledAs } from "./link.mjs";
 import { isBackdrop } from "./parts.mjs";
+import { modelState } from "./models.mjs";
 import * as memory from "../core/memory.mjs";
 import { world } from "../core/world.mjs";
 
 const SCREENS = new Set(["surface", "display"]), USAGE = 508, PATIENCE = 60, UNSAID_MS = 60000;
 const awayFiles = () => { const { load, order = [] } = world.given ?? {}; if (!load) return []; const first = new Set(order); return Object.keys(load).filter((path) => !first.has(path) && !world.modules.has(path)); };
-function isTold({ error, at, since }) {
+const untold = new Map();
+export function isTold(held) {
+  const told = isDue(held); if (told) untold.delete(held.error); else untold.set(held.error, desk.frame); return told;
+}
+function isDue({ error, at, since }) {
   if (desk.frame - at <= PATIENCE) return false; if (!error.isUnsaid) return true; if (world.coming > 0) return false;
   const away = awayFiles(); if (away.length === 0) return true; if (performance.now() - Math.max(since, world.cameAt) < UNSAID_MS) return false;
   if (!error.isAsked) { error.isAsked = true; error.message += " (" + away.length + " files of the game were not asked for yet, one of them may say it)"; } return true;
 }
 export const units = new Set();
 export const work = { owed: 0, faults: 0 };
+
+export function drawing() {
+  let standIns = 0; const lost = [];
+  for (const unit of units) {
+    if (unit.lost !== "" && unit.fault !== null) continue;
+    if (unit.lost !== "") lost.push((unit.part?.path ?? unit.p.file) + " in the pass '" + unit.p.label + "'");
+    else if (unit.now?.isStandIn && !unit.next?.program.isReady) standIns++;
+  }
+  for (const program of allPrograms().values()) if (program.isLost && !lost.includes(program.where)) lost.push(program.where);
+  for (const [error, frame] of untold) if (frame < desk.frame - 2) untold.delete(error);
+  return { standIns, building: pendingPrograms(), lost, waiting: untold.size + world.coming, textures: pictureState(), models: modelState(), faults: [...broken] };
+}
+globalThis.__spawnDrawing = drawing;
 
 export class Unit {
   constructor(p, part, look, each, pick) { this.p = p; this.part = part; this.look = look; this.each = each; this.pick = pick; this.turns = 0; this.now = null; this.next = null; this.key = ""; this.lost = ""; this.fault = null; this.seen = desk.frame; units.add(this); }
@@ -63,9 +82,20 @@ export function settleUnit(unit, budget) {
       else { unit.next = made; unit.lost = ""; if (made.program.isReady) settleUnit(unit, budget); }
     } catch (error) { unit.lost = key; work.faults++; unit.fault = { error, where: (unit.part?.path ?? unit.p.file) + " in the pass '" + unit.p.label + "'", at: desk.frame, since: performance.now() }; }
   }
-  if (unit.next !== null) work.owed++;
+  if (unit.next !== null) { work.owed++; fallBack(unit); }
   if (unit.now !== null && unit.now.program.isReady) settleGroup(unit);
   return unit.isReady;
+}
+
+const PLAIN_AFTER_MS = 500;
+function fallBack(unit) {
+  const next = unit.next;
+  if (unit.isWarm || next.plain === null || (unit.now !== null && (!unit.now.isStandIn || unit.now === next.standIn)) || performance.now() - next.since < PLAIN_AFTER_MS) return;
+  next.standIn ??= next.plain();
+  if (next.standIn === null) { next.plain = null; return; }
+  if (unit.now) letGo(unit.now);
+  unit.now = next.standIn;
+  stir(unit);
 }
 
 const LANES_ROW = { at: { row: 0 } };
@@ -74,9 +104,9 @@ function make(unit) {
   const targets = want.targets.map((t) => ({ format: t.format })), depthName = depthOf(p);
   let look;
   if (kind === "compute") look = { compute: true };
-  else if (kind === "screen") { const pipeline = pass.pipeline ?? {}; if (pipeline.blend) for (const t of targets) if (blends(t.format)) t.blend = pipeline.blend; look = { targets, pipeline: { ...pipeline, topology: undefined, cullMode: "none", depthCompare: "always" }, depth: targets.length === 0 && depthName ? formatOf(textures.get(depthName)) : null }; }
+  else if (kind === "screen") { const pipeline = pass.pipeline ?? {}, blend = blendOf(pipeline.blend); if (blend) for (const t of targets) if (blends(t.format)) t.blend = blend; look = { targets, pipeline: { ...pipeline, topology: undefined, cullMode: "none", depthCompare: "always" }, depth: targets.length === 0 && depthName ? formatOf(textures.get(depthName)) : null }; }
   else {
-    const own = unit.look?.blend ? { blend: OVER, ...(part.e.pipeline ?? {}) } : (part.e.pipeline ?? {}), pipeline = { ...own, ...(pass.pipeline ?? {}) }, isOver = p.entry === "overlay", blend = want.store ? null : pipeline.blend === undefined ? (isOver ? OVER : null) : pipeline.blend;
+    const own = unit.look?.blend ? { blend: OVER, ...(part.e.pipeline ?? {}) } : (part.e.pipeline ?? {}), pipeline = { ...own, ...(pass.pipeline ?? {}) }, isOver = p.entry === "overlay", blend = want.store ? null : pipeline.blend === undefined ? (isOver ? OVER : null) : blendOf(pipeline.blend);
     if (blend) { for (const t of targets) if (blends(t.format)) t.blend = blend; if (pipeline.depthWriteEnabled === undefined) pipeline.depthWriteEnabled = false; }
     if (want.backdrop) pipeline.depthCompare = "less-equal";
     const quads = part.kind === "quads", isEach = want.each === true;
@@ -84,8 +114,15 @@ function make(unit) {
     look = { targets: unit.pick ? [{ format: "rgba32uint" }] : targets, lanes, pipeline, depth: unit.pick ? (isOver ? null : "depth32float") : isOver && !depthName ? null : depthName ? formatOf(textures.get(depthName)) : p.targets.some((t) => SCREENS.has(t)) && isOver ? null : "depth32float" };
   }
   for (const row of linked.groups[1]) if (row.resource === "storage texture" && !registry.stored.has(row.texture)) registry.stored.add(row.texture);
-  const where = (part?.path ?? p.file) + " in the pass '" + p.label + "'", program = makeProgram(stateOf(linked, look), linked.wgsl, where);
-  return { program, isPacked: want.packs !== undefined, rows: linked.groups[1], round: linked.round, group: 0, held: null, gen: -1, copies: [], olds: [], writes: [], usesCamera: linked.groups[0].some((b) => b.name === "camera" || b.name === "cameras_"), isClocked: /\bcamera\.(time|dt)\b|\bpass_\.(dt|me)\b/.test(linked.wgsl), reads: linked.groups[1].map((r) => r.texture ?? r.buffer ?? r.list).filter(Boolean) };
+  const where = (part?.path ?? p.file) + " in the pass '" + p.label + "'", program = makeProgram(stateOf(linked, look), linked.wgsl, where, false, linked.plain);
+  const made = { program, isPacked: want.packs !== undefined, rows: linked.groups[1], round: linked.round, group: 0, held: null, gen: -1, copies: [], olds: [], writes: [], usesCamera: linked.groups[0].some((b) => b.name === "camera" || b.name === "cameras_"), isClocked: /\bcamera\.(time|dt)\b|\bpass_\.(dt|me)\b/.test(linked.wgsl), reads: linked.groups[1].map((r) => r.texture ?? r.buffer ?? r.list).filter(Boolean) };
+  const isSolid = kind !== "compute" && kind !== "screen" && !unit.pick && part.kind !== "quads" && targets.length > 0 && !blendOf(look.pipeline?.blend) && !targets.some((t) => t.blend);
+  made.since = performance.now(); made.standIn = null;
+  made.plain = !isSolid || program.isReady ? null : () => {
+    const wgsl = standingIn(linked.wgsl);
+    return wgsl === null ? null : { ...made, program: makeProgram(stateOf(linked, look), wgsl, where, true), isStandIn: true, copies: [], olds: [], writes: [] };
+  };
+  return made;
 }
 const blends = (format) => sampledAs(format) === "f32" && (!/32float/.test(format) || desk.features.has("float32-blendable"));
 
@@ -104,7 +141,7 @@ function settleGroup(unit) {
       if (row.list) { const having = havingOf(row.list, file); if (having) ({ id, gen } = listOf(row.list, having)); }
       else if (row.buffer === "modelLook_") id = unit.look?.modelLook_ ?? 0;
       else {
-        const least = (row.least ??= leastOf(row, file)), b = bufferOf(row.buffer, least);
+        const least = (row.least ??= leastOf(row, file)), b = bufferOf(row.buffer, least) ?? (row.access === "uniform" || row.isLowered ? zerosOf(row.buffer) : null);
         if (b && row.previous) { const old = previousOf(row.buffer, least); made.olds.push([b.id, old.id]); ({ id, gen } = old); } else if (b) ({ id, gen } = b);
         if (row.access === "read_write") { made.writes.push(row.buffer); if (b) b.isWritten = true; }
       }

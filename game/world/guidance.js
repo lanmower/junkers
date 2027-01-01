@@ -36,7 +36,7 @@ function needsDetour(p,target,d){
 
 export function crownGuide(ride,courier,install,relay,at,radius){
  if(!courier)return {target:null,text:ride?'CROWN · SWITCH TO IBEX':'PIP’S COIL · BOARD IBEX'}
- if(install)return {target:null,text:'50% LESS BOILER WATER'}
+ if(install)return {target:null,text:'FIT COIL FOR ½ WATER USE'}
  const step=radius>55?0:radius>37?1:radius>19?2:3
  return {target:relay,text:arrow(at,relay)+' CROWN · '+step+'/3 · '+Math.ceil(radius)+'m'}
 }

@@ -1,15 +1,31 @@
-import{mainCamera}from"../../../spawn/draw/gpu.mjs";import{module as $module,worldPosition}from"../../../spawn/core/world.mjs";import{run as $run}from"../../../spawn/core/run.mjs";import*as $m from"./eared.js";$run.rule=3;
+import{navigator,page}from"../../../spawn/device/device.mjs";import{mainCamera}from"../../../spawn/draw/gpu.mjs";import{module as $module,worldPosition}from"../../../spawn/core/world.mjs";import{run as $run}from"../../../spawn/core/run.mjs";import*as $m from"./eared.js";$run.rule=3;
 
 import { FROM } from "./sound.js";
 import { LEVEL, louds } from "./loud.js";
 import { eye, focusPlace } from "../lib/eye.mjs";
+import { bent } from "../lib/viewer.mjs";
 export const EAR = [0, 0, 0, 0];
-export function listens() {
+
+export const HEAD = new Float64Array(12);
+export function worn() {
+  if (page.head === null) return false;
+  const h = navigator.getGamepads().find((p) => p !== null && p.hand === "head"); if (h === undefined || !h.connected) return false;
+  const [x, y, z, w] = h.pose.orientation, H = HEAD, by = bent.space !== 0;
+  H[0] = 1 - 2 * (y * y + z * z); H[1] = 2 * (x * y + w * z); H[2] = 2 * (x * z - w * y);
+  H[3] = 2 * (x * y - w * z); H[4] = 1 - 2 * (x * x + z * z); H[5] = 2 * (y * z + w * x);
+  H[6] = -2 * (x * z + w * y); H[7] = -2 * (y * z - w * x); H[8] = 2 * (x * x + y * y) - 1;
+  H.set(h.pose.position, 9);
+  if (by && bent.turn !== 0) { const c = Math.cos(bent.turn), s = Math.sin(bent.turn); for (let k = 0; k < 12; k += 3) { const a = H[k], b = H[k + 2]; H[k] = a * c + b * s; H[k + 2] = b * c - a * s; } }
+  if (by) { H[9] += bent.x; H[10] += bent.y; H[11] += bent.z; }
+  return true;
+}
+export function listens() {const $r=$run.rule,$t=$run.thing;try{
   const c = mainCamera, v = eye; if (c === null || v.space === 0) return false;
+  $run.rule=2;if (worn()) { EAR[0] = v.space; EAR[1] = HEAD[9]; EAR[2] = HEAD[10]; EAR[3] = HEAD[11]; return true; }
   const p = focusPlace, on = c.camera === 0 && c.size !== undefined && v.ahead === 0 ? c.size.z / 2 : 0;
   EAR[0] = v.space; EAR[1] = p[1] + v.fx * on; EAR[2] = p[2] + Math.sin(v.tilt) * on; EAR[3] = p[3] + v.fz * on;
   return true;
-}
+}finally{$run.rule=$r;$run.thing=$t}}
 
 export function lies(t) {
   const f = FROM, e = EAR; if (!worldPosition(t, f)) return false;

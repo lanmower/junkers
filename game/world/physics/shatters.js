@@ -99,7 +99,7 @@ export function asked(want, broken) {const $q=$run.rule,$t=$run.thing;let $r=$q;
   let kept = 0, any = false;
   for (const hand of $havingAt($s1, "physics/body")) {let $g0=$run.rule=$runs($run.thing=hand);if (hasAuthority(hand) && want.indexOf(hand) < 0) { any = true; {$run.rule=$r=$g0;break;} };};$run.rule=$r;$run.thing=$t;
   
-  for (let k = 0; k < want.length; k += 3) {
+  $run.rule=2;for (let k = 0; k < want.length; k += 3) {
     const t = want[k], at = want[k + 1];
     let j = 0, here = false, mine = false;
     try { here = t.physics?.body !== undefined; if (here) { mine = hasAuthority(t); j = stands(t); } } catch (e) { continue; }
@@ -110,7 +110,7 @@ export function asked(want, broken) {const $q=$run.rule,$t=$run.thing;let $r=$q;
     const p = at ?? S.x.subarray(j * 3);
     shatters(broken, t, j, p[0], p[1], p[2], Math.max(2, Math.round(want[k + 2]) || 3));
   }
-  want.length = kept;
+  want.length = kept;;$run.rule=$r;
 }finally{$run.rule=$q;$run.thing=$t}}
 
 export function blown(blows, i, owner, broken) {

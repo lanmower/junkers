@@ -1,15 +1,16 @@
-import{destroy,havingAt as $havingAt,module as $module,nearAt as $nearAt,spawnAt as $spawnAt,time}from"../../spawn/core/world.mjs";import{mainCamera}from"../../spawn/draw/gpu.mjs";import{me}from"../../spawn/net/players.mjs";import{run as $run,site as $site}from"../../spawn/core/run.mjs";import*as $m from"./bypass.js";$run.rule=3;const $s0=$site("bypass.js",33,0),$s1=$site("bypass.js",43,1),$s2=$site("bypass.js",55,2),$s3=$site("bypass.js",113,3),$s4=$site("bypass.js",128,4);import {survey} from "./footing.js"
+import{destroy,havingAt as $havingAt,module as $module,nearAt as $nearAt,spawnAt as $spawnAt,time}from"../../spawn/core/world.mjs";import{mainCamera}from"../../spawn/draw/gpu.mjs";import{me}from"../../spawn/net/players.mjs";import{run as $run,site as $site}from"../../spawn/core/run.mjs";import*as $m from"./bypass.js";$run.rule=3;const $s0=$site("bypass.js",34,0),$s1=$site("bypass.js",44,1),$s2=$site("bypass.js",56,2),$s3=$site("bypass.js",114,3),$s4=$site("bypass.js",129,4);import {survey} from "./footing.js"
 import {houseSweep} from "./houseStop.js"
 import {rocksAt} from "./stone.js"
 import {height} from "./land/land.js"
 
+export function availableJunk(s){return s.kind!==3&&s.kind!==4&&s.ready<=time.now}
 export function clearPickup(p,b,run,nearest,skip,span){
  if(!nearest?.at)return nearest
  const a=b.at,k=p.kit,id=b.drive.model
  const distance=t=>Math.hypot(t.at.x-a.x,t.at.z-a.z)
  const d=distance(nearest)
  if(d<=span+6)return nearest
- const valid=t=>t?.at&&t!==skip&&t.at.space===1&&(t.salvage?k.junk<run.junk&&t.salvage.kind!==3&&t.salvage.kind!==4&&t.salvage.ready<=time.now:k.sap<run.sap&&t.thorn===4&&t.at.y> -45)
+ const valid=t=>t?.at&&t!==skip&&t.at.space===1&&(t.salvage?k.junk<run.junk&&availableJunk(t.salvage):k.sap<run.sap&&t.thorn===4&&t.at.y> -45)
  const old=p.sightLine
  if(old&&(old.first===nearest||old.pick===nearest)&&old.span===span&&old.id===id&&valid(old.pick)&&Math.hypot(a.x-old.x,a.z-old.z)<6&&time.now-old.when<2)return old.pick
  const radius=Math.min(128,d+24),wall=houseSweep(b,radius+20),rock=rocksAt(a.x,a.y,a.z,radius)

@@ -1,17 +1,23 @@
-import{run as $run}from"../../../spawn/core/run.mjs";import{module as $module}from"../../../spawn/core/world.mjs";import*as $m from"./strands.js";$run.rule=3;avatarSide.wgsl=`fn smooth__2c6b9f(a: f32, b: f32, x: f32) -> f32 {
-  let t: f32 = min(max(((x - a) / (b - a)), 0.0), 1.0);
+import{run as $run}from"../../../spawn/core/run.mjs";import{module as $module}from"../../../spawn/core/world.mjs";import*as $m from"./strands.js";$run.rule=3;avatarSide.wgsl=`fn smooth__1yus4sk(from_: f32, to: f32, value: f32) -> f32 {
+  let t: f32 = clamp__1izd6cj(((value - from_) / (to - from_)), 0.0, 1.0);
   return ((t * t) * (3.0 - (2.0 * t)));
+}
+fn clamp__1izd6cj(value: f32, low: f32, high: f32) -> f32 {
+  return select(select(value, high, (value > high)), low, (value < low));
 }
 fn avatarSide(e: f32, wide: f32, far: f32) -> f32 {
   let w: f32 = max(wide, (3.0 * far));
-  return ((wide / w) * smooth__2c6b9f((1.0 - w), 1.0, e));
+  return ((wide / w) * smooth__1yus4sk((1.0 - w), 1.0, e));
 }`;avatarTress.wgsl=`fn avatarSide_19yn3te(e: f32, wide: f32, far: f32) -> f32 {
   let w: f32 = max(wide, (3.0 * far));
-  return ((wide / w) * smooth__2c6b9f((1.0 - w), 1.0, e));
+  return ((wide / w) * smooth__1yus4sk((1.0 - w), 1.0, e));
 }
-fn smooth__2c6b9f(a: f32, b: f32, x: f32) -> f32 {
-  let t: f32 = min(max(((x - a) / (b - a)), 0.0), 1.0);
+fn smooth__1yus4sk(from_: f32, to: f32, value: f32) -> f32 {
+  let t: f32 = clamp__1izd6cj(((value - from_) / (to - from_)), 0.0, 1.0);
   return ((t * t) * (3.0 - (2.0 * t)));
+}
+fn clamp__1izd6cj(value: f32, low: f32, high: f32) -> f32 {
+  return select(select(value, high, (value > high)), low, (value < low));
 }
 fn avatarHash_1j47qj0(p: vec2f) -> f32 {
   let x: f32 = (p[0] * 123.34);
@@ -30,7 +36,7 @@ fn avatarTress(s: f32, v: f32, id: f32, many: f32, px: f32, far: f32) -> vec4f {
   let q: f32 = ((((s * many) * 0.5) + (own * 5.0)) + (0.3 * sin(((v * 4.2) + (own * 40.0)))));
   let i: f32 = floor(q);
   let f: f32 = (q - i);
-  let fine: f32 = (1.0 - smooth__2c6b9f(0.22, 0.6, ((px * many) * 0.5)));
+  let fine: f32 = (1.0 - smooth__1yus4sk(0.22, 0.6, ((px * many) * 0.5)));
   let a: f32 = avatarHash_1j47qj0(vec2f(i, (id + 11.3)));
   let b: f32 = avatarHash_1j47qj0(vec2f((i + 1.0), (id + 11.3)));
   let ga: f32 = ((0.25 + (0.75 * a)) * (0.62 + (0.38 * sin((((v * 7.0) * (0.5 + a)) + (a * 39.0))))));
@@ -57,9 +63,12 @@ fn avatarHash(p: vec2f) -> f32 {
   let v: f32 = ((qx + d) * (qy + d));
   return (v - floor(v));
 }
-fn smooth__2c6b9f(a: f32, b: f32, x: f32) -> f32 {
-  let t: f32 = min(max(((x - a) / (b - a)), 0.0), 1.0);
+fn smooth__1yus4sk(from_: f32, to: f32, value: f32) -> f32 {
+  let t: f32 = clamp__1izd6cj(((value - from_) / (to - from_)), 0.0, 1.0);
   return ((t * t) * (3.0 - (2.0 * t)));
+}
+fn clamp__1izd6cj(value: f32, low: f32, high: f32) -> f32 {
+  return select(select(value, high, (value > high)), low, (value < low));
 }
 fn avatarPlait(s: f32, along: f32, long: f32, id: f32, px: f32) -> vec4f {
   let q: f32 = (s * 4.0);
@@ -68,11 +77,11 @@ fn avatarPlait(s: f32, along: f32, long: f32, id: f32, px: f32) -> vec4f {
   let odd: f32 = (i - (2.0 * floor((i / 2.0))));
   let p: f32 = (((((along * 1000.0) / long) + (select((1.0 - f), f, (odd > 0.5)) * 0.9)) + (0.5 * odd)) + avatarHash_1j47qj0(vec2f(id, 9.1)));
   let g: f32 = (p - floor(p));
-  let fine: f32 = (1.0 - smooth__2c6b9f(0.2, 0.5, (px * 4.0)));
+  let fine: f32 = (1.0 - smooth__1yus4sk(0.2, 0.5, (px * 4.0)));
   let a: f32 = ((2.0 * g) - 1.0);
   let b: f32 = ((2.0 * f) - 1.0);
   let edge: f32 = max((a * a), ((b * b) * 0.8));
-  return vec4f(((fine * 0.7) * b), ((((fine * 0.9) * a) * a) * a), (1.0 - (fine * ((0.6 * smooth__2c6b9f(0.45, 1.0, edge)) + (0.1 * avatarHash_1j47qj0(vec2f(floor(p), (i + id))))))), (1.0 - (fine * smooth__2c6b9f(0.5, 1.0, edge))));
+  return vec4f(((fine * 0.7) * b), ((((fine * 0.9) * a) * a) * a), (1.0 - (fine * ((0.6 * smooth__1yus4sk(0.45, 1.0, edge)) + (0.1 * avatarHash_1j47qj0(vec2f(floor(p), (i + id))))))), (1.0 - (fine * smooth__1yus4sk(0.5, 1.0, edge))));
 }
 fn avatarHash(p: vec2f) -> f32 {
   let x: f32 = (p[0] * 123.34);
@@ -82,13 +91,16 @@ fn avatarHash(p: vec2f) -> f32 {
   let d: f32 = ((qx * (qx + 45.32)) + (qy * (qy + 45.32)));
   let v: f32 = ((qx + d) * (qy + d));
   return (v - floor(v));
-}`;avatarWound.wgsl=`fn smooth__2c6b9f(a: f32, b: f32, x: f32) -> f32 {
-  let t: f32 = min(max(((x - a) / (b - a)), 0.0), 1.0);
+}`;avatarWound.wgsl=`fn smooth__1yus4sk(from_: f32, to: f32, value: f32) -> f32 {
+  let t: f32 = clamp__1izd6cj(((value - from_) / (to - from_)), 0.0, 1.0);
   return ((t * t) * (3.0 - (2.0 * t)));
+}
+fn clamp__1izd6cj(value: f32, low: f32, high: f32) -> f32 {
+  return select(select(value, high, (value > high)), low, (value < low));
 }
 fn avatarSide_19yn3te(e: f32, wide: f32, far: f32) -> f32 {
   let w: f32 = max(wide, (3.0 * far));
-  return ((wide / w) * smooth__2c6b9f((1.0 - w), 1.0, e));
+  return ((wide / w) * smooth__1yus4sk((1.0 - w), 1.0, e));
 }
 fn avatarHash_1j47qj0(p: vec2f) -> f32 {
   let x: f32 = (p[0] * 123.34);
@@ -107,7 +119,7 @@ fn avatarWound(s: f32, turns: f32, id: f32, px: f32, far: f32) -> vec4f {
   let i: f32 = floor(p);
   let a: f32 = (p - i);
   let deep: f32 = mix__1mm36jn((0.35 + (0.65 * avatarHash_1j47qj0(vec2f(i, (id + 4.7))))), (0.35 + (0.65 * avatarHash_1j47qj0(vec2f((i + 1.0), (id + 4.7))))), a);
-  let fine: f32 = ((1.0 - smooth__2c6b9f(0.12, 0.45, px)) * deep);
+  let fine: f32 = ((1.0 - smooth__1yus4sk(0.12, 0.45, px)) * deep);
   let e: f32 = ((2.0 * s) - 1.0);
   return vec4f(((((-0.3) * e) * e) * e), ((0.24 * fine) * sin((a * 6.2832))), (1.0 - ((0.2 * fine) * (0.5 + (0.5 * cos((a * 6.2832)))))), (1.0 - avatarSide_19yn3te(abs(e), 0.5, far)));
 }
@@ -119,19 +131,22 @@ fn avatarHash(p: vec2f) -> f32 {
   let d: f32 = ((qx * (qx + 45.32)) + (qy * (qy + 45.32)));
   let v: f32 = ((qx + d) * (qy + d));
   return (v - floor(v));
-}`;avatarTressTone.wgsl=`fn smooth__2c6b9f(a: f32, b: f32, x: f32) -> f32 {
-  let t: f32 = min(max(((x - a) / (b - a)), 0.0), 1.0);
+}`;avatarTressTone.wgsl=`fn smooth__1yus4sk(from_: f32, to: f32, value: f32) -> f32 {
+  let t: f32 = clamp__1izd6cj(((value - from_) / (to - from_)), 0.0, 1.0);
   return ((t * t) * (3.0 - (2.0 * t)));
+}
+fn clamp__1izd6cj(value: f32, low: f32, high: f32) -> f32 {
+  return select(select(value, high, (value > high)), low, (value < low));
 }
 fn mix__1mm36jn(a: f32, b: f32, t: f32) -> f32 {
   return (a + ((b - a) * t));
 }
 fn avatarTressTone(r: f32, g: f32, b: f32, t: f32, light: f32, inner: f32, open: f32, wide: f32, thin: f32, night: f32) -> vec3f {
-  let deep: f32 = (mix__1mm36jn(0.6, 1.0, smooth__2c6b9f(0.0, 0.22, t)) * mix__1mm36jn(0.34, 1.12, smooth__2c6b9f(0.15, 0.85, open)));
+  let deep: f32 = (mix__1mm36jn(0.6, 1.0, smooth__1yus4sk(0.0, 0.22, t)) * mix__1mm36jn(0.34, 1.12, smooth__1yus4sk(0.15, 0.85, open)));
   let shade: f32 = (deep * light);
   let lum: f32 = (((0.2126 * r) + (0.7152 * g)) + (0.0722 * b));
-  let pale: f32 = smooth__2c6b9f(0.15, 0.6, lum);
-  let dark: f32 = (1.0 - smooth__2c6b9f(0.008, 0.07, lum));
+  let pale: f32 = smooth__1yus4sk(0.15, 0.6, lum);
+  let dark: f32 = (1.0 - smooth__1yus4sk(0.008, 0.07, lum));
   let most: f32 = max(r, max(g, max(b, 0.01)));
   let R: f32 = (r / most);
   let G: f32 = (g / most);

@@ -3,14 +3,23 @@ import{parts}from"../../../spawn/draw/gpu.mjs";import{files}from"../../../spawn/
 import { riders } from "./riders.mjs";
 import { sentence } from "./sentence.mjs";
 export function mul(a, ao, b, bo, out, oo) {
-  const ax = a[ao], ay = a[ao + 1], az = a[ao + 2], aw = a[ao + 3], bx = b[bo], by = b[bo + 1], bz = b[bo + 2], bw = b[bo + 3];
-  out[oo] = aw * bx + ax * bw + ay * bz - az * by; out[oo + 1] = aw * by - ax * bz + ay * bw + az * bx;
-  out[oo + 2] = aw * bz + ax * by - ay * bx + az * bw; out[oo + 3] = aw * bw - ax * bx - ay * by - az * bz;
+  const ax = a[ao], ay = a[ao+1], az = a[ao+2], aw = a[ao+3], bx = b[bo], by = b[bo+1], bz = b[bo+2], bw = b[bo+3];
+  out[oo] = timesX(ax,ay,az,aw,bx,by,bz,bw); out[oo+1] = timesY(ax,ay,az,aw,bx,by,bz,bw);
+  out[oo+2] = timesZ(ax,ay,az,aw,bx,by,bz,bw); out[oo+3] = timesW(ax,ay,az,aw,bx,by,bz,bw);
 }
 export function turns(q, qo, v, vo, out, oo) {
-  const x = q[qo], y = q[qo + 1], z = q[qo + 2], w = q[qo + 3], vx = v[vo], vy = v[vo + 1], vz = v[vo + 2];
-  const cx = y * vz - z * vy + w * vx, cy = z * vx - x * vz + w * vy, cz = x * vy - y * vx + w * vz;
-  out[oo] = vx + 2 * (y * cz - z * cy); out[oo + 1] = vy + 2 * (z * cx - x * cz); out[oo + 2] = vz + 2 * (x * cy - y * cx);
+  const x = q[qo], y = q[qo+1], z = q[qo+2], w = q[qo+3], u = v[vo], t = v[vo+1], s = v[vo+2];
+  out[oo] = axis(x,y,z,w,u,t,s); out[oo+1] = axis(y,z,x,w,t,s,u); out[oo+2] = axis(z,x,y,w,s,u,t);
+}
+
+
+export function timesX(ax,ay,az,aw,bx,by,bz,bw) { return aw*bx+ax*bw+ay*bz-az*by; }
+export function timesY(ax,ay,az,aw,bx,by,bz,bw) { return aw*by-ax*bz+ay*bw+az*bx; }
+export function timesZ(ax,ay,az,aw,bx,by,bz,bw) { return aw*bz+ax*by-ay*bx+az*bw; }
+export function timesW(ax,ay,az,aw,bx,by,bz,bw) { return aw*bw-ax*bx-ay*by-az*bz; }
+export function axis(x,y,z,w,vx,vy,vz) {
+  const cz=x*vy-y*vx+w*vz, cy=z*vx-x*vz+w*vy;
+  return vx+2*(y*cz-z*cy);
 }
 
 export function ordered(name, bones) {

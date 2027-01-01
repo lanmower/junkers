@@ -1,11 +1,11 @@
 import{WeakMap}from"../../../spawn/core/weak.mjs";import{run as $run}from"../../../spawn/core/run.mjs";import{module as $module}from"../../../spawn/core/world.mjs";import*as $m from"./headnet.js";$run.rule=3;
-import { read, faceBlock, smooth, PLAIN, FI as F, plainlyGrown } from "./person.js";
+import { read, faceBlock, smooth, PLAIN, FI as F, plainlyGrown, surely } from "./person.js";
 import { jawOf, cheekOf, chinOf, earOf, browOf } from "./features.js";
 import { PS, animal, outsideOf } from "./shell.js";
 import { restOf } from "./species.js";
 import { skull } from "./hats.js";
 import { movesOf, moved } from "./ownface.js";
-import { SMILES } from "./hers.js";
+import { SMILES, HEADS } from "./hers.js";
 
 
 
@@ -72,11 +72,12 @@ function worded(q, n, mk, balls, P, f, man, painted, lips, lip, whole) {
   
   
   
-  const less = [0.2, 0.38, 0.4], free = !painted, past = (v, lo, hi) => (free ? v - Math.max(lo, Math.min(hi, v)) : 0);
-  const soft = man ? 0 : 1, tall = e.shape === "almond" ? 0.9 + 0.1 * soft : e.shape === "sleepy" ? 0.92 : 1, small = e.shape === "dot" ? 0.72 : 1, size = whole ? 1 : Math.min(1.14, Math.max(0.86, (f[F.eyeSize] / g[F.eyeSize]) * small * (1 + 0.1 * soft))), apart = Math.max(-0.1, Math.min(0.1, f[F.eyeX] / H.wide / g[F.eyeX] - 1)), high = Math.max(-0.008, Math.min(0.008, f[F.eyeY] - g[F.eyeY])), open = painted ? 0 : f[F.open], turned = whole ? 0 : f[F.eyeTilt], tilt = Math.max(-0.22, Math.min(0.22, turned)) + past(turned, -0.22, 0.22), ew = (size - 1) + Math.max(-0.1, Math.min(0.1, (f[F.eyeWide] - g[F.eyeWide]) * 0.5)), eh = whole ? 0 : size * tall - 1;   
+  const adult = surely(P), less = adult ? [0.07, 0.14, 0.16] : [0.2, 0.38, 0.4], free = !painted, past = (v, lo, hi) => (free ? v - Math.max(lo, Math.min(hi, v)) : 0);
+  const soft = man ? 0 : 1, tall = e.shape === "almond" ? 0.9 + 0.1 * soft : e.shape === "sleepy" ? 0.92 : 1, small = e.shape === "dot" ? 0.72 : 1, size = Math.min(1.14, Math.max(0.86, (f[F.eyeSize] / g[F.eyeSize]) * small * (!painted && whole ? (adult ? 1.07 : 0.98) : 1))), apart = Math.max(-0.1, Math.min(0.1, f[F.eyeX] / H.wide / g[F.eyeX] - 1)), high = Math.max(-0.008, Math.min(0.008, f[F.eyeY] - g[F.eyeY])), open = painted ? 0 : f[F.open], turned = (adult && !painted ? (whole ? 0.046 : 0.02) : 0) + f[F.eyeTilt] - (whole ? 0.22 * 0.3 : 0), tilt = Math.max(-0.22, Math.min(0.22, turned)) + past(turned, -0.22, 0.22), ew = (size - 1) + Math.max(-0.1, Math.min(0.1, (f[F.eyeWide] - g[F.eyeWide]) * 0.5)), eh = size * tall * (adult && !painted ? (whole ? (HEADS[P.face.own - 1].opening ?? 0.94) : 1.04) : 1) - 1;   
   const mouthY = (mk[MARK.lipUp][1] + mk[MARK.lipLow][1]) / 2, half = Math.abs(mk[MARK.cornerA][0] - mk[MARK.cornerB][0]) / 2, browY = (mk[MARK.browA][1] + mk[MARK.browB][1]) / 2,  cat = P.face.mouth.shape === "cat" ? 0.12 * half : 0;
   const [, ty, tz] = mk[MARK.tip], br = mk[MARK.bridge][1], [hx, hy, hz] = mk[MARK.chin], [cx, cy, cz] = mk[MARK.cheekA], noseK = (f[F.nose] || g[F.nose] / 2) / g[F.nose];   
   const smile = Math.max(0, Math.min(1, (f[F.curve] - 0.2) / 0.4));   
+  const widthAtJaw = man ? 0.007 : -0.0024 + 0.0054 * smooth(PH.jaw, 1, H.jaw);
   const jawK = jawOf(H) / jawOf(PH), browD = browOf(H) - browOf(PH), cheekD = cheekOf(H) - cheekOf(PH), chinY = chinOf(H)[0] - chinOf(PH)[0], chinZ = chinOf(H)[1] - chinOf(PH)[1], left = balls[0][0] < 0 ? 0 : 1, earK = Math.min(whole && H.point > 0.05 ? 1.7 : 1.35, earOf(H) / earOf(PH)), broad = Math.sqrt(f[F.mouthWide] / g[F.mouthWide]), wideK = Math.max(0.88, Math.min(1.14, broad)) + past(broad, 0.88, 1.14) * (broad < 1 ? 1.8 : 1), up = (half / 0.0265) * (whole ? cornersOf(f[F.curve]) - cornersOf(SMILES) : cornersOf(f[F.curve]) - ((mk[MARK.cornerA][1] + mk[MARK.cornerB][1]) / 2 - mouthY) * (0.0265 / half) * (lips ? 0.8 : 1));   
   (() => { for (let v = 0; v < n; v++) {
     
@@ -96,6 +97,37 @@ function worded(q, n, mk, balls, P, f, man, painted, lips, lip, whole) {
     if (jawK !== 1 && y < -0.02 && y > -0.13 && ax > 0.012) x += side * 0.035 * (jawK - 1) * smooth(-0.015, -0.066, y) * smooth(-0.13, -0.092, y) * smooth(0.012, 0.045, ax) * smooth(0.1, 0.05, z);
     const dhy = y - hy, dhz = z - hz; if (dhy < 0.04 && dhy > -0.04 && dhz < 0.04 && dhz > -0.04) { const dhx = x - hx, wch = 1 - smooth(0.012, 0.036, Math.sqrt(dhx * dhx + dhy * dhy + dhz * dhz)); y -= chinY * wch; z += chinZ * wch; }
     
+    
+    if (!painted && adult) {
+      const under = smooth(mouthY, hy, y) * smooth(hy - 0.043, hy, y);
+      const tip = smooth(hz - 0.046, hz - 0.01, z);
+      
+      y += under * (0.009 * (1 - tip) + (man ? 0.0042 : 0.0015) * tip);
+      
+      if (wn) {
+        const end = smooth(br, ty, y) * smooth(tz - 0.020, tz - 0.004, z) * wn;
+        y += (man ? 0.001 : 0.0025) * end;
+        z -= 0.001 * end + 0.0016 * wn * smooth(ty, br, y);
+      }
+      z += under * (man ? 0.002 : 0.003) * tip;
+      
+      if (tip && y < mouthY && y > hy) {
+        const h = (y - mouthY) / (hy - mouthY);
+        z -= tip * (man ? 0.0015 : 0.0009) * smooth(0.6, 0.28, Math.abs(x) / half) * smooth(0.24, 0.41, h) * smooth(0.63, 0.41, h);
+      }
+      const jawline = smooth(mouthY+0.012, mouthY-0.02, y) * smooth(hy-0.02, hy, y);
+      x += side * widthAtJaw * jawline * smooth(0.005, 0.04, ax) * smooth(-0.035, 0.01, z);
+      z += 0.0048 * wc * smooth(-0.006, 0.014, dcy);
+      z -= 0.0035 * wc * smooth(0, -0.014, dcy);
+      z -= 0.006 * smooth(-0.04, -0.074, z) * smooth(-0.12, -0.064, y) * smooth(-0.012, -0.054, y);
+    }
+    
+    if (wear && !painted) {
+      const u = (y + 0.017) / 0.024, v = (z + 0.015) / 0.017, r = u*u + v*v;
+      const ridge = smooth(0.5, 0, Math.abs(v + 0.22 - 0.52*u*u)) * smooth(0.92, 0.46, r);
+      x += side * wear * (0.007 * ridge + 0.005 * smooth(0.16, 0, (u+0.16)**2 + (v-0.45)**2));
+    }
+    
     if (wear > 0) { const k = 1 + (earK - 1) * wear; x = side * (0.071 + (Math.abs(x) - 0.071) * k); y = -0.008 + (y + 0.008) * k; z = -0.02 + (z + 0.02) * k;
       
       if (H.point > 0.05) { const qy = q[o + 1], qz = q[o + 2], d = Math.sqrt(ax * ax + qy * qy + qz * qz), off = smooth(0, 0.004, d - skull(ax, qy, qz, d) + 0.0025), a = H.point * wear * off * smooth(-0.008, -0.008 + 0.04, y); x += side * 0.05 * a; y += 0.07 * a; z -= 0.018 * a; } }
@@ -104,7 +136,18 @@ function worded(q, n, mk, balls, P, f, man, painted, lips, lip, whole) {
     const my0 = y - mouthY, wl = lips && z > 0.06 && ax < half * 1.3 ? (1 - (my0 > 0 ? smooth(lips[0] - mouthY, lips[0] - mouthY + 0.004, my0) : smooth(mouthY - lips[2], mouthY - lips[2] + 0.005, -my0))) * (1 - smooth(half * 1.05, half * 1.3, ax)) * smooth(0.06, 0.08, z) : 0;
     if (wl > 0) { const s = Math.min(1, Math.max(0, (y - lips[2]) / (lips[0] - lips[2]))); z -= less[2] * wl * (1 - smooth(0, half * 1.2, ax)) * Math.max(0, z - (lips[3] + (lips[1] - lips[3]) * s)); y = mouthY + my0 * (1 - (my0 > 0 ? less[0] : less[1]) * wl); }
     const my = y - mouthY, wmo = z > 0.06 && my < 0.04 && my > -0.04 ? (1 - smooth(0.018, 0.034, Math.sqrt(ax * ax * 0.36 + my * my))) * smooth(0.06, 0.08, z) : 0;
-    if (wmo > 0) { x *= 1 + (wideK - 1) * wmo; y = mouthY + my + up * smooth(half * 0.3, half, ax) * wmo + (cat > 0 ? cat * Math.cos(6.2832 * Math.min(1, ax / half)) * (1 - smooth(0, my > 0 ? 0.011 : 0.014, Math.abs(my))) * wmo : 0); }
+    
+    
+    if (adult && !painted && wmo > 0) {
+      const t = ax / half, edge = smooth(1.05, 0.45, t) * wmo;
+      
+      const roll = smooth(0, 0.003, Math.abs(my)) * smooth(0.0105, 0.004, Math.abs(my));
+      z += edge * ((man ? 0.0008 : 0.0019) * smooth(0.014, 0.004, Math.abs(my)) + roll * (man ? 0.0016 : 0.0020));
+      y += (man ? 0.0003 : -0.0004) * wmo * smooth(0.50, 0.93, t);
+      y += edge * (man ? 0.21 : 0.31) * my * smooth(0.017, 0.006, Math.abs(my));
+      y += edge * 0.00115 * smooth(0.003, 0.006, my) * smooth(0.012, 0.007, my) * smooth(0.28, 0, Math.abs(t - 0.24));
+    }
+    if (wmo > 0) { x *= 1 + (wideK - 1) * wmo; y += up * smooth(half * 0.3, half, ax) * wmo + (cat > 0 ? cat * Math.cos(6.2832 * Math.min(1, ax / half)) * (1 - smooth(0, my > 0 ? 0.011 : 0.014, Math.abs(my))) * wmo : 0); }
     
     const in_ = lip?.[v] & 4; if (in_) { z += open * (jaw[o + 2] = -0.004) - 0.006; if (lip[v] & 1) y += 0.002; } if (lip !== null && ax < 0.055 && my > -0.075 && (in_ || z + 0.03 > 0.02) && (lip[v] ? lip[v] & 2 : my < -0.0004)) { const beside = Math.min(1, ax / half) ** 4, drop = -0.016 * (1 - beside + beside * smooth(0, -0.016, my)) * smooth(0.055, 0.02, ax) * smooth(-0.075, -0.045, my) * smooth(in_ ? 0.04 : 0.02, 0.1, z), back = drop * (0.3 - 4 * my); y += open * drop; z += open * back; jaw[o + 1] = drop * H.long; jaw[o + 2] += back; }
     q[o] = x * H.wide; q[o + 1] = y * H.long; q[o + 2] = z; jaw[o] = open;

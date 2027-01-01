@@ -11,16 +11,36 @@ export function pen(k, wide, high) {
 }
 
 
+export class Queue {
+  first = null; last = null;
+  push(cell) {
+    cell.next = null;
+    if (this.last) this.last.next = cell; else this.first = cell;
+    this.last = cell;
+  }
+}
+
+
 export function inks(owed, read, most) {
-  for (; owed.length !== 0 && most > 0; most--) {
-    let wide = 0, high = 0, n = 0;
-    do { const o = owed[n++]; o.x = wide; wide += o.wide; if (o.high > high) high = o.high; } while (n < owed.length && wide + owed[n].wide <= PAD);
-    const now = owed.slice(0, n), p = pen(0, wide, high); for (const o of now) o.draws(p, o.x);
+  for (; owed.first && most > 0; most--) {
+    const first = owed.first;
+    let end = first, wide = 0, high = 0;
+    do {
+      end.x = wide;
+      wide += end.wide;
+      if (end.high > high) high = end.high;
+      end = end.next;
+    } while (end && wide + end.wide <= PAD);
+    const p = pen(0, wide, high);
+    for (let o = first; o !== end; o = o.next) o.draws(p, o.x);
     
     let d; try { d = p.getImageData(0, 0, wide, high).data; } catch { break; }
-    const D = new Uint32Array(d.buffer, d.byteOffset, wide * high); owed.splice(0, n); for (const o of now) o.takes(D, o.x, wide);
+    const D = new Uint32Array(d.buffer, d.byteOffset, wide * high);
+    owed.first = end;
+    if (!end) owed.last = null;
+    for (let o = first; o !== end; o = o.next) o.takes(D, o.x, wide);
     
-    d.buffer.transfer?.(0); read();
+    read(D, wide); d.buffer.transfer?.(0);
   }
 }
 

@@ -64,25 +64,38 @@ function prize(k,r,id=unlock(k,r)){
  return n+' water + '+n+' shine'
 }
 export function ticket(k,r){if(r.day)return 'DAILY '+r.name+' · '+manifest(k,r)+' · +3 EACH';return (k.stops+1)+'/'+total+'  '+r.name+'  ·  '+manifest(k,r)+'  →  '+prize(k,r)}
-export function receipt(m){m.receipt=m.ticket;m.paidAt=time.now}
+
+export function receipt(m,mate){
+ const wageKit=mate.kit
+ m.receipt=m.ticket;m.paidAt=time.now
+ if(m.prizeId===5&&m.postReceipt>wageKit.postDay){
+  wageKit.postDay=m.postReceipt;$z(wageKit.stamps += $adds(1))
+  $z(wageKit.jugs+=$adds(3));$z(wageKit.cans+=$adds(3))
+ }else{
+  if(m.prizeId===5)m.postReceipt=0
+  $z(wageKit.jugs+=$adds(1));$z(wageKit.cans+=$adds(1))
+ }
+}
 
 export function crewPay(p,m){
  if(m.receipt!==m.ticket||m.paidAt<=m.admit||m.paidAt===p.lastCrewPay)return null
  p.lastCrewPay=m.paidAt
  const k=p.kit,post=m.prizeId===5
- const mark=post&&stamp(k,m.postReceipt)
- if(mark)return mark
+ if(post&&m.postReceipt){
+  const mark=stampTitle(k.stamps)
+  salute(mark,5,3,false,false,tomorrow(m.postReceipt))
+  return mark
+ }
  salute(names[m.prizeSite-1],post?0:m.prizeId,m.prizeQty,true)
- $z(k.jugs += $adds(1));$z(k.cans += $adds(1))
  return ''
 }
-export function deliver(p,r,pay,crew=null){
+export function deliver(p,r,pay,crew=null,mate=null){
  const k=p.kit
- if(r.day&&(job(k)!==r||!loaded(k,r)))return ''
+ if(job(k)!==r||!loaded(k,r))return ''
  const newRig=unlock(k,r)
  if(crew){
   crew.postReceipt=r.day||0;crew.prizeId=r.day?5:newRig
-  crew.prizeSite=r.site;crew.prizeQty=supplies(r);receipt(crew)
+  crew.prizeSite=r.site;crew.prizeQty=supplies(r);receipt(crew,mate)
  }
  pay(k,r.junk);$z(k.sap-=$adds(r.sap));k.paidLoads=0
  const result=r.day?finishPost(k,r):finishStop(p,r,newRig)

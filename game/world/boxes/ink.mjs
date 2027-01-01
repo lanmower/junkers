@@ -108,6 +108,13 @@ fn boxes_laid(slot: u32, at: vec2f, frost: u32, reach: f32) -> BoxLaid {
   // A PIECE THAT IS NOT SEEN ASKS NO PIXEL: a glide's is laid while it runs, and a film of a hundred stills of a glass's size, one seen at a time, was a hundred glasses a frame
   let mine = (how.x & ${FROST}u) == frost; let corner = select(vec2f(0.0), at, c.seen > 0.0 && mine); let whole = mix(g0.xy, g0.zw, corner); var pt = whole;
   // WHERE ITS CARRIER HAS IT BETWEEN WHOLE PIXELS, or of another size, the edges it was laid with on whole pixels are softened as a moving piece's are: it says no more that it is hard, or whole inside its edges, and it reaches half a pixel further out (a letter's cell has its own room; a strip of a shadow's ring goes out at the sides it shares with no other strip, which lays.mjs says in its how's bits 4 to 7)
+  // During a turn the border and corner sizes stay fixed (z = -2 - border).
+  // Bound the screen pixel in the current local frame, once per vertex.
+  if ((how.x & 15u) == ${DRAWN.panel}u && c.half.z <= -2.0) {
+    let det = abs(g2.z * g3.y - g2.w * g3.x);
+    let pad = select(${FAR}.0, c.eye * (length(g2.zw) + length(g3.xy)) / max(det, 1e-12), det > 1e-12);
+    c.half = vec4f(c.half.xy, vec2f(-2.0 - c.half.z, c.half.w) + vec2f(pad));
+  }
   let far = rides.xy / reach;
   if (reach < ${FAR}.0 && (rides.z != 1.0 || any(abs(far - floor(far + 0.5)) > vec2f(0.02)))) {
     let panel = (how.x & 15u) == ${DRAWN.panel}u; c.half = vec4f(c.half.xy, select(c.half.zw + select(0.0, max(c.eye - reach, 0.0), panel), vec2f(c.eye), c.half.zw < vec2f(0.0)));
@@ -270,8 +277,14 @@ fn boxes_stopped(t: f32, at: vec4f, tones: vec4u) -> vec4f {
   return mix(boxes_pre(select(select(tones.x, tones.y, two), tones.z, three)), boxes_pre(select(select(tones.y, tones.z, two), tones.w, three)), select(clamp((t - from) / max(to - from, 0.000001), 0.0, 1.0), 1.0, t >= to));
 }
 // a gradient's color over its panel's own, of a pixel its one tile holds: by where in it the pixel lies (at: boxes_aims). (Of five to seven stops, past the fourth: the second group's, which shares it. Of fewer no more is asked: none of their pixels but those at their last stop and past it lies there)
+fn boxes_repeat(t: f32, first: f32, last: f32) -> f32 {
+  let run = last - first;
+  if (run > 0.0) { return t - floor((t - first) / run) * run; }
+  return t;
+}
 fn boxes_graded(c: BoxLaid, lay: u32, at: vec2f) -> vec4f {
-  let t = boxes_grade(lay, at); var g = c.own + 3u; var stops = boxes_lief(g + 1u);
+  var t = boxes_grade(lay, at); var g = c.own + 3u; var stops = boxes_lief(g + 1u);
+  if ((c.how & ${16 << 8}u) != 0u) { t = boxes_repeat(t, stops.x, boxes_lief(c.own + 2u).w); }
   if (t >= stops.w) { if (boxes_lie(c.own + 2u).z == 2u) { g += 2u; stops = boxes_lief(g + 1u); } }
   let y = boxes_stopped(t, stops, boxes_lie(g)); return y * c.seen + c.tone * (1.0 - y.a);
 }
@@ -312,8 +325,8 @@ fn boxes_layer(p: vec2f, flags: u32, slot: u32, o: u32, aa: f32, inside: bool) -
   }
   var t = boxes_grade(what, boxes_aims(what, tp, tile, l1, more));
   // between the last stop before t and the next
-  var g = o + 3u; var at = boxes_places(g, far, e); let run = more.w - at.x;
-  if ((how & 16u) != 0u && run > 0.0) { t -= floor((t - at.x) / run) * run; }
+  var g = o + 3u; var at = boxes_places(g, far, e);
+  if ((how & 16u) != 0u) { t = boxes_repeat(t, at.x, more.w); }
   for (var i = 1u; i < 256u && i < groups && t >= at.w; i++) { g += 2u; at = boxes_places(g, far, e); }
   return boxes_stopped(t, at, boxes_lie(g)) * seen;
 }
@@ -582,6 +595,25 @@ const cutting = (cutsFn) => `
     let r = boxesPieces[c.slot].w[${R_CUTS}]; let h = boxes_moved(how, c.slot, ${R_CH}u);
     for (var k = 0u; k < 2u; k++) { let a = k == 0u; seen *= ${cutsFn}(select(cut.zw, cut.xy, a), select(h.zw, h.xy, a), select(r.zw, r.xy, a), select(reach.y, reach.x, a)); }
   }`;
+
+const coverage = `
+fn boxes_shape(c: BoxLaid) -> f32 {
+  let deep = c.half.xy - abs(c.p.xy);
+  if ((c.how & ((1u << 26u) | (1u << 28u))) == (1u << 26u) && min(deep.x, deep.y) >= c.half.z && max(deep.x, deep.y) >= c.half.w) { return c.tone.a; }
+  return boxes_shape_mid(c);
+}
+// Coverage from the panel and every ancestor that clips it.
+fn boxes_shape_mid(c: BoxLaid) -> f32 {
+  ${ASKS}
+  ${cutting("boxes_cuts")}
+  if (seen > 0.0 && (how & ${(1 << 27) | (1 << 28)}u) != ${1 << 27}u) {
+    let round = boxes_rounds(boxesPieces[c.slot].w[${R_ROUND}]);
+    if (upright) { seen *= boxes_holds(p.xy, c.half.xy, round, (how & ${SLOPE}u) != 0u, aa); } else { seen *= boxes_covers(boxes_far3(p.xy, c.half.xy, boxes_r2(round, p.xy)), jx, jy); }
+  }
+  return c.tone.a * seen;
+}
+`;
+
 const border = (mid) => {
   const s = mid ? "_mid" : "";
   return `
@@ -589,7 +621,11 @@ ${mid ? "" : `fn boxes_corner(o: u32, i: u32, half: vec2f) -> vec2f { let q = bo
 fn boxes_cuts${s}(p: vec2f, half: vec2f, r: vec2u, aa: f32) -> f32 {
   let o = r.x; if (half.x >= ${FARTHER / 2}.0) { return 1.0; }
   if (half.x >= 0.0) { if (o == 65537u) { return select(0.0, 1.0, all(abs(p) < half)); } return boxes_holds(p, half, boxes_rounds(r.xyxy), false, aa); }
-  ${mid ? "return 1.0;" : `let h = vec2f(-half.x, half.y); let n = boxes_iu(o);
+  let h = vec2f(-half.x, half.y);
+  let core = h * (vec2f(vec2u(r.y & 32767u, (r.y >> 16u) & 32767u)) / 32768.0);
+  ${mid ? "return select(0.0, f32(r.y >> 31u), all(abs(p) < core));" : `
+  if (all(abs(p) + aa < core)) { return f32(r.y >> 31u); }
+  let n = boxes_iu(o);
   if (boxes_iu(o + 2u) == ${SHAPE.ellipse}u) { let e = boxes_corner(o, 0u, h) + h; let k = (p - boxes_corner(o, 1u, h)) / max(e, vec2f(0.000001)); return clamp(0.5 - (dot(k, k) - 1.0) / (2.0 * max(length(k / max(e, vec2f(0.000001))), 0.000001)) / aa, 0.0, 1.0); }
   var d = 1000000000.0; var turns = 0; var b = boxes_corner(o, n - 1u, h); let by = boxes_iu(o + ${SHAPE_HEAD}u + n * 4u);
   for (var j = 0u; j < n; j += by) {
@@ -602,16 +638,6 @@ fn boxes_cuts${s}(p: vec2f, half: vec2f, r: vec2u, aa: f32) -> f32 {
   }
   let inside = select(turns != 0, (turns & 1) != 0, boxes_iu(o + 2u) == ${SHAPE.evenodd}u);
   return clamp(0.5 + select(-1.0, 1.0, inside) * sqrt(d) / aa, 0.0, 1.0);`}
-}
-fn boxes_shape${s}(c: BoxLaid) -> f32 {
-  ${ASKS}
-  ${cutting(`boxes_cuts${s}`)}
-  let deep = c.half.xy - abs(c.p.xy); let inside = min(deep.x, deep.y) >= c.half.z && max(deep.x, deep.y) >= c.half.w;
-  if (seen > 0.0 && !inside && (how & ${(1 << 27) | (1 << 28)}u) != ${1 << 27}u) {
-    let round = boxes_rounds(boxesPieces[c.slot].w[${R_ROUND}]);
-    if (upright) { seen *= boxes_holds(p.xy, c.half.xy, round, (how & ${SLOPE}u) != 0u, aa); } else { seen *= boxes_covers(boxes_far3(p.xy, c.half.xy, boxes_r2(round, p.xy)), jx, jy); }
-  }
-  return c.tone.a * seen;
 }
 fn boxes_border${s}(l: BoxInk, aa: f32, out: f32, inner: f32, one: bool, filled: bool) -> vec4f {
   let bw = l.wide; let dense = l.dense; let g = aa * dense; let rx = l.round.x; let ry = l.round.y;
@@ -708,13 +734,20 @@ fn ${name}(c: BoxLaid) -> vec4f {
   ${LETTER("how")}
   if (inside && (how & ${64 | (1 << 26)}u) == ${1 << 26}u) { return c.tone; }
   let flags = how >> 8u; let lay = flags & 15u;
-  if (inside && (how & ${((1 << 26) | (1 << 28) | MOVING) >>> 0}u) == ${1 << 26}u && ((how & ${1 << 21}u) != 0u || (flags & ${128 | 16 | LAYER.picture}u) == 128u)) {
-    if (lay == ${LAYER.picture}u) { return boxes_pictured(c); }
-    let l = boxes_lief(c.own); let l1 = boxes_lief(c.own + 1u); let m = boxes_lie(c.own + 2u);
-    if (m.z <= 2u) { return boxes_graded(c, lay, boxes_aims(lay, c.p.xy - l.xy, l.zw, l1, bitcast<vec4f>(m))); }
-  }
   ${cutting(mid ? "boxes_cuts_mid" : "boxes_cuts")}
   if (seen <= 0.0) { return vec4f(0.0); }
+  if (inside && (how & ${(64 | (1 << 28))}u) == 0u) { return c.tone * seen; }
+  if (inside && (how & ${((1 << 28) | MOVING) >>> 0}u) == 0u) {
+    let covers = (how & ${1 << 21}u) != 0u;
+    if (covers && lay == ${LAYER.picture}u) { return boxes_pictured(c) * seen; }
+    // On a turned box, interpolating the gradient instead of the local
+    // coordinate can put a pixel on the wrong side of a hard stop.
+    if (covers && plain) { return boxes_graded(c, lay, c.p.zw) * seen; }
+    if (covers || (flags & ${128 | LAYER.picture}u) == 128u) {
+      let l = boxes_lief(c.own); let m = boxes_lie(c.own + 2u);
+      if (m.z <= 2u) { return boxes_graded(c, lay, boxes_aims(lay, p.xy - l.xy, l.zw, boxes_lief(c.own + 1u), bitcast<vec4f>(m))) * seen; }
+    }
+  }
   let soft = kind != ${DRAWN.panel}u && c.half.z > 0.0; let grouped = (how & ${GROUPED}u) != 0u;
   if (kind == ${DRAWN.letter}u && !soft) {
     if (grouped) {
@@ -781,6 +814,6 @@ fn ${name}(c: BoxLaid) -> vec4f {
 }
 `;
 
-export const INK = (HEAD + PIXEL).replace(/^[ \t]*\/\/.*\n/gm, "") + border(false) + ends("boxes_inks", false, false, "boxes_border") + ends("boxes_inks_flat", false, true, "") + border(true) + ends("boxes_inks_mid", true, false, "boxes_border_mid") + ends("boxes_inks_cut", false, false, "boxes_border_mid");
+export const INK = (HEAD + PIXEL).replace(/^[ \t]*\/\/.*\n/gm, "") + coverage + border(false) + ends("boxes_inks", false, false, "boxes_border") + ends("boxes_inks_flat", false, true, "") + border(true) + ends("boxes_inks_mid", true, false, "boxes_border_mid") + ends("boxes_inks_cut", false, false, "boxes_border_mid");
 
 ;$run.rule=2;$module("boxes/ink.mjs",$m,{});

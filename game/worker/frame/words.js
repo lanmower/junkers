@@ -1,26 +1,44 @@
 
 
 
-export const listed = ["Lit", "lit", "lit_plainer", "pbr_plainer", "specular_plainer", "pbr_bare", "fogged_bare", "lighted_bare", "face_", "glossed_", "lit_", "lighted_", "pbr", "lightsAt_", "sceneAir_", "sceneAired_", "airNear_", "airFar_", "airSeen_", "mirrorAir_", "sceneBent_", "sceneBends_", "scenePicture_", "airLaid_", "airHides_", "fogHides_", "hidden", "hiding_", "hidBy_", "airStirs_", "waterOver", "waterRains", "airThrough", "airGlow", "yonderFar_", "yonderId_", "yonderAir_", "yonderCloud_", "airWalk_", "cloudWalk_", "backdropBy_", "skyAired_", "geometryGrows", "geometryLeans", "eyeOpen_", "sceneOn_", "sceneSays_", "sceneDeep_", "sceneOwn_", "sceneDrew_", "sceneDrawn_", "sceneBare_", "Gathered_", "gathered_"];
+import "../fog/before.js";
+export const listed = ["eyeWay_", "Lit", "lit", "lit_plainer", "lit_color_", "pbr_screen_plainer", "face_", "glossed_", "lit_", "lighted_", "pbr", "finish_", "lightsAt_", "sceneAir_", "sceneAired_", "airNear_", "airFar_", "airSeen_", "mirrorAir_", "sceneBent_", "sceneBends_", "scenePicture_", "airLaid_", "airHides_", "hidden", "hiding_", "hidBy_", "airStirs_", "waterOver", "waterRains", "airThrough", "airGlow", "yonderFar_", "yonderId_", "yonderAir_", "yonderCloud_", "airWalk_", "cloudWalk_", "backdropBy_", "skyAired_", "geometryGrows", "geometryLeans", "eyeOpen_", "sceneOn_", "sceneSays_", "sceneDeep_", "sceneOwn_", "sceneDrew_", "sceneDrawn_", "sceneBare_", "Gathered_", "gathered_"];
 const BARE = "textureSampleCompareLevel(depth, shadowSampler, there_(at), 1.0)";
 export const shader = `
+// A flat camera has parallel rays. Its position can be inside the subject.
+fn eyeWay_(at: vec3f) -> vec3f {
+  if (camera.fov == 0.0) { return camera.forward; }
+  let d = at - camera.at;
+  return d * inverseSqrt(max(dot(d, d), 1.0e-8));
+}
 struct Lit { color: vec3f, at: vec3f, normal: vec3f }
 fn lit(s: Lit) -> vec4f { return vec4f(lighted_(s.color, s.at, s.normal), 1.0); }
-// (lit_plainer: a solid part where it is drawn on a device read short, lib/frame/surfaces's plainer pass: its colour, which every Lit holds, and its own light, where hers holds one;
-// and there a painted face sends the eye nothing of itself: its matte light and its own, pbr_plainer, specular_plainer)
-fn lit_plainer(s: Lit) -> vec4f { var c = lighted_bare(s.color, s.at, s.normal); c += s.emissive; return vec4f(c, 1.0); }
-fn pbr_plainer(color: vec3f, at: vec3f, normal: vec3f, roughness: f32, metalness: f32, emissive: vec3f) -> vec3f { return lit_(color, at, normal) + emissive; }
-fn specular_plainer(at: vec3f, normal: vec3f, roughness: f32, f0: vec3f) -> vec3f { return vec3f(0.0); }
-// (bare twins for Plainer::Stored "surfaces drawn": diffuse sun and emission with no texture reads)
-fn pbr_bare(color: vec3f, at: vec3f, normal: vec3f, roughness: f32, metalness: f32, emissive: vec3f) -> vec3f { return lighted_bare(color, at, normal) + emissive; }
-fn fogged_bare(color: vec3f, at: vec3f) -> vec3f { return color; }
-fn lighted_bare(color: vec3f, at: vec3f, normal: vec3f) -> vec3f { return color; }
+fn lit_color_(s: Lit) -> vec4f { return vec4f(s.color, 1.0); }
+// A game can omit the material fields from Lit. Missing assignments keep the matte defaults.
+fn lit_plainer(s: Lit) -> vec4f {
+  var r = 1.0; r = s.roughness;
+  var m = 0.0; m = s.metalness;
+  var e = vec3f(0.0); e = s.emissive;
+  let c = vec4f(finish_(s.color, s.at, s.normal, r, m, e), 1.0);
+  if (fogSeen_said) { return airLaid_(c, fogSeen(s.at)); }
+  return c;
+}
 // (A FACE THAT SAYS HOW IT ANSWERS LIGHT, AS HER Lit: what her own pbr hands lit, where one does; else what her Lit has of it, and what else hers holds is nought. Named by no word the linker writes: worn_ was, and two of one name are no shader)
 fn glossed_(color: vec3f, at: vec3f, normal: vec3f, roughness: f32, metalness: f32, emissive: vec3f) -> Lit { var s: Lit; s.color = color; s.at = at; s.normal = normal; s.roughness = roughness; s.metalness = metalness; s.emissive = emissive; return s; }
 // (a face with a color and no more: all rough)
 fn face_(color: vec3f, at: vec3f, normal: vec3f) -> Lit { return glossed_(color, at, normal, 1.0, 0.0, vec3f(0.0)); }
 fn lit_(color: vec3f, at: vec3f, normal: vec3f) -> vec3f { return lit(face_(color, at, normal)).rgb; }
 fn pbr(color: vec3f, at: vec3f, normal: vec3f, roughness: f32, metalness: f32, emissive: vec3f) -> vec3f { return lit_(color, at, normal) + emissive; }
+// A material on the screen has no place in a world light buffer. The
+// linker selects this for that view alone. It also works for translucency.
+fn pbr_screen_plainer(color: vec3f, at: vec3f, normal: vec3f, r: f32, m: f32, e: vec3f) -> vec3f {
+  let key = normalize(vec3f(-0.45, 0.65, 0.68));
+  let light = vec3f(0.46, 0.51, 0.59) + vec3f(0.84, 0.78, 0.70) * max(dot(normal, key), 0.0);
+  let h = normalize(key + vec3f(0.0, 0.0, 1.0));
+  let gleam = (1.0 - r) * pow(saturate(dot(normal, h)), mix(64.0, 4.0, r));
+  return color * light + e + mix(vec3f(0.16), color, m) * gleam;
+}
+fn finish_(color: vec3f, at: vec3f, normal: vec3f, roughness: f32, metalness: f32, emissive: vec3f) -> vec3f { return lighted_(color, at, normal) + emissive; }
 // (lightsAt_: a look hears here of the pixel that is lit next, lib/light)
 fn lightsAt_(px: vec2u) {}
 // (sceneAir_: lib/fog/near's air before a place of the scene: its light, the share it hides; airFar_: meters to its midst, 0: none; airSeen_: whether any may stand; airLaid_: laid over it; sceneAired_: a pixel with its own laid; airNear_: whether to ask it. THE AIR LIES IN THE SCENE, lib/fx/airsheet: these four are a game's own older copy's, which asks for it, and it is given none. sceneBent_: how far
@@ -36,9 +54,8 @@ fn scenePicture_(uv: vec2f, c: vec4f) -> vec4f { return c; }
 fn airLaid_(c: vec4f, air: vec4f) -> vec4f { return vec4f(c.rgb * (1.0 - air.a) + air.rgb, c.a); }
 fn sceneAired_(c: vec4f, uv: vec2f) -> vec4f { return airLaid_(c, sceneAir_(uv)); }
 fn airNear_(uv: vec2f) -> bool { return true; }
-// (airHides_: the share of a thing at a place that the moving air before it hides, lib/fog/near's; fogHides_: that the game's air and its clouds hide, lib/light's)
+// (airHides_: the share of a thing at a place that the moving air before it hides, lib/fog/near's)
 fn airHides_(at: vec3f) -> f32 { return 0.0; }
-fn fogHides_(at: vec3f) -> f32 { return 0.0; }
 // (whether what is drawn stands before a place: the frame's, read off its own depth; a game's own passes keep what depth they like, so there nothing is said to)
 fn hidden(at: vec3f) -> bool { return false; }
 fn hiding_(at: vec3f) -> vec4f { return vec4f(0.0); }

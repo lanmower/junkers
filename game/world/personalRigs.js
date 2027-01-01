@@ -1,4 +1,5 @@
-import{me}from"../../spawn/net/players.mjs";import{havingAt as $havingAt,module as $module,time}from"../../spawn/core/world.mjs";import{run as $run,site as $site}from"../../spawn/core/run.mjs";import*as $m from"./personalRigs.js";$run.rule=3;const $s0=$site("personalRigs.js",1,0),$s1=$site("personalRigs.js",3,1),$s2=$site("personalRigs.js",20,2);export function mine(){for(const t of $havingAt($s0, 'drive','at'))if(t.player===me)return t;return null}
+import{me}from"../../spawn/net/players.mjs";import{havingAt as $havingAt,module as $module,time}from"../../spawn/core/world.mjs";import{run as $run,site as $site}from"../../spawn/core/run.mjs";import*as $m from"./personalRigs.js";$run.rule=3;const $s0=$site("personalRigs.js",2,0),$s1=$site("personalRigs.js",4,1),$s2=$site("personalRigs.js",24,2);import {height} from "./land/land.js"
+export function mine(){for(const t of $havingAt($s0, 'drive','at'))if(t.player===me)return t;return null}
 export function riding(p){
  if(p?.walk?.aboard)for(const t of $havingAt($s1, 'drive','at'))if(t.player===p.walk.ask)return t
  return mine()
@@ -11,7 +12,10 @@ export function controlsFor(p){const $r=$run.rule,$t=$run.thing;try{
   if(seat!==own&&seat.drive.driver===p.walk.ask&&!seat.drive.parked&&seat.drive.passenger===me)return seat
   if(seat!==own)return seat
   p.walk.aboard=false;p.walk.hiddenCab=false;p.walk.ask=null
-  p.at=[1,own.at.x-4*Math.sin(own.drive.heading),own.at.y+1,own.at.z-4*Math.cos(own.drive.heading)]
+  p.walk.until=0
+  const {x,z}=p.at
+  p.at=[1,x,height(1,x,z)+1,z]
+  p.motion.move.x=p.motion.move.z=p.motion.move.vy=0
   p.noBoardUntil=time.now+.45;return own
  }
  const a=p.at,b=own.at,h=own.drive.heading

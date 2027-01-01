@@ -20,14 +20,19 @@ export function linesApart(d, u, says, tall) {
 export const avatarLine = `fn avatarLine(v: VertexInput, k: Thing) -> vec4f {
   if (u32(v.tone2.a * 255.0 + 0.5) != ${LINE}u) { return vec4f(0.0, 0.0, 0.0, 1.0); }
   let n = v.normal.xyz; let p = toWorld(v.at, k); let px = avatarTall / (max(pixels(1.0, p), 1.0e-3) * max(size_y(k), 1.0e-6));
-  let wide = clamp(1.1 * px / (${2 * HALFLINE} * max(abs(dot(normalize(rotate(n, k)), normalize(camera.at - p))), 0.4)), 1.0, ${WIDE}.0);
+  let wide = clamp(1.1 * px / (${2 * HALFLINE} * max(abs(dot(normalize(rotate(n, k)), -eyeWay_(p))), 0.4)), 1.0, ${WIDE}.0);
   let a = normalize(cross(select(vec3f(0.0, 1.0, 0.0), vec3f(1.0, 0.0, 0.0), abs(n.y) > ${TOP}), n)); let b = cross(n, a);
   return vec4f((a * cos(v.strip.x) + b * sin(v.strip.x)) * v.strip.y * (wide - select(1.0, ${WIDE}.0, v.strip.x > 6.0)) * ${HALFLINE} / avatarTall, -1.0 / wide);
-}
+}`;
+
+
+
+export const listed = ["avatarLineOver"];
+export const shader = `
 // (it stands as far before its cloth, to the eye, as it is wider than it was sewn. One seen so far from beside that it is under a pixel goes into its cloth, or along a body's edge it stood off it in dots. at, n: where it is and which way it faces there; left: what avatarLine answered last)
 fn avatarLineOver(at: vec3f, n: vec3f, left: f32, k: Thing) -> vec3f {
   if (left > 0.0) { return at; }
-  let eye = normalize(camera.at - at); let wide = -1.0 / left; let one = size_y(k) / avatarTall; let faces = normalize(n);
+  let eye = -eyeWay_(at); let wide = -1.0 / left; let one = size_y(k) / avatarTall; let faces = normalize(n);
   let seen = smoothstep(0.5, 1.0, dot(faces, eye) * wide * ${2 * HALFLINE} * one * pixels(1.0, at));
   return at + (eye * (wide - 1.0) * seen * ${2 * HALFLINE} - faces * (1.0 - seen) * ${2 * OVER}) * one;
 }`;

@@ -1,20 +1,20 @@
-import{WeakMap}from"../../../spawn/core/weak.mjs";import{module as $module,on}from"../../../spawn/core/world.mjs";import{run as $run}from"../../../spawn/core/run.mjs";import*as $m from"./places.js";$run.rule=3;
+import{WeakMap}from"../../../spawn/core/weak.mjs";import{module as $module,on}from"../../../spawn/core/world.mjs";import{caught as $caught,held as $held,run as $run,woke as $woke}from"../../../spawn/core/run.mjs";import*as $m from"./places.js";$run.rule=3;
 
 import { bodies } from "../lib/bodies.mjs";
 
 
 
 let had = new WeakMap(), nth = 0; const goes = () => on("end", () => { had = new WeakMap(); }); goes(boned);
-export async function placed(by, word) {
+export async function placed(by, word) {const $r=$run.rule,$t=$run.thing;try{
   
-  if (word === "bothHands") { const is = await placed(by, "rightHand"); return is?.part ? { ...is, part: { ...is.part, both: true } } : is; }
-  if (by.avatar !== undefined) { await bodies.here; return bodies.person(by, word); }
+  if (word === "bothHands") { const is = $woke($held(),await $caught( placed(by, "rightHand"),$r,$t)); return is?.part ? { ...is, part: { ...is.part, both: true } } : is; }
+  if (by.avatar !== undefined) { $woke($held(),await $caught( bodies.here,$r,$t)); return bodies.person(by, word); }
   const S = [by.size.x, by.size.y, by.size.z], r = by.motion?.body === undefined || bodies.rest === null ? null : bodies.rest(by);
   if (r === null && by.motion?.body !== undefined && bodies.waits?.(by)) return null;
   if (r === null) return { tall: false, part: boxed(S, word) };
   const T = r.tall ? [S[1], S[1], S[1]] : S, at = T.join(); let m = had.get(r); if (m === undefined) had.set(r, (m = { n: ++nth, at, parts: new Map() })); if (m.at !== at) { m.at = at; m.parts.clear(); }
   let is = m.parts.get(word); if (is === undefined) m.parts.set(word, (is = { tall: r.tall, part: boned(r, T, word), name: `rig${m.n} ${word} ${at}` })); return is;
-};$run.rule=3;
+}finally{$run.rule=$r;$run.thing=$t}}
 const UP = [0, 1, 0], AHEAD = [0, 0, -1], BEHIND = [0, 0, 1], DOWN = [0, -1, 0];
 
 

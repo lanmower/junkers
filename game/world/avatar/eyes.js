@@ -8,6 +8,7 @@ import { hersIn } from "./hers.js";
 import { FI as F, FACE_BIT, smooth } from "./person.js";
 import { PUPIL } from "./pupils.js";
 import { rimsOf } from "./rims.js";
+export const IRIS = [1.06, 0.947];
 
 
 
@@ -103,22 +104,22 @@ fn headLine(k: Thing, fx: f32, fy: f32, aa: f32, ay: f32, lid: f32, grown: bool)
 // AN EYE IS DRAWN: a calm white, in the shade of the lid over it and darker toward its corners, with a little red in the corner by the nose; an iris in the color their text says, with a dark ring and its lower half lit; a large pupil; and one soft glint, that lags behind where it looks. Of a shut one what still shows by the nose is the flesh of its corner.
 // spot: the place on the ball from its middle, radii; looks: x y where it looks, z that it is seen near, w how far its lid is shut; R0: an iris; first: their right eye. -> what it is, and w: how much of it is its own light
 fn headEye(k: Thing, spot: vec2f, looks: vec4f, reach: f32, first: bool) -> vec4f {
-  let hers = ${hersIn(F.hers)}; let R0 = max(reach * mix(1.18, 0.9, hers), 1.0e-3); let q = (spot - looks.xy * reach) / R0; let rr = length(q);
+  let hers = ${hersIn(F.hers)}; let grown = avatar_face(k, ${F.inside}) >= -1.5; let R0 = max(reach * mix(${IRIS[0]}, ${IRIS[1]}, hers), 1.0e-3); let q = (spot - looks.xy * reach) / R0; let rr = length(q);
   // (far off, where a pixel is wider than what an eye is drawn of, each of it is as soft as the pixel and what is finer than one is its own average. few: an eye of a handful of pixels. THERE AN IRIS IS AS WIDE AS NEAR BY, with white beside it, its edge half a pixel soft and no more, its dark ring as wide as a pixel, and its glint is none: an edge any softer, and the glint spread over its two or three pixels, made each half white, and a dark brown eye read light gray at 1280 by 720)
   let wide = max(length(dpdx(spot)), length(dpdy(spot))) / R0; let far = smoothstep(0.12, 0.6, wide); let few = smoothstep(0.2, 0.5, wide); let aa = mix(clamp(length(vec2f(dpdx(rr), dpdy(rr))), 0.015, 0.5), 0.5 * wide, far);
   let round_ = atan2(q.y, q.x); let irised = 1.0 - smoothstep(1.0 - aa - 0.03, 1.0 + aa, rr); let pupil = 1.0 - smoothstep(-aa - 0.02, aa + 0.02, headPupil(u32(avatar_face(k, ${F.pupil}) + 0.5), q * 0.9, rr * 0.9, round_));
   let twin = avatar_face(k, ${F.other}); let outer = avatarTone(select(avatar_face(k, ${F.iris}), twin, twin >= 0.0 && first)); let core = avatar_face(k, ${F.inner}); let hue = mix(outer, avatarTone(max(core, 0.0)), select(0.0, 1.0 - smoothstep(0.42, 0.74, rr + 0.05 * sin(round_ * 13.0)), core >= 0.0));
   // (dark at its ring and under the lid, lit in its lower half, most beside the pupil)
-  let lit_ = smoothstep(-0.7, 0.75, q.y); let iris = hue * (1.0 + 0.6 * far) * mix(0.5, 1.6, lit_) * mix((1.0 + 0.09 * sin(round_ * 23.0 + 2.0 * sin(round_ * 7.0)) * smoothstep(0.5, 0.8, rr)) * (1.0 - 0.8 * smoothstep(0.7, 0.96, rr)), 1.0 - 0.6 * smoothstep(0.4, 1.2, rr), far) + (0.05 + 0.1 * lit_ * (1.0 - smoothstep(0.6, 0.9, rr))) * hue;
+  let lit_ = smoothstep(-0.7, 0.75, q.y); let pigment = select(vec3f(0.43, 1.24, 0.09), vec3f(0.31, 1.64, 0.195), grown); let iris = hue * (1.0 + 0.6 * far) * mix(pigment.x, pigment.y, lit_) * mix((1.0 + pigment.z * sin(round_ * 23.0 + 2.0 * sin(round_ * 7.0)) * smoothstep(0.5, 0.8, rr)) * (1.0 - 0.8 * smoothstep(0.7, 0.96, rr)), 1.0 - 0.6 * smoothstep(0.4, 1.2, rr), far) + (0.05 + 0.1 * lit_ * (1.0 - smoothstep(0.6, 0.9, rr))) * hue;
   let nose = spot.x / R0 * select(-1.0, 1.0, first); let lidded = smoothstep(-0.95 - few, 0.0 + few, spot.y / R0 - 0.2 * nose * nose - 1.9 * looks.w);
-  let said = avatar_face(k, ${F.ball}); let white = select(vec3f(0.85, 0.825, 0.805) * (1.0 - mix(0.04, 0.36, few) * hers), avatarTone(max(said, 0.0)), said >= 0.0) * mix(vec3f(1.0), vec3f(0.8, 0.68, 0.65), smoothstep(1.1, 1.9, nose)) * mix(vec3f(1.0), vec3f(0.74, 0.64, 0.6), smoothstep(1.0, 1.8, -nose)) * mix(vec3f(1.0), vec3f(0.95, 0.5, 0.44), smoothstep(1.75, 1.9, nose) * (1.0 - step(0.5, avatar_face(k, ${F.own})))); /* (of a whole head the white goes on past the ball's end, and the red is at the point of her opening: facepaint.js headBrows) */
+  let said = avatar_face(k, ${F.ball}); let white = select(vec3f(0.74, 0.72, 0.71) * (1.0 - mix(0.04, 0.36, few) * hers), avatarTone(max(said, 0.0)), said >= 0.0) * mix(vec3f(1.0), vec3f(0.8, 0.68, 0.65), smoothstep(1.1, 1.9, nose)) * mix(vec3f(1.0), vec3f(0.74, 0.64, 0.6), smoothstep(1.0, 1.8, -nose)) * mix(vec3f(1.0), vec3f(0.95, 0.5, 0.44), smoothstep(1.75, 1.9, nose) * (1.0 - step(0.5, avatar_face(k, ${F.own})))); /* (of a whole head the white goes on past the ball's end, and the red is at the point of her opening: facepaint.js headBrows) */
   // (a glint is a bright place of the eye, lit as the rest of it is, so it is as dim as the light they stand in, and it lies on the pupil's edge; an eye that glows is light)
-  let lag = (spot - looks.xy * reach * 0.8) / R0 - vec2f(-0.3, -0.25); let edge = mix(aa, 0.4 * wide, far); let glint = (1.0 - smoothstep(0.1 - edge, 0.2 + edge, length(lag * vec2f(1.0, 0.9)))) * (1.0 - smoothstep(0.25, 0.6, wide));
+  let lag = (spot - looks.xy * reach * 0.8) / R0 - vec2f(-0.3, -0.25); let edge = mix(aa, 0.4 * wide, far); let point = select(vec3f(0.1, 0.2, 1.25), vec3f(0.098, 0.145, 1.52), grown); let glint = (1.0 - smoothstep(point.x - edge, point.y + edge, length(lag * vec2f(1.0, 0.9)))) * (1.0 - smoothstep(0.25, 0.6, wide));
   let hid = smoothstep(0.75, 1.0, looks.w); let shines = select(0.0, irised * (1.0 - pupil) * (1.0 - hid), (u32(avatar_face(k, ${F.bits}) + 0.5) & ${FACE_BIT.glow}u) != 0u);
   let eye = mix(mix(white, iris, irised), vec3f(0.006), pupil * irised) * mix(vec3f(0.42, 0.37, 0.37), vec3f(1.0), lidded);
   // (one that glows is brightest about its pupil, has its ring and its lid's shade as any other, and its glint)
   let light = hue * (mix(2.1, 0.42, smoothstep(0.5, 1.0, rr)) * mix(0.5, 1.0, lidded)) + (0.3 * hue + 0.12) * (1.0 - smoothstep(0.2, 0.7, rr));
-  return vec4f(mix(mix(mix(eye, avatarTone(avatar_face(k, ${F.skinTone})) * vec3f(0.5, 0.34, 0.3), hid), light, shines), vec3f(1.25), glint * (1.0 - hid)), shines);
+  return vec4f(mix(mix(mix(eye, avatarTone(avatar_face(k, ${F.skinTone})) * vec3f(0.5, 0.34, 0.3), hid), light, shines), vec3f(point.z), glint * (1.0 - hid)), shines);
 }
 // (and its light lies on the skin about it, in that skin's own tone: no veil over the lids. uv, a place of the head's own layout)
 fn headGlow(k: Thing, uv: vec2f) -> vec3f {

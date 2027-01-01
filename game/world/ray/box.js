@@ -1,4 +1,4 @@
-import{parts}from"../../../spawn/draw/gpu.mjs";import{groupOf,intersectingAt as $intersectingAt,module as $module,within as $within,worldPosition}from"../../../spawn/core/world.mjs";import{run as $run,site as $site}from"../../../spawn/core/run.mjs";import{runs as $runs}from"../../../spawn/net/authority.mjs";import*as $m from"./box.js";$run.rule=3;const $s0=$site("ray/box.js",59,0),$s1=$site("ray/box.js",75,1);
+import{parts}from"../../../spawn/draw/gpu.mjs";import{changedAt as $changedAt,drop as $drop,groupOf,intersectingAt as $intersectingAt,module as $module,on,within as $within,worldPosition}from"../../../spawn/core/world.mjs";import{run as $run,site as $site}from"../../../spawn/core/run.mjs";import{runs as $runs}from"../../../spawn/net/authority.mjs";import*as $m from"./box.js";$run.rule=3;const $s0=$site("ray/box.js",62,0),$s1=$site("ray/box.js",63,1),$s2=$site("ray/box.js",69,2),$s3=$site("ray/box.js",86,3);
 import { own } from "../physics/share.js";
 import { rayBox, ALONG } from "../lib/raybox.mjs";
 import { feet } from "../mesh/feet.js";
@@ -54,9 +54,20 @@ function blocks(t, ignore, own, home) {
 }
 
 
+
+let hears = false; const found = new Set(), unmet = (t) => groupOf(t) === 0 && t.passable !== false && !($within("physics/body" , t));
+const marks = () => {const $r=$run.rule,$t=$run.thing;try{
+  if (own.asks !== null) return found.clear();
+  for (const t of found) { found.delete(t); if (t.at !== undefined && unmet(t)) t["physics/none"] = true; }
+  for (const t of $changedAt($s0, "passable")) {let $g0=$run.rule=$runs($run.thing=t);if (!unmet(t)) $drop(t, "physics/none");;};$run.rule=$r;$run.thing=$t;
+  for (const t of $changedAt($s1, "physics/body")) {let $g1=$run.rule=$runs($run.thing=t);if (!unmet(t)) $drop(t, "physics/none");;};$run.rule=$r;$run.thing=$t;
+}finally{$run.rule=$r;$run.thing=$t}};
+
+
 export function boxColumn(space, x, y, z, bottom, radius, ignore) {const $r=$run.rule,$t=$run.thing;try{
-  const b = [];
-  for (const t of $intersectingAt($s0, [space, x, y, z, x, bottom, z, radius], "size")) {let $g0=$run.rule=$runs($run.thing=t);
+  const b = []; hears ||= (on("tick", marks), true);
+  for (const t of $intersectingAt($s2, [space, x, y, z, x, bottom, z, radius], "size", { not: "physics/none" })) {let $g2=$run.rule=$runs($run.thing=t);
+    if (unmet(t)) { found.add(t); continue; }
     const k = b.length;
     if (blocks(t, ignore, false, false) && boxOf(t, b, k)) { b[k + 7] = AT[2]; b[k + 8] = t; }
   };$run.rule=$r;$run.thing=$t;
@@ -72,7 +83,7 @@ export function boxes(o, d, most, ignore, own = false, home = false, column) {co
       const n = meets(column, k, ox, oy, oz, ux, uy, uz);
       if (n >= 0 && n < best) { best = n; first = column[k + 8]; }
     }
-  } else {for (const t of $intersectingAt($s1, [o[0], ox, oy, oz, ox + ux * best, oy + uy * best, oz + uz * best], "size")) {let $g1=$run.rule=$runs($run.thing=t);
+  } else {for (const t of $intersectingAt($s3, [o[0], ox, oy, oz, ox + ux * best, oy + uy * best, oz + uz * best], "size")) {let $g3=$run.rule=$runs($run.thing=t);
     if (!blocks(t, ignore, own, home)) continue;
     const n = boxed(t, ox, oy, oz, ux, uy, uz);
     if (n >= 0 && n < best) { best = n; first = t; }

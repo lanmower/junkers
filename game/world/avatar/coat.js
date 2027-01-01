@@ -11,8 +11,12 @@ export const lods = art.lods, detailRange = art.detailRange, pipeline = { ...(ar
 export const tables = art.tables ?? {};
 
 export const painted = (m, lod, thing, h, a = thing.avatar, w = thing["avatar/turning"]) => art.coated?.(m, lod, a.bodied || a.drawn, a.home, a.l0, a.l1, a.l2, art.head && a.home ? a.lost : a.head, a.lies > 15, !w || (w.all && h) ? 0 : 1);
-export const stands = true;
-export const mesh = (m, lod, thing) => { const l = thing.avatar?.lies % 16; return l && l < 8 ? painted(m, lod, thing, art.hides) : (m.none?.(), 0); };
+export const stands = true, ahead = "place";
+export const mesh = (m, lod, thing) => {
+  const l = thing.avatar?.lies % 16;
+  if (!l || (l >= 8 && thing["avatar/lookcoat"] !== undefined)) return m.none?.(), 0;
+  return painted(m, lod, thing, l === 8 ? art.hides & 2 : art.hides);
+};
 export const shader = art.coat ?? SENDS;
 
 ;$run.rule=2;$module("avatar/coat.js",$m,{});

@@ -1,6 +1,7 @@
 import{gpu}from"../../../spawn/draw/gpu.mjs";import{run as $run}from"../../../spawn/core/run.mjs";import{module as $module}from"../../../spawn/core/world.mjs";import*as $m from"./stuffs.js";$run.rule=3;
 
 
+import "../frame/painted.js";
 import { COVERS, COVERSIZE, COVERSTUFF } from "./covers.js";
 
 const ROWS = {
@@ -25,7 +26,7 @@ export function stuffsOf(P) { return [...new Set([...P.skin.over.map((c) => COVE
 export const avatarStuffs = Float32Array.from(NAMES.flatMap((w) => [...ROWS[w].slice(0, 6), COVERSIZE[COVERS.indexOf(w)] ?? 1, 255 + ROWS[w][6]])); export function stuffLies(word, cell) { NAMES.forEach((w, i) => { if (picture(w) === word) avatarStuffs[8 * i + 7] = cell + ROWS[w][6]; }); gpu.writeBuffer(avatarStuffs); }
 
 export const buffers = { avatarStuffs };
-export const listed = ["avatarStuff", "avatarStuffBy", "avatarBump"];
+export const listed = ["avatarStuff", "avatarStuffBy"];
 
 
 export const shader = `
@@ -45,8 +46,6 @@ fn avatarStuffBy(l: u32, at: vec3f, way: vec3f, size: f32, ax: vec3f, ay: vec3f)
   }
   return AvatarStuff(mix(1.0, light, fract(b.w)), 0.8 * clamp((light - b.x) / (b.y - b.x), 0.0, 1.0), clamp(a.z + a.w * (light - 1.0), 0.15, 1.0), vec2f(dot(g, dx), dot(g, dy)) * a.y * k);
 }
-// (a surface that stands out by so much a pixel)
-fn avatarBump(n: vec3f, at: vec3f, dh: vec2f) -> vec3f { let x = dpdx(at); let r = cross(dpdy(at), n); let d = dot(x, r); return normalize(n - (dh.x * r + dh.y * cross(n, x)) * d / max(d * d, 1.0e-20)); }
 `;
 
 ;$run.rule=2;$module("avatar/stuffs.js",$m,{});

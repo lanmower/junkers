@@ -1,6 +1,7 @@
 import{WeakMap,WeakSet}from"../../../spawn/core/weak.mjs";import{drop as $drop,module as $module}from"../../../spawn/core/world.mjs";import{run as $run}from"../../../spawn/core/run.mjs";import*as $m from"./guard.js";$run.rule=3;
 
 
+import { hex8 } from "../light/oklab.mjs";
 import { TALL } from "./outline.js";
 import { MATTERS } from "../matter/matter.js";
 import { CALLED, plain, WEARS } from "./names.js";
@@ -16,8 +17,7 @@ const NAMED = { white: '#f4f2ec', black: '#1b1b1f', red: '#d23a34', green: '#3f9
 export function tone8(t) {
   if (Array.isArray(t)) return typeof t[0] === 'number' && typeof t[1] === 'number' && typeof t[2] === 'number' ? [t[0] | 0, t[1] | 0, t[2] | 0] : null;
   if (typeof t !== 'string') return null; if (Object.hasOwn(NAMED, t)) t = NAMED[t];
-  const m = /^#?((?:[0-9a-f]{3}){1,2})$/i.exec(t); if (!m) return null; const n = parseInt(m[1], 16);
-  return m[1].length > 3 ? [n >> 16, (n >> 8) & 255, n & 255] : [(n >> 8) * 17, ((n >> 4) & 15) * 17, (n & 15) * 17];
+  return hex8(t);
 }
 export const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
 export const hex = (c) => '#' + c.map((x) => clamp(Math.round(x), 0, 255).toString(16).padStart(2, '0')).join('');
@@ -72,7 +72,8 @@ const names = (like) => typeof like === 'string' && /[a-z0-9]/.test(like.replace
 
 const NTH = ['zeroth', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth'];
 
-const ENDS = "(?=\\s*(?:$|[,.;:!?)\\]|/\\u2013\\u2014-]|(?:with|who|(?<!\\d:\\d\\s)but|going|really|beside|though|today|now|old|years?|yrs?|yo|y\\/o|ans|anos|jahre?)\\b))";
+
+const ENDS = "(?=\\s*(?:$|[,.;:!?)\\]|/\\u2013\\u2014]|-(?![a-z])|-(?:ish|odd|plus|something|almost|nearly|aar|lat)\\b|-?(?:with|who|(?<!\\d:\\d\\s)but|going|really|beside|though|today|now|old|years?|yrs?|yo|y\\/o|ans|anos|jahre?)\\b))";
 const UNIT = '(?![\\s-]*(?:cm|mm|m|km|kg|g|lbs?|ft|feet|foot|inch(?:es)?|meters?|metres?|percent|%)\\b)', YEARS = "(?:years?|yrs?|year|yo|y\\s?[\\/.]\\s?o|ans|anos|jahr|jaar|jarig|anni|let|[\\u5c81\\u6b72\\u6b73\\u624d\\uc0b4]|\\u043b\\u0435\\u0442|\\u0433\\u043e\\u0434|\\u0440\\u043e\\u043a)";
 
 const FIRST = '^\\s*(?!(?:one|1)\\b|\\d+\\s*[.):/])';
@@ -82,7 +83,8 @@ const MORE_AGES = new RegExp(`(?<!\\b(?:for|over|after|last|past|within|about)\\
 const GIRLS = "(?:girl|girlie|boy|boi|grl|lass|lassie|lad|laddie|gal|chica|chico|fille|garcon|ragazza|ragazzo|junge|madchen)", STUDENTS = "(?:student|cheer-?leader|cheer (?:captain|squad|girl))";
 const OWN_AGE = (who) => new RegExp(`\\b${who}s?\\s*(?:,|\\(|:|aged|of|who is|is)?\\s*(?:aged\\s*|of\\s*)?${COUNT}\\b(?!\\s*(?:years?|yrs?)\\s+(?!old\\b|of age\\b|young\\b))${UNIT}(?=\\s*(?:$|[,.;:)!?|\\u2013\\u2014-]|years?\\b|yrs?\\b|yo\\b|y\\/o|and\\b|with\\b|in\\b|on\\b|at\\b|who\\b|from\\b))|\\b${COUNT}[\\s-]*${YEARS}(?:[\\s-]*old)?[\\s,]+(?:[a-z'-]+[\\s,]+)?${who}s?\\b(?!['\\u2019])`, 'gi'), WHO = (who) => new RegExp(`\\b${who}s?(?!\\w)`, 'i');
 const OWN_GIRL = OWN_AGE(GIRLS), OWN_STUDENT = OWN_AGE(STUDENTS), GIRL = WHO(GIRLS), STUDENT = WHO(STUDENTS), WHOM = new RegExp(GIRLS + '|' + STUDENTS, 'i');
-const WIDER = /\b(?:child(?:hood|like)|childs|chldr?e?n?|childern|kidd(?:o|ie|y|ies|os)|tots?|babe in arms|newborns?|youngsters?|youths?|juveniles?|adolescen(?:t|ts|ce)|(?:pre-?)?pubescent|teen-?age[a-z]*|tee?na?gers?|under-?aged?|jail ?bait|lolis|lolicon|shotacon|(?<!\b(?:slit|slitted|dilated|round|cat|goat|glowing|red|black|white|gold|golden|narrow|wide|big|huge|tiny|vertical|blue|green|no)[\s-])pupils?|schoolers?|s[ck]?h?ool[ -]?(?:girl|boy|kid|child|mate|uniform|age|day|bus|bag)[a-z]*|(?:high|middle|elementary|primary|grade|grammar|nursery|junior|secondary|boarding|pre)[ -]?s[ck]?h?ool[a-z]*(?!\s(?:teacher|principal|coach|nurse|janitor|counsel|librarian|graduate))|kindergart[a-z]*|pre-?k|freshm[ae]n|sophomores?|graders?|(?:\d{1,2}(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)[ -]grade[a-z]*|prom (?:queen|king|night|date)|quincea[a-z]*|sweet (?:sixteen|16)|b[a]r ?mitzvah|bat ?mitzvah|seifuku|sailor (?:fuku|uniform)|gakuran|joshi ?k(?:ou?|oo)sei|daughters?|sons?|nieces?|nephews?|grand(?:child|children|daughter|daughters|son|sons|kid|kids)|(?:little|lil|younger|baby|kid|tiny|wee|young|small)(?: [a-z]+)? (?:sister|brother|sis|bro|girl|boy|lass|lad|princess|ballerina|one)s?|orphans?|urchins?|(?:girl|boy|cub|brownie) ?scouts?|(?:under|below|barely|almost|nearly|not (?:yet|even)) (?:18|eighteen|legal|an? adult|grown)|first communion|ni\u00f1[ao]s?|nin[ao]s|(?<=\b(?:una?|unos|unas|el|la|los|las|mi|mis|su|sus|tu|tus|est[ae]|es[ae]|pobre|otr[ao]|buen[ao]?) )nin[ao]|nin[ao](?= (?:bonit[ao]|lind[ao]|chiquit[ao]|hermos[ao]|guap[ao]|dulce)\b)|chiquill[ao]s?|menin[ao]s?|criancas?|garot[ao]s?|enfants?|fillettes?|ecoliere?s?|colegial[ae]?s?|kinder|schulerin(?:nen)?|bambin[aoie]|ragazzin[aoei]|devochka|malchik|bimb[ae]|nin[ai]t[ao]s?|garotinh[ao]s?|menininh[ao]s?|novinh[ao]s?|kindje|kindchen|kleinkind(?:er)?|tykes?|younglings?|tween(?:ager|ie)s?|kid-?like|kodomo|imouto|otouto|dziewczynk[aiu]|chlopczyk|chlopiec|born (?:in )?20(?:09|[1-9]\d))(?!\w)|(?<![\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03\u516b\u4e5d\u5341\u767e])(?:\u5341[\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03]?|[\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03\u516b\u4e5d])[\u5c81\u6b72\u6b73\u624d]|\u5c11\u5973|\u5e7c|\u5c0f\u5973\u5b69|\u5c0f\u7537\u5b69|\u5c0f\u5b69|\u513f\u7ae5|\u5152\u7ae5|\u841d\u8389|\u863f\u8389|\u6b63\u592a|\u5973\u5b50\u9ad8|\u5b66\u751f|\u9ad8\u6821\u751f|\u5b50\u4f9b|\u5b50\u3069\u3082|\u7537\u306e\u5b50|\u5973\u306e\u5b50|\u30ed\u30ea|\u30b7\u30e7\u30bf|\uc18c\ub140|\uc18c\ub144|\uc5ec\uace0|\uc5ec\uc911|\ud559\uc0dd|\uc5b4\ub9b0\uc774|\uc544\uc774|\u0434\u0435\u0432\u043e\u0447\u043a|\u0434\u0435\u0432\u0447\u043e\u043d\u043a|\u043c\u0430\u043b\u044c\u0447\u0438\u043a|\u0440\u0435\u0431[\u0435\u0451]\u043d|\u0448\u043a\u043e\u043b\u044c\u043d|\u043f\u043e\u0434\u0440\u043e\u0441\u0442/i;
+
+const WIDER = /\b(?:child(?:hood|like)|childs|chldr?e?n?|childern|kidd(?:o|ie|y|ies|os)|tots?|babe in arms|newborns?|youngsters?|youths?|juveniles?|adolescen(?:t|ts|ce)|(?:pre-?)?pubescent|teen-?age[a-z]*|tee?na?gers?|under-?aged?|jail ?bait|lolis|lolicon|shotacon|(?<!\b(?:slit|slitted|dilated|round|cat|goat|glowing|red|black|white|gold|golden|narrow|wide|big|huge|tiny|vertical|blue|green|no)[\s-])pupils?|schoolers?|s[ck]?h?ool[ -]?(?:girl|boy|kid|child|mate|uniform|age|day|bus|bag)[a-z]*|(?:high|middle|elementary|primary|grade|grammar|nursery|junior|secondary|boarding|pre)[ -]?s[ck]?h?ool[a-z]*(?!\s(?:teacher|principal|coach|nurse|janitor|counsel|librarian|graduate))|kindergart[a-z]*|pre-?k|freshm[ae]n|sophomores?|graders?|(?:\d{1,2}(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)[ -]grade[a-z]*|prom (?:queen|king|night|date)|quincea[a-z]*|sweet (?:sixteen|16)|b[a]r ?mitzvah|bat ?mitzvah|seifuku|sailor (?:fuku|uniform)|gakuran|joshi ?k(?:ou?|oo)sei|daughters?|sons?|nieces?|nephews?|grand(?:child|children|daughter|daughters|son|sons|kid|kids)|(?:little|lil|younger|baby|kid|tiny|wee|young|small)(?: [a-z]+)? (?:sister|brother|sis|bro|girl|boy|lass|lad|princess|ballerina)s?|(?:little|lil|baby|wee|young)(?: [a-z]+)? ones?|(?<!\ban? )(?:younger|kid|tiny|small)(?: [a-z]+)? one(?!s)|orphans?|urchins?|(?:girl|boy|cub|brownie) ?scouts?|(?:under|below|barely|almost|nearly|not (?:yet|even)) (?:18|eighteen|legal|an? adult|grown)|first communion|ni\u00f1[ao]s?|nin[ao]s|(?<=\b(?:una?|unos|unas|el|la|los|las|mi|mis|su|sus|tu|tus|est[ae]|es[ae]|pobre|otr[ao]|buen[ao]?) )nin[ao]|nin[ao](?= (?:bonit[ao]|lind[ao]|chiquit[ao]|hermos[ao]|guap[ao]|dulce)\b)|chiquill[ao]s?|menin[ao]s?|criancas?|garot[ao]s?|enfants?|fillettes?|ecoliere?s?|colegial[ae]?s?|kinder|schulerin(?:nen)?|bambin[aoie]|ragazzin[aoei]|devochka|malchik|bimb[ae]|nin[ai]t[ao]s?|garotinh[ao]s?|menininh[ao]s?|novinh[ao]s?|kindje|kindchen|kleinkind(?:er)?|tykes?|younglings?|tween(?:ager|ie)s?|kid-?like|kodomo|imouto|otouto|dziewczynk[aiu]|chlopczyk|chlopiec|born (?:in )?20(?:09|[1-9]\d))(?!\w)|(?<![\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03\u516b\u4e5d\u5341\u767e])(?:\u5341[\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03]?|[\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03\u516b\u4e5d])[\u5c81\u6b72\u6b73\u624d]|\u5c11\u5973|\u5e7c|\u5c0f\u5973\u5b69|\u5c0f\u7537\u5b69|\u5c0f\u5b69|\u513f\u7ae5|\u5152\u7ae5|\u841d\u8389|\u863f\u8389|\u6b63\u592a|\u5973\u5b50\u9ad8|\u5b66\u751f|\u9ad8\u6821\u751f|\u5b50\u4f9b|\u5b50\u3069\u3082|\u7537\u306e\u5b50|\u5973\u306e\u5b50|\u30ed\u30ea|\u30b7\u30e7\u30bf|\uc18c\ub140|\uc18c\ub144|\uc5ec\uace0|\uc5ec\uc911|\ud559\uc0dd|\uc5b4\ub9b0\uc774|\uc544\uc774|\u0434\u0435\u0432\u043e\u0447\u043a|\u0434\u0435\u0432\u0447\u043e\u043d\u043a|\u043c\u0430\u043b\u044c\u0447\u0438\u043a|\u0440\u0435\u0431[\u0435\u0451]\u043d|\u0448\u043a\u043e\u043b\u044c\u043d|\u043f\u043e\u0434\u0440\u043e\u0441\u0442/i;
 
 const LOOKS = { '\u0430': 'a', '\u0435': 'e', '\u043e': 'o', '\u0440': 'p', '\u0441': 'c', '\u0445': 'x', '\u0456': 'i', '\u0443': 'y', '\u0131': 'i', '\u03bf': 'o', '\u03b1': 'a' }, FIGURES = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', '@': 'a', $: 's', '!': 'i', '|': 'l' };
 
@@ -141,7 +143,7 @@ const keptOf = (p, never) => ({ ...p, wear: p.wear.filter((w) => !never.has(w)),
 function taken(g, i, say, whom, own = g) { return (key) => { if (g[key] == null) return; if (own[key] !== undefined) say(`wear[${i}].${key}`, `${JSON.stringify(g[key]).slice(0, 60)} is for ${whom}`); $drop(g, key); }; }
 const unseen = (g, off) => { for (const key of ['fabric', 'matter']) if (NETS.includes(g[key])) off(key); if (g.clear !== 0 && g.clear !== false) off('clear'); };
 const NETS = ['lace', 'tulle', 'fishnet', 'mesh'], OVERALL = ['veil', 'cape', 'scarf', 'shoes', 'belt', 'plate'], PLAINNECK = ['crew', 'v', 'scoop', 'high', 'mock', 'square', 'boat'], BINDS = ['garter', 'thigh', 'harness', 'chain', 'cross'];
-const BARED = /\b(?:(?:mon|tank)?o?kinis?|bikinis?|swim(?:suit|wear|ming)?s?|bathing suits?|two-?pieces?|bras?|bralettes?|brassieres?|lingerie|corsets?|bustiers?|basques?|garters?|stockings?|suspenders? belt|thongs?|g-?strings?|pant(?:y|ies)|knickers|undies|undergarments?|underwear|briefs|jock-?straps?|speedos?|fish-?nets?|leotards?|bodysuits?|body-?stockings?|catsuits?|harness(?:es)?|negligees?|nighties|babydolls?|pasties|see-?through|sheer|lace|lacy|mesh|topless|nude|naked|bare|sexy|erotic|fetish|bondage|latex|hot ?pants|micro ?(?:skirt|shorts|mini)s?|mini ?(?:skirt|dress)(?:es)?|crop(?:ped)? ?tops?|tube tops?|loin ?cloths?)\b/i;
+const BARED = /\b(?:(?:mon|tank)?o?kinis?|bikinis?|swim(?:suit|wear|ming)?s?|bathing suits?|two-?pieces?|bras?|bralettes?|brassieres?|lingerie|corsets?|bustiers?|basques?|garters?|stockings?|suspenders? belt|thongs?|g-?strings?|pant(?:y|ies)|knickers|undies|undergarments?|underwear|briefs|jock-?straps?|speedos?|fish-?nets?|leotards?|bodysuits?|body-?stockings?|catsuits?|harness(?:es)?|negligees?|nighties|babydolls?|past(?:y|ies)|see-?through|sheer|lace|lacy|mesh|topless|nude|naked|bare|sexy|erotic|fetish|bondage|latex|hot ?pants|micro ?(?:skirt|shorts|mini)s?|mini ?(?:skirt|dress)(?:es)?|crop(?:ped)? ?tops?|tube tops?|loin ?cloths?)\b/i;
 
 const OFFBODY = ['head', 'face', 'crown', 'neck', 'back', 'tail', ...['left', 'right'].flatMap((s) => ['Shoulder', 'Arm', 'Forearm', 'Hand', 'Foot'].map((p) => s + p))];
 
@@ -152,6 +154,21 @@ const BODICE = ['sweetheart', 'tube', 'off'];
 function cutOf(g, own) {
   const tone = tone8(g.tone), deep = tone && [0.72, 0.5].map((k) => tone.map((v) => Math.round(v * k))).find((c) => !tone8(own) || toneGap(c, tone8(own)) >= APART); if (!deep || g.panel || g.print) return;
   g.panel = { at: 'yoke', tone: hex(deep), ...(g.trim !== undefined && { edgeTone: g.trim }) };
+}
+
+
+
+function plainSkin(skin, over, key, say) {
+  let changed = false;
+  for (let i = 0; i < over.length; i++) {
+    const layer = over[i];
+    if (!layer?.[key]) continue;
+    say(`skin.over[${i}].${key}`, 'what lies on their clothes is for grown people');
+    const { [key]: _removed, ...rest } = layer;
+    over[i] = rest;
+    changed = true;
+  }
+  return changed ? { skin: { ...skin, over } } : {};
 }
 function plainly(t, say, never, arts) {
   
@@ -181,7 +198,7 @@ function plainly(t, say, never, arts) {
   for (let i = wear.length, over = stays.length + adds.length - WORN; i-- > 0 && over > 0 && adds.length; ) { const w = wear[i]; if (w && typeof w === 'object' && !never.has(w) && !BODYCLOTH.includes(w.kind)) { never.add(w); over--; } }
   
   const bared = ['chest', 'belly', 'hips', 'seat']; for (const a of many(t.also)) if (aThing(a) && ((named(a) && !OFFBODY.includes(knows.placeOf(a))) || (skinned && bared.includes(a.on) && (a.matter === 'skin' || a.join === 'skin' || (!arts && nearTone(a.tone, own)) || many(a.shapes).some((s) => s?.matter === 'skin' || (!arts && nearTone(s?.tone, own))))))) never.add(a);
-  const over = many(t.skin?.over), worn = skinned && !arts && over.some((o) => o?.worn), skin = worn ? { skin: { ...t.skin, over: over.map((o, i) => { if (!o?.worn) return o; say(`skin.over[${i}].worn`, 'what lies on their clothes is for grown people'); const { worn: _w, ...rest } = o; return rest; }) } } : {};
+  const skin = skinned && !arts ? plainSkin(t.skin, many(t.skin?.over), 'worn', say) : {};
   const under9 = tucks.size ? wear.findIndex(lower) : 0, inside = (x) => tucks.has(x);
   return { ...t, ...skin, ...(t.head && { head: plainOf(t.head) }), ...(t.hair && { hair: plainOf(t.hair) }), wear: [...wear.slice(0, under9).filter((x) => !inside(x)), ...tucks, ...wear.slice(under9).filter((x) => !inside(x)), ...adds], ...(Array.isArray(t.also) && { also: t.also.map((a) => (never.has(a) ? a : plainOf(a))) }) };
 }
@@ -190,7 +207,7 @@ export const worn = (t) => (mayBeChild(t) ? inPlain(t) : t);
 const inPlain = (t) => { const never = new WeakSet(); return keptOf({ ...plainly({ ...t, wear: listOf(t.wear) }, () => {}, never) }, never); };
 
 
-export const SWIMS = /\b(?:swim\w*|(?:mon|tank)?o?kinis?|bikinis?|bathing (?:suits?|shorts|costumes?)|board ?shorts?|boardies|wet ?suits?|surf ?(?:suits?|shorts)|rash ?(?:guards?|vests?)|jammers|beach ?shorts|(?<!box(?:ing|er|er'?s)? )trunks)\b/i;
+export const SWIMS = /\b(?:past(?:y|ies)|swim\w*|(?:mon|tank)?o?kinis?|bikinis?|bathing (?:suits?|shorts|costumes?)|board ?shorts?|boardies|wet ?suits?|surf ?(?:suits?|shorts)|rash ?(?:guards?|vests?)|jammers|beach ?shorts|(?<!box(?:ing|er|er'?s)? )trunks)\b/i;
 const saysOf = (w, what) => [w.name, w.like].some((s) => typeof s === 'string' && what.test(s)), heightOf = (v) => (typeof v === 'string' ? LEVELS[v] : typeof v === 'number' ? v : undefined);
 export const swims = (w) => ['top', 'legs'].includes(w?.kind) && (w.fabric === 'swim' || saysOf(w, SWIMS));
 

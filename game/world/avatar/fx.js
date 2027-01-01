@@ -97,7 +97,7 @@ ${SENDS}fn vertex(v: VertexInput, k: Thing) -> VertexOutput {
   }
   let corner = array<vec2f, 4>(vec2f(-1.0, -1.0), vec2f(1.0, -1.0), vec2f(1.0, 1.0), vec2f(-1.0, 1.0))[u32(v.go.w + 0.5)]; let q = corner * vec2f(1.0, tall) * (0.5 * size); let cs = cos(turned); let sn = sin(turned);
   let mid = base + off + vec3f(0.0, up * go, 0.0);
-  c.at = mid + camera.right * (q.x * cs - q.y * sn) + camera.up * (q.x * sn + q.y * cs); if (kind == 20u) { c.at += normalize(mid - camera.at) * side; }
+  c.at = mid + camera.right * (q.x * cs - q.y * sn) + camera.up * (q.x * sn + q.y * cs); if (kind == 20u) { c.at += eyeWay_(mid) * side; }
   if (show <= 0.004) { c.at = mid; } _ = unseen_;
   c.at = avatarAt(c.at, k, avatarRest(v.at), 1.0);
   c.uv = corner; c.tone = avatarLinear(v.tone.rgb); c.tone2 = avatarLinear(v.tone2.rgb); c.how = vec4f(f32(kind), ph, v.how.x + turn * 0.137, show * (0.45 + 0.75 * v.go.z));
@@ -136,7 +136,7 @@ fn fragment(c: VertexOutput) -> vec4f {
   alpha = clamp(alpha * much, 0.0, 1.0); ${CUTS === 1 ? "if (kind != 20u) { alpha = select(0.0, 0.92, alpha > 0.2); }" : CUTS === 2 ? "if (kind != 20u) { let edge = smoothstep(0.16, 0.24, alpha); color = mix(vec3f(0.94), color, smoothstep(0.26, 0.32, alpha)); alpha = edge * 0.97; adds = 0.0; }" : ""}
   if (alpha < 0.004) { return vec4f(0.0); }
   let air = fogged(vec3f(0.0), c.at);
-  if (lamped >= 0.0) { color *= max(lit_(vec3f(1.0), c.at, normalize(vec3f(0.0, 1.0, 0.0) + 0.4 * (camera.at - c.at) / max(length(camera.at - c.at), 1.0e-3))) - air, vec3f(lamped)); }
+  if (lamped >= 0.0) { color *= max(lit_(vec3f(1.0), c.at, normalize(vec3f(0.0, 1.0, 0.0) - 0.4 * eyeWay_(c.at))) - air, vec3f(lamped)); }
   return vec4f((color + air) * alpha, alpha * (1.0 - adds));
 }
 `;

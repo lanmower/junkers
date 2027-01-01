@@ -1,9 +1,11 @@
 import { site } from "./site.mjs";
-import { own, setOwn, isFixed, volumes, touches, canRoll, newLook, heard, saved } from "./me.mjs";
-import { setLevels } from "./sound.mjs";
+import { own, setOwn, isFixed, volumes, touches, canRoll, newLook, heard, saved, RENDER_SCALES } from "./me.mjs";
+import { setLevels, isMuted, setMuted } from "./sound.mjs";
+import { boardsOf, marksOf } from "./boards.mjs";
 import { fault, faults } from "./faults.mjs";
 import { losses } from "./again.mjs";
-import { glass } from "./glass.mjs";
+import { glass, measure } from "./glass.mjs";
+import { line, watch } from "./built.mjs";
 import { makeMoments, shelfOf } from "./moments.mjs";
 
 export { fault, faults };
@@ -11,8 +13,38 @@ export { fault, faults };
 const ID = "spawn-shell";
 export const inShell = (event) => typeof event.target?.closest === "function" && event.target.closest("#" + ID) !== null;
 const el = (tag, set = {}, ...children) => { const e = Object.assign(document.createElement(tag), set); e.append(...children); return e; };
-let root = null, button = null, notes = null, panel = null, onOpen = () => {};
-export const covers = () => (button === null || button.hidden ? [] : [button.getBoundingClientRect()]);
+let root = null, button = null, notes = null, panel = null, resting = null, restEnds = 0, config = null, onOpen = () => {};
+export const covers = () => [button, resting].filter((part) => part !== null && !part.hidden).map((part) => part.getBoundingClientRect());
+
+export const setBoards = (said) => { config = said; };
+const boardsNow = () => boardsOf(config, marksOf(() => localStorage, site.id));
+function openBoards() {
+  const is = boardsNow();
+  if (is === null) return;
+  const list = (title, items) => (items.length === 0 ? [] : [el("h2", { textContent: title }), el("ul", {}, ...items)]);
+  show("Achievements and scores",
+    ...list("Achievements", is.achievements.map((one) => el("li", { className: one.earned ? "earned" : "" }, el("strong", { textContent: one.name }), el("span", { textContent: one.description }), el("em", { textContent: one.earned ? "Earned" : "Not yet" })))),
+    ...list("Your best scores", is.boards.map((one) => el("li", {}, el("strong", { textContent: one.name }), el("em", { textContent: one.best ?? "No score yet" })))));
+}
+const boardsRow = () => (boardsNow() === null ? [] : [{ label: "Achievements and scores", fn: openBoards }]);
+
+function rested() {
+  clearTimeout(restEnds);
+  if (resting === null || resting.hidden) return;
+  resting.hidden = true;
+  measure();
+}
+export function breather(seconds) {
+  if (resting === null) return;
+  if (!(Number(seconds) > 0)) return rested();
+  clearTimeout(restEnds);
+  restEnds = setTimeout(rested, Math.min(Number(seconds), 86400) * 1000);
+  if (!resting.hidden || button.hidden) return;
+  const rows = [...(extras.length > 0 ? extras : [{ label: "Share this game", fn: () => share() }]), ...boardsRow()];
+  resting.replaceChildren(...rows.map((x) => el("button", { type: "button", textContent: x.label, onclick: x.fn })));
+  resting.hidden = false;
+  measure();
+}
 
 export function toast(text, seconds = 5) {
   if (notes === null) return;
@@ -63,9 +95,11 @@ function openMoments() {
 }
 
 export function openMenu() {
-  const rows = [action("Settings", openSettings), ...(clips().list().length > 0 ? [action("Moments", openMoments)] : []), ...extras.map((x) => action(x.label, x.fn)), action("Share this game", () => share())];
+  const rows = [action("Settings", openSettings), ...boardsRow().map((x) => action(x.label, x.fn)), ...(clips().list().length > 0 ? [action("Moments", openMoments)] : []), ...extras.map((x) => action(x.label, x.fn)), action("Share this game", () => share())];
   if (document.documentElement.requestFullscreen) rows.push(action(document.fullscreenElement ? "Leave full screen" : "Full screen", fullscreen));
-  show(site.name || "Menu", el("nav", {}, ...rows));
+  const said = el("p", { className: "spawn-built" });
+  line(said);
+  show(site.name || "Menu", el("nav", {}, ...rows), said);
 }
 export function fullscreen() { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen({ navigationUI: "hide" })).catch(() => toast("The browser did not allow full screen.")); }
 
@@ -77,7 +111,7 @@ export async function openSettings() {
   draws();
   const player = el("section", {}, face, row("Name", name)), rows = [];
   const level = (key, slot, label) => slider(label, v[slot], 0, 1, 0.05, (to) => { setOwn({ [key]: to }); setLevels(volumes()); });
-  rows.push(level("volume", "all", "Volume"), level("music", "music", "Music"), level("voice", "voice", "Voices"));
+  rows.push(tick("Mute", isMuted(), setMuted), level("volume", "all", "Volume"), level("music", "music", "Music"), level("voice", "voice", "Voices"));
   if (!isFixed("lookSensitivity")) rows.push(slider("Look speed", own.lookSensitivity, 0.2, 3, 0.05, (to) => setOwn({ lookSensitivity: to })));
   if (!isFixed("fov")) {
     const choice = el("select"), degrees = [0, 50, 60, 70, 80, 90, 100];
@@ -86,6 +120,7 @@ export async function openSettings() {
     choice.onchange = () => setOwn({ fov: (+choice.value * Math.PI) / 180 });
     rows.push(row("Field of view", choice));
   }
+  if (!isFixed("renderScale")) { const choice = el("select"); for (const s of RENDER_SCALES) choice.append(new Option(s === 1 ? "Full" : Math.round(s * 100) + "%", s)); choice.value = own.renderScale; choice.onchange = () => setOwn({ renderScale: +choice.value }); rows.push(row("Render resolution", choice)); }
   if (!isFixed("invertY")) rows.push(tick("Invert up and down", own.invertY, (is) => setOwn({ invertY: is })));
   if (!isFixed("reduceMotion")) rows.push(tick("Reduce motion", own.reduceMotion, (is) => setOwn({ reduceMotion: is })));
   if (!isFixed("reduceFlashing") && !isFixed("flashing")) rows.push(tick("Reduce flashes", own.reduceFlashing, (is) => setOwn({ reduceFlashing: is })));
@@ -119,12 +154,20 @@ export function open(name, ...more) {
   return null;
 }
 
+function goSlowly() {
+  const url = new URL(location.href);
+  url.searchParams.set("software", "1");
+  location.assign(url.href);
+}
+
 const LOADING = "Loading the game", BUILDING = "Building the world";
-let coming = null, saying = LOADING;
+const STALL_MS = 90000, NAMED = 8;
+let coming = null, saying = LOADING, counting = null, stuck = null, moved = "", movedAt = 0, came = 0;
 const says = (text) => { const at = document.getElementById("spawn-saying"); if (at && at.textContent !== text) at.textContent = text; };
 export const loading = {
   say(text) { saying = text; if (coming === null) says(text); },
   comes({ isWhole, share, line }) {
+    came = share;
     if (isWhole) {
       if (coming === null) return;
       coming.box.remove();
@@ -144,13 +187,27 @@ export const loading = {
     if (share > coming.bar.value) coming.bar.value = share;
     if (coming.words.textContent !== line) coming.words.textContent = line;
   },
+  holds(left, counts, now, anyway) {
+    const at = globalThis.document?.getElementById("spawn-saying");
+    if (!at) return;
+    if (coming === null) says("Preparing the game");
+    if (counting === null) { counting = el("p", { id: "spawn-counts" }); counting.setAttribute("role", "status"); (coming?.box ?? at).after(counting); }
+    if (counting.textContent !== counts) counting.textContent = counts;
+    const mark = came + " " + left.join();
+    if (mark !== moved) { moved = mark; movedAt = now; stuck?.remove(); stuck = null; return; }
+    if (stuck !== null || now - movedAt < STALL_MS) return;
+    const more = left.length > NAMED ? " and " + (left.length - NAMED) + " more" : "";
+    stuck = el("div", { id: "spawn-stuck" }, el("p", { textContent: "Loading has not moved for " + STALL_MS / 1000 + " seconds. Still waiting for: " + left.slice(0, NAMED).join(", ") + more + "." }), el("button", { type: "button", textContent: "Try again", onclick: () => location.reload() }), el("button", { type: "button", textContent: "Show the unfinished game", onclick: anyway }));
+    stuck.setAttribute("role", "alert");
+    counting.after(stuck);
+  },
   done() { const at = document.getElementById("spawn-loading"); if (!at || at.dataset.done || at.dataset.failed) return; at.dataset.done = "1"; setTimeout(() => at.remove(), 400); if (button) button.hidden = false; },
-  fail(title, text = "") {
+  fail(title, text = "", way = "") {
     const at = document.getElementById("spawn-loading") ?? document.body.appendChild(el("div", { id: "spawn-loading" }));
     if (at.dataset.failed) return;
     delete at.dataset.done;
     at.dataset.failed = "1";
-    at.replaceChildren(el("div", { role: "alert" }, el("h1", { textContent: title }), ...(text ? [el("p", { textContent: text })] : []), el("button", { type: "button", textContent: "Try again", onclick: () => location.reload() })));
+    at.replaceChildren(el("div", { role: "alert" }, el("h1", { textContent: title }), ...(text ? [el("p", { textContent: text })] : []), el("button", { type: "button", textContent: "Try again", onclick: () => location.reload() }), ...(way === "software" ? [el("button", { type: "button", textContent: "Go on slowly", onclick: goSlowly })] : [])));
   },
 };
 
@@ -168,6 +225,7 @@ export function lostPart() {
 export function mountShell(opened) {
   losses.tell = lostPart;
   onOpen = opened;
+  watch(() => !glass.making && !document.querySelector("#spawn-loading:not([data-done])"));
   root = document.getElementById(ID) ?? document.body.appendChild(el("div", { id: ID }));
   button = el("button", { type: "button", id: "spawn-menu", hidden: true, onclick: openMenu });
   button.setAttribute("aria-label", "Menu");
@@ -175,8 +233,9 @@ export function mountShell(opened) {
   notes = el("div", { id: "spawn-notes" });
   notes.setAttribute("role", "status");
   panel = el("dialog", { id: "spawn-panel" });
+  resting = el("div", { id: "spawn-rest", hidden: true });
   panel.addEventListener("click", (event) => { if (event.target === panel) panel.close(); });
-  root.append(button, notes, panel);
+  root.append(button, resting, notes, panel);
   setLevels(volumes());
   clips();
   heard(() => setLevels(volumes()));

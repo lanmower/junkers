@@ -1,8 +1,8 @@
 import{run as $run}from"../../../spawn/core/run.mjs";import{module as $module}from"../../../spawn/core/world.mjs";import*as $m from"./said.js";$run.rule=3;groundShares_.wgsl=`fn lies_cbs3go(x: f32, y: f32, z: f32, up: f32, deep: f32) -> vec2f {
   let r: f32 = sqrt(((x * x) + (z * z)));
   let rock: f32 = max((1.0 - ease_18akcq5(0.57, 0.89, up)), (ease_18akcq5(5.5, 11.0, y) * 0.93));
-  let grit: f32 = (1.0 - ease_18akcq5(0.78, 3.8, (((wash_aqhgxh(x, z) + (1.48 * noise2_12cj35x((x * 0.19), (z * 0.19)))) + (0.54 * noise2_12cj35x((x * 0.81), (z * 0.81)))) + (0.28 * noise2_12cj35x((x * 2.2), (z * 2.2))))));
-  let apron: f32 = (1.0 - ease_18akcq5(8.65, 12.7, (r + (1.25 * noise2_12cj35x((x * 0.29), (z * 0.29))))));
+  let grit: f32 = (1.0 - ease_18akcq5(0.78, 3.8, (((wash_aqhgxh(x, z) + (1.48 * noise2_1qkdzn1((x * 0.19), (z * 0.19)))) + (0.54 * noise2_1qkdzn1((x * 0.81), (z * 0.81)))) + (0.28 * noise2_1qkdzn1((x * 2.2), (z * 2.2))))));
+  let apron: f32 = (1.0 - ease_18akcq5(8.65, 12.7, (r + (1.25 * noise2_1qkdzn1((x * 0.29), (z * 0.29))))));
   return vec2f(((1.0 - rock) * max(apron, (ease_18akcq5(8.0, 13.0, r) * grit))), rock);
 }
 fn wash_aqhgxh(x: f32, z: f32) -> f32 {
@@ -15,44 +15,32 @@ fn ease_18akcq5(a: f32, b: f32, x: f32) -> f32 {
   let t: f32 = min(1.0, max(0.0, ((x - a) / (b - a))));
   return ((t * t) * (3.0 - (2.0 * t)));
 }
-fn noise2_12cj35x(x: f32, y: f32) -> f32 {
-  let xf: f32 = floor(x);
-  let yf: f32 = floor(y);
-  let xi: i32 = jsInt(xf);
-  let yi: i32 = jsInt(yf);
-  let a: f32 = (x - xf);
-  let b: f32 = (y - yf);
-  let x0: i32 = (xi * 668265261);
-  let x1: i32 = ((xi + 1) * 668265261);
-  let y0: i32 = ((yi * 374761393) ^ (-1062045947));
-  let y1: i32 = (((yi + 1) * 374761393) ^ (-1062045947));
-  let u: f32 = (((a * a) * a) * ((a * ((a * 6.0) - 15.0)) + 10.0));
-  let v: f32 = (((b * b) * b) * ((b * ((b * 6.0) - 15.0)) + 10.0));
-  var p: f32 = 0.0;
-  var q: f32 = 0.0;
-  {
-    var k: i32 = 0;
-    loop {
-      if !(k < 4) { break; }
-      let i: i32 = (k & 1);
-      let j: i32 = (k >> 1u);
-      let g: u32 = way_1uujukf((select(x0, x1, (i == 1)) ^ select(y0, y1, (j == 1))));
-      let n: f32 = ((X2_o7dqz3[g] * (a - f32(i))) + (Y2_1dcm0vz[g] * (b - f32(j))));
-      let w: f32 = select((1.0 - u), u, (i == 1));
-      p = select(p, q, (k == 2));
-      q = (select(q, 0.0, (k == 2)) + (w * n));
-      continuing {
-        k = k + 1;
-      }
-    }
-  }
-  return (p + (v * (q - p)));
+fn noise2_1qkdzn1(x: f32, y: f32) -> f32 {
+  let i: f32 = floor(x);
+  let j: f32 = floor(y);
+  let a: f32 = (x - i);
+  let b: f32 = (y - j);
+  let u: f32 = ease_1rvszf0(a);
+  return mix__1mm36jn(blend_1dsbcoh(corner2_1aqb5aq(jsInt(i), jsInt(j), a, b), corner2_1aqb5aq(jsInt((i + 1.0)), jsInt(j), (a - 1.0), b), u), blend_1dsbcoh(corner2_1aqb5aq(jsInt(i), jsInt((j + 1.0)), a, (b - 1.0)), corner2_1aqb5aq(jsInt((i + 1.0)), jsInt((j + 1.0)), (a - 1.0), (b - 1.0)), u), ease_1rvszf0(b));
 }
 fn jsInt(v: f32) -> i32 { let t = trunc(v); if (abs(t) < 2147483648.0) { return i32(t); } return bitcast<i32>(u32(t - floor(t / 4294967296.0) * 4294967296.0)); }
-const X2_o7dqz3: array<f32, 16> = array<f32, 16>(1.3992981910705566, 1.214424967765808, 0.8446666598320007, 0.3463154733181, (-0.2047591209411621), (-0.7246609926223755), (-1.1342397928237915), (-1.3711408376693726), (-1.3992981910705566), (-1.214424967765808), (-0.8446666598320007), (-0.3463154733181), 0.2047591209411621, 0.7246609926223755, 1.1342397928237915, 1.3711408376693726);
-const Y2_1dcm0vz: array<f32, 16> = array<f32, 16>(0.2047591209411621, 0.7246609926223755, 1.1342397928237915, 1.3711408376693726, 1.3992981910705566, 1.214424967765808, 0.8446666598320007, 0.3463154733181, (-0.2047591209411621), (-0.7246609926223755), (-1.1342397928237915), (-1.3711408376693726), (-1.3992981910705566), (-1.214424967765808), (-0.8446666598320007), (-0.3463154733181));
-fn way_1uujukf(h: i32) -> u32 {
-  return (bitcast<u32>(((h ^ bitcast<i32>((bitcast<u32>(h) >> 15u))) * 739982445)) >> 28u);
+fn ease_1rvszf0(t: f32) -> f32 {
+  return (((t * t) * t) * ((t * ((t * 6.0) - 15.0)) + 10.0));
+}
+fn mix__1mm36jn(a: f32, b: f32, t: f32) -> f32 {
+  return (a + ((b - a) * t));
+}
+fn blend_1dsbcoh(a: f32, b: f32, t: f32) -> f32 {
+  return ((a * (1.0 - t)) + (b * t));
+}
+fn corner2_1aqb5aq(i: i32, j: i32, x: f32, y: f32) -> f32 {
+  let angle: f32 = ((((f32(lattice_bkbvx1(i, j, 7)) + 0.37) / 16.0) * 2.0) * 3.141592653589793);
+  return ((((cos(angle) * 1.4142) * x) + ((sin(angle) * 1.4142) * y)) + 0.0);
+}
+fn lattice_bkbvx1(x: i32, y: i32, z: i32) -> u32 {
+  var h: i32 = (((x * 668265261) ^ (y * 374761393)) ^ (z * 461845907));
+  h = ((h ^ bitcast<i32>((bitcast<u32>(h) >> 15u))) * 739982445);
+  return (bitcast<u32>(h) >> 28u);
 }
 fn groundShares_(x: f32, y: f32, z: f32, up: f32, deep: f32, space: f32, open: f32) -> vec2f {
   return lies_cbs3go(x, y, z, up, deep);

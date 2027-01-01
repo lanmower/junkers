@@ -281,7 +281,15 @@ export function fastened(F, S, C, w, g, runs, o) {
   const { lo } = C, { t2, cloth, plain, metal } = stuffsOf(w, o), steel = { ...metal, tone: w.closeTone ?? [172, 176, 184] }, band = edgeOf(w)?.wide ?? 0, up = (v) => ({ ...v, tone2: v.tone });
   const open = w.open > 0 ? (y) => cuts.frontAt(w, y, C.half()) : null;
   if (w.close && w.close !== "none" && w.kind === "top") closed(); else if (w.kind === "skirt" && g.hung?.length && !F.far) { if (w.close === "buckles") strapped9(); if (w.close === "zip") zipped9(); if (w.close === "buttons" && C.held === false) buttoned9(); } if (g.sides) laced(g.sides);
-   if (g.button) { const q = S.seen(0, g.button, "front", false); if (q) F.button(F.on(q, 0.0035), 0.0085, 0.0032, steel); }
+   if (g.button) {
+    
+    
+    const both = w.close === "double";
+    for (let j = 0; j < (both ? 3 : 1); j++) for (const x of both ? [-0.07, 0.07] : [0]) {
+      const q = S.seen(x, g.button - j * 0.042, "front", false);
+      if (q) F.button(F.on(q, 0.001), both ? 0.013 : 0.0085, 0.0057, steel);
+    }
+  }
   
   const FIRST = ["rig", "cargo", "pouch"], taken = [], sides = new Map(), side9 = (ang) => (sides.get(ang) ?? (sides.set(ang, F.hungSide(g.hung, ang)), sides.get(ang))), free = ([x, y], side, L) => { const X = L.map((p) => x + p[0]), Y = L.map((p) => y + p[1]), b = [Math.min(...X), Math.max(...X), Math.min(...Y), Math.max(...Y)], area = (q) => Math.max(0, q[1] - q[0]) * Math.max(0, q[3] - q[2]); if (taken.some(([s, q]) => s === side && area([Math.max(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[2]), Math.min(b[3], q[3])]) > Math.min(area(b), area(q)) / 3)) return false; taken.push([side, b]); return true; };
   for (const k of [...(w.pockets ?? [])].sort((a, b) => (FIRST.indexOf(a) + 4) % 4 - (FIRST.indexOf(b) + 4) % 4)) pocket(k);
@@ -472,11 +480,27 @@ export function fringed(F, S, o, ys, wide, falls) {
 
 
 export function linked(F, S, C, w, y) {
-  const { lo } = C, broad = w.chain === "broad", o = { tone: w.closeTone ?? w.tone, matter: M.metal, flag: 0 }, T = F.taut([0, y, 0], [0, 1, 0], [-0.006, 0, 0.006], (i) => C.armW[i] < 0.4, { stiff: 0.95 }); if (!T) return; const  upon = (h) => { let on9 = null; return C.stands ? (...q) => (on9 ??= C.stands(h))(...q) : null; }, over = upon(y);
-  const hung = [], L9 = 0.31; for (let k = 0; k <= 24; k++) { const t = k / 24, q = S.seen(mix(broad ? -0.09 : -0.125, 0.135, t), y - 0.012 - 0.052 * 4 * t * (1 - t) * (1.25 - 0.5 * t), "front"); if (q) hung.push(F.on(q)); }
-  const along = (run) => (u) => { const a = clamp(u) * (run.length - 1), i = Math.min(run.length - 2, Math.floor(a)), p = run[i], q = run[i + 1], e = a - i; return [v3.mix(p[0], q[0], e), v3.norm(v3.mix(p[1], q[1], e)), (e < 0.5 ? p : q)[2], v3.norm(v3.sub(q[0], p[0]))]; };
-  F.links((s) => T.place(s * T.all, 0, 0.0015), T.all, o, over, broad); if (hung.length > 8) F.links(along(hung), L9, o, over, broad);
-  if (broad) { const end = []; for (let k = 0; k <= 12; k++) { const q = S.seen(-0.09, y - 0.006 - 0.0125 * k, "front"); if (q) end.push(F.on(q)); } if (end.length > 8) F.links(along(end), 0.15, o, upon(y - 0.085), true, 0.015); }
+  const broad = w.chain === "broad", o = { tone: w.closeTone ?? w.tone, matter: M.metal, flag: 0 }, T = F.taut([0, y, 0], [0, 1, 0], [-0.006, 0, 0.006], (i) => C.armW[i] < 0.4, { stiff: 0.95 }); if (!T) return; const  upon = (h) => { let on9 = null; return C.stands ? (...q) => (on9 ??= C.stands(h))(...q) : null; }, over = upon(y);
+  const hung = []; for (let k = 0; k <= 24; k++) { const t = k / 24, q = S.seen(mix(broad ? -0.09 : -0.125, 0.135, t), y - 0.012 - 0.052 * 4 * t * (1 - t) * (1.25 - 0.5 * t), "front"); if (q) hung.push(F.on(q)); }
+  
+  
+  function drape(run, lies, disc) {
+    if (run.length < 2) return;
+    const length = [0];
+    for (let i = 1; i < run.length; i++)
+      length.push(length[i - 1] + v3.len(v3.sub(run[i][0], run[i - 1][0])));
+    const all = length.at(-1);
+    let i = 0;
+    F.links(u => {
+      const a = u * all;
+      while (i + 2 < length.length && length[i + 1] < a) i++;
+      const p = run[i], q = run[i + 1], e = (a - length[i]) / (length[i + 1] - length[i] || 1);
+      return [v3.mix(p[0], q[0], e), v3.norm(v3.mix(p[1], q[1], e)), (e < 0.5 ? p : q)[2], v3.norm(v3.sub(q[0], p[0]))];
+    }, all, o, lies, broad, disc);
+  }
+  F.links((s) => T.place(s * T.all, 0, 0.0015), T.all, o, over, broad);
+  if (hung.length > 8) drape(hung, over);
+  if (broad) { const end = []; for (let k = 0; k <= 12; k++) { const q = S.seen(-0.09, y - 0.006 - 0.0125 * k, "front"); if (q) end.push(F.on(q)); } if (end.length > 8) drape(end, upon(y - 0.085), 0.015); }
 }
 
 function wound(F, T, hw, o, s0) {

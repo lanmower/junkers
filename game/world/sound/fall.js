@@ -5,7 +5,7 @@ import { FLAT, DEEP, RAYS, FAR, SPREAD, dir, far, EAR, LINE, march, here, sdfAt,
 const across = new Uint8Array(RAYS);
 for (let k = 0; k < RAYS; k++) { let least = 2; for (let j = 0; j < RAYS; j++) { const c = dir[3 * k] * dir[3 * j] + dir[3 * k + 1] * dir[3 * j + 1] + dir[3 * k + 2] * dir[3 * j + 2]; if (c < least) { least = c; across[k] = j; } } }
 const AIR = 0.0012;
-const faces = new Float32Array(3 * RAYS), MEETS = new Float64Array(5);
+const faces = new Float32Array(3 * RAYS + 3), HERE = 3 * RAYS, MEETS = new Float64Array(5);
 
 function face(x, y, z, o) {
   let l = 0;
@@ -40,11 +40,15 @@ function flats() {
 const HOPS = 12, TRACED = RAYS / 2, TIMES = Float32Array.from({ length: 10 }, (_, j) => 0.02 * 2 ** j), decay = new Float32Array(10).fill(-1), sum = new Float64Array(10), HOP = new Float64Array(8);
 let goes = 0, told = 0, hop = 0, seed = 1, round = 4, looked = 0, inside = 0, outs = 0, long_ = 0;
 const rnd = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return (seed >>> 0) / 4294967296; };
-export const rests = () => goes === 0;
-export function lined(whole) { if (whole) { flats(); starts(); } if (whole || decay[0] < 0) says(); }
-export function bounced(n) { const was = told, went = goes > 0 ? bounces(n) : 0; if (goes === 0 || told !== was) says(); return went; }
-function starts() {
-  goes = TRACED; told = hop = outs = long_ = 0; sum.fill(0); seed = 12345;
+
+
+let due = false, first = true;
+export const ended = () => goes === 0, rests = () => goes === 0 && !due;
+export function lined(whole, moved) { if (whole) { flats(); if (moved || goes === 0) starts(moved); else due = true; } if (whole || decay[0] < 0) says(); }
+export function bounced(n) { if (goes === 0 && due) starts(false); const was = told, went = goes > 0 ? bounces(n) : 0; if (goes === 0 || told !== was) says(); return went; }
+function starts(from) {
+  first = from;
+  due = false; goes = TRACED; told = hop = outs = long_ = 0; sum.fill(0); seed = 12345;
   let s1 = 0, n = 0; for (let k = 0; k < RAYS; k++) if (far[k] >= 0 && far[k] < FAR) { s1 += far[k]; n++; }
   round = n === 0 ? 4 : Math.max(4, (1.5 * s1) / n);
 }
@@ -58,10 +62,10 @@ function bounces(n) {
     const k = 2 * (TRACED - goes);
     if (hop === 0) {
       const d = far[k]; looked = inside = 0; if (d < 0 || d >= FAR) { outs++; long_ += FAR; goes--; continue; }
-      HOP[0] = EAR[0] + dir[3 * k] * (d - 0.05); HOP[1] = EAR[1] + dir[3 * k + 1] * (d - 0.05); HOP[2] = EAR[2] + dir[3 * k + 2] * (d - 0.05); LINE[3] = HOP[3] = dir[3 * k]; LINE[4] = HOP[4] = dir[3 * k + 1]; LINE[5] = HOP[5] = dir[3 * k + 2]; HOP[6] = d; HOP[7] = 1 - took[k]; face(HOP[0], HOP[1], HOP[2], 3 * k);
+      HOP[0] = EAR[0] + dir[3 * k] * (d - 0.05); HOP[1] = EAR[1] + dir[3 * k + 1] * (d - 0.05); HOP[2] = EAR[2] + dir[3 * k + 2] * (d - 0.05); LINE[3] = HOP[3] = dir[3 * k]; LINE[4] = HOP[4] = dir[3 * k + 1]; LINE[5] = HOP[5] = dir[3 * k + 2]; HOP[6] = d; HOP[7] = 1 - took[k]; face(HOP[0], HOP[1], HOP[2], HERE);
     }
     
-    let x = faces[3 * k], y = faces[3 * k + 1], z = faces[3 * k + 2], ux = +HOP[3], uy = +HOP[4], uz = +HOP[5];
+    let x = faces[HERE], y = faces[HERE + 1], z = faces[HERE + 2], ux = +HOP[3], uy = +HOP[4], uz = +HOP[5];
     if (rnd() > SPREAD) { const s = 2 * (ux * x + uy * y + uz * z); ux -= s * x; uy -= s * y; uz -= s * z; } else { const c = 2 * rnd() - 1, r = Math.sqrt(1 - c * c), a = 6.2831853 * rnd(); ux = x + r * Math.cos(a); uy = y + c; uz = z + r * Math.sin(a); const l = Math.hypot(ux, uy, uz) || 1; ux /= l; uy /= l; uz /= l; }
     LINE[0] = HOP[0] + x * 0.1; LINE[1] = HOP[1] + y * 0.1; LINE[2] = HOP[2] + z * 0.1; LINE[3] = ux; LINE[4] = uy; LINE[5] = uz; march(space, FAR); did++; hop++;
     const d = +LINE[6], l1 = HOP[6] + d;
@@ -69,7 +73,7 @@ function bounces(n) {
     if (d >= FAR) { outs++; long_ += l1; goes--; hop = 0; continue; }
     HOP[0] += x * 0.1 + ux * (d - 0.05); HOP[1] += y * 0.1 + uy * (d - 0.05); HOP[2] += z * 0.1 + uz * (d - 0.05); HOP[3] = ux; HOP[4] = uy; HOP[5] = uz; HOP[6] = l1;
     HOP[7] *= 1 - KEEPS[matter(space, HOP[0] + ux * 0.2, HOP[1] + uy * 0.2, HOP[2] + uz * 0.2)];
-    face(HOP[0], HOP[1], HOP[2], 3 * k);
+    face(HOP[0], HOP[1], HOP[2], HERE);
     if (hop === HOPS || HOP[7] < 1e-5) {
       
       long_ += l1; const pace = Math.log(Math.max(1e-6, HOP[7])) / l1 - outs / long_, by = looked > 0 ? inside / looked : 1;
@@ -78,7 +82,7 @@ function bounces(n) {
     }
   }
   
-  const done = TRACED - goes; if (goes === 0 || done - told >= TRACED / 4) { told = done; for (let j = 0; j < TIMES.length; j++) decay[j] = sum[j] / done; }
+  const done = TRACED - goes; if (goes === 0 || (first && done - told >= TRACED / 4)) { told = done; for (let j = 0; j < TIMES.length; j++) decay[j] = sum[j] / done; }
   return did;
 }
 function says() {

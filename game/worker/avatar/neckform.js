@@ -12,7 +12,16 @@ const spline = (t, w, d) => { const u = 1 - t, tt = t * t; w[0] = (u * u * u) / 
 
 const SOFT = WOMAN.slice(); for (let j = 0; j < ROWS; j++) { const k = ((t) => t * t * (3 - 2 * t))(Math.min(1, Math.max(0, (LOW + j * STEP - 1.385) / 0.035))), c = [0, 1, 2].map((h) => { let t = 0; for (let i = 0; i < COLS; i++) t += WOMAN[j * COLS + i] * Math.cos(h * i * WAY) * (i % (COLS - 1) ? 1 : 0.5); return (t * (h ? 2 : 1)) / (COLS - 1); }); for (let i = 0; i < COLS; i++) SOFT[j * COLS + i] += k * (c[0] + c[1] * Math.cos(i * WAY) + c[2] * Math.cos(2 * i * WAY) - WOMAN[j * COLS + i]); }
 
-export function neckOf(m, fat = 0, slim = 1, heft = fat, soft = false, root = 0) { const G = soft ? SOFT : WOMAN.map((v, i) => v + (MAN[i] - v) * m + (BUILT[i] - MAN[i]) * root), far = 0.035 + 0.052 * Math.min(heft, 1), grow = 1 + 0.16 * fat;
+
+
+
+const MUSCLE = WOMAN.map((_, i) => {
+  const t = Math.floor(i / COLS) / (ROWS - 1), a = (i % COLS) * WAY;
+  const ridge = a - (0.24 + 1.54 * t), bell = x => Math.exp(-x*x);
+  return Math.sin(Math.PI*t)**2 * (0.0033 * bell(ridge / 0.3)
+    - 0.0024 * bell((ridge - 0.52) / 0.55) - 0.0016 * bell(a / 0.65));
+});
+export function neckOf(m, fat = 0, slim = 1, heft = fat, soft = false, root = 0) { const G = soft ? SOFT : WOMAN.map((v, i) => v + (MAN[i] - v) * m + (BUILT[i] - MAN[i]) * root + MUSCLE[i] * (1 + 0.48*m) * (1 - 0.85*fat)), far = 0.035 + 0.052 * Math.min(heft, 1), grow = 1 + 0.16 * fat;
   
   return (s, c, y, q, ends) => { const before = ease((c - 0.2) / 0.5); q[4] = before; q[5] = ease((-c - 0.3) / 0.6); q[6] = 1.442 - 0.037 * before; if (ends) return q;
     const u = Math.atan2(s, c) / WAY, i = Math.min(COLS - 2, Math.floor(u)), v = clamp((y - LOW) / STEP, 0, ROWS - 1), j = Math.min(ROWS - 2, Math.floor(v)); spline(u - i, A, dA); spline(v - j, B, dB); let r = 0, ru = 0, ry = 0;

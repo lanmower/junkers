@@ -40,7 +40,7 @@ const textsOf = (f) => [f.exports.shader, ...f.passes.map((p) => p.shader), ...[
 export class Registry {
   constructor({ accessor, isHaving = () => false, filters32 = false } = {}) {
     this.world = new World({ accessor }); this.isHaving = isHaving; this.filters32 = filters32;
-    this.files = new Map(); this.parts = new Map(); this.passes = []; this.layers = new Map(); this.surfaceList = []; this.firstCamera = 8; this.version = 0;
+    this.uniforms = undefined; this.files = new Map(); this.parts = new Map(); this.passes = []; this.layers = new Map(); this.surfaceList = []; this.firstCamera = 8; this.version = 0;
   }
 
   add(path, exports, facts = {}) {
@@ -70,6 +70,11 @@ export class Registry {
     return file;
   }
 
+  isNumbered(path) {
+    const f = this.files.get(path); if (!f) return false;
+    f.deep ??= deepNames(textsOf(f)); return f.deep.has("vertexIndex");
+  }
+
   isDeep(name) {
     for (const f of this.files.values()) { f.deep ??= deepNames(textsOf(f)); if (f.deep.has(name)) return true; }
     return false;
@@ -81,6 +86,15 @@ export class Registry {
   }
 
   surfaceLayers() { let n = 0; for (const s of this.surfaceList) n = Math.max(n, s.layer + 1); return n; }
+
+  unnamed(part, mesh) {
+    const file = this.files.get(part.file); if (!file) return null;
+    const name = "unnamed" + (this.unnamedCount = (this.unnamedCount ?? 0) + 1), at = part.file + "#" + name, own = this.world.files.get(part.path);
+    file.prefixes.push(at); this.world.add(at, [], { surfaces: part.e.surfaces ?? file.exports.surfaces });
+    const its = this.world.files.get(at); if (own) for (const word of OWN) if (own.items.has(word)) its.items.set(word, own.items.get(word));
+    const made = { path: at, file: part.file, name, exports: { ...part.e, mesh, loose: true, lods: undefined, instances: undefined }, property: null, blend: part.blend };
+    this.parts.set(at, made); this.measured = false; this.measure(); return made;
+  }
 
   drop(path) { const had = this.files.get(path); if (!had) return; this.files.delete(path); this.parts.delete(path); for (const at of had.prefixes) { this.parts.delete(at); this.world.drop(at); } this.world.drop(path); this.restack(); this.version++; }
 
@@ -119,7 +133,7 @@ export class Registry {
     const fn = this.fnOf(p);
     if (p.entry === "fragment" || p.entry === "overlay") return (p.kind = "draw");
     if (!fn && p.pass.camera !== undefined && p.file.startsWith("lib/")) return (p.kind = "draw");
-    if (!fn) throw new Error(p.file + ": the pass '" + p.label + "' names fn " + p.entry + " and no shader says it");
+    if (!fn) throw Object.assign(new Error(p.file + ": the pass '" + p.label + "' names fn " + p.entry + " and no shader says it"), { isUnsaid: p.file.startsWith("lib/") });
     if (fn.params.some((x) => x.type === "Pixel") || (fn.params.length === 0 && p.targets.length > 0 && !this.world.buffers.has(p.targets[0]))) return (p.kind = "screen");
     const first = fn.params[0];
     if (first && !first.builtin && first.name !== "" && this.world.findOf(first.type, fn.file, null)?.kind === "struct" && fn.returns !== first.type || first?.type === "VertexOutput") return (p.kind = "draw");
@@ -164,7 +178,7 @@ export class Registry {
     const kind = this.kindOf(p), w = this.world, pass = p.pass;
     const targets = p.targets.filter((t) => !w.buffers.has(t)).map((t) => ({ name: t, format: SCREENS.has(t) ? "rgba8unorm" : (formats[t] ?? w.textures.get(t)?.format ?? missing(p, t)) }));
     const colours = targets.filter((t) => sampledAs(t.format) !== "depth"), eye = pass.camera === undefined || pass.mainCamera === true;
-    const base = { file: p.file, entry: p.entry, targets: colours, main: eye, eye: pass.camera === undefined, depth: colours.length === 0 && targets.length > 0, filters32, encode: p.targets.some((t) => SCREENS.has(t)) && pass.encoded !== true };
+    const base = { file: p.file, entry: p.entry, targets: colours, main: eye, eye: pass.camera === undefined, depth: colours.length === 0 && targets.length > 0, filters32, uniforms: this.uniforms, encode: p.targets.some((t) => SCREENS.has(t)) && pass.encoded !== true };
     if (kind === "compute") return { ...base, kind, main: true, eye: true, target: p.targets.length === 1 && w.buffers.has(p.targets[0]) ? p.targets[0] : undefined, round: pass.round, targets: [] };
     if (kind === "screen") return { ...base, kind, solid: colours.some((t) => w.textures.get(t.name)?.dimension === "3d"), tiles: pass.tiles ? pass.awake : undefined, stored: pass.surfaces === true ? this.storedBy(p) : undefined };
     const e = part.exports, attributes = { ...(e.attributes ?? {}) };

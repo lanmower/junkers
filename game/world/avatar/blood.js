@@ -2,24 +2,30 @@ import{run as $run}from"../../../spawn/core/run.mjs";import{module as $module}fr
   let a: f32 = max(0.0, ((1.0 - (x * x)) - (y * y)));
   return (a * a);
 }`;avatarBloodShows.wgsl=`fn avatarStrange_j6qlw1(own: vec3f) -> f32 {
-  return max((1.0 - smooth__2c6b9f(0.07, 0.2, (own[1] / max(max(own[0], own[2]), 0.001)))), (1.0 - smooth__2c6b9f(0.55, 0.85, (own[0] / max(max(own[1], own[2]), 0.001)))));
+  return max((1.0 - smooth__1yus4sk(0.07, 0.2, (own[1] / max(max(own[0], own[2]), 0.001)))), (1.0 - smooth__1yus4sk(0.55, 0.85, (own[0] / max(max(own[1], own[2]), 0.001)))));
 }
-fn smooth__2c6b9f(a: f32, b: f32, x: f32) -> f32 {
-  let t: f32 = min(max(((x - a) / (b - a)), 0.0), 1.0);
+fn smooth__1yus4sk(from_: f32, to: f32, value: f32) -> f32 {
+  let t: f32 = clamp__1izd6cj(((value - from_) / (to - from_)), 0.0, 1.0);
   return ((t * t) * (3.0 - (2.0 * t)));
+}
+fn clamp__1izd6cj(value: f32, low: f32, high: f32) -> f32 {
+  return select(select(value, high, (value > high)), low, (value < low));
 }
 fn avatarBloodShows(own: vec3f) -> f32 {
   let red: f32 = (1.0 - (own[1] / max(own[0], 0.001)));
-  return ((smooth__2c6b9f(0.02, 0.36, red) * (1.0 - avatarStrange_j6qlw1(own))) * (1.05 + max((1.0 - (1.7 * (((0.2126 * own[0]) + (0.7152 * own[1])) + (0.0722 * own[2])))), 0.0)));
+  return ((smooth__1yus4sk(0.02, 0.36, red) * (1.0 - avatarStrange_j6qlw1(own))) * (1.05 + max((1.0 - (1.7 * (((0.2126 * own[0]) + (0.7152 * own[1])) + (0.0722 * own[2])))), 0.0)));
 }`;avatarBloomOf.wgsl=`fn avatarFour_1r0m45k(a: vec4f, b: vec4f, c: vec4f, d: vec4f) -> vec4f {
   return vec4f((((a[0] + b[0]) + c[0]) + d[0]), (((a[1] + b[1]) + c[1]) + d[1]), (((a[2] + b[2]) + c[2]) + d[2]), (((a[3] + b[3]) + c[3]) + d[3]));
 }
-fn smooth__2c6b9f(a: f32, b: f32, x: f32) -> f32 {
-  let t: f32 = min(max(((x - a) / (b - a)), 0.0), 1.0);
+fn smooth__1yus4sk(from_: f32, to: f32, value: f32) -> f32 {
+  let t: f32 = clamp__1izd6cj(((value - from_) / (to - from_)), 0.0, 1.0);
   return ((t * t) * (3.0 - (2.0 * t)));
 }
+fn clamp__1izd6cj(value: f32, low: f32, high: f32) -> f32 {
+  return select(select(value, high, (value > high)), low, (value < low));
+}
 fn avatarLimbOn_1q8n9cq(b: f32, w: f32, from_: f32, many: f32, end: f32, ends: f32, joint: f32) -> vec4f {
-  let at: f32 = select((b - from_), (3.0 * (b - 168.0)), (((from_ == 12.0) && (b >= 168.0)) && (b < 170.0)));
+  let at: f32 = select((b - from_), (3.0 * (b - 170.0)), (((from_ == 12.0) && (b >= 170.0)) && (b < 172.0)));
   let is: bool = ((at >= 0.0) && (at < many));
   let third: f32 = (at - (3.0 * floor((at / 3.0))));
   return vec4f(select(0.0, w, (is && (third == 0.0))), select(0.0, w, (is && (third == 1.0))), select(0.0, w, ((is && (third == 2.0)) || ((b >= end) && (b < (end + ends))))), select(0.0, w, ((b >= joint) && (b < (joint + 2.0)))));
@@ -31,10 +37,10 @@ fn avatarBloomOf(b: vec4f, w: vec4f, n: vec3f, side: f32, bloom: f32) -> vec4f {
   let arm: vec4f = avatarFour_1r0m45k(avatarLimbOn_1q8n9cq(b[0], w[0], 6.0, 6.0, 20.0, 30.0, 158.0), avatarLimbOn_1q8n9cq(b[1], w[1], 6.0, 6.0, 20.0, 30.0, 158.0), avatarLimbOn_1q8n9cq(b[2], w[2], 6.0, 6.0, 20.0, 30.0, 158.0), avatarLimbOn_1q8n9cq(b[3], w[3], 6.0, 6.0, 20.0, 30.0, 158.0));
   let leg: vec4f = avatarFour_1r0m45k(avatarLimbOn_1q8n9cq(b[0], w[0], 12.0, 6.0, 162.0, 2.0, 160.0), avatarLimbOn_1q8n9cq(b[1], w[1], 12.0, 6.0, 162.0, 2.0, 160.0), avatarLimbOn_1q8n9cq(b[2], w[2], 12.0, 6.0, 162.0, 2.0, 160.0), avatarLimbOn_1q8n9cq(b[3], w[3], 12.0, 6.0, 162.0, 2.0, 160.0));
   let on: vec4f = avatarFour_1r0m45k(avatarTrunkOn_rb4qum(b[0], w[0]), avatarTrunkOn_rb4qum(b[1], w[1]), avatarTrunkOn_rb4qum(b[2], w[2]), avatarTrunkOn_rb4qum(b[3], w[3]));
-  let elbow: f32 = smooth__2c6b9f(0.0, 1.0, ((4.0 * (arm[0] + (0.5 * arm[3]))) * (arm[1] + (0.5 * arm[3]))));
+  let elbow: f32 = smooth__1yus4sk(0.0, 1.0, ((4.0 * (arm[0] + (0.5 * arm[3]))) * (arm[1] + (0.5 * arm[3]))));
   let thigh: f32 = (leg[0] + (0.5 * leg[3]));
   let low: f32 = (leg[1] + (0.5 * leg[3]));
-  let knee: f32 = (smooth__2c6b9f(0.0, 1.0, ((4.0 * low) * (1.0 - low))) * (1.0 - leg[2]));
+  let knee: f32 = (smooth__1yus4sk(0.0, 1.0, ((4.0 * low) * (1.0 - low))) * (1.0 - leg[2]));
   let out: f32 = (0.7071 * ((side * n[0]) + n[1]));
   let inner: f32 = max(((-side) * n[0]), 0.0);
   let ahead: f32 = max(n[2], 0.0);
@@ -43,8 +49,8 @@ fn avatarBloomOf(b: vec4f, w: vec4f, n: vec3f, side: f32, bloom: f32) -> vec4f {
   let upper: f32 = ((arm[0] + (0.5 * on[0])) + (0.5 * arm[3]));
   let fore: f32 = (arm[1] + (0.5 * arm[3]));
   let chest: f32 = (on[2] + (0.5 * on[0]));
-  let point: f32 = (elbow * smooth__2c6b9f((-0.1), 1.0, ((0.95 * (-n[2])) + (0.1 * out))));
-  let cup: f32 = (knee * smooth__2c6b9f((-0.5), 1.0, ((0.94 * n[2]) - ((0.35 * side) * n[0]))));
+  let point: f32 = (elbow * smooth__1yus4sk((-0.1), 1.0, ((0.95 * (-n[2])) + (0.1 * out))));
+  let cup: f32 = (knee * smooth__1yus4sk((-0.5), 1.0, ((0.94 * n[2]) - ((0.35 * side) * n[0]))));
   let crest: f32 = ((((leg[1] * ahead) * ahead) * ahead) * (1.0 - knee));
   let inward: f32 = ((1.0 - out) / 2.0);
   let outside: f32 = (out + ((bloom * inward) * inward));

@@ -5,29 +5,45 @@ import{run as $run}from"../../../spawn/core/run.mjs";import{module as $module}fr
   return vec3f((r * cos(a)), y, (r * sin(a)));
 }`;
 
-import "./ways.js";
+
 export const listed = [];
 
 export const DISC = 3, GATHER = 128;
 export function skyWayOf(i) { const y = 1 - (2 * i + 1) / GATHER, r = Math.sqrt(1 - y * y), a = i * 2.39996323; return [r * Math.cos(a), y, r * Math.sin(a)]; }
-
-const skyWeights = new Float32Array(576), bits = new Uint32Array(skyWeights.buffer);
-for (let n = 0, ways = Array.from({ length: GATHER }, (_, i) => skyWayOf(i)); n < 8; n++) { const c = ways.map((w) => (n & 1 ? w[0] : -w[0]) + (n & 2 ? w[1] : -w[1]) + (n & 4 ? w[2] : -w[2])); let sum = 0, k = n * 72; for (const x of c) if (x > 0) sum += x; for (let i = 0; i < GATHER; i++) if (c[i] > 0) { skyWeights[k] = Math.fround(c[i]) / sum; bits[k] = ((bits[k] - i + 64) & -128) + i; k++; } }
-export const buffers = { skyWeights, skyCorners: () => 128 };
-export const textures = { skyWay: { format: "rgba16float", size: [GATHER, 1] } };
-export const passes = [{ label: "sky light samples", shader: "skyWays", target: "skyWay" }, { label: "sky light gathered", shader: "skyGathers", count: 72, anew: true }];
+export const buffers = { skySH: () => 64 };
+export const textures = { skyWay: { format: "rgba16float", size: [GATHER + 1, 1] } };
+export const passes = [{ label: "sky light samples", shader: "skyWays", target: "skyWay" }, { label: "sky light gathered", shader: "skyGathers", count: 3 * GATHER, anew: true }];
 export const shader = `
 ${skyWayOf.wgsl}
-var<storage, read_write> skyCorners: array<vec4f, 8>;
-var<storage, read> skyWeights: array<vec4f, 144>;
-var<storage, read> skyRows: array<vec4f, 128>;
-fn skyWays(p: Pixel) -> vec4f { return skyKept_(p.px.x, vec4f(min(environment(skyWayOf(f32(p.px.x))), vec3f(${DISC}.0)), 1.0)); }
-var<workgroup> skyParts_: array<vec3f, 72>;
-@compute @workgroup_size(72) fn skyGathers(@builtin(local_invocation_index) t: u32) {
-  let s = skyWeights[2u * t]; let u = skyWeights[2u * t + 1u]; let a = bitcast<vec4u>(s) & vec4u(127u); let b = bitcast<vec4u>(u) & vec4u(127u);
-  skyParts_[t] = ${[..."xyzw"].map((c) => `skyRows[a.${c}].rgb * s.${c} + skyRows[b.${c}].rgb * u.${c}`).join(" + ")};
-  workgroupBarrier();
-  if (t % 9u == 0u) { skyCorners[t / 9u] = vec4f(${[...Array(9).keys()].map((k) => `skyParts_[t + ${k}u]`).join(" + ")}, 1.0); }
+// Evaluate the sky in every lane before branching so the game can use derivatives.
+// The extra texel holds the air at the camera.
+fn skyWays(p: Pixel) -> vec4f {
+  let i = u32(p.px.x); let rgb = environment(skyWayOf(f32(i % ${GATHER}u)));
+  if (i == ${GATHER}u) {
+    if (skyMist__said) { return skyMist_(); }
+    return vec4f(0.0);
+  }
+  return vec4f(min(rgb, vec3f(${DISC}.0)), 1.0);
+}
+// Each workgroup owns one color. Scalar air slots let the groups write independently.
+// Readers see three harmonics and a fourth vec4 of lit air and log2 transmission per meter.
+struct SkySums_ { rgb: array<vec4f, 3>, air: array<f32, 4> }
+var<storage, read_write> skySH: SkySums_;
+var<workgroup> skyParts_: array<vec4f, ${GATHER}>;
+@compute @workgroup_size(${GATHER}) fn skyGathers(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_index) t: u32) {
+  let c = textureLoad(skyWay, vec2u(t, 0u), 0)[group.x] / ${GATHER}.0;
+  let w = 2.0 * skyWayOf(f32(t));
+  skyParts_[t] = vec4f(c, c * w);
+  for (var stride = ${GATHER / 2}u; stride > 0u; stride >>= 1u) {
+    workgroupBarrier();
+    if (t < stride) { skyParts_[t] += skyParts_[t + stride]; }
+  }
+  if (t == 0u) {
+    let air = textureLoad(skyWay, vec2u(${GATHER}u, 0u), 0);
+    skySH.rgb[group.x] = skyParts_[0];
+    skySH.air[group.x] = air[group.x] * skyParts_[0].x;
+    if (group.x == 0u) { skySH.air[3] = -${Math.LOG2E} * max(air.a, 0.0); }
+  }
 }
 `;
 

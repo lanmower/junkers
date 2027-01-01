@@ -33,7 +33,7 @@ export const shader = `${glance("avatar_glimpse_n", "avatar_outline_n")}
 struct VertexOutput { at: vec3f, normal: vec3f, tone: vec3f, soft: f32 }
 fn vertex(v: VertexInput, k: Thing) -> VertexOutput {
   _ = unseen_; var c: VertexOutput; c.thing = k;
-  let part = v.by.x; let p = glance_(k, v.glance, v.by); let none = p.w < 0.0 || (isEye && camera.layer_ < 0.5 && motion_body_stood(k) > 0.0); let b = glanceTone_(p.w); c.tone = b * b; c.soft = select(0.2025, 0.45, part < 2u || part == 11u);
+  let part = v.by.x; let p = glance_(k, v.glance, v.by); let none = p.w < 0.0 || ((isDepth_ || (isEye && camera.layer_ < 0.5)) && motion_body_stood(k) > 0.0); let b = glanceTone_(p.w); c.tone = b * b; c.soft = select(0.2025, 0.45, part < 2u || part == 11u);
   c.at = toWorld(vec3f(0.0, select(-0.5, 0.0, none), 0.0), k) + rotate(p.xyz, k) * select(size_y(k), 0.0, none); c.normal = rotate(v.normal.xyz, k); return c;
 }
 fn fragment(c: VertexOutput) -> Lit { if (!c.frontFacing) { discard; } soft_(c.soft, c.tone); return face_(c.tone, c.at, normalize(c.normal)); }

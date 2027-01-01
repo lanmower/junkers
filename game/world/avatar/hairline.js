@@ -7,30 +7,30 @@ import{run as $run}from"../../../spawn/core/run.mjs";import{module as $module}fr
   return max((over / sqrt((1.0 + (steep * steep)))), (over - 12.0));
 }
 fn avatarHairAt_zm5h52(round_: f32) -> f32 {
-  return (((((35.0 - (3.0 * smooth__2c6b9f(22.0, 40.0, round_))) - (25.0 * smooth__2c6b9f(32.0, 60.0, round_))) - (26.0 * smooth__2c6b9f(67.0, 86.0, round_))) + (20.0 * smooth__2c6b9f(85.0, 91.0, round_))) - (54.5 * smooth__2c6b9f(88.0, 176.0, round_)));
+  return (((((35.0 - (3.0 * smooth__1yus4sk(22.0, 40.0, round_))) - (25.0 * smooth__1yus4sk(32.0, 60.0, round_))) - (26.0 * smooth__1yus4sk(67.0, 86.0, round_))) + (20.0 * smooth__1yus4sk(85.0, 91.0, round_))) - (54.5 * smooth__1yus4sk(88.0, 176.0, round_)));
 }
-fn smooth__2c6b9f(a: f32, b: f32, x: f32) -> f32 {
-  let t: f32 = min(max(((x - a) / (b - a)), 0.0), 1.0);
+fn smooth__1yus4sk(from_: f32, to: f32, value: f32) -> f32 {
+  let t: f32 = clamp__1izd6cj(((value - from_) / (to - from_)), 0.0, 1.0);
   return ((t * t) * (3.0 - (2.0 * t)));
+}
+fn clamp__1izd6cj(value: f32, low: f32, high: f32) -> f32 {
+  return select(select(value, high, (value > high)), low, (value < low));
 }
 fn mix__1mm36jn(a: f32, b: f32, t: f32) -> f32 {
   return (a + ((b - a) * t));
-}
-fn clamp__smlrmc(x: f32, a: f32, b: f32) -> f32 {
-  return select(select(x, b, (x > b)), a, (x < a));
 }
 fn avatarScalp(x: f32, y: f32, z: f32, cut: f32, hairs: f32, dots: f32) -> f32 {
   let deep: f32 = avatarHairIn_3u8utb(x, y, z);
   let round_: f32 = (atan2(abs(x), z) * 57.29578);
   let up: f32 = (atan2(y, length(vec2f(x, z))) * 57.29578);
   let from_: f32 = mix__1mm36jn((-5.8), (-5.1), hairs);
-  let grown: f32 = smooth__2c6b9f(from_, (from_ + 10.0), deep);
-  let behind: f32 = smooth__2c6b9f(100.0, 150.0, round_);
+  let grown: f32 = smooth__1yus4sk(from_, (from_ + 10.0), deep);
+  let behind: f32 = smooth__1yus4sk(100.0, 150.0, round_);
   let low: f32 = mix__1mm36jn((-9.0), (-34.0), behind);
-  let side: f32 = smooth__2c6b9f(40.0, 62.0, round_);
-  let left: f32 = clamp__smlrmc(((up - low) / mix__1mm36jn(38.0, 48.0, behind)), 0.0, 1.0);
-  let faded: f32 = smooth__2c6b9f(0.0, 1.0, (left + (((0.5 * (dots - 0.5)) * (1.0 - left)) * smooth__2c6b9f(0.0, 0.12, left))));
-  let burn: f32 = ((smooth__2c6b9f(64.0, 72.0, round_) * (1.0 - smooth__2c6b9f(90.0, 96.0, round_))) * (1.0 - smooth__2c6b9f((-20.0), 14.0, up)));
+  let side: f32 = smooth__1yus4sk(40.0, 62.0, round_);
+  let left: f32 = clamp__1izd6cj(((up - low) / mix__1mm36jn(38.0, 48.0, behind)), 0.0, 1.0);
+  let faded: f32 = smooth__1yus4sk(0.0, 1.0, (left + (((0.5 * (dots - 0.5)) * (1.0 - left)) * smooth__1yus4sk(0.0, 0.12, left))));
+  let burn: f32 = ((smooth__1yus4sk(64.0, 72.0, round_) * (1.0 - smooth__1yus4sk(90.0, 96.0, round_))) * (1.0 - smooth__1yus4sk((-20.0), 14.0, up)));
   return (((grown * grown) * (1.0 - (0.85 * burn))) * mix__1mm36jn(1.0, (0.94 * faded), (cut * side)));
 }`;
 

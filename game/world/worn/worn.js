@@ -1,4 +1,4 @@
-import{me}from"../../../spawn/net/players.mjs";import{hasAuthority,runs as $runs}from"../../../spawn/net/authority.mjs";import{gpu,parts}from"../../../spawn/draw/gpu.mjs";import{Worker,canvas}from"../../../spawn/device/device.mjs";import{changedAt as $changedAt,destroy,drop as $drop,goneAt as $goneAt,havingAt as $havingAt,later as $later,module as $module,on,spawnAt as $spawnAt}from"../../../spawn/core/world.mjs";import{adds as $adds,run as $run,site as $site}from"../../../spawn/core/run.mjs";import*as $m from"./worn.js";$run.rule=3;const $z=(v)=>{$run.add=0;return v};const $s0=$site("worn/worn.js",148,0),$s1=$site("worn/worn.js",170,1),$s2=$site("worn/worn.js",186,2),$s3=$site("worn/worn.js",187,3),$s4=$site("worn/worn.js",196,4),$s5=$site("worn/worn.js",197,5);
+import{me}from"../../../spawn/net/players.mjs";import{hasAuthority,runs as $runs}from"../../../spawn/net/authority.mjs";import{gpu,parts}from"../../../spawn/draw/gpu.mjs";import{Worker,canvas}from"../../../spawn/device/device.mjs";import{changedAt as $changedAt,destroy,drop as $drop,goneAt as $goneAt,havingAt as $havingAt,later as $later,module as $module,on,spawnAt as $spawnAt}from"../../../spawn/core/world.mjs";import{adds as $adds,caught as $caught,held as $held,run as $run,site as $site,woke as $woke}from"../../../spawn/core/run.mjs";import*as $m from"./worn.js";$run.rule=3;const $z=(v)=>{$run.add=0;return v};const $s0=$site("worn/worn.js",148,0),$s1=$site("worn/worn.js",170,1),$s2=$site("worn/worn.js",187,2),$s3=$site("worn/worn.js",188,3),$s4=$site("worn/worn.js",197,4),$s5=$site("worn/worn.js",198,5);
 
 
 import { bodies } from "../lib/bodies.mjs";
@@ -37,12 +37,12 @@ function yields(by) {
 
 
 
-async function formed(t, size, lod) {
-  const drawn = parts(t).filter((p) => p.model !== undefined || typeof p.mesh === "function"), solid = drawn.filter((p) => p.pointerEvents !== "none"), ps = solid.length ? solid : drawn, ns = await Promise.all(ps.map((p) => gpu.mesh(p.mesh ?? p.model, t, lod ?? bodies.fitLod?.(p.property) ?? 1)));
+async function formed(t, size, lod) {const $r=$run.rule,$t=$run.thing;try{
+  const drawn = parts(t).filter((p) => p.model !== undefined || typeof p.mesh === "function"), solid = drawn.filter((p) => p.pointerEvents !== "none"), ps = solid.length ? solid : drawn, ns = $woke($held(),await $caught( Promise.all(ps.map((p) => gpu.mesh(p.mesh ?? p.model, t, lod ?? bodies.fitLod?.(p.property) ?? 1))),$r,$t));
   return { ps, ns, key: ns.join() + "|" + size.join() };
-};$run.rule=3;
+}finally{$run.rule=$r;$run.thing=$t}}
 
-const shape = async ({ ps, ns }, size, tall) => ({ trees: await Promise.all(ns.map((n) => (n === 0 ? null : tree(n)))), sizes: ps.map((p) => (tall || p.model !== undefined ? [size[1], size[1], size[1]] : size)), box: size });;$run.rule=3;
+const shape = async ({ ps, ns }, size, tall) => ({ trees: $woke($held(),await $caught( Promise.all(ns.map((n) => (n === 0 ? null : tree(n)))))), sizes: ps.map((p) => (tall || p.model !== undefined ? [size[1], size[1], size[1]] : size)), box: size });
 const cloneTree = (T) => (Array.isArray(T) ? T.map((v) => (ArrayBuffer.isView(v) ? v.slice() : Array.isArray(v) ? cloneTree(v) : v)) : T);
 const cloneShape = (s) => ({ ...s, trees: s.trees.map((t) => (t ? cloneTree(t) : t)) });
 const buffersOf = (T, out) => { if (!Array.isArray(T)) return; for (let k = 0; k < T.length; k++) { const v = T[k]; if (ArrayBuffer.isView(v)) { if (v.buffer instanceof ArrayBuffer && v.buffer.byteLength > 0) out.add(v.buffer); } else if (Array.isArray(v)) buffersOf(v, out); } };
@@ -73,16 +73,16 @@ let hung = null; const swings = () => (hung ??= $later("worn/hung.js", () => imp
 const hungBy = (t) => { const h = t.at?.parent; return h && h["worn/hangs"] === t ? h : null; }, hungOn = (t, by) => { const h = hungBy(t); return h !== null && h.at?.parent === by ? h : null; }, carried = (t, by) => t.at.parent === by || hungOn(t, by) !== null;
 const rides = (t) => t.worn.by !== null && t.at !== undefined && carried(t, t.worn.by) && t.worn.laid.x !== 0;
 
-async function fit(f, b, key, given, S, tall, lone, part, spin) {
-  const W = await bodyOf(f, given, false); let B = lone || sent.includes(key) ? null : await bodyOf(b, S, tall);
+async function fit(f, b, key, given, S, tall, lone, part, spin) {const $r=$run.rule,$t=$run.thing;try{
+  const W = $woke($held(),await $caught( bodyOf(f, given, false),$r,$t)); let B = lone || sent.includes(key) ? null : $woke($held(),await $caught( bodyOf(b, S, tall),$r,$t));
   
   if (B !== null && sent.includes(key)) B = null;
   E[0] = spin[0]; E[1] = spin[1]; E[2] = spin[2]; turnOf(M, 0); const at = spin.slice(3);
-  const r = await works({ key, gone: gones.splice(0), body: lone ? NOTHING : B, thing: W, part: { ...part, one: f.ps.some((p) => p.model !== undefined), at: at.some((v) => v !== 0) ? at : null }, turn: [[M[0], M[3], M[6]], [M[1], M[4], M[7]], [M[2], M[5], M[8]]] });
+  const r = $woke($held(),await $caught( works({ key, gone: gones.splice(0), body: lone ? NOTHING : B, thing: W, part: { ...part, one: f.ps.some((p) => p.model !== undefined), at: at.some((v) => v !== 0) ? at : null }, turn: [[M[0], M[3], M[6]], [M[1], M[4], M[7]], [M[2], M[5], M[8]]] }),$r,$t));
   
   if (B !== null && thread !== null && r.lost !== true && r.threw !== true && !sent.includes(key)) { sent.push(key); if (sent.length > 8) gones.push(sent.shift()); }
   return r;
-};$run.rule=3;
+}finally{$run.rule=$r;$run.thing=$t}}
 
 const M = new Float64Array(9), puts = (f, v) => { if (!(f.x === Math.fround(v[0]) && f.y === Math.fround(v[1]) && f.z === Math.fround(v[2]))) { f.x = v[0]; f.y = v[1]; f.z = v[2]; } };
 
@@ -91,26 +91,26 @@ const said = (t) => { const s = t.size, { laid, size, rotation, grip } = t.worn;
 const gripName = (f, spin, part) => [f.key, spin.join(), ...(part.hand ? [part.scale, part.palm, part.tall, part.both] : [JSON.stringify(part)])].join(" "), gripKeep = (name, text) => { if (grips.size > 31) grips.clear(); grips.set(name, text); };
 const gripText = (name, fitting) => { const text = grips.get(name); if (text !== undefined) return text; let p = out.get(name); if (p === undefined) { out.set(name, (p = fitting().then(JSON.stringify))); const done = () => out.delete(name); p.then(done, done); } return p; };
 
-bodies.warms = async (t, by, on) => {
-  const [{ placed }] = await later(); if (t === undefined) return; const here = await placed(by, on), part = here?.part; if (!part || (part.way !== 'held' && part.way !== 'gloved') || t.size === undefined || by.size === undefined) return;
-  const given = three(t.size), spin = [0, 0, 0, 0, 0, 0], f = await formed(t, given, 1), name = gripName(f, spin, part);
-  const text = await gripText(name, () => fit(f, NOBODY, NOBODY.key, given, three(by.size), here.tall, true, part, spin)), r = JSON.parse(text); if (r.threw !== true && r.lost !== true) gripKeep(name, text);
-};;$run.rule=3;
-async function fits(t) {
+bodies.warms = async (t, by, on) => {const $r=$run.rule,$t=$run.thing;try{
+  const [{ placed }] = $woke($held(),await $caught( later(),$r,$t)); if (t === undefined) return; const here = $woke($held(),await $caught( placed(by, on),$r,$t)), part = here?.part; if (!part || (part.way !== 'held' && part.way !== 'gloved') || t.size === undefined || by.size === undefined) return;
+  const given = three(t.size), spin = [0, 0, 0, 0, 0, 0], f = $woke($held(),await $caught( formed(t, given, 1),$r,$t)), name = gripName(f, spin, part);
+  const text = $woke($held(),await $caught( gripText(name, () => fit(f, NOBODY, NOBODY.key, given, three(by.size), here.tall, true, part, spin)),$r,$t)), r = JSON.parse(text); if (r.threw !== true && r.lost !== true) gripKeep(name, text);
+}finally{$run.rule=$r;$run.thing=$t}};
+async function fits(t) {const $r=$run.rule,$t=$run.thing;try{
   const by = t.worn.by, on = t.worn.on, [given, spin] = said(t);
   
   const still = () => stands(t) && t.worn.by === by && t.worn.on === on;
-  const [{ placed }] = await later(); if (!still()) return;
-  const S = three(by.size), here = await placed(by, on); if (!still() || here === null) return;
+  const [{ placed }] = $woke($held(),await $caught( later(),$r,$t)); if (!still()) return;
+  const S = three(by.size), here = $woke($held(),await $caught( placed(by, on),$r,$t)); if (!still() || here === null) return;
   const { part, tall } = here;
   if (part === null) throw new Error("its wearer could not be read for where it goes");
-  const lone = part.way === 'held' || part.way === 'gloved', [b, f] = await Promise.all([lone ? NOBODY : formed(by, S), formed(t, given, 1)]); if (!still()) return;
+  const lone = part.way === 'held' || part.way === 'gloved', [b, f] = $woke($held(),await $caught( Promise.all([lone ? NOBODY : formed(by, S), formed(t, given, 1)]),$r,$t)); if (!still()) return;
   
   if (!lone && by.avatar?.home === false && canvas.getContext === undefined) return;
   const all = [lone && by.avatar !== undefined ? by.avatar.drawn : b.key, f.key, on, spin.join(), here.name ?? JSON.stringify(part)].join(" ");
   if (laid.get(t) === all && carried(t, by)) return;
   
-  const key = b.key, name = lone ? gripName(f, spin, part) : all, text = await gripText(name, () =>{const $r=$run.rule,$t=$run.thing;try{$run.rule=2;return  fit(f, b, key, given, S, tall, lone, part, spin);}finally{$run.rule=$r;$run.thing=$t}});
+  $run.rule=2;const key = b.key, name = lone ? gripName(f, spin, part) : all, text = $woke($held(),await $caught( gripText(name, () =>{const $r=$run.rule,$t=$run.thing;try{$run.rule=2;return  fit(f, b, key, given, S, tall, lone, part, spin);}finally{$run.rule=$r;$run.thing=$t}}),$r,$t));
   const r = JSON.parse(text);
   
   if (r.lost === true) { const i = sent.indexOf(key); if (i >= 0) sent.splice(i, 1); dues(t); return; }
@@ -123,14 +123,14 @@ async function fits(t) {
   
   let hold = null;
   if (r.grip && by.avatar !== undefined && bodies.holds) {
-    const g = r.grip, side = part.palm, scale = part.hand, to = (L) => L?.map((v) => Math.round(v / scale * 200) / 200), H = { said: 1, kind: g.kind, lo: to(g.lo), hi: to(g.hi), r: Math.round(g.r / scale * 500) / 500, roll: g.roll ?? undefined, two: to(g.two) }, K = await bodies.holds(by, side, H); if (!still() || !ours(t)) return;
+    const g = r.grip, side = part.palm, scale = part.hand, to = (L) => L?.map((v) => Math.round(v / scale * 200) / 200), H = { said: 1, kind: g.kind, lo: to(g.lo), hi: to(g.hi), r: Math.round(g.r / scale * 500) / 500, roll: g.roll ?? undefined, two: to(g.two) }, K = $woke($held(),await $caught( bodies.holds(by, side, H),$r,$t)); if (!still() || !ours(t)) return;
     if (K !== null) {
       hold = [side, H];
       const { told, off } = g; r.at = K.turn.map((row, i) => K.at[i] + row[0] * off[0] + row[1] * off[1] + row[2] * off[2]); r.turn = K.turn.map((row) => [0, 1, 2].map((j) => row[0] * told[0][j] + row[1] * told[1][j] + row[2] * told[2][j]));
     }
   }
   
-  const sw = (r.hangs || r.grip?.kind === "hangs") && part.bone !== null ? (await swings())[r.hangs ? "WAIST" : "HUNG"] : null; if (!still() || !ours(t)) return;
+  const sw = (r.hangs || r.grip?.kind === "hangs") && part.bone !== null ? ($woke($held(),await $caught( swings(),$r,$t)))[r.hangs ? "WAIST" : "HUNG"] : null; if (!still() || !ours(t)) return;
   const w = t.worn; if (w.covers !== r.covers) w.covers = r.covers;
   holds1(t, hold?.[0] ?? 0, hold?.[1] ?? null, (hold === null ? r.other : hold[1].two) ?? [0, 0, 0]);
   { const h = t["worn/hold"], kind = sw !== null ? "hangs" : h.side === 0 && h.kind === "hangs" ? "up" : h.kind; if (h.kind !== kind) h.kind = kind; }
@@ -156,8 +156,8 @@ async function fits(t) {
   if (part.bone === null) { if (t.bone !== undefined) $drop(t, "bone"); } else if (t.bone !== part.bone) t.bone = part.bone;
   if (a.parent !== by || Math.abs(a.x - at[0]) + Math.abs(a.y - at[1]) + Math.abs(a.z - at[2]) > 1e-4) t.at = [by, at[0], at[1], at[2]];
   if (Math.abs(R.qx * q[0] + R.qy * q[1] + R.qz * q[2] + R.qw * q[3]) < 0.999999) t.rotation = q;
-  if (was !== null) destroy(was);
-};$run.rule=3;
+  if (was !== null) destroy(was);;$run.rule=$r;
+}finally{$run.rule=$r;$run.thing=$t}}
 function seeks(b) {const $r=$run.rule,$t=$run.thing;try{ for (const t of alone) if (t.worn === undefined || t.worn.by !== null) alone.delete(t); else {$run.rule=2;if (t.player === b.player && ours(t)) { t.worn.by = b; alone.delete(t); };$run.rule=$r;};$run.rule=$r; }finally{$run.rule=$r;$run.thing=$t}}
 
 const mine = (t) => stands(t) && ours(t), meshes = (t) =>{const $r=$run.rule,$t=$run.thing;try{$run.rule=2;return  mine(t) && dues(t);}finally{$run.rule=$r;$run.thing=$t}};
@@ -172,7 +172,8 @@ const laysDue = () => {const $r=$run.rule,$t=$run.thing;try{
   for (const t of due) if (!flying.has(t)) { due.delete(t); if (mine(t)) lays(t); else if (stands(t) && !t.player && !rides(t)) { others.add(t); ear.wake?.(); } }
   left = due.size + alone.size + others.size !== 0;;$run.rule=$r;
 }finally{$run.rule=$r;$run.thing=$t}};
-bodies.worn = { wears, owes, dueIn, seeks, laysDue };
+
+export { owes, dueIn, seeks, laysDue };
 
 const comes = (t) => {
   const w = t.worn, by = w.by;

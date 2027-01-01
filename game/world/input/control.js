@@ -3,6 +3,8 @@ import{run as $run}from"../../../spawn/core/run.mjs";import{module as $module}fr
 
 
 export const local = true;
+
+export const pointerEvents = "none";
 export const moment = true;
 
 

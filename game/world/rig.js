@@ -1,4 +1,4 @@
-import{destroy,havingAt as $havingAt,module as $module,spawnAt as $spawnAt,time}from"../../spawn/core/world.mjs";import{me}from"../../spawn/net/players.mjs";import{mainCamera}from"../../spawn/draw/gpu.mjs";import{adds as $adds,run as $run,site as $site}from"../../spawn/core/run.mjs";import{runs as $runs}from"../../spawn/net/authority.mjs";import*as $m from"./rig.js";$run.rule=3;const $z=(v)=>{$run.add=0;return v};const $s0=$site("rig.js",20,0),$s1=$site("rig.js",121,1);import {strike} from "./concussion.js"
+import{destroy,havingAt as $havingAt,module as $module,spawnAt as $spawnAt,time}from"../../spawn/core/world.mjs";import{me}from"../../spawn/net/players.mjs";import{mainCamera}from"../../spawn/draw/gpu.mjs";import{adds as $adds,run as $run,site as $site}from"../../spawn/core/run.mjs";import{runs as $runs}from"../../spawn/net/authority.mjs";import*as $m from"./rig.js";$run.rule=3;const $z=(v)=>{$run.add=0;return v};const $s0=$site("rig.js",19,0),$s1=$site("rig.js",21,1),$s2=$site("rig.js",122,2);import {strike} from "./concussion.js"
 import {bleedKnees} from "./bleed.js"
 import {raid} from "./raid.js"
 import {mounts} from "./mounts.js"
@@ -16,8 +16,9 @@ const built=new Map()
 const sweep={next:-1}
 function retireStrays(){const $r=$run.rule,$t=$run.thing;try{
  const live=new Set()
+ for(const kind of ['bike','trike'])for(const scout of $havingAt($s0, kind))for(const o of scout.motorFittings||[])live.add(o)
  for(const v of built.values())for(const group of [v.links,v.trim,v.parts])for(const p of group)live.add(p)
- for(const kind of ['impostor','mounts']){for(const p of $havingAt($s0, kind,'at')){let $g0=$run.rule=$runs($run.thing=p);
+ for(const kind of ['impostor','mounts']){for(const p of $havingAt($s1, kind,'at')){let $g0=$run.rule=$runs($run.thing=p);
   if(p.at.space===1&&!p.ends&&!live.has(p))destroy(p)
  };$run.rule=$r;$run.thing=$t;};$run.rule=$r;
  sweep.next=time.now+2
@@ -35,10 +36,10 @@ export function step(t,dt=$run.dt){const $r=$run.rule,$t=$run.thing;try{
  const H=survey(t)
  $run.rule=2;if(t.player===me){
   const d=t.drive
-  if(d.boiler||d.legs||d.deck||d.reserve||d.brew||d.raid||d.downUntil||d.shortUntil||d.damage||d.blastAt||d.pullAt){
-   d.boiler=d.legs=d.deck=d.charge=d.fan=d.brew=d.raid=d.damage=0
+  if(d.boiler||d.legs||d.deck||d.reserve||d.brew||d.raid||d.pullAt){
+   d.boiler=d.legs=d.deck=d.charge=d.fan=d.brew=d.raid=0
    d.lungs=d.braced=d.reserve=false
-   d.boostUntil=d.deckAt=d.deckUntil=d.downUntil=d.shortUntil=d.blastAt=d.pullAt=0
+   d.boostUntil=d.deckAt=d.deckUntil=d.pullAt=0
    if(d.launchAt){d.launchAt=0;t.at.y=H(t.at.x,t.at.z)}
   }
  };$run.rule=$r;
@@ -118,7 +119,7 @@ export function step(t,dt=$run.dt){const $r=$run.rule,$t=$run.thing;try{
  let i=0
  function put(id,x,y,z,s,a=0,b=0,c=0){const $r=$run.rule,$t=$run.thing;try{
  if(links[i]&&links[i].impostor===undefined)links[i]=null
- $run.rule=2;const p=links[i++]??=$spawnAt($s1, {velocity:[0,0,0],passable:true,impostor:id,at:[1,x,y,z],size:[s,s,s],rotation:[c,a,b]})
+ $run.rule=2;const p=links[i++]??=$spawnAt($s2, {velocity:[0,0,0],passable:true,impostor:id,at:[1,x,y,z],size:[s,s,s],rotation:[c,a,b]})
  
  
  if(!p.velocity)p.velocity=[0,0,0]
@@ -226,7 +227,7 @@ export function step(t,dt=$run.dt){const $r=$run.rule,$t=$run.thing;try{
  }
  bleedKnees(t,m,pads,!cutoff&&!!m.driver&&!m.parked&&(Math.abs(m.speed)>.01||Math.abs(m.steer)>.01))
  if(t.player===me||m.passenger===me)setShadow(0,m,body,pads)
- while(state.parts.length){const part=state.parts.pop();if(part?.at)destroy(part)}
+ mounts(t,body,facing,tip,list,shell,pads)
  t.contactFrame={body,pads,facing,parts:state.parts}
  
  while(links.length>i){const link=links.pop();if(link?.at)destroy(link)}

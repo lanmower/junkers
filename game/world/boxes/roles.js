@@ -1,4 +1,4 @@
-import{destroy,havingAt as $havingAt,module as $module,spawnAt as $spawnAt,worldPosition}from"../../../spawn/core/world.mjs";import{run as $run,site as $site}from"../../../spawn/core/run.mjs";import{runs as $runs}from"../../../spawn/net/authority.mjs";import*as $m from"./roles.js";$run.rule=3;const $s0=$site("boxes/roles.js",44,0),$s1=$site("boxes/roles.js",91,1);
+import{destroy,havingAt as $havingAt,module as $module,spawnAt as $spawnAt,worldPosition}from"../../../spawn/core/world.mjs";import{run as $run,site as $site}from"../../../spawn/core/run.mjs";import{runs as $runs}from"../../../spawn/net/authority.mjs";import*as $m from"./roles.js";$run.rule=3;const $s0=$site("boxes/roles.js",52,0),$s1=$site("boxes/roles.js",100,1);
 
 
 import { BOX, ROW, ROW_WORDS, FIRST, NEXT, SID, SAID, OF } from "./rows.mjs";
@@ -7,17 +7,23 @@ import { INKS as INK } from "./styles.mjs";
 import { FLAGS, ENDED, NAMES, KIND, TYPES, STATE, states, rowOf } from "./hangs.mjs";
 import { spans, shown, scrolling } from "./paints.mjs";
 import { scrolls, far } from "./point.mjs";
-import { words } from "./census.js";
 import { box, covers, laid } from "../lib/box.mjs";
 
 import "./role.js";
 
 const OPACITY = P.opacity.w, AT = new Float64Array(4), LIES = new Float64Array(5), PLACE = new Float64Array(5), MET = new Float64Array(4);
-const WORDS = 1, PRESS = 2, TYPE = 3, LIST = 4, PRESSED = 1, CAME = 2, LEFT = 4, HOLDS = 8, BACK = 16, ON = 32, HOVER = 1;
+const WORDS = 1, PRESS = 2, TYPE = 3, LIST = 4, LIVE = 5, SLIDER = 6, PRESSED = 1, CAME = 2, LEFT = 4, HOLDS = 8, BACK = 16, ON = 32, MOVED = 64, HOVER = 1;
 
 const made = new Map();
 let order = 0, turn = 0;
 const clean = (s) => s.replace(/\s+/g, " ").trim(), named = (b) => (NAMES[b] ?? []).join(" ").replace(/[-_]+/g, " ");
+const called = (b) => clean(OF[b]?.screenReader?.label ?? "");
+
+function words(b, has) {
+  const label = called(b), own = label !== "" ? label : SAID[b]; if (typeof own === "string" && own !== "") has += " " + own;
+  if (label === "") for (let k = ROW.i[b * ROW_WORDS + FIRST]; k !== 0; k = ROW.i[k * ROW_WORDS + NEXT]) has = words(k, has);
+  return has;
+}
 
 
 function over(b) {
@@ -38,13 +44,15 @@ function over(b) {
   for (let a = BOX.u[b * BOX_WORDS + UP]; a !== 0 && meets(a); a = BOX.u[a * BOX_WORDS + UP]) if ((has = clean(has)) !== "") return has;
   return "";
 }
+const slides = (a) => a !== undefined && a.max > a.min;
+const moreOf = (a) => (slides(a) ? [+a.selected, a.value, a.min, a.max, a.step > 0 ? a.step : (a.max - a.min) / 10, clean(a.valuetext ?? "")].join("\n") : a?.selected ? "1" : "");
 function says(t, b, is, words) {
   const x = AT[0], y = AT[1], width = AT[2] - AT[0], height = AT[3] - AT[1], r = made.get(t), p = r === undefined ? undefined : r.row["boxes/role"];
-  order++;
-  if (p === undefined) { made.set(t, { row: $spawnAt($s0, { "boxes/role": { x, y, width, height, order, is, does: 0, says: words } }), b, turn }); return; }
+  order++; const more = moreOf(t.screenReader);
+  if (p === undefined) { made.set(t, { row: $spawnAt($s0, { "boxes/role": { x, y, width, height, order, is, does: 0, to: 0, says: words, more } }), b, turn }); return; }
   r.b = b; r.turn = turn;
   if (p.x !== x) p.x = x; if (p.y !== y) p.y = y; if (p.width !== width) p.width = width; if (p.height !== height) p.height = height;
-  if (p.order !== order) p.order = order; if (p.is !== is) p.is = is; if (p.says !== words) p.says = words;
+  if (p.order !== order) p.order = order; if (p.is !== is) p.is = is; if (p.says !== words) p.says = words; if (p.more !== more) p.more = more;
 }
 
 function walks(b, within, dark, list) {
@@ -54,14 +62,14 @@ function walks(b, within, dark, list) {
     let mine = within, held = list;
     if (!none && t !== undefined && ink !== 0 && (BOX.u[o + BITS] & BIT_HIDDEN) === 0) {
       const own = SAID[k], typed = (KIND[k] & TYPES) !== 0, moves = scrolling(k) && (far(k, 0) > 0 || far(k, 1) > 0);
-      const is = typed ? TYPE : t.press !== undefined ? PRESS : moves ? LIST : !within && typeof own === "string" && clean(own) !== "" ? WORDS : 0;
+      const label = called(k), is = typed ? TYPE : slides(t.screenReader) ? SLIDER : t.press !== undefined ? PRESS : moves ? LIST : within ? 0 : t.screenReader?.live === true ? LIVE : label !== "" || (typeof own === "string" && clean(own) !== "") ? WORDS : 0;
       if (moves) held = k;
       if (is !== 0) {
         
         const seen = spans(k, 0, AT, false, true); if (!seen) laid.lies(t, AT);
-        if (seen ? is === WORDS || is === LIST || laid.of(t, (AT[0] + AT[2]) / 2, (AT[1] + AT[3]) / 2) !== -Infinity : list !== 0 && is !== LIST) {
-          says(t, k, is, is === WORDS ? clean(own) : is === LIST ? named(k) : is === TYPE ? named(k) + "\n" + (typeof own === "string" ? own : "") : clean(words(k, "", Infinity)) || (is === PRESS && over(k)) || named(k));
-          if (is === PRESS || is === TYPE) mine = true;
+        if (is === LIVE || (seen ? is === WORDS || is === LIST || laid.of(t, (AT[0] + AT[2]) / 2, (AT[1] + AT[3]) / 2) !== -Infinity : list !== 0 && is !== LIST)) {
+          says(t, k, is, is === TYPE ? (label || named(k)) + "\n" + (typeof own === "string" ? own : "") : label || (is === WORDS ? clean(own) : is === LIST ? named(k) : clean(words(k, "")) || (is === PRESS && over(k)) || (is === PRESS ? named(k) : "")));
+          if (is === PRESS || is === TYPE || is === SLIDER || is === LIVE || (is === WORDS && label !== "")) mine = true;
         }
       }
     }
@@ -76,6 +84,7 @@ function acts(t, r, d, types) {
   if (b !== 0 && (d & CAME) !== 0) { laid.comes(t); states(b, (STATE[b] ?? 0) | HOVER); }
   if (b !== 0 && (d & LEFT) !== 0) states(b, (STATE[b] ?? 0) & ~HOVER);
   if (b !== 0 && (d & (BACK | ON)) !== 0) { const way = (d & ON) !== 0 ? 1 : -1, y = far(b, 1) > 0; if (scrolls(b, BOX.f[o + SX] + (y ? 0 : way * BOX.f[o + W]), BOX.f[o + SY] + (y ? way * BOX.f[o + H] : 0))) is = true; }
+  if ((d & MOVED) !== 0 && slides(t.screenReader)) t.screenReader.value = Math.min(Math.max(r.row["boxes/role"].to, t.screenReader.min), t.screenReader.max);
   
   if ((d & (PRESSED | HOLDS)) !== 0 && !typed) laid.keyed = t; else if (laid.keyed === t && (laid.read === t || laid.read === undefined)) laid.keyed = null;
   if (d !== (d & HOLDS)) r.row["boxes/role"].does = d & HOLDS;

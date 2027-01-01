@@ -1,3 +1,5 @@
+import { onceEach } from "./once.mjs";
+import { asOneSite } from "./one-site.mjs";
 import { parse, words, joined, closes, parted, references, isName, KEY, BUILTIN } from "./text.mjs";
 import { prelude, CAMERAS } from "./prelude.mjs";
 
@@ -5,7 +7,7 @@ const OWN = new Set(["vertex", "fragment", "keep", "overlay", "VertexOutput"]);
 const LAST = "lib/frame/words.js";
 const ADDED = { at: "vec3f", thing: "Thing", frontFacing: "bool", pixel: "vec2f", instanceIndex: "u32", normal: "vec3f", flat: "bool", slot: "f32", uv: "vec2f", local: "vec3f", axes: "mat3x3f" };
 const UNSAID = new Map([["irradiance", "openAt"]]);
-const FOLDS = /(_said|_asked)$|^(isEye|isDepth_|isMainCamera)$/;
+const FOLDS = /(_said|_asked)$|^(isEye|isDepth_|isPick_|isMainCamera)$/;
 const NONE = [];
 const ZERO = { roughness: "1.0", metalness: "0.0", emissive: "vec3f(0.0)", alpha: "1.0", air: "false" };
 
@@ -69,17 +71,21 @@ export class World {
     if (this.globals !== null) return this.globals;
     const out = (this.globals = new Map());
     const files = [...this.files.values()].sort((a, b) => a.rank - b.rank || a.order - b.order);
-    this.textures.clear(); this.buffers.clear(); this.lists.clear();
+    this.textures.clear(); this.buffers.clear(); this.lists.clear(); this.surfaces.clear();
     for (const f of files) {
       for (const [name, item] of f.items) {
         if (item.kind === "const_assert") continue;
         if (f.listed !== null && !f.listed.has(name)) continue;
         if (OWN.has(name) && !(f.lib && f.listed !== null)) continue;
+        if (name === "castShadow" && (f.items.has("fragment") || f.items.has("vertex"))) continue;
+        if (f.lib && f.listed === null && out.get(name)?.file.listed?.has(name)) continue;
+        if (!f.lib && out.get(name)?.file.listed?.has(name) && shapeOf(out.get(name)) !== shapeOf(item)) continue;
         out.set(name, item);
       }
       for (const k in f.textures) this.textures.set(k, Object.defineProperties({}, { ...Object.getOwnPropertyDescriptors(f.textures[k]), file: { value: f, enumerable: true, writable: true, configurable: true } }));
       for (const k of f.buffers) this.buffers.set(k, f);
       for (const k of f.lists) this.lists.set(k, f);
+      for (const k in f.surfaces) this.surfaces.set(k, f.surfaces[k]);
     }
     return out;
   }
@@ -96,6 +102,12 @@ export class World {
     return got;
   }
 
+  beneath(top) {
+    let out;
+    for (const f of [...this.files.values()].sort((a, b) => a.rank - b.rank || a.order - b.order)) if (f.rank < top.file.rank && (f.listed === null || f.listed.has(top.name))) out = f.items.get(top.name) ?? out;
+    return out;
+  }
+
   findOf(name, file, part) {
     if (part && OWN.has(name)) { const own = part.items.get(name); if (own) return own; }
     const own = file.items.get(name);
@@ -104,7 +116,9 @@ export class World {
       if (file.listed !== null && !file.listed.has(name)) return own;
     }
     if (part) { const theirs = part.items.get(name); if (theirs && !OWN.has(name) && theirs.kind === "fn" && theirs.params.some((p) => p.type === "VertexOutput")) return theirs; }
-    return this.table().get(name) ?? (OWN.has(name) ? undefined : (own ?? this.nearby(name, file)));
+    const shared = this.table().get(name);
+    if (own && shared && !OWN.has(name) && shapeOf(own) !== shapeOf(shared)) return own;
+    return shared ?? (OWN.has(name) ? undefined : (own ?? this.nearby(name, file)));
   }
 
   nearby(name, file) {
@@ -139,7 +153,7 @@ export class World {
     return stampOf(this.findOf(name, kind === "loose" ? { ...file, lib: false } : file, beside));
   }
   textureOf(name) { this.table(); return this.textures.get(name); }
-  surfaceOf(name, file, part) { return file.surfaces?.[name] ?? part?.surfaces?.[name] ?? this.surfaces.get(name); }
+  surfaceOf(name, file, part) { this.table(); return file.surfaces?.[name] ?? part?.surfaces?.[name] ?? this.surfaces.get(name); }
   recalls(entries) { for (const one of entries) { const had = this.linked.get(one.want) ?? []; if (had.length < MOST_ANSWERS) this.linked.set(one.want, [...had, one]); } }
   isAnswered(questions, answers) { for (let i = 0; i < questions.length; i++) if (this.answer(questions[i]) !== answers[i]) return false; return true; }
 
@@ -166,13 +180,14 @@ export class World {
     if (name === "isEye") return flags.eye;
     if (name === "isMainCamera") return flags.main;
     if (name === "isDepth_") return flags.depth;
+    if (name === "isPick_") return flags.pick;
     if (name.endsWith("_said")) return this.said(name.slice(0, -5));
     return (this.asked ?? this.asks()).has(name.slice(0, -6));
   }
 
   fold(item, flags) {
     if (!item.names.some((i) => FOLDS.test(item.words[i]))) return item;
-    const key = (flags.eye ? 1 : 0) | (flags.main ? 2 : 0) | (flags.depth ? 4 : 0);
+    const key = (flags.eye ? 1 : 0) | (flags.main ? 2 : 0) | (flags.depth ? 4 : 0) | (flags.pick ? 8 : 0);
     let kept = this.folded.get(item); if (!kept) this.folded.set(item, (kept = []));
     if (kept[key]) return kept[key];
     const list = item.words.slice();
@@ -221,6 +236,7 @@ class Asks {
   words(name) { return this.says.get(name) ?? null; }
   surfaceOf(name, file, part) { this.note("surface", name, file.path, part?.path); return this.world.surfaceOf(name, file, part); }
   sized(name, many) { this.note("sized", name, "" + many); return this.world.sized(name, many); }
+  beneath(top) { return this.world.beneath(top); }
   findOf(name, file, part) {
     if (part !== this.part) { this.part = part; this.found.clear(); }
     let of = this.found.get(file); if (of === undefined) this.found.set(file, (of = new Map())); if (of.has(name)) return of.get(name);
@@ -310,8 +326,8 @@ class Program {
   constructor(world, want) {
     this.world = world = new Asks(world); this.want = want; this.part = want.part ? world.fileOf(want.part) : null;
     if (want.part && !this.part) throw new Error(want.part + " is no file that draws");
-    this.kernel = world.kernel; this.extra = new Map(); this.bindings = new Map(); this.done = new Map(); this.names = new Map(); this.taken = new Map();
-    this.flags = { eye: (want.eye ?? want.main) === true, main: want.main === true, depth: want.depth === true };
+    this.kernel = world.kernel; this.extra = new Map(); this.bindings = new Map(); this.done = new Map(); this.twins = new Map(); this.names = new Map(); this.taken = new Map();
+    this.flags = { eye: (want.eye ?? want.main) === true, main: want.main === true, depth: want.depth === true, pick: want.pick === true };
     this.enables = new Set(); this.added = new Set(); this.wide = new Set(); this.stage = 0; this.stages = new Map();
     this.out = "VertexOutput"; this.consts = new Map();
     this.find = Object.assign((name) => this.look(name, this.part ?? this.kernel), { number: (text) => this.number(text) });
@@ -372,6 +388,16 @@ class Program {
       return { item: this.extra.get(name) };
     }
     if (name.endsWith("_list_") && w.lists.has(name.slice(0, -6))) return { text: name, on: this.bind("list " + name, () => ({ name, resource: "buffer", list: name.slice(0, -6), type: "array<u32>", access: "read" })) };
+    if (name === "linearLevel_") return { text: "linearSampler", bind: "linearSampler" };
+    if (name === "screenOutput_") return { text: "0u" };
+    if (name === "litPixel_") {
+      if (!this.extra.has(name)) this.say("var<private> litPixel_: vec2u;");
+      return { item: this.extra.get(name) };
+    }
+    if (name === "rowSize_") {
+      if (!this.extra.has(name)) this.say("var<private> row_size_: vec3f; fn rowSize_() -> vec3f { return row_size_; }");
+      return { item: this.extra.get(name) };
+    }
     const surface = w.surfaceOf(name, item.file, this.part);
     if (surface !== undefined) return { text: "" + (item.name === "meshFirst_" ? surface.run : surface.layer) };
     if (name === "surfaces_color" || name === "surfaces_normal") return { text: name, on: this.bind("texture " + name, () => ({ name, resource: "texture", texture: name, type: "texture_2d_array<f32>", sample: "f32", dimension: "2d-array", format: "rgba8unorm" })) };
@@ -409,8 +435,9 @@ class Program {
       const fail = (why, more) => { throw Object.assign(new Error((item.file.path || "the drawing part's own words") + ":" + (item.line ?? 1) + ": " + item.kind + " " + item.name + ": " + why), more); };
       let to = this.look(name, item.file);
       if (to && to.kind === "var" && /^(storage|uniform)/.test(to.space)) {
-        if (!this.world.buffers.has(name)) fail("'" + name + "' is a buffer of no file (export const buffers)");
-        made.buffers.push([name, to, item, false]); if (this.want.target !== name) continue;
+        const of = !this.world.buffers.has(name) && name.endsWith("_next_") && this.world.buffers.has(name.slice(0, -6)) ? name.slice(0, -6) : name;
+        if (!this.world.buffers.has(of)) { if (!/^uniform/.test(to.space)) fail("'" + name + "' is a buffer of no file (export const buffers)"); this.world.buffers.set(name, this.kernel); }
+        made.buffers.push([name, to, item, false, of]); if (this.want.target !== name) continue;
         if (/^uniform/.test(to.space)) { made.buffers.at(-1)[3] = true; list[i] = name + "_previous"; } else list[i] = "rowsOut_";
         continue;
       }
@@ -443,6 +470,7 @@ class Program {
           else if (this.extra.has("it_") && many === to.params.length - 1 && to.params.at(-1).type === "Thing") { list[end] = ", it_)"; made.needs.add(this.extra.get("it_")); this.usesIt = true; }
         }
       }
+      if (to.kind === "fn" && list[i + 1] === "(") to = this.underneath(item, to);
       made.needs.add(to); text = this.nameOf(to);
       if (list[i + 1] === "(" && to.kind === "struct") {
         const args = parted(list, i + 2, closes(list, i + 1)).length;
@@ -513,8 +541,25 @@ class Program {
   nameOf(item) {
     let name = this.names.get(item); if (name) return name;
     name = item.name; let n = 1;
-    while (this.taken.has(name)) { const was = this.taken.get(name); if (was !== item && item.kind === was.kind && joined(was.words) === joined(item.words) && was.file === item.file) break; name = item.name + "_" + ++n + "_"; }
+    while (this.taken.has(name)) { const was = this.taken.get(name); if (was !== item && item.kind === was.kind && was.isUnder === item.isUnder && joined(was.words) === joined(item.words) && was.file === item.file) break; name = item.name + "_" + ++n + "_"; }
     this.taken.set(name, item); this.names.set(item, name); return name;
+  }
+
+  leadsTo(item, top, seen = new Set()) {
+    if (item === top) return true;
+    if (item.kind !== "fn" || seen.has(item)) return false;
+    seen.add(item);
+    return item.names.some((i) => { const to = this.look(item.words[i], item.file); return to?.kind === "fn" && this.leadsTo(to, top, seen); });
+  }
+
+  underneath(item, to) {
+    const top = this.look("lit", this.kernel);
+    if (top === undefined || (item !== top && !item.isUnder)) return to;
+    if (to === top) return this.world.beneath(top) ?? to;
+    if (!this.leadsTo(to, top)) return to;
+    let twin = this.twins.get(to);
+    if (twin === undefined) this.twins.set(to, (twin = { ...to, isUnder: true }));
+    return twin;
   }
 
   reach(roots, bit) {
@@ -684,6 +729,7 @@ class Program {
     if (w.backdrop) lines.push("o_.place_.z = o_.place_.w;");
     const blocks = (n, letter) => Array.from({ length: Math.ceil(n / 4) }, (_, i) => letter + i);
     for (const [spot, value] of put) lines.push("o_." + spot + " = " + value + ";");
+    if (this.extra.has("rowSize_")) lines.splice(1, 0, "row_size_ = " + (w.model && !w.loose ? "vec3f(sized_(k_).y);" : "sized_(k_);"));
     if (this.usesIt) lines.unshift("it_ = Thing(i_.row_.x);");
     lines.push("return o_;"); if (cuts || w.pick) lines.unshift("drawnRow_ = vec2u(i_.row_.x, " + (w.each ? "ii_" : "i_.row_.y >> 1u") + ");");
     const passed = ["@builtin(position) place_: vec4f"]; let l = 0;
@@ -705,6 +751,7 @@ class Program {
       }
       if (w.clip) f.push("if (dot(camera.clip.xyz, wld_) + camera.clip.w < 0.0) { discard; }");
       if (cuts) f.push("{ let k_ = Thing(drawnRow_.x); if (has_scissor(k_)) { let cut_ = scissor(k_); let at_ = i_.place_.xy / camera.whole_ * camera.display; if (any(at_ < cut_.xy) || any(at_ >= cut_.xy + cut_.zw)) { discard; } } }");
+      if (this.extra.has("litPixel_")) f.unshift("litPixel_ = vec2u(i_.place_.xy);");
       if (keep) f.push("if (!keep(c_)) { discard; }");
       if (drops) f.push("if (!" + frag.name + "(c_)) { discard; }");
       if (out.fields.length) f.push("var o_: Drawn_;", ...out.lines, "return o_;");
@@ -760,7 +807,7 @@ class Program {
       const decl = this.need(w.tiles, file); void decl;
       this.say("fn vertex_(@builtin(vertex_index) vi_: u32, @builtin(instance_index) ii_: u32) -> @builtin(position) vec4f { let q_ = quad(vi_); let n_ = vec2u(pass_.tiles & 0xffffu, pass_.tiles >> 16u); if (" + w.tiles + "[ii_] == 0u) { return vec4f(2.0, 2.0, 0.0, 1.0); } let p_ = (vec2f(vec2u(ii_ % n_.x, ii_ / n_.x)) + q_) / vec2f(n_); return vec4f(p_.x * 2.0 - 1.0, 1.0 - 2.0 * p_.y, 0.0, 1.0); }");
     } else this.say("fn vertex_(@builtin(vertex_index) vi_: u32) -> @builtin(position) vec4f { return fullscreen(vi_); }");
-    this.say("fn fragment_(@builtin(position) place_: vec4f) -> Drawn_ { let flat_ = ((place_.xy / camera.whole_) - camera.viewport.xy) / camera.viewport.zw; let p_ = " + (w.solid ? "Pixel(vec3f(flat_, (f32(pass_.layer) + 0.5) / f32(max(pass_.tiles, 1u))), vec3u(vec2u(place_.xy), pass_.layer), pass_.layer)" : "Pixel(flat_, vec2u(place_.xy), pass_.layer)") + "; var o_: Drawn_; " + out.lines.join("\n") + " return o_; }");
+    this.say("fn fragment_(@builtin(position) place_: vec4f) -> Drawn_ { let flat_ = ((place_.xy / camera.whole_) - camera.viewport.xy) / camera.viewport.zw; let p_ = " + (w.solid ? "Pixel(vec3f(flat_, (f32(pass_.layer) + 0.5) / f32(max(pass_.tiles, 1u))), vec3u(vec2u(place_.xy), pass_.layer), pass_.layer)" : "Pixel(flat_, vec2u(place_.xy), pass_.layer)") + (this.extra.has("litPixel_") ? "; litPixel_ = vec2u(place_.xy)" : "") + "; var o_: Drawn_; " + out.lines.join("\n") + " return o_; }");
     if (w.tiles) for (const n of ["vertex_"]) this.extra.get(n).file = { ...file, lib: false, items: file.items };
     this.entries = [["vertex_", "@vertex"], ["fragment_", "@fragment"]]; this.reach([this.extra.get("vertex_")], 1); this.reach([this.extra.get("fragment_")], 2);
   }
@@ -794,10 +841,10 @@ class Program {
     for (const [item, bits] of this.stages) {
       const made = this.done.get(item);
       for (const key of made.binds) this.fixed(key, bits);
-      for (const [name, decl, , previous] of made.buffers) {
+      for (const [name, decl, , previous, of = name] of made.buffers) {
         const key = (previous ? "previous " : "buffer ") + name; let b = buffers.get(key);
         const type = this.spell(decl.type, made, decl);
-        if (!b) buffers.set(key, (b = { name: previous ? name + "_previous" : this.want.target === name ? "rowsOut_" : name, of: name, previous, decl, type, rw: false, stages: 0, from: decl }));
+        if (!b) buffers.set(key, (b = { name: previous ? name + "_previous" : this.want.target === name ? "rowsOut_" : name, of, previous, decl, type, rw: false, stages: 0, from: decl }));
         if (b.type !== type) { if (decl.file.path === (this.want.file ?? this.want.part)) { b.type = type; b.decl = decl; } }
         b.stages |= bits; if (!previous && /read_write/.test(decl.space)) b.rw = true;
         for (const to of made.needs) if (!this.stages.has(to)) this.reach([to], bits);
@@ -814,6 +861,10 @@ class Program {
     for (const [key, b] of this.bindings) { if (b.group === 0) fixed.push(b); else rows.push(b); void key; }
     rows.sort((a, b) => (a.key < b.key ? -1 : 1));
     rows.forEach((b, i) => { b.group = 1; b.binding = i; });
+    for (const bit of [1, 2, 4]) {
+      const held = rows.filter((b) => b.access === "uniform" && b.stages & bit);
+      for (const b of held.slice((this.want.uniforms ?? UNIFORMS) - COMMON_UNIFORMS)) { b.access = "read"; b.isLowered = true; }
+    }
     for (const b of [...fixed, ...rows]) {
       const space = b.resource === "buffer" ? (b.access === "uniform" ? "<uniform>" : "<storage, " + b.access + ">") : "";
       out.push("@group(" + b.group + ") @binding(" + b.binding + ") var" + space + " " + b.name + ": " + joined(renamed(words(b.type).words)) + ";"); groups[b.group].push(b);
@@ -862,6 +913,8 @@ class Program {
   }
 }
 
+const UNIFORMS = 12, COMMON_UNIFORMS = 4;
+const shapeOf = (item) => (item.kind === "fn" ? item.params.map((p) => p.type).join() : item.kind);
 const HELD = new Set(("NULL Self abstract active alignas alignof as asm asm_fragment async attribute auto await become cast catch class co_await co_return co_yield coherent column_major common compile compile_fragment concept const_cast consteval constexpr constinit crate debugger decltype delete demote demote_to_helper do dynamic_cast enum explicit export extends extern external fallthrough filter final finally friend from fxgroup get goto groupshared highp impl implements import inline instanceof interface layout lowp macro macro_rules match mediump meta mod module move mut mutable namespace new nil noexcept noinline nointerpolation non_coherent noncoherent noperspective null nullptr of operator package packoffset partial pass patch pixelfragment precise precision premerge priv protected pub public readonly ref regardless register reinterpret_cast require resource restrict self set shared sizeof smooth snorm static static_assert static_cast std subroutine super target template this thread_local throw trait try type typedef typeid typename typeof union unless unorm unsafe unsized use using varying virtual volatile wgsl where with writeonly yield").split(" "));
 const renamed = (list) => (list.some((x) => HELD.has(x)) ? list.map((x) => (HELD.has(x) ? x + "_kept" : x)) : list);
 
@@ -884,7 +937,7 @@ function soften(list, names) {
 
 const MOST_ANSWERS = 4;
 const wantKey = (want) => JSON.stringify(want, (name, value) => (name === "pass" ? undefined : value));
-const given = ({ made }) => ({ wgsl: (made.wgsl ??= made.pieces.join("\n")), groups: { 0: made.groups[0].map((row) => ({ ...row })), 1: made.groups[1].map((row) => ({ ...row })) }, vertex: made.vertex, entries: made.entries, round: made.round, outputs: null });
+const given = ({ made }) => ({ wgsl: (made.wgsl ??= asOneSite((made.once ??= onceEach(made.pieces.join("\n"))))), plain: made.once === made.wgsl ? undefined : made.once, groups: { 0: made.groups[0].map((row) => ({ ...row })), 1: made.groups[1].map((row) => ({ ...row })) }, vertex: made.vertex, entries: made.entries, round: made.round, outputs: null });
 
 export function link(world, want) {
   const key = wantKey(want), had = world.linked.get(key) ?? [];

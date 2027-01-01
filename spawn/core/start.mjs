@@ -7,6 +7,7 @@ import * as world from './world.mjs';
 const { state } = memory;
 const TICK = 1 / 60;
 const MOST_TICKS = 5;
+export const WARM_TICKS = 120;
 const FIRST = new Set(['input/input.js', 'frame/frame.js']);
 const LAST = 'physics/physics.js';
 
@@ -17,6 +18,7 @@ let net = null;
 let draw = null;
 let steps = [];
 let stepsAt = -1;
+let warmed = 0;
 let debt = 0;
 let lastMs = 0;
 let begun = false;
@@ -53,19 +55,39 @@ function plan() {
   steps = next.sort((a, b) => a.order - b.order || a.at - b.at || (a.path < b.path ? -1 : 1));
 }
 
+const waiting = new WeakMap();
+
+function holds(step, thing) {
+  return waiting.get(step)?.has(thing) === true;
+}
+
+function waitsOn(its, thing, said) {
+  if (typeof said?.then !== 'function') return;
+  let held = waiting.get(its.step);
+  if (held === undefined) waiting.set(its.step, (held = new Set()));
+  held.add(thing);
+  const ends = () => held.delete(thing);
+  said.then(ends, (error) => {
+    ends();
+    say(error, its.path);
+  });
+}
+
 function stepOne(its, dt) {
   try {
     run.add = 0;
     if (its.each === null) {
+      if (holds(its.step, null)) return;
       run.thing = null;
       run.rule = net.runs(null);
-      its.step(dt);
+      waitsOn(its, null, its.step(dt));
       return;
     }
     for (const thing of world.havingAt(its.site ??= eachSite(its.path), its.each.name)) {
+      if (holds(its.step, thing)) continue;
       run.thing = thing;
       run.rule = net.runs(thing);
-      its.step(thing, dt);
+      waitsOn(its, thing, its.step(thing, dt));
     }
   } catch (error) {
     state.hand = null;
@@ -84,15 +106,19 @@ function rest() {
 export function tick() {
   if (stepsAt !== world.world.news) plan();
   const dt = TICK * state.scale;
-  state.tick += 1;
-  state.now += dt;
+  const isStill = warmed >= WARM_TICKS && device?.revealed?.() === false && !(net.players?.here?.().length > 1);
+  if (!isStill) {
+    warmed += 1;
+    state.tick += 1;
+    state.now += dt;
+  }
   world.world.ticking = true;
   run.dt = dt;
   const wasHeld = isHeld || net.waits?.() === true;
   net.before();
   memory.look();
   isHeld = net.waits?.() === true;
-  if (!wasHeld && !isHeld) {
+  if (!isStill && !wasHeld && !isHeld) {
     for (const its of steps) stepOne(its, dt);
     rest();
     world.emit('tick', state.tick, dt);
@@ -169,6 +195,7 @@ export async function lay(given, parts) {
   world.world.fault = say;
   world.world.given = given;
   stepsAt = -1;
+  warmed = 0;
   for (const { path, schema, dynamic = [] } of Object.values(given.properties)) {
     const unread = dynamic.filter((name) => name !== 'moment' && (schema !== undefined || dynamic.includes('schema')));
     if (unread.length > 0) throw new Error(`${path}: its ${unread.join(' and ')} cannot be read before the game runs. Write it out, so that the memory can be laid ahead of the first step`);
@@ -210,6 +237,7 @@ export async function start(given, { device: page, site }) {
   ]);
   const engine = await drawing.boot(page.glass.element);
   const create = async (its, more) => {
+    await looks.arrived();
     const made = await index.createNet(its, {
       game: site.id, build: site.build ?? '', isBuild: site.isBuild === true, relay: site.relay, own: looks.own, looks: { pictureOf: looks.pictureOf, figureOf: looks.figureOf },
       viewer: () => (gpu.mainCamera && world.worldPosition(gpu.mainCamera, eye) ? eye : null), emit: world.emit, ...more,

@@ -1,4 +1,4 @@
-import{me}from"../../spawn/net/players.mjs";import{havingAt as $havingAt,later as $later,module as $module,time}from"../../spawn/core/world.mjs";import{haptic,pointer}from"../../spawn/device/device.mjs";import{mainCamera}from"../../spawn/draw/gpu.mjs";import{adds as $adds,run as $run,site as $site}from"../../spawn/core/run.mjs";import*as $m from"./walk.js";$run.rule=3;const $z=(v)=>{$run.add=0;return v};const $s0=$site("walk.js",43,0);import {brace} from "./contact.js"
+import{me}from"../../spawn/net/players.mjs";import{havingAt as $havingAt,later as $later,module as $module,time}from"../../spawn/core/world.mjs";import{haptic,pointer}from"../../spawn/device/device.mjs";import{mainCamera}from"../../spawn/draw/gpu.mjs";import{adds as $adds,run as $run,site as $site}from"../../spawn/core/run.mjs";import*as $m from"./walk.js";$run.rule=3;const $z=(v)=>{$run.add=0;return v};const $s0=$site("walk.js",44,0);import {brace} from "./contact.js"
 import {pose} from "./motion/motion.js"
 function seated(p){
  const nav=p.walk.aboard
@@ -29,7 +29,8 @@ export function step(own, dt=$run.dt) {const $r=$run.rule,$t=$run.thing;try{
   if (!me || own.player !== me) return;
   
   const go = own.motion.move;
-  $run.rule=2;if(own.kit?.below||own.walk.hiddenCab)pad?.pressed()
+  $run.rule=2;if(own.ridingBike){pad?.pressed();go.x=go.z=go.vy=0;seated(own);own.sittingHere=true;return}
+  if(own.kit?.below||own.walk.hiddenCab)pad?.pressed()
 
   if(own.walk.hiddenCab){seated(own);own.sittingHere=true;own.releaseSeatAt=0}
   else if(own.sittingHere||!own.releaseSeatAt||time.now<own.releaseSeatAt){

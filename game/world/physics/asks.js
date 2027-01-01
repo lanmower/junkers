@@ -1,7 +1,8 @@
-import{intersectingAt as $intersectingAt,module as $module,time,within as $within}from"../../../spawn/core/world.mjs";import{adds as $adds,run as $run,site as $site}from"../../../spawn/core/run.mjs";import*as $m from"./asks.js";$run.rule=3;const $z=(v)=>{$run.add=0;return v};const $s0=$site("physics/asks.js",341,0);
+import{intersectingAt as $intersectingAt,module as $module,time,within as $within}from"../../../spawn/core/world.mjs";import{adds as $adds,run as $run,site as $site}from"../../../spawn/core/run.mjs";import*as $m from"./asks.js";$run.rule=3;const $z=(v)=>{$run.add=0;return v};const $s0=$site("physics/asks.js",344,0);
 import * as core from "./core.js";
 import { bySize, came2, crosses, floorless, handed, inMesh, lined, looksBy, offs, owes, clears, posed, QT, spare, unread, reach, tends, wideBy, solidsOf } from "./glue.js";
 import { own } from "./share.js";
+export { owes };
 import { LAND as SAID } from "../land/words.js";
 import { boxOf, boxed, passed } from "../ray/box.js";
 import { NEAR, begins, by, comes, crossed, drops, keeps, rounds, within } from "../ray/near.js";
@@ -14,17 +15,17 @@ import { answers } from "../lib/answers.mjs";
 const hit = own.hit, found = answers("inside", []), LAND = new Float64Array(5), WIDES = [[]], ABOUT = [], INSIDE = { things: [], slots: [] };
 let deep = 0, soft = false, line = false;
 
-function solid(t, ignore) {
-  return (t.passable && !(soft && !($within("physics/body" , t)))) || passed(t, ignore) ? -1 : posed(t);
-}
+function solid(t, ignore) {const $r=$run.rule,$t=$run.thing;try{
+  $run.rule=2;return (t.passable && !(soft && !($within("physics/body" , t)))) || passed(t, ignore) ? -1 : posed(t);
+}finally{$run.rule=$r;$run.thing=$t}}
 
-function slotOf(t, i, ignore) { if (passed(t, ignore)) return -1; if (i < 0) return posed(t); came2(i); return i; }
+function slotOf(t, i, ignore) {const $r=$run.rule,$t=$run.thing;try{ if (passed(t, ignore)) return -1; if (i < 0) {$run.rule=2;return posed(t);} came2(i); return i; }finally{$run.rule=$r;$run.thing=$t}}
 
 const hollow = (i) => line && core.S.shape[i] !== core.TRI && unread(i);
 
 const late = [];
 export const waits = (list) => { for (const t of late) if (!list.includes(t)) list.push(t); };
-export const came = (list) => list.some((t) => t.at === undefined || (tends(), posed(t) !== -2));
+export const came = (list) =>{const $r=$run.rule,$t=$run.thing;try{$run.rule=2;return  list.some((t) =>{const $r=$run.rule,$t=$run.thing;try{$run.rule=2;return  t.at === undefined || (tends(), posed(t) !== -2);}finally{$run.rule=$r;$run.thing=$t}});}finally{$run.rule=$r;$run.thing=$t}};
 
 
 function tried(t, i, ox, oy, oz, dx, dy, dz, best) {
@@ -43,8 +44,8 @@ const FAR = 4e6;
 const LINES = { n: 0, things: [], slots: [], scattered: false };
 
 let told = false, laid = false;
-function takes(N, t, i, x, y0, z, y1, r, b, wide, held, ignore) {
-  if (!held && !wide && (i = slotOf(t, i, ignore)) === -1) return;
+function takes(N, t, i, x, y0, z, y1, r, b, wide, held, ignore) {const $r=$run.rule,$t=$run.thing;try{
+  $run.rule=2;if (!held && !wide && (i = slotOf(t, i, ignore)) === -1) return;
   const S = core.S, i3 = i * 3;
   if (i >= 0 && !by(S.x[i3], S.x[i3 + 1], S.x[i3 + 2], S.rad[i] + r, x, y0, z, y1)) return;
   if (held) { if (passed(t, ignore)) return; if (i >= 0) came2(i); }
@@ -54,9 +55,9 @@ function takes(N, t, i, x, y0, z, y1, r, b, wide, held, ignore) {
     const n = S.home[i], since = (n < 0 ? -n : n) > b.seen;
     if (since || laid || (b.was !== undefined && b.was.has(t))) { HOME.push(t, i, since ? n : 0); return; }
   }
-  N.things[N.n] = t; N.slots[($z(N.n += $adds(1)) - 1)] = i;
-}
-export function around(space, ax, ay, az, bh, ar, ignore, b) {
+  N.things[N.n] = t; N.slots[($z(N.n += $adds(1)) - 1)] = i;;$run.rule=$r;
+}finally{$run.rule=$r;$run.thing=$t}}
+export function around(space, ax, ay, az, bh, ar, ignore, b) {const $r=$run.rule,$t=$run.thing;try{
   tends();
   const B = LOOK, E = own.end;
   if (ax !== B) { B[0] = ax; B[1] = ay; B[2] = az; B[3] = ar; B[4] = bh; }
@@ -73,26 +74,28 @@ export function around(space, ax, ay, az, bh, ar, ignore, b) {
     const A = H ?? (ABOUT[deep] ??= { things: [], slots: [] });
     const n = H ? H.n : lined(A, space, void 0, 0, 0, void 0, 0, 0, void (B[3] = R + (b?.look || 0)), false, undefined, wide ? b.self : undefined, R);
     const off = offs(); let others = handed();
-    for (let k = 0; k < n; k++) {
+    for (let k = 0; k < n; k++) {$run.rule=$r;
       const t = A.things[k], i = A.slots[k];
       if (t === b?.self) { others--; continue; }
-      if (i !== -3 || !clears(t, x, y0, z, x, y1, z, r, true, true)) takes(N, t, i, x, y0, z, y1, r, b, false, H && i !== -3, ignore);
-    }
+      if (i !== -3 || !clears(t, x, y0, z, x, y1, z, r, true, true)) {$run.rule=2;takes(N, t, i, x, y0, z, y1, r, b, false, H && i !== -3, ignore);;$run.rule=$r;}
+    };$run.rule=$r;
     if (wide) { b.room = off < R + b.look ? off : R + b.look; b.met = off > R ? 0 : 1; }
     else if (b) { b.room = R; b.met = H || others > 0 ? 1 : 0; }
   }
-  for (let k = 0, i; k < w; k++) if (!clears(WIDES[0][k], x, y0, z, x, y1, z, r, true) && (i = solid(WIDES[0][k], ignore)) !== -1) takes(N, WIDES[0][k], i, x, y0, z, y1, r, b, true);
+  for (let k = 0, i; k < w; k++) {$run.rule=2;if (!clears(WIDES[0][k], x, y0, z, x, y1, z, r, true) && (i = solid(WIDES[0][k], ignore)) !== -1) takes(N, WIDES[0][k], i, x, y0, z, y1, r, b, true);;$run.rule=$r;};$run.rule=$r;
   for (let k = 0; k < HOME.length; k += 3) {
     const t = HOME[k], i = HOME[k + 1], P = b.put, w = keeps(b, t);
     
     if (HOME[k + 2] !== 0 || P[8] !== P[8]) w.n = NaN;
     if (HOME[k + 2] < 0) w.y = FAR;
+    
+    if (P[8] !== P[8]) w.laid = true;
     w.n = gone(i, w.n, P[8], P[9], P[10], b.x, b.head, b.z, w);
     const here = boxOf(t, ONE, 0) && within(ONE, 0, b);
     
     if (here) w.past = false; else if (!w.past) w.n = 0;
     if (w.n === 0 && !fills(i, b.x, b.feet, b.z, b)) {
-      if (!(here || w.past) || w.y === FAR || !bars(i, w, b)) { drops(b, t); N.things[N.n] = t; N.slots[($z(N.n += $adds(1)) - 1)] = i; continue; }
+      if (!(here || w.past) || w.y === FAR || w.laid || !bars(i, w, b)) { drops(b, t); N.things[N.n] = t; N.slots[($z(N.n += $adds(1)) - 1)] = i; continue; }
       
       if (!leans(i, b, w.x - b.x, w.z - b.z)) { N.ex[N.n] = w.x; N.ez[N.n] = w.z; N.things[N.n] = t; N.slots[($z(N.n += $adds(1)) - 1)] = -4 - i; continue; }
     }
@@ -103,7 +106,7 @@ export function around(space, ax, ay, az, bh, ar, ignore, b) {
   HOME.length = 0;
   N.scattered = own.ground !== null && !own.ground.bare(space, Math.floor(x - r), Math.floor(y0 - r), Math.floor(z - r), Math.floor(x + r), Math.floor(y1 + r), Math.floor(z + r), Math.ceil(time.now));
   return N;
-}
+}finally{$run.rule=$r;$run.thing=$t}}
 
 function fills(i, x, feet, z, b) {
   const up = feet - b.feet, knee = b.knee + up, head = b.head + up, half = b.wide / 2;
@@ -125,58 +128,58 @@ function gone(i, n, ax, ay, az, x, y, z, w) {
   if (S.shape[i] !== core.TRI) return 0;
   if (n === n && S.kind[i] === core.STATIC && !crosses(i, ax, ay, az, x, y, z) && !crosses(i, x, y, z, ax, ay, az)) return n;
   if (!crosses(i, w.x, w.y, w.z, x, y, z)) return 0;
-  return (w.y === FAR ? inMesh(i, x, y, z) : S.triBetween(i, w.x, w.y, w.z, x, y, z) !== 0) ? 1 : 0;
+  return (w.y === FAR ? inMesh(i, x, y, z) : S.triBetween(i, w.x, w.y, w.z, x, y, z) !== 0 && (!w.laid || inMesh(i, x, y, z))) ? 1 : 0;
 }
 
-export function hangs(x, y, z) { if (SAID.mesh === null && owes()) return true; for (let k = 0; k < NEAR.n; k++) { const j = NEAR.slots[k]; if (j >= 0 && core.S.shape[j] === 4 && unread(j) && floorless(j, x, y, z)) return true; } return false; }
+export function hangs(x, y, z, up, space) { for (let k = 0; k < NEAR.n; k++) { const j = NEAR.slots[k]; if (j >= 0 && core.S.shape[j] === 4 && unread(j) && floorless(j, x, y, z)) return true; } return (up || SAID.mesh === null) && owes(space, x, y, z); }
 
-function tries(t, j, A) {
+function tries(t, j, A) {const $r=$run.rule,$t=$run.thing;try{
   const R = A.ray, U = A.way, E = own.end, B = LOOK, x = R[0], y = R[1], z = R[2];
-  if (t !== null && (j !== -3 || !clears(t, x, y, z, x + U[0] * R[6], y + U[1] * R[6], z + U[2] * R[6], 0, false, true))) {
+  $run.rule=2;if (t !== null && (j !== -3 || !clears(t, x, y, z, x + U[0] * R[6], y + U[1] * R[6], z + U[2] * R[6], 0, false, true))) {
     const i = slotOf(t, j, R[8]), s = i === -1 ? -2 : tried(t, i, x, y, z, R[3] ??= U[0], R[4] ??= U[1], R[5] ??= U[2], R[6]);
     if (s > -2) { R[7] = s; R[6] = hit.distance; }
   }
   E[0] = x + U[0] * R[6]; E[1] = y + U[1] * R[6]; E[2] = z + U[2] * R[6];
   B[0] = x; B[1] = y; B[2] = z; B[3] = reach();
   return R[6] < R[9];
-}
+}finally{$run.rule=$r;$run.thing=$t}}
 
 
 export const WAY = new Float64Array(3), AT = core.LINE, FROM = AT, START = AT, ASK = core.S.hand && AT, plain = raycast, LOOK = own.from;
-export function raycast(space, ox, oy, oz, dx, dy, dz, far, ignore, still, near = null, before = -Infinity) {
+export function raycast(space, ox, oy, oz, dx, dy, dz, far, ignore, still, near = null, before = -Infinity) {const $r=$run.rule,$t=$run.thing;try{
   if (dx !== undefined) { WAY[0] = dx; WAY[1] = dy; WAY[2] = dz; }
   if (near === null) tends();
   line = near === null || near === LINES;
   let best = far, slot = -1, U = WAY, E; late.length = 0;
   hit.thing = null; hit.scattered = false; hit.nx = hit.ny = hit.nz = 0;
-  if (near !== null) for (let k = 0; k < near.n; k++) {
-    const i = near.slots[k], s = line || i >= 0 ? tried(near.things[k], i, ox, oy, oz, dx, dy, dz, best) : i > -4 ? (crossed(k, ox ?? AT[0], oy ?? AT[1], oz ?? AT[2], dx, dy, dz, best) >= 0 ? -1 : -2) : dy === 0 && dx * (near.ex[k] - (ox ?? AT[0])) + dz * (near.ez[k] - (oz ?? AT[2])) > 0 ? -2 : tried(near.things[k], -4 - i, ox, oy, oz, dx, dy, dz, best);
-    if (s > -2) { slot = s; best = hit.distance; }
-  } else {
+  if (near !== null) {for (let k = 0; k < near.n; k++) {$run.rule=$r;
+    $run.rule=2;const i = near.slots[k], s = line || i >= 0 ? tried(near.things[k], i, ox, oy, oz, dx, dy, dz, best) : i > -4 ? (crossed(k, ox ?? AT[0], oy ?? AT[1], oz ?? AT[2], dx, dy, dz, best) >= 0 ? -1 : -2) : dy === 0 && dx * (near.ex[k] - (ox ?? AT[0])) + dz * (near.ez[k] - (oz ?? AT[2])) > 0 ? -2 : tried(near.things[k], -4 - i, ox, oy, oz, dx, dy, dz, best);
+    if (s > -2) { slot = s; best = hit.distance; };$run.rule=$r;
+  };$run.rule=$r;} else {
     
     const A = (ABOUT[++deep] ??= { things: [], slots: [] }), all = (WIDES[deep] ??= []), R = (A.ray ??= []);
     R[0] = ox; R[1] = oy; R[2] = oz; R[3] = dx; R[4] = dy; R[5] = dz; R[6] = far; R[7] = -1; R[8] = ignore; R[9] = Math.min(before, far); (U = A.way ??= new Float64Array(3)).set(WAY);
-    try { tries(null, 0, A);
+    try { $run.rule=2;tries(null, 0, A);;$run.rule=$r;
     lined(A, space, void 0, 0, 0, void 0, 0, 0, void 0, soft, tries);
     best = R[6]; if (best < R[9]) return true; slot = R[7]; E = own.end;
-  for (let k = 0, n = wideBy(space, ox, oy, oz, void 0, 0, 0, 0, all); k < n; k++) {
+  $run.rule=2;for (let k = 0, n = wideBy(space, ox, oy, oz, void 0, 0, 0, 0, all); k < n; k++) {
     const t = all[k]; E = undefined; if (clears(t, ox, oy, oz, ox + U[0] * best, oy + U[1] * best, oz + U[2] * best, 0, false)) continue;
     const i = solid(t, ignore), s = i === -1 ? -2 : tried(t, i, ox, oy, oz, dx ??= U[0], dy ??= U[1], dz ??= U[2], best);
     if (s > -2) { slot = s; best = hit.distance; if (best < R[9]) return true; }
-  } } finally { deep--; } }
+  };$run.rule=$r; } finally {$run.rule=$r; deep--; } }
   
   let any = hit.thing !== null;
   const G = own.ground, F = G?.FOUND ?? LAND, W = G?.AIM;
   F[3] = 0; F[4] = -1;
   if (W && dx === undefined) { W[0] = U[0]; W[1] = U[1]; W[2] = U[2]; } else { dx ??= U[0]; dy ??= U[1]; dz ??= U[2]; }
   if (ox !== undefined) { AT[0] = ox; AT[1] = oy; AT[2] = oz; } else if (G) { const P = G.SAID; P[0] = AT[0]; P[1] = AT[1]; P[2] = AT[2]; }
-  if (near === null || any || near.scattered) { const d = G !== null ? G.ray(0, space, ox, oy, oz, dx, dy, dz, best, Math.ceil(time.now), F, still) : met(space, ox, oy, oz, dx, dy, dz, best, F); if (F === LAND) F[4] = d; }
+  $run.rule=2;if (near === null || any || near.scattered) { const d = G !== null ? G.ray(0, space, ox, oy, oz, dx, dy, dz, best, Math.ceil(time.now), F, still) : met(space, ox, oy, oz, dx, dy, dz, best, F); if (F === LAND) F[4] = d; }
   const l = F[4]; hit.distance = best;
   if (l >= 0 && (hit.thing === null || l < best)) { hit.distance = l; hit.thing = null; slot = -1; any = true; E = undefined; hit.nx = F[0]; hit.ny = F[1]; hit.nz = F[2]; hit.scattered = F[3] === 1; }
   if (E) { hit.x = E[0]; hit.y = E[1]; hit.z = E[2]; } else { best = hit.distance; hit.x = AT[0] + U[0] * best; hit.y = AT[1] + U[1] * best; hit.z = AT[2] + U[2] * best; }
   runs(slot);
   return any;
-}
+}finally{$run.rule=$r;$run.thing=$t}}
 
 function runs(slot) {
   let vx = 0, vy = 0, vz = 0;
@@ -190,8 +193,8 @@ function runs(slot) {
 
 
 export const STAY = new Float64Array(7);
-export function stays(t, L, dt) {
-  tends(); const i = posed(t); if (i < 0) return false;
+export function stays(t, L, dt) {const $r=$run.rule,$t=$run.thing;try{
+  tends(); $run.rule=2;const i = posed(t); if (i < 0) return false;
   const S = core.S, X = S.x, i3 = i * 3, b = S.belts ? +dt : 0;
   if (L[3] !== S.tick) { L[3] = S.tick; L[4] = QT[10]; } L[4] = Math.max(0, L[4] - dt);
   core.turnedBy(S.q, i * 4, L[0] + S.surf[i3] * b, L[1] + S.surf[i3 + 1] * b, L[2] + S.surf[i3 + 2] * b, false, STAY, 0);
@@ -199,15 +202,15 @@ export function stays(t, L, dt) {
   STAY[0] = X[i3] + rx; STAY[1] = X[i3 + 1] + ry; STAY[2] = X[i3 + 2] + rz; STAY[3] = STAY[4] = STAY[5] = 0; STAY[6] = 1000 * QT[10];
   if (S.kind[i] !== core.STATIC && L[4] > 0) { const v = S.v, o = S.w, r = L[4]; STAY[3] = (v[i3] + o[i3 + 1] * rz - o[i3 + 2] * ry) * r; STAY[4] = (v[i3 + 1] + o[i3 + 2] * rx - o[i3] * rz) * r; STAY[5] = (v[i3 + 2] + o[i3] * ry - o[i3 + 1] * rx) * r; }
   return true;
-}
+}finally{$run.rule=$r;$run.thing=$t}}
 
-export function stood(t, x, y, z, L, fresh) {
-  const i = posed(t); if (i < 0) return false;
+export function stood(t, x, y, z, L, fresh) {const $r=$run.rule,$t=$run.thing;try{
+  $run.rule=2;const i = posed(t); if (i < 0) return false;
   const S = core.S, i3 = i * 3;
   core.turnedBy(S.q, i * 4, x - S.x[i3], y - S.x[i3 + 1], z - S.x[i3 + 2], true, L, 0);
   if (fresh) { L[3] = S.tick; L[4] = 0; }
   return true;
-}
+}finally{$run.rule=$r;$run.thing=$t}}
 
 const fore = (i) => { const X = core.S.x; FORE[0] = X[i * 3] - ROUND.x; FORE[1] = X[i * 3 + 2] - ROUND.z; FORE[2] = core.S.rad[i]; return lies(ROUND); };
 export function foremost() {
@@ -305,22 +308,22 @@ function roundBy(i) {
 }
 
 
-export function drawn(space, ox, oy, oz, dx, dy, dz, far, ignore) { soft = true; try { return raycast(space, ox, oy, oz, dx, dy, dz, far, ignore); } finally { soft = false; } }
+export function drawn(space, ox, oy, oz, dx, dy, dz, far, ignore) {const $r=$run.rule,$t=$run.thing;try{ soft = true; try { $run.rule=2;return raycast(space, ox, oy, oz, dx, dy, dz, far, ignore); } finally {$run.rule=$r; soft = false; } }finally{$run.rule=$r;$run.thing=$t}}
 
-export const solids = (t) => { tends(); const j = posed(t); return j === -2 ? null : j < 0 ? [] : solidsOf(j); };
-export function inside(place) {
+export const solids = (t) => {const $r=$run.rule,$t=$run.thing;try{ tends(); $run.rule=2;const j = posed(t); return j === -2 ? null : j < 0 ? [] : solidsOf(j); }finally{$run.rule=$r;$run.thing=$t}};
+export function inside(place) {const $r=$run.rule,$t=$run.thing;try{
   tends();
   const S = core.S, gap = core.gap;
   found.length = 0;
   let i = -1, space = 0, self = null;
-  if (place.at !== undefined && place.size !== undefined) { i = posed(place); self = place; space = place.at.space; }
+  if (place.at !== undefined && place.size !== undefined) { $run.rule=2;i = posed(place); self = place; space = place.at.space;;$run.rule=$r; }
   else {
-    i = spare();
-    if (i >= 0) { const X = S.x, Q = S.q, i3 = i * 3; S.shape[i] = 0; S.ext[i3] = S.ext[i3 + 1] = S.ext[i3 + 2] = 0; S.rad[i] = 0; X[i3] = place[1]; X[i3 + 1] = place[2]; X[i3 + 2] = place[3]; Q[i * 4] = Q[i * 4 + 1] = Q[i * 4 + 2] = 0; Q[i * 4 + 3] = 1; space = place[0]; }
+    $run.rule=2;i = spare();
+    if (i >= 0) { const X = S.x, Q = S.q, i3 = i * 3; S.shape[i] = 0; S.ext[i3] = S.ext[i3 + 1] = S.ext[i3 + 2] = 0; S.rad[i] = 0; X[i3] = place[1]; X[i3 + 1] = place[2]; X[i3 + 2] = place[3]; Q[i * 4] = Q[i * 4 + 1] = Q[i * 4 + 2] = 0; Q[i * 4 + 3] = 1; space = place[0]; };$run.rule=$r;
   }
   if (i < 0) return found;
   const x = S.x[i * 3], y = S.x[i * 3 + 1], z = S.x[i * 3 + 2];
-  for (let k = 0, n = lined(INSIDE, space, x, y, z, x, y, z, S.rad[i] + reach(), false); k < n; k++) {
+  $run.rule=2;for (let k = 0, n = lined(INSIDE, space, x, y, z, x, y, z, S.rad[i] + reach(), false); k < n; k++) {
     const t = INSIDE.things[k];
     if (t === self) continue;
     const j = slotOf(t, INSIDE.slots[k], null);
@@ -334,7 +337,7 @@ export function inside(place) {
     if (j >= 0 && gap(i, j, 0, -1e-4) < -1e-4) found.push(t);
   }
   return found;
-}
+}finally{$run.rule=$r;$run.thing=$t}}
 
 
 export const free = (t) => t !== null && t.physics?.body !== undefined && !t.physics.body.fixed;
@@ -342,7 +345,7 @@ export function under(space, x, top, y, z, but) { for (const t of $intersectingA
 
 
 let lay = -1;
-export function stops(t, ox, oy, oz, dx, dy, dz, far, again) { if (!again) { tends(); lay = solid(t, null); } line = false; hit.thing = null; if (lay === -2) return boxed(t, ox ?? AT[0], oy ?? AT[1], oz ?? AT[2], dx ?? AT[3], dy ?? AT[4], dz ?? AT[5]) < (far ?? AT[6]) ? -1 : -2; return lay === -1 ? -2 : tried(t, lay, ox, oy, oz, dx, dy, dz, far); }
+export function stops(t, ox, oy, oz, dx, dy, dz, far, again) {const $r=$run.rule,$t=$run.thing;try{ if (!again) { tends(); $run.rule=2;lay = solid(t, null);;$run.rule=$r; } line = false; hit.thing = null; $run.rule=2;if (lay === -2) return boxed(t, ox ?? AT[0], oy ?? AT[1], oz ?? AT[2], dx ?? AT[3], dy ?? AT[4], dz ?? AT[5]) < (far ?? AT[6]) ? -1 : -2; return lay === -1 ? -2 : tried(t, lay, ox, oy, oz, dx, dy, dz, far); }finally{$run.rule=$r;$run.thing=$t}}
 export { waiting } from "./solids.js";
 
 ;$run.rule=2;$module("physics/asks.js",$m,{});

@@ -147,8 +147,7 @@ export function wideAt(P, sk, pressed = 1) {
     for (const s of a.shapes) for (const m of s.mirror ? [1, -1] : [1]) { if (s.carve) continue; const b = reach(s, m); if (b.lo[2] > 0.14 || b.hi[2] < -0.12) continue; for (const q of [1, -1]) { const x = q > 0 ? b.hi[0] + o[0] : -(b.lo[0] + o[0]); if (x > 0.13) sides[q].push([o[1] + b.lo[1] * up, o[1] + b.hi[1] * up,  Math.min(0.14, (b.hi[0] - b.lo[0]) * 0.8, guards(P) ? 9 : Math.max(0, x - body(o[1] + ((b.lo[1] + b.hi[1]) / 2) * up, q) / hipS)) * hipS, x * hipS, b.hi[2] * hipS]); } } }
   if (guards(P)) for (const a of P.raw?.also ?? []) if (a?.like === "tool belt") for (const q of [1, -1]) sides[q].push([high(0.86), high(1.06), 0.06 * hipS]);
   const says = trunkSays(P, 0, 0, sk.r), tops = P.wear.filter((w) => w.kind === "top" && !w.under);
-  
-  const lies = P.move.stand === "thumbs in belt" ? (builtOf(P) ? 0.055 * armOf(sk, 1).l : 0) : full === null ? 0 : -0.07 * (P.hers?.much ?? 0) * heavyOf(P) * (tops.length ? Math.max(...tops.map(gives)) : 1);
+  const lies = P.move.stand === "thumbs in belt" && builtOf(P) ? 0.055 * armOf(sk, 1).l : 0;
   return Object.assign((y, q, under = false) => { let c = 0, c2 = 0, all = 0; for (const [a, b, o9, u9 = o9] of cloth) if (y > a - 0.02 && y < b + 0.02) { const o = typeof o9 === "function" ? o9(y, q) : under === true ? u9 : o9; all += o; if (o > c) { c2 = c; c = o; } else if (o > c2) c2 = o; }  if (full !== null) c += 0.8 * (all - c - c2); let w = body(y, q), deep = !is && y > hipY - 0.03 * up && w ? ahead(H0 + (y - hipY) / up, w4, S, says, own) : 0.74 * w; if (w) { w += c + Math.max(0, ...tops.map((t) => clears(t, y))); deep += c; } for (const f of bells) { const r = f(y); if (r > w) { w = r; deep = Math.max(deep, r); } } let more = 0; for (const [a, b, x] of sides[q]) if (y > a - 0.02 && y < b + 0.02 && x > more) more = x; return [w + pressed * more + (under === "behind" ? lies : 0), deep]; }, { sides });
 }
 

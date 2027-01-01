@@ -25,31 +25,35 @@ export function blocked(cutouts, right, glass) {
   askers.forEach(alone);
 }
 
+
 const R = new Float64Array(4), U = new Float64Array(4); let at = 0, near = 0, sign = 0;
-const scrolls = (b) => (KIND[b] & SCROLLS) !== 0 || scrolling(b);
-const stays = (b) => (FLAGS[b] & ENDED) === 0 && ROW.i[b * ROW_WORDS + SID] !== 0 && shown(b);
-function own(b) {
+export const scrolls = (b) => (KIND[b] & SCROLLS) !== 0 || scrolling(b);
+export const stays = (b) => (FLAGS[b] & ENDED) === 0 && ROW.i[b * ROW_WORDS + SID] !== 0 && shown(b);
+export function lies(b, out, bare = 0) {
   const o = b * BOX_WORDS, ink = BOX.u[o + INKS] * INK_WORDS, whole = scrolls(b);
-  if (ink === 0 || (BOX.u[o + BITS] & BIT_HIDDEN) !== 0 || !(whole || draws(o, ink)) || !spans(b, 0, R, false, whole || INK.u[ink + INK_PARTS] !== 0 ? true : 2)) return;
+  return ink !== 0 && (BOX.u[o + BITS] & BIT_HIDDEN) === 0 && (whole || bare === true || draws(o, ink)) && spans(b, 0, out, false, bare || (whole || INK.u[ink + INK_PARTS] !== 0 ? true : 2));
+}
+function own(b) {
+  if (!lies(b, R)) return;
   U[0] = Math.min(U[0], R[0]); U[1] = Math.min(U[1], R[1]); U[2] = Math.max(U[2], R[2]); U[3] = Math.max(U[3], R[3]);
   for (let k = 0; k < 4; k++) sign = Math.imul(sign ^ (R[k] * 64), 0x01000193);
   for (let i = 0; i < blocks.length; i += 4) if (R[2] > blocks[i] && R[0] < blocks[i + 2] && R[3] > blocks[i + 1] && R[1] < blocks[i + 3]) { at = Math.max(at, wide - blocks[i]); near = Math.max(near, Math.min(wide - blocks[i], Math.ceil(R[2] - blocks[i]))); }
 }
 
 
-function under(b, u) {
+export function holds(b, u, goes, f) {
   for (let k = firstIn(u); k !== 0; k = nextTo(k)) {
     const bits = BOX.u[k * BOX_WORDS + BITS], by = ROW.i[k * ROW_WORDS + PB];
-    if (!stays(k) || (bits & BIT_FIXED) !== 0 || (ASKS[k] & 2) !== 0 || ((bits & BIT_PLACED) !== 0 && (by <= 0 || !within(by, b) || (by === b && (ASKS[b] & 2) === 0)))) continue;
-    own(k);
-    if ((ASKS[k] & 1) === 0 && !scrolls(k)) under(b, k);
+    if (!stays(k) || (bits & BIT_FIXED) !== 0 || (ASKS[k] & 2) !== 0 || ((bits & BIT_PLACED) !== 0 && (by <= 0 || !within(by, b) || (by === b && !goes)))) continue;
+    f(k);
+    if ((ASKS[k] & 1) === 0 && !scrolls(k)) holds(b, k, goes, f);
   }
 }
 function measures(b) {
   at = near = sign = 0; U[0] = U[1] = Infinity; U[2] = U[3] = -Infinity;
   for (let k = b; k !== 0; k = holderOf(k)) if (!stays(k)) return;
   if ((ASKS[b] & 2) !== 0 || scrolls(b)) own(b);
-  if (!scrolls(b)) under(b, b);
+  if (!scrolls(b)) holds(b, b, (ASKS[b] & 2) !== 0, own);
 }
 
 function keeps(b) {
@@ -72,31 +76,32 @@ function looks(b, off) {
   if (!hid) { at = 0; own(b); if (at !== 0) for (let k = b; k !== 0; k = holderOf(k)) if (ASKS[k] !== 0) DUE[k] ||= 1; }
   for (let k = firstIn(b); k !== 0; k = nextTo(k)) looks(k, hid || scrolls(b));
 }
-function rounds() {
+export function rounds(glasses, looking = true) {
+  of = glasses;
   round++;
   for (let i = 0; i < MARKED.n; i++) {
     const b = MARKED.u[i]; if ((ROW.u[b * ROW_WORDS + MARKS] & ~QUIET) === 0 || !of.has(rootOf(b))) continue;
     MARKED_IN[b] = round; for (let k = b; k !== 0 && UNDERS[k] !== round; k = holderOf(k)) { UNDERS[k] = round; KEPT[k] = 0; }
-    looks(b, false);
+    if (looking) looks(b, false);
   }
 }
-function touched(b) { if (UNDERS[b] === round) return true; for (let k = holderOf(b); k !== 0; k = holderOf(k)) if (MARKED_IN[k] === round) return true; return false; }
+export function touched(b) { if (UNDERS[b] === round) return true; for (let k = holderOf(b); k !== 0; k = holderOf(k)) if (MARKED_IN[k] === round) return true; return false; }
 
 const owing = [], had = [], peers = [], to = [], TAKEN = []; let frame = 0, least = 0, any = false;
-const deep = (b) => { let n = 0; for (let k = holderOf(b); k !== 0; k = holderOf(k)) n++; return n; };
+export const deep = (b) => { let n = 0; for (let k = holderOf(b); k !== 0; k = holderOf(k)) n++; return n; };
 const stood = (b) => { if (BESIDE[b] !== 0) { any = true; if (lost.beside) DUE[b] = 2; } };
 
 const owes = (b) => { if (TAKEN[b] === frame || (DUE[b] === 0 && (!any || !touched(b))) || !of.has(rootOf(b))) return; const n = deep(b); if (n < least) { least = n; owing.length = 0; } if (n === least) owing.push(b); };
 const beside = (b) => { if (deep(b) === least && of.has(rootOf(b))) peers.push(b); };
 const rests = (b) => { if (TAKEN[b] === frame) DUE[b] = 0; };
-const stands = (b, by) => { if (BESIDE[b] === by) return false; BESIDE[b] = by; TAKEN[b] = frame; marks(b, RULED); return true; };
-const relays = () => { rulings(null); lays(true); };
+export const stands = (b, by) => { if (BESIDE[b] === by) return false; BESIDE[b] = by; TAKEN[b] = frame; marks(b, RULED); return true; };
+export const relays = () => { rulings(null); lays(true); };
 
 const joins = () => { let did = false; for (let more = true; more; ) { more = false; for (let i = 0; i < peers.length; i++) if (to[i] > 0 && (ASKS[peers[i]] & 2) !== 0) for (let j = 0; j < peers.length; j++) if (to[j] < to[i] && (ASKS[peers[j]] & 2) !== 0 && together(peers[i], peers[j])) { to[j] = to[i]; more = true; } } for (let i = 0; i < peers.length; i++) if (stands(peers[i], to[i])) did = true; return did; };
 
 export function besides(glasses) {
   if (blocks.length === 0 || askers.size === 0) return;
-  of = glasses; frame++; rounds();
+  frame++; rounds(glasses);
   for (;;) {
     owing.length = peers.length = 0; least = Infinity; any = false; askers.forEach(stood); lost.beside = false; askers.forEach(owes);
     if (owing.length === 0) break;
@@ -117,7 +122,7 @@ export function besides(glasses) {
     
     if (some && again) { let short = false; for (let i = 0; i < peers.length; i++) if (BESIDE[peers[i]] !== 0) { measures(peers[i]); if (at > to[i]) { to[i] = at; short = true; } } if (short && joins()) relays(); }
     for (let i = 0; i < peers.length; i++) if (TAKEN[peers[i]] === frame && BESIDE[peers[i]] !== 0) { measures(peers[i]); SIGN[peers[i]] = sign; }
-    if (moved) rounds();
+    if (moved) rounds(glasses);
   }
   askers.forEach(rests);
 }

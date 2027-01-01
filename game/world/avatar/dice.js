@@ -16,36 +16,54 @@ export function roll(seed) {
 
   const r = dice(seed * 2654435761 + 97), of = (a) => a[Math.floor(r() * a.length)], between = (a, b) => +(a + (b - a) * r()).toFixed(3), chance = (p) => r() < p;
   
-  chance(0.12); const tall = between(1.52, 1.92);
-  const P = { says: 'rolled ' + seed, body: { tall, head: between(0.94, 1.08), wide: between(0.86, 1.18), bulk: between(0.82, 1.3), legs: between(0.93, 1.07), belly: chance(0.3) ? between(0.2, 0.9) : 0, bust: chance(0.45) ? between(0.2, 0.7) : 0 }, skin: { tone: of(SKINS) } };
+  const broad = chance(0.18), tall = between(1.62, 1.89);
+  
+  const P = { body: { tall, head: between(0.94, 1.08), wide: between(0.91, broad ? 1.18 : 1.06), bulk: between(0.93, broad ? 1.3 : 1.09), legs: between(0.99, 1.065), belly: chance(0.3) ? between(0.15, broad ? 0.88 : 0.39) : 0, bust: chance(0.45) ? between(0.2, 0.7) : 0 }, skin: { tone: of(SKINS) } };
   
   for (let k = 0; k < 4; k++) r();
   P.head = { wide: between(0.92, 1.1), long: between(0.92, 1.1), jaw: between(0.2, 0.8), chin: between(0.2, 0.8), cheeks: between(0.2, 0.9), ears: between(0.3, 0.8), nose: between(0.3, 0.9) };
-  P.face = { eyes: { size: between(0.85, 1.2), apart: between(0.9, 1.1), high: between(-0.2, 0.2), tilt: between(-0.3, 0.4), shape: of(['round', 'round', 'almond', 'sleepy']), iris: of(IRISES), lash: chance(0.5) ? between(0.5, 1) : 0.1, lid: between(0.05, 0.3) }, brows: { thick: between(0.3, 1), tilt: between(-0.3, 0.3) }, mouth: { wide: between(0.35, 0.7), curve: between(0, 0.8), lips: between(0, 0.7) }, blush: between(0.1, 0.6), freckles: chance(0.15) ? between(0.4, 1) : 0 };
+  
+  
+  const woman = P.body.bust > 0;
+  P.face = { kind: woman ? 'woman' : 'man', age: 25 + (seed >>> 0) % 14, eyes: { size: between(0.95, 1.04), apart: between(0.97, 1.045), high: between(-0.2, 0.2), tilt: between(-0.04, 0.12), shape: of(['round', 'almond', 'almond', 'almond']), iris: of(IRISES), lash: chance(0.5) ? between(0.5, 1) : 0.1, lid: between(0.06, 0.14) }, brows: { thick: between(0.3, 1), tilt: between(-0.3, 0.3) }, mouth: { wide: between(0.35, 0.7), curve: between(0.05, 0.31), lips: between(0.32, 0.65) }, blush: between(0.1, 0.6), freckles: chance(0.15) ? between(0.4, 1) : 0 };
+  P.says = 'a grown ' + P.face.kind;
+  P.body.muscle = woman ? 0.29 : 0.57;
+  if (woman) {
+    P.body.hips = 0.46; P.body.thighs = 0.51; P.body.waist = 0.41;
+    P.face.eyes.lash = 0.75 + 0.25 * P.face.eyes.lash;
+    P.face.mouth.tone = '#b64c59';
+  }
   const hk = r();
   if (hk > 0.06) {
-    const kind = of(['straight', 'straight', 'wavy', 'wavy', 'curly', 'coily']), len = of([0.02, 0.05, 0.08, 0.12, 0.2, 0.3, 0.45, 0.6]);
-    P.hair = { tone: of(HAIRS), kind, length: len, top: kind === 'coily' ? between(0.04, 0.12) : between(0.02, 0.05), sides: between(0.3, 1), part: of(['left', 'right', 'middle', 'none', 'back']), fringe: chance(0.5) ? between(0.3, 0.9) : 0, tie: len > 0.15 && chance(0.4) ? of(['tail', 'tails', 'bun', 'buns', 'braid', 'braids', 'knot']) : 'none' }; between(0.12, 0.5); 
+    const like = of(woman
+      ? ['side swept waves', 'shoulder curls', 'high tail', 'long waves', 'swept bob', 'parted shoulder braid', 'curly puff', 'flowing waves', 'pixie', 'braided bun']
+      : ['fade', 'side part', 'tousled', 'fade', 'locs', 'slick back', 'parted top knot', 'cornrows']);
+    P.hair = { like, tone: of(woman ? HAIRS : HAIRS.slice(0, 9)) };
   }
-  if (chance(0.14)) P.beard = { length: of([0.01, 0.03, 0.06, 0.15]), moustache: between(0, 1), wide: between(0.3, 1) };
-  const WORN = CLOTHS, skin = tone8(ownTone(P)), told = (tone) => hex(aside(tone8(tone), skin)), top = told(of(WORN)), bot = told(of(WORN)), mats = ['cloth', 'cloth', 'knit', 'denim'], pr = () => (chance(0.22) ? { kind: of(['stripes', 'stripes', 'checks', 'dots', 'plaid', 'pins']), size: of([0.02, 0.03, 0.05, 0.08]), tone: of(WORN) } : undefined);
-  P.wear = [];
-  const dress = chance(0.16);
-  if (dress) P.wear.push({ kind: 'top', name: 'dress', tone: top, sleeve: of(['none', 'cap', 'short', 'long']), hem: of([SHORT, 'knee', 'calf']), neck: of(['crew', 'scoop', 'v']), fit: between(0.2, 0.5), flare: between(0.3, 1), print: pr() });
-  else {
-    const kind = chance(0.2) ? 'skirt' : 'legs'; P.wear.push({ kind, name: 'bottom', tone: bot, matter: of(mats), hem: of([kind === 'skirt' ? SHORT : 'thigh', 'knee', 'calf', 'ankle', 'ankle', 'ankle']), fit: between(0.1, 0.6), flare: between(0, 0.6) });
-    P.wear.push({ kind: 'top', name: 'top', tone: top, matter: of(mats), sleeve: of(['none', 'short', 'short', 'elbow', 'long', 'long']), hem: of(['waist', 'hip', 'hip', 0.84]), neck: of(['crew', 'crew', 'v', 'scoop', 'high']), fit: between(0.15, 0.8), print: pr(), trim: chance(0.2) ? of(WORN) : undefined, hood: chance(0.12) ? 'down' : undefined });
-  }
+  if (chance(0.14)) P.beard = { length: of([0.009, 0.014, 0.022, 0.04]), moustache: between(0, 1), wide: between(0.3, 1) };
   
-  if (P.beard !== undefined && (P.body.bust !== 0 || dress || P.wear[0].kind === 'skirt')) delete P.beard;
-  P.wear.push({ kind: 'shoes', tone: of(CLOTHS), tone2: of(['#f4f2ec', '#f4f2ec', '#2a2a2e', '#c9a57a']), top: of(['ankle', 'ankle', 'ankle', 'calf']), matter: of(['leather', 'cloth', 'rubber']) });
+  const skin = tone8(ownTone(P)), told = (tone) => hex(aside(tone8(tone), skin));
+  const top = told(of(CLOTHS)), bot = told(of(['#242837', '#22305a', '#34333c', '#3e3449'])), pale = told('#e9e6dd');
+  
+  const look = of(['sport', 'sport', 'cargo', 'rider', 'rider', woman ? 'dress' : 'street']);
+  const sport = look === 'sport', rider = look === 'rider', dress = look === 'dress';
+  const boots = dress || rider || look === 'cargo';
+  if (woman) delete P.beard;
+  P.wear = [];
+  if (dress) {
+    P.wear.push({ kind: 'top', name: 'dress', tone: top, sleeve: 'none', neck: of(['square','v']), hem: SHORT, fit: 0.19, flare: 0.26 });
+  } else {
+    P.wear.push({ kind: 'legs', name: 'bottom', tone: bot, matter: rider ? 'leather' : 'cloth',
+      hem: sport ? 'thigh' : 'ankle', fit: boots ? 0.16 : 0.22, pockets: look === 'cargo' ? ['cargo'] : undefined });
+    P.wear.push({ kind: 'top', name: 'top', tone: top, sleeve: rider ? 'none' : of(['none','short','none']),
+      hem: woman ? of([1.11, 1.08, 'waist']) : 'hip', fit: 0.17,
+      neck: of(woman ? ['square','low','v'] : ['crew','v']), trim: sport ? pale : bot });
+    if (rider) P.wear.push({ kind: 'top', name: 'jacket', tone: bot, trim: top, matter: 'leather',
+      sleeve: 'long', open: 0.62, hem: woman ? 'waist' : 'hip', fit: 0.49 });
+  }
+  P.wear.push({ kind: 'shoes', tone: boots ? bot : pale, tone2: boots ? '#22242c' : top,
+    top: boots ? 'calf' : 'ankle', matter: boots ? 'leather' : 'cloth' });
   P.also = [];
-  if (chance(0.2)) { const c = of(CLOTHS); P.also.push(of([
-    { name: 'cap', on: 'crown', tone: c, matter: 'cloth', shapes: [{ shape: 'ball', at: [0, -0.075, 0], r: [0.12, 0.085, 0.125] }, { shape: 'box', at: [0, -0.13, 0.14], size: [0.075, 0.006, 0.06], round: 0.006 }] },
-    { name: 'beanie', on: 'crown', tone: c, matter: 'knit', shapes: [{ shape: 'ball', at: [0, -0.06, -0.005], r: [0.122, 0.1, 0.127] }, { shape: 'ball', at: [0, 0.05, -0.005], r: 0.03, tone: of(CLOTHS) }] },
-    { name: 'sun hat', on: 'crown', tone: c, matter: 'paper', shapes: [{ shape: 'ball', at: [0, -0.06, 0], r: [0.118, 0.085, 0.122] }, { shape: 'tube', at: [0, -0.075, 0], to: [0, -0.066, 0], r: [0.24, 0.235] }] },
-  ])); }
-  if (chance(0.1)) P.face.glasses = { shape: of(['round', 'round', 'square']), tone: of(['#1b1b1f', '#7a4a2c', '#d23a34', '#b9c0c8']) };
   return P;
 }
 

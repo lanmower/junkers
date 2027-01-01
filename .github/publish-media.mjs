@@ -6,7 +6,7 @@ import { dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
-const RULES = "2", TAG = "media", SIDE = 2048, WEBP_SIDE = 16383, CLOSE_DB = 40, FAR_STEPS = 24, FAR_SHARE = 0.0005, PREVIEW_FROM = 500000, LATE_FROM = 1e6, PREVIEW_SIDE = 256, PREVIEW_PART = 8, PREVIEW_STEPS = 32, PREVIEW_SHARE = 0.5;
+const RULES = "3", TAG = "media", SIDE = 2048, WEBP_SIDE = 16383, CLOSE_DB = 40, FAR_STEPS = 24, FAR_SHARE = 0.0005, PREVIEW_FROM = 500000, LATE_FROM = 1e6, PREVIEW_SIDE = 256, PREVIEW_PART = 8, PREVIEW_STEPS = 32, PREVIEW_SHARE = 0.5, NEAR_LEVELS = [40, 60], NEAR_WORTH = 0.85;
 export const FIRST_PICTURES = 6e6;
 const PREVIEW_RUNGS = [[512 * 512, PREVIEW_SIDE], [362 * 362, PREVIEW_SIDE], [PREVIEW_SIDE * PREVIEW_SIDE, PREVIEW_SIDE], [0, PREVIEW_SIDE], [0, 128], [0, 64]];
 export const isPicture = (path) => /\.(png|jpe?g|webp)$/.test(path);
@@ -141,6 +141,10 @@ export function smaller(bytes, { kind, halve, normal }) {
         if (fine.length > best.bytes.length * 0.8) break;
         if (looksSame(want, decode("fine.webp"))) { best = { bytes: fine, extension: ".webp", how: `q${quality}` }; break; }
       }
+      if (kind === "colour" && !best.how.startsWith("q")) for (const level of NEAR_LEVELS) {
+        const near = encode("want.pam", "near.webp", "-near_lossless", String(level), "-m", "6", "-q", "100");
+        if (near.length <= best.bytes.length * NEAR_WORTH && looksSame(want, decode("near.webp"))) { best = { bytes: near, extension: ".webp", how: `n${level}` }; break; }
+      }
     }
     const { width: w, height: h } = best === own ? whole : want, size = half ? `${width}x${height}to${w}x${h}` : `${w}x${h}`;
     return { ...best, size };
@@ -228,7 +232,7 @@ class Kept {
 }
 
 const mb = (bytes) => `${(bytes / 1e6).toFixed(2)} MB`;
-const words = ({ how, size }) => { const [was, now] = (size ?? "").split("to"), kept = how === "asis" ? "as it is" : how === "exact" ? "lossless WebP" : `WebP of quality ${how.slice(1)}`; return now ? `halved from ${was} to ${now}, ${kept}` : kept; };
+const words = ({ how, size }) => { const [was, now] = (size ?? "").split("to"), kept = how === "asis" ? "as it is" : how === "exact" ? "lossless WebP" : how.startsWith("n") ? "near-lossless WebP" : `WebP of quality ${how.slice(1)}`; return now ? `halved from ${was} to ${now}, ${kept}` : kept; };
 
 async function fetchOne(one) {
   const answer = await ask(one.from, { headers: { "accept-encoding": "identity" } });
@@ -326,7 +330,7 @@ export async function publish(root, about) {
   const now = (at) => moved.get(at) ?? at, all = [...new Set([...Object.values({ ...media, ...added }), ...said.sets.flatMap((set) => Object.values(JSON.parse(readFileSync(join(root, set), "utf8")).maps ?? {}))].map(now))], first = [...new Set(said.first.media.map(now))];
   writeFileSync(join(root, "media.json"), JSON.stringify({ ...said, standIns: [], first: { ...said.first, media: first } }, null, 1) + "\n");
   const load = loadOf({ code: said.first.code, media: first.filter((at) => !previews[at]?.late).map((at) => previews[at]?.at ?? at) }, (path) => (existsSync(join(root, path)) ? readFileSync(join(root, path)) : null)), start = loadSums(load);
-  if (existsSync(join(root, "game/load.mjs"))) writeFileSync(join(root, "game/load.mjs"), loadText(load));
+  if (existsSync(join(root, "game/load.mjs"))) writeFileSync(join(root, "game/load.mjs"), loadText({ ...load, ...(said.first.pack ? { pack: said.first.pack } : {}) }));
   const whole = weigh(root, { code: said.first.code, media: [...all, ...Object.values(previews).flatMap((one) => one.at ?? [])] }), behind = weigh(root, { code: [], media: first.filter((at) => previews[at]) });
   const text = `## Files fetched when this was published\n\n${moved.size} files, ${mb(bytesThen)} at their source, ${mb(bytesNow)} here.\n\nA player loads ${mb(start.code + start.media)} before the first frame: ${mb(start.code)} of code and engine (compressed) and ${mb(start.media)} of pictures and previews that files loaded at the start name, of which pictures are ${mb(firstPictures)} against a budget of ${mb(FIRST_PICTURES)}. The full pictures behind those previews and those without one are ${mb(behind.media)}. With every medium of the site it is ${mb(whole.code + whole.media)}.\n\n${lines.sort().join("\n")}\n`;
   console.log(text.split("\n")[4]);

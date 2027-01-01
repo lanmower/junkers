@@ -1,45 +1,46 @@
-import{havingAt as $havingAt,module as $module}from"../../../spawn/core/world.mjs";import{run as $run,site as $site}from"../../../spawn/core/run.mjs";import*as $m from"./overlay.js";$run.rule=3;const $s0=$site("motion/overlay.js",12,0);
+import{havingAt as $havingAt,module as $module}from"../../../spawn/core/world.mjs";import{run as $run,site as $site}from"../../../spawn/core/run.mjs";import*as $m from"./overlay.js";$run.rule=3;const $s0=$site("motion/overlay.js",11,0);
 
 
 import { counts, motionDies, listed as said } from "./motion.js";
-import "./palm.js";
+import "./palm.js"; import "./solver.js";
 import "./words.js";
-import { passes as onto } from "./onto.js";
+import { passes as phases } from "./onto.js";
 import { handElbow } from "../hands/arm.js";
-import { bodies } from "../lib/bodies.mjs";
 
 import { schema as bodySays } from "./body.js";
 export const motionSaid = $havingAt($s0, "motion/said");
 
-let workCap = 16;
-export const buffers = { motionWork: () => { while (workCap < counts.said) workCap *= 2; return workCap * 11 * 16; } };
 
-const run = (p) => (counts.posed?.[2] > 0 && bodies.posed?.() === false ? 0 : counts.said || +!p.ran);
-export const passes = [
-  ["body pose overlays walk", "motionWalk"],
-  ["body pose overlays", "motionSays"],
-].map(([label, shader], idx) => ({ label, shader, count: () => run(passes[idx]), awake: "motionAwake", ahead: true }));
+
+phases[1].rows = () => counts.onto;
+
+let workCap = 1;
+export const buffers = { motionWork: () => { if (counts.onto > workCap) workCap = 2 ** Math.ceil(Math.log2(counts.onto)); return 16 + 176 * workCap; } };
+
+export const passes = [];
 export const listed = ["motionWalkTouchingBody", "motionSaysTouchingBody"];
 
 const TIP = 0.116;
-const WORK = "11u";
 const PLACE = "motionPlaceAt(at, select((track >> 9u) & 511u, pi, c == 1u) - 1u)", END = "motionData[lo + 2u]", BONES = "first + motionHead";
-const seat = (v, key, d) => `var ${v} = motionHere(motionS * ${key}); if (has(onto)) { ${v} = motionInto(${d}); }`;
+const targetOf = (v, key) => `var ${v} = motionHere(motionS * ${key}); if (has(onto)) { ${v} = motionInto(motionSpot(${key}, onto) - motionO); }`;
 
-const walkOver = (name, touches, p = (s) => (touches ? "" : s), t = (s) => (touches ? s : "")) => `
-fn ${name}(i: u32) {
+const WALK = `
+fn motionWalkTouchingBody(i: u32) {
   if (i >= motionSaid_count()) { return; }
-  let W = i * ${WORK}; if (W + 10u >= arrayLength(&motionWork)) { return; }
-  let e = motionSaid_k(i); let k = motion_said_body(e); if (!has(k)) { motionWork[W + 10u] = vec4f(0.0); return; }
+  let e = motionSaid_k(i); let k = motion_said_body(e);
+  let touches = motion_solver(e) > 0.5;
+  if (!has(k)) { return; }
   let first = u32(motion_body_first(k)); let kept = u32(motion_said_rows(e)); let seat = motion_body_seat(k); let F = skeletons[first]; let O = skeletons[first + 1u];
-  if (kept == 0u) { motionWork[W + 10u] = vec4f(0.0); return; }
+  if (kept == 0u) { return; }
   let tag = f32(motion_said_seat(e)); var K = skeletons[kept];
   let now = camera.time - motion_said_since(e); let fresh = K.y != tag || K.x > now;
-  if (fresh) { K = vec4f(now, tag, f32(first != 0u && F.z == seat), 0.0); }
-  motionLaid = select(1.0e9, now - K.x, K.z > 0.5);
-  if (first == 0u || F.x != seat || O.w == 0.0) { motionWork[W + 10u] = vec4f(0.0); return; }
-  let R = motionRig(k); if (R == 0u) { motionWork[W + 10u] = vec4f(0.0); return; }
-  let n = motionData[R]; ${touches ? "let" : "var"} limbs = motionData[R + 2u]; let limbsAt = motionData[R + 6u];
+  if (fresh) { K = vec4f(now, tag, f32(first != 0u && F.z == seat), -1.0); }
+  let joined = touches && K.w < 0.0;
+  if (joined) { K.w = now; }
+  motionLaid = motionAges(K, now);
+  if (first == 0u || F.x != seat || O.w == 0.0) { return; }
+  let R = motionRig(k); if (R == 0u) { return; }
+  let n = motionData[R]; var limbs = motionData[R + 2u]; let limbsAt = motionData[R + 6u];
   motionR = R; motionKeyed = u32(motion_said_rest(e)); motionRows = first; motionKept = kept;
   motionHasLaid = vec4u(0u); motionHasDone = vec4u(0u); motionArmMid = vec4u(0u);
   var S = size(k); if (motionData[R + 4u] & 0x10000u) != 0u { S = vec3f(S.y); }
@@ -66,14 +67,14 @@ fn ${name}(i: u32) {
         let lo = limbsAt + (whose.x - 1u) * 8u; if (whose.y == 3u && (motionData[lo + 3u] & 1u) != 0u) { let mb = motionData[lo + 1u]; let mbit = motionBit(mb); _ = motionLays(mb, mbit, motionLaidOn(mb, mbit)); let Q = motionV4(o + 4u); let high = S.y * motionF(o + 1u) - foot; tips = true; skeletons[kept + 8u + mb * 8u].y = w * max(-high - motionTurns(motionMul(motionMul(Q, turn), motionBack(Q)), vec3f(0.0, -high, -${TIP} * S.y)).y, 0.0); }
         if (!over) { turn = motionMul(motionV4(o + 8u), turn); } }
     } else {
-      at = motionOver(l, n, motionLaid); w = at.w;
-      if (w > 0.0) { if (at.poled != 0u) { poled = true; ofs = 0xffffffffu; } let named = motionData[at.m + 3u]; lays = (named & 2u) == 0u; whole = (named & 0x1000000u) != 0u; placed = ((named & 0x2000000u) != 0u) & ((motionData[R + 4u] & 0x20000u) == 0u); t0 = at.m + 8u; b = (named & 0xf8u) >> 1u; till = select(0u, (named >> 8u) & 0xffffu, ${touches ? "lays || at.na != 0u" : "lays"}); }
+      at = motionLayer(l, n); w = at.w;
+      if (w > 0.0) { if (at.poled != 0u) { poled = true; ofs = 0xffffffffu; } let named = motionData[at.m + 3u]; lays = (named & 2u) == 0u; whole = (named & 0x1000000u) != 0u; placed = ((named & 0x2000000u) != 0u) & ((motionData[R + 4u] & 0x20000u) == 0u); t0 = at.m + 8u; b = (named & 0xf8u) >> 1u; till = select(0u, (named >> 8u) & 0xffffu, lays || at.na != 0u); }
     }
     for (; b < till; b += 1u + (track >> 21u)) {
       var more = 0u; var ti = 1u; var leads = whose.y == 1u && !over;
       if (!posing) {
-        track = motionData[t0 + b]; if (at.ns + at.na != 0u) { more = motionData[t0 + n + b] & ${touches ? "0x3ffffu" : "511u"}; }
-        if (${touches ? "select(more & 0x3fe00u, track | more, lays)" : "(track | more)"} == 0u) { continue; }
+        track = motionData[t0 + b]; if (at.ns + at.na != 0u) { more = motionData[t0 + n + b] & 0x3ffffu; }
+        if (select(more & 0x3fe00u, track | more, lays) == 0u) { continue; }
       }
       let bit = motionBit(b);
       if !posing {
@@ -98,70 +99,75 @@ fn ${name}(i: u32) {
       var moved = skeletons[s + 5u]; var grown = skeletons[s + 6u];
       if (moves) { let far = motionStrides(at.m, R) * (motionPlaceAt(at, pi - 1u) - motionRests(motionKeyed, b)); moved = vec4f(select(moved.xyz + w * far, mix(moved.xyz, far - posed, select(w, 0.0, stays)), whole | placed), moved.w); if (whole) { wholeHit = true; } }
       if (lays && si != 0u) { grown = vec4f((grown.xy + 1.0) * mix(vec2f(1.0), motionSizeAt(at, si - 1u), w) - 1.0, grown.zw); }
-${t("      if ((more & 0x3fe00u) != 0u) { moved.w += 1.0; }\n")}      skeletons[s + 5u] = moved; skeletons[s + 6u] = vec4f(grown.xyz, 1.0);
+      if ((more & 0x3fe00u) != 0u) { moved.w += 1.0; }
+      skeletons[s + 5u] = moved; skeletons[s + 6u] = vec4f(grown.xyz, 1.0);
     }
     if (posing) { p = then; continue; }
-    ${t("let onto = Thing(select(0u, motion_over_to(l).at, w > 0.0)); ")}spoke |= ofs;
-    for (var j = 0u; w > 0.0 && ${touches ? "(lays || at.na != 0u || has(onto))" : "lays"} && j < limbs; j++) {
-      if (${t("lays && ")}((ofs >> min(j, 31u)) & 1u) == 0u) { continue; }
+    let onto = Thing(select(0u, motion_over_to(l).at, w > 0.0)); spoke |= ofs;
+    for (var j = 0u; w > 0.0 && (lays || at.na != 0u || has(onto)) && j < limbs; j++) {
+      if (lays && ((ofs >> min(j, 31u)) & 1u) == 0u) { continue; }
       let lo = limbsAt + j * 8u; let u = motionData[lo]; let mb = motionData[lo + 1u]; let eb = ${END};
       let track = motionData[t0 + eb]; let turns = (motionData[t0 + u] & 511u) != 0u; var pi = 0u; if (at.poled != 0u) { pi = (motionData[t0 + n + mb] >> 18u) & 511u; }
-      if (((track & 0x401ffu) | u32(turns) | pi) == 0u) { continue; }${t(" let bare = !lays && (track & 0x100000u) == 0u; if (bare && ((track & 0x40000u) == 0u || !has(onto))) { continue; }")}
+      if (((track & 0x401ffu) | u32(turns) | pi) == 0u) { continue; } let bare = !lays && (track & 0x100000u) == 0u; if (bare && ((track & 0x40000u) == 0u || !has(onto))) { continue; }
       let ebit = motionBit(eb); let s = motionLays(eb, ebit, motionLaidOn(eb, ebit));
       let ubit = motionBit(u); if (poled) { _ = motionLays(u, ubit, motionLaidOn(u, ubit)); }
       let ks = kept + 8u + u * 8u; let tip = skeletons[s + 7u]; let knee = select(vec4f(0.0), skeletons[ks], poled);
       let asked = (track & 0x40000u) != 0u; var free = 1.0 - skeletons[s + 6u].z;
-      ${t("if (!bare) { ")}if ((track & 511u) != 0u) { free *= 1.0 - w; }
-      if (asked) { ${t("let jb = motionBit(j); ")}if (nth < 24u && ((rides >> nth) & 1u) != 0u) { own |= ${touches ? "jb" : "motionBit(j)"}; }${t(` if (has(onto)) { lies |= jb; } if ((track & 0x100000u) != 0u) { let mbit = motionBit(mb); _ = motionLays(mb, mbit, motionLaidOn(mb, mbit)); skeletons[kept + 8u + mb * 8u].z = 1.0; skeletons[s + 6u].w = 1.0; spoke |= 1u << min(j, 31u); }`)} } else if (turns) { free *= 1.0 - w; }
-      skeletons[s + 6u].z = 1.0 - free;${t(" }")}
-      for (var c = 0u; c < select(1u, 2u, poled${t(" && !bare")}); c++) {
+      if (!bare) { if ((track & 511u) != 0u) { free *= 1.0 - w; }
+      if (asked) { let jb = motionBit(j); if (nth < 24u && ((rides >> nth) & 1u) != 0u) { own |= jb; } if (has(onto)) { lies |= jb; } if ((track & 0x100000u) != 0u) { let mbit = motionBit(mb); _ = motionLays(mb, mbit, motionLaidOn(mb, mbit)); skeletons[kept + 8u + mb * 8u].z = 1.0; skeletons[s + 6u].w = 1.0; spoke |= 1u << min(j, 31u); } } else if (turns) { free *= 1.0 - w; }
+      skeletons[s + 6u].z = 1.0 - free; }
+      for (var c = 0u; c < select(1u, 2u, poled && !bare); c++) {
         let row = select(s + 7u, ks, c == 1u); var asks = select(tip, knee, c == 1u);
-        if (select(asked, pi != 0u, c == 1u)) { ${touches ? `let ask = ${PLACE}; if (c == 0u) { if (has(onto) && all(abs(ask) <= vec3f(0.5001))) { let mbit = motionBit(mb); _ = motionLays(mb, mbit, motionLaidOn(mb, mbit)); skeletons[s + 1u] = vec4f(ask, w); skeletons[kept + 7u + mb * 8u].z = f32(l.at); } else { skeletons[s + 1u].w *= 1.0 - w; } } let far = motionSpot(ask, onto) - motionO; ${seat("to", "ask", "far")}` : `let to = motionAsked(l, ${PLACE}, motionO, motionX, motionY, motionZ, motionS);`} asks = vec4f(select(mix(asks.xyz, to, w), to, asks.w == 0.0), asks.w + w * (1.0 - asks.w)); }
+        if (select(asked, pi != 0u, c == 1u)) { let ask = ${PLACE}; if (c == 0u) { if (has(onto) && all(abs(ask) <= vec3f(0.5001))) { let mbit = motionBit(mb); _ = motionLays(mb, mbit, motionLaidOn(mb, mbit)); skeletons[s + 1u] = vec4f(ask, w); skeletons[kept + 7u + mb * 8u].z = f32(l.at); } else { skeletons[s + 1u].w *= 1.0 - w; } } ${targetOf("to", "ask")} asks = vec4f(select(mix(asks.xyz, to, w), to, asks.w == 0.0), asks.w + w * (1.0 - asks.w)); }
         else if (turns && !asked) { asks.w *= 1.0 - w; }
-        ${t("if (!bare) { ")}skeletons[row] = asks;${t(" }")}
+        if (!bare) { skeletons[row] = asks; }
       }
     }
     l = motion_over_next(l); nth += 1u;
   }
-  ${p("if (spoke << 1u) == 0u && limbs < 32u && !has(motion_said_knock(e)) { limbs = 0u; } ")}let su = motionGiveStep(e, first, kept, R, n, limbs, limbsAt, floor, spoke, tips, fresh, own, ${touches ? "lies" : "vec4u(0u)"});
-  let flags = 1u | ${touches ? "4u" : "0u"} | select(0u, 16u, poled) | select(0u, 32u, stands) | select(0u, 64u, wholeHit) | select(0u, 128u, trunkHit) | select(0u, 256u, fresh);
-  motionWork[W] = bitcast<vec4f>(motionHasLaid);
-  motionWork[W + 1u] = bitcast<vec4f>(motionApart);
-  motionWork[W + 2u] = motionRootQ;
-  motionWork[W + 3u] = vec4f(motionRootAt, floor);
-  motionWork[W + 4u] = motionEye;
-  motionWork[W + 5u] = su;
-  motionWork[W + 6u] = K;
-  motionWork[W + 7u] = vec4f(S, trunkZ);
-  motionWork[W + 8u] = bitcast<vec4f>(motionArmMid);
-${t("  motionWork[W + 9u] = bitcast<vec4f>(motionHasWent);\n")}  motionWork[W + 10u] = vec4f(bitcast<f32>(flags), now, 0.0, 0.0);
+  if !touches && (spoke << 1u) == 0u && limbs < 32u && !has(motion_said_knock(e)) { limbs = 0u; } let su = motionGiveStep(e, first, kept, R, n, limbs, limbsAt, floor, spoke, tips, fresh, own, lies);
+  let flags = 1u | select(0u, 16u, poled) | select(0u, 32u, stands) | select(0u, 64u, wholeHit) | select(0u, 128u, trunkHit) | select(0u, 256u, fresh || joined);
+  if (!touches) {
+    let G = motionData[R + 5u]; let laid = ways.w != 0.0;
+${applyOver(false)}    return;
+  }
+  let seat1 = atomicAdd(&motionWork.next, 1u);
+  if (seat1 < arrayLength(&motionWork.rows)) {
+    motionWork.rows[seat1] = MotionContact(motionHasLaid, motionApart, motionRootQ, vec4f(motionRootAt, floor), motionEye,
+      su, K, vec4f(S, trunkZ), motionArmMid, motionHasWent, flags, now, e.at);
+  }
 }
 `;
 
-const applyOver = (name, touches, p = (s) => (touches ? "" : s), t = (s) => (touches ? s : "")) => `
-fn ${name}(i: u32) {
-  if (i >= motionSaid_count()) { return; }
-  let W = i * ${WORK}; if (W + 10u >= arrayLength(&motionWork)) { return; }
-  let meta = motionWork[W + 10u]; let flags = bitcast<u32>(meta.x);
-  if ((flags & 5u) != ${touches ? "5u" : "1u"}) { return; }
-  motionWork[W + 10u] = vec4f(0.0);
+
+const CONTACT = `
+fn motionSaysTouchingBody(i: u32) {
+  if (i == 0u) { atomicStore(&motionWork.next, 0u); }
+  if (i >= arrayLength(&motionWork.rows) || motionWork.rows[i].flags == 0u) { return; }
+  let grip = motionWork.rows[i]; let flags = grip.flags; let e = Thing(grip.overlay);
+  motionWork.rows[i].flags = 0u;
   let poled = (flags & 16u) != 0u; let stands = (flags & 32u) != 0u;
-  let e = motionSaid_k(i); let k = motion_said_body(e);
+  let k = motion_said_body(e);
   let first = u32(motion_body_first(k)); let kept = u32(motion_said_rows(e)); let R = motionRig(k);
   let n = motionData[R]; let limbsAt = motionData[R + 6u]; let G = motionData[R + 5u];
   motionR = R; motionRows = first; motionKept = kept;
-  let S4 = motionWork[W + 7u]; let S = S4.xyz; motionS = S;
+  let S = grip.size.xyz; let trunkZ = grip.size.w; motionS = S;
   let ways = skeletons[first + 4u]; let laid = ways.w != 0.0; motionO = skeletons[first + 1u].xyz; motionX = ways.xyz; motionY = skeletons[first + 5u].xyz; motionZ = cross(motionX, motionY);
-  motionRootQ = motionWork[W + 2u]; let rootAtF = motionWork[W + 3u]; motionRootAt = rootAtF.xyz; let floor = rootAtF.w;
-  motionApart = bitcast<vec4u>(motionWork[W + 1u]); motionEye = motionWork[W + 4u];
-  motionHasLaid = bitcast<vec4u>(motionWork[W]); motionArmMid = bitcast<vec4u>(motionWork[W + 8u]);
-  let K = motionWork[W + 6u];${t(" let now = meta.y; motionLaid = select(1.0e9, now - K.x, K.z > 0.5); let dryWent = bitcast<vec4u>(motionWork[W + 9u]);")}
+  motionRootQ = grip.rootQ; motionRootAt = grip.atFloor.xyz; let floor = grip.atFloor.w;
+  motionApart = grip.apart; motionEye = grip.eye; motionHasLaid = grip.laid; motionArmMid = grip.armMid;
+  let K = grip.clock; let now = grip.now; motionLaid = motionAges(K, now);
+  let dryWent = grip.went; let su = grip.share;
+  let onAt = (motionData[R + 4u] & 0x40000u) != 0u; let foot = select(-0.5 * S.y, 0.0, onAt);
+${applyOver(true)}}
+`;
+function applyOver(touches) {
+  const p = s => touches ? "" : s, t = s => touches ? s : "";
+  return `
   if ((flags & 256u) != 0u) { skeletons[kept] = K; }
   if ((flags & 64u) != 0u) { skeletons[first + 3u].x = 1.0; }
-  if ((flags & 128u) != 0u) { skeletons[first + 6u].z = S4.w; }
+  if ((flags & 128u) != 0u) { skeletons[first + 6u].z = trunkZ; }
   skeletons[first + 1u].w = 0.0;
-  let onAt = (motionData[R + 4u] & 0x40000u) != 0u; let foot = select(-0.5 * S.y, 0.0, onAt);
-  let su = motionWork[W + 5u]; let shift = su.xyz; let up = su.w;
+  let shift = su.xyz; let up = su.w;
   let none = MotionBone(vec3f(0.0), vec4f(0.0, 0.0, 0.0, 1.0), 1.0, 1.0);
   motionHasDone = vec4u(0u); motionHasWent = vec4u(0u); motionAt = 0u; var gone = dot(shift, shift) > 0.0; var last = n; var L0 = none; var L1 = none;${t(" var folded = vec4u(0u);")}
   for (var b = 0u; b < n; b++) {
@@ -261,17 +267,32 @@ ${t("    if (aimed) { B.q = motionAims(e, R, G, n, b, B.at, B.q); }\n")}    moti
   }
   // (motion.js, IT IS SHOWN)
   skeletons[first].z = motion_body_seat(k);
-}
 `;
+}
 export const shader = `
 ${handElbow.wgsl}
 ${motionDies.wgsl}
 var<storage, read> motionData: array<u32>;
 var<storage, read_write> motionSaid: array<vec4f>;
 var<storage, read_write> skeletons: array<vec4f>;
-var<storage, read_write> motionWork: array<vec4f>;
+struct MotionContact {
+  laid: vec4u, apart: vec4u, rootQ: vec4f, atFloor: vec4f, eye: vec4f,
+  share: vec4f, clock: vec4f, size: vec4f, armMid: vec4u, went: vec4u,
+  flags: u32, now: f32, overlay: u32
+}
+struct MotionWork { next: atomic<u32>, rows: array<MotionContact> }
+var<storage, read_write> motionWork: MotionWork;
 // THE BODY BEING LAID OVER. motionKept: the rows this pass keeps, eight a bone, read where motionHasLaid and motionHasWent say: 2 to 7 once something is laid on it (nought till then); 0, 1, as the going left it, from its turn (till then its dry turn's; a limb's end's 0.w: palm, 1: its hand's place on a thing, w: its share). 2: the turn the body's give asks, w: a limb's bend has said its turn; 3: that turn (a dry turn's: its joint, w 1). 4: its turn from its parent as laid, in a key's measure (nought: as the going left it; twice as long: a turn over how it lies, kept till the bone is laid, its parent unread; of no limb's second bone or end, which its first lays). 5: its move, w: how many motions aim it. 6: how much wider and taller, less 1; its limb's share the motions took from the going (a second bone's z: which motion asks its end to a thing); w: 1 a motion laid on it (4, 5 read there). 7: where its limb's end is asked, w: how much. An arm's second bone: y the face its hand lies on, z since when (now), w the last; a leg's: y its tipped foot's toes under the floor, z 1: its end is asked by the bone its foot stands on (motion.js PAW; the touching text alone).
-var<private> motionLaid: f32;
+// The free limbs can already be in motion when a target's solver arrives.
+// Blend a reach from its first solved pose, leaving the other layers on their clocks.
+var<private> motionLaid: vec2f;
+fn motionAges(k: vec4f, now: f32) -> vec2f {
+  let age = select(1.0e9, now - k.x, k.z > 0.5);
+  return vec2f(age, select(age, now - k.w, k.w > k.x));
+}
+fn motionLayer(o: Thing, n: u32) -> MotionAt {
+  return motionOver(o, n, select(motionLaid.x, motionLaid.y, has(motion_over_to(o))));
+}
 var<private> motionO: vec3f;
 var<private> motionX: vec3f;
 var<private> motionY: vec3f;
@@ -305,9 +326,9 @@ fn motionAims(e: Thing, R: u32, G: u32, n: u32, b: u32, at: vec3f, q0: vec4f) ->
   for (var a = motion_said_over(e); has(a); a = motion_over_next(a)) {
     let m = u32(motion_over_keys(a)); if (m <= 1u) { continue; }
     let ai = (motionData[m + 8u + n + b] >> 9u) & 511u; if (ai == 0u) { continue; }
-    let ov = motionOver(a, n, motionLaid); if (ov.w <= 0.0) { continue; }
+    let ov = motionLayer(a, n); if (ov.w <= 0.0) { continue; }
     let key = motionAimAt(ov, ai - 1u); let onto = motion_over_to(a);
-    var d = motionHere(motionS * key.xyz); if (has(onto)) { d = motionInto(motionSpot(key.xyz, onto) - motionO); }
+    ${targetOf("d", "key.xyz")}
     d -= at; let far = length(d); let front = motionTurns(select(motionMul(q, motionV4(R + 12u + b * 16u)), q, key.w < 0.0), vec3f(0.0, 0.0, -1.0));
     let axis = cross(front, d); let off = length(axis);
     if (far > 1.0e-5 && off > 1.0e-6 * far) {
@@ -330,7 +351,7 @@ fn motionHeld(b: u32, bare: bool, lain: bool) -> vec4f {
   for (var c = u32(parent == 0xffffffffu); c < 2u; c++) { let x = select(parent, b, c == 1u); let A = skeletons[motionRows + motionHead + x * 2u + 1u]; let Q = motionV4(motionR + 12u + x * 16u); lay = motionMul(A * inverseSqrt(dot(A, A)), Q); if c == 0u { up = lay; if any((motionBit(b) & motionApart) != vec4u(0u)) { up = motionMul(motionEye, Q); } } }
   lay = motionMul(motionBack(up), lay); return select(lay, 0.5 * motionMul(lay, q), long > 0.0);
 }
-// (A FIRST BONE'S WAY AND ANY OTHER'S ARE BOTH WORKED OUT AND ONE TAKEN, AND IT IS ASKED FROM ONE PLACE: with a way that returned ahead of the other, asked from two, the Metal of 1 in 100 Mac pages refused onto.js's whole program, and no hand there was laid on a thing)
+// (A FIRST BONE'S WAY AND ANY OTHER'S ARE BOTH WORKED OUT AND ONE TAKEN, AND IT IS ASKED FROM ONE PLACE: with a way that returned ahead of the other, asked from two, the Metal of 1 in 100 Mac pages refused motionSaysTouching's whole program, and no hand there was laid on a thing)
 fn motionPosed(b: u32) -> vec3f {
   let o = motionR + 8u + b * 16u; let parent = motionData[o + 3u]; let none = parent == 0xffffffffu; let up = select(parent, b, none); let po = motionR + 8u + up * 16u; let P = motionBoneOf(up);
   let d = motionTurns(motionBack(select(P.q, motionRootQ, none)), motionBoneOf(b).at - select(P.at, motionRootAt, none)) / (select(P.size, 1.0, none) * motionS) - motionV3(o) + select(motionV3(po), vec3f(0.0), none);
@@ -510,9 +531,6 @@ fn motionFolds(hand: u32, R: u32, rows: u32, B: MotionBone, D: vec4f, S: vec3f, 
 }
 fn motionFolded(D: vec4f, A: vec4f, hinge: vec3f, by: f32, hand: vec4f, held: f32) -> vec4f { let lay = motionMul(D, normalize(A)); return motionToward(lay, motionMul(motionAbout(hinge, 1.5707963 * by), hand), held); }
 fn motionRowed(row: u32, at: vec3f, q: vec4f, size: f32, rest: vec3f) { skeletons[row] = vec4f(at - size * motionTurns(q, rest), size); skeletons[row + 1u] = q; }
-// A BODY IS A GROUP: a group's threads run what any of them runs, and groups run side by side.
-@compute @workgroup_size(1) fn motionWalk(@builtin(workgroup_id) w: vec3u, @builtin(num_workgroups) ws: vec3u) { motionWalkBody(w.x + w.y * ws.x); }
-@compute @workgroup_size(1) fn motionSays(@builtin(workgroup_id) w: vec3u, @builtin(num_workgroups) ws: vec3u) { motionSaysBody(w.x + w.y * ws.x); }
-${walkOver("motionWalkBody", false)}${walkOver("motionWalkTouchingBody", true)}${applyOver("motionSaysBody", false)}${applyOver("motionSaysTouchingBody", true)}`;
+${WALK}${CONTACT}`;
 
 ;$run.rule=2;$module("motion/overlay.js",$m,{});

@@ -7,7 +7,7 @@ export const SOFTS = [["bust", "chest", [0, 1.22, 0.1]], ["belly", "spine", [0, 
 
 
 
-export const ROUND = [8, 3], BACK = [5, 4], WIDES = [2, 4], LOCKS = 6, EACH = 6, CHAINS = NB + SOFTS.length, RINGS = CHAINS + LOCKS * EACH, BACKS = RINGS + ROUND[0] * ROUND[1], SLEEVES = BACKS + BACK[0] * BACK[1], PEGS = SLEEVES + WIDES[0] * WIDES[1] + 4, SWAYS = PEGS + ROUND[0], HINGES = SWAYS + 4, TOES = HINGES + 4, SHOULDERS = TOES + 2, CAPED = SHOULDERS + 2, THIGHS = CAPED + 2, RIGGED = THIGHS + 2;
+export const ROUND = [8, 3], BACK = [5, 4], WIDES = [2, 4], LOCKS = 6, EACH = 6, CHAINS = NB + SOFTS.length, RINGS = CHAINS + LOCKS * EACH, BACKS = RINGS + ROUND[0] * ROUND[1], SLEEVES = BACKS + BACK[0] * BACK[1], PEGS = SLEEVES + WIDES[0] * WIDES[1] + 4, SWAYS = PEGS + ROUND[0], HINGES = SWAYS + 4, TOES = HINGES + 4, SHOULDERS = TOES + 2, CAPED = SHOULDERS + 2, PLATED = CAPED + 2, THIGHS = PLATED + 2, RIGGED = THIGHS + 2;
 
 
 export const HUNG = 3;

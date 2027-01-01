@@ -79,6 +79,8 @@ export function draw_texture(id: number, size: Uint32Array, mips: number, format
 
 export function draw_wanted(): Uint32Array;
 
+export function draw_weld(id: number, bytes: Uint8Array, stride: number): number;
+
 export function draw_write(id: number, offset: number, bytes: Uint8Array): void;
 
 export function draw_write_texture(id: number, mip: number, at_and_size: Uint32Array, bytes_per_row: number, rows: number, bytes: Uint8Array): void;
@@ -228,6 +230,7 @@ export interface InitOutput {
     readonly draw_table: (a: number, b: number, c: number) => void;
     readonly draw_texture: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => number;
     readonly draw_wanted: () => [number, number];
+    readonly draw_weld: (a: number, b: number, c: number, d: number) => number;
     readonly draw_write: (a: number, b: number, c: number, d: number) => void;
     readonly draw_write_texture: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
     readonly memory_arena: () => number;
@@ -281,13 +284,13 @@ export interface InitOutput {
     readonly yard_wake: (a: number, b: number) => void;
     readonly yard_walk: (a: number, b: number) => void;
     readonly yard_weigh: (a: number, b: number, c: number, d: number, e: number) => void;
-    readonly wasm_bindgen_c00409d62dc2f0d4___convert__closures_____invoke___wasm_bindgen_c00409d62dc2f0d4___JsValue__core_6a51abefd5362b2___result__Result_____wasm_bindgen_c00409d62dc2f0d4___JsError___true_: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_c00409d62dc2f0d4___convert__closures_____invoke___wasm_bindgen_c00409d62dc2f0d4___sys__JsNullable_wgpu_33140acb99265f42___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_c00409d62dc2f0d4___JsError___true_: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_c00409d62dc2f0d4___convert__closures_____invoke___wasm_bindgen_c00409d62dc2f0d4___sys__JsNullable_wgpu_33140acb99265f42___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_c00409d62dc2f0d4___JsError___true__94: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_c00409d62dc2f0d4___convert__closures_____invoke___wasm_bindgen_c00409d62dc2f0d4___sys__JsNullable_wgpu_33140acb99265f42___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_c00409d62dc2f0d4___JsError___true__95: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_c00409d62dc2f0d4___convert__closures_____invoke___wasm_bindgen_c00409d62dc2f0d4___sys__JsNullable_wgpu_33140acb99265f42___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_c00409d62dc2f0d4___JsError___true__96: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_c00409d62dc2f0d4___convert__closures_____invoke___wasm_bindgen_c00409d62dc2f0d4___sys__JsNullable_wgpu_33140acb99265f42___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_c00409d62dc2f0d4___JsError___true__97: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_c00409d62dc2f0d4___convert__closures_____invoke___wasm_bindgen_c00409d62dc2f0d4___sys__JsNullable_wgpu_33140acb99265f42___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_c00409d62dc2f0d4___JsError___true__98: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_fa78e2cf940bbc31___convert__closures_____invoke___wasm_bindgen_fa78e2cf940bbc31___JsValue__core_37adf5fa73ae8b92___result__Result_____wasm_bindgen_fa78e2cf940bbc31___JsError___true_: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_fa78e2cf940bbc31___convert__closures_____invoke___wasm_bindgen_fa78e2cf940bbc31___sys__JsNullable_wgpu_de2b3176ea83539e___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37adf5fa73ae8b92___result__Result_____wasm_bindgen_fa78e2cf940bbc31___JsError___true_: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_fa78e2cf940bbc31___convert__closures_____invoke___wasm_bindgen_fa78e2cf940bbc31___sys__JsNullable_wgpu_de2b3176ea83539e___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37adf5fa73ae8b92___result__Result_____wasm_bindgen_fa78e2cf940bbc31___JsError___true__95: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_fa78e2cf940bbc31___convert__closures_____invoke___wasm_bindgen_fa78e2cf940bbc31___sys__JsNullable_wgpu_de2b3176ea83539e___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37adf5fa73ae8b92___result__Result_____wasm_bindgen_fa78e2cf940bbc31___JsError___true__96: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_fa78e2cf940bbc31___convert__closures_____invoke___wasm_bindgen_fa78e2cf940bbc31___sys__JsNullable_wgpu_de2b3176ea83539e___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37adf5fa73ae8b92___result__Result_____wasm_bindgen_fa78e2cf940bbc31___JsError___true__97: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_fa78e2cf940bbc31___convert__closures_____invoke___wasm_bindgen_fa78e2cf940bbc31___sys__JsNullable_wgpu_de2b3176ea83539e___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37adf5fa73ae8b92___result__Result_____wasm_bindgen_fa78e2cf940bbc31___JsError___true__98: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_fa78e2cf940bbc31___convert__closures_____invoke___wasm_bindgen_fa78e2cf940bbc31___sys__JsNullable_wgpu_de2b3176ea83539e___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37adf5fa73ae8b92___result__Result_____wasm_bindgen_fa78e2cf940bbc31___JsError___true__99: (a: number, b: number, c: any) => [number, number];
     readonly __wbindgen_malloc: (a: number, b: number) => number;
     readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
     readonly __wbindgen_exn_store: (a: number) => void;

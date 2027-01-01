@@ -1,4 +1,4 @@
-import{changedAt as $changedAt,destroy,module as $module,on,spawnAt as $spawnAt,time,worldPosition}from"../../../spawn/core/world.mjs";import{gpu}from"../../../spawn/draw/gpu.mjs";import{canvas}from"../../../spawn/device/device.mjs";import{run as $run,site as $site}from"../../../spawn/core/run.mjs";import{runs as $runs}from"../../../spawn/net/authority.mjs";import*as $m from"./crowd.js";$run.rule=3;const $s0=$site("avatar/crowd.js",39,0),$s1=$site("avatar/crowd.js",61,1),$s2=$site("avatar/crowd.js",62,2),$s3=$site("avatar/crowd.js",63,3),$s4=$site("avatar/crowd.js",66,4),$s5=$site("avatar/crowd.js",67,5);
+import{changedAt as $changedAt,destroy,module as $module,on,spawnAt as $spawnAt,worldPosition}from"../../../spawn/core/world.mjs";import{gpu}from"../../../spawn/draw/gpu.mjs";import{canvas}from"../../../spawn/device/device.mjs";import{run as $run,site as $site}from"../../../spawn/core/run.mjs";import{runs as $runs}from"../../../spawn/net/authority.mjs";import*as $m from"./crowd.js";$run.rule=3;const $s0=$site("avatar/crowd.js",39,0),$s1=$site("avatar/crowd.js",61,1),$s2=$site("avatar/crowd.js",62,2),$s3=$site("avatar/crowd.js",63,3),$s4=$site("avatar/crowd.js",66,4),$s5=$site("avatar/crowd.js",67,5);
 import { PLACE, AWAY, WAYS, RISES, headOf } from "./figure.js";
 import * as figure from "./figure.js";
 import { PACE, STIRS } from "./held.js";
@@ -21,11 +21,11 @@ const bodies = new Map(), came = [];
 let hears = false, told = 0, readAt = 0, live = 0;
 const stirs = (f) => { if (f && !f.still) owes(f); };
 const heard = () => {const $r=$run.rule,$t=$run.thing;try{
-  hears = false; readAt = time.now + 1 / PACE;
+  hears = false;
   const n = (moved[0] - told) >>> 0; told = moved[0];
   if (n > STIRS) for (const f of of.values()) stirs(f);
   else for (let i = 1; i <= n; i++) { const v = moved[1 + (((told - i) >>> 0) % STIRS)]; stirs(v >= 2 ** 31 ? seats[v - 2 ** 31] : bodies.get(v)); }
-  if (owed.size > 0) {$run.rule=2;eye.crowd.wake();;$run.rule=$r;}
+  if (owed.size > 0) {$run.rule=2;crowding.wake();;$run.rule=$r;}
 }finally{$run.rule=$r;$run.thing=$t}};
 const embodies = (f) => { const n = f.key.motion?.body?.first ?? 0; if (n === f.first) return; if (bodies.get(f.first) === f) bodies.delete(f.first); f.first = n; if (n !== 0) bodies.set(n, f); };
 
@@ -37,7 +37,7 @@ const code = (f) => f.mark + 1;
 
 export function takes(t, P) {const $r=$run.rule,$t=$run.thing;try{
   let f = of.get(t); if (f === undefined) { f = figured(t, $spawnAt($s0, { "avatar/figure": { of: t, slot: AWAY }, at: [PLACE, 0, -100, 0], size: [1, 1, 1], rotation: [0, 0, 0] }), said, { stands, code }); f.drawn = ""; f.home = false; f.head = 0; f.first = 0; f.way = -1; f.at = new Float64Array(7); }
-  const g = said(f.thing), is = headOf(P); for (const n in is) if (g[n] !== is[n]) g[n] = is[n]; makes(f); embodies(f); if (!f.seen) came.push(f); till = 0; readAt = 0; $run.rule=2;eye.crowd.wake();;$run.rule=$r;
+  const g = said(f.thing), is = headOf(P); for (const n in is) if (g[n] !== is[n]) g[n] = is[n]; makes(f); embodies(f); if (!f.seen) came.push(f); till = 0; readAt = 0; $run.rule=2;crowding.wake();;$run.rule=$r;
 }finally{$run.rule=$r;$run.thing=$t}}
 export function lets(t) { const f = unfigured(t); if (f !== null) { if (!f.still && f.seen) live--; if (bodies.get(f.first) === f) bodies.delete(f.first); destroy(f.thing); } }
 
@@ -56,7 +56,7 @@ const STEP = (2 * Math.PI) / WAYS, RISE = (2 * Math.PI) / RISES, looks = (f) => 
 
 const walks = (f) => {const $r=$run.rule,$t=$run.thing;try{ if (f === undefined || f.still || f.looked === frame) return; f.looked = frame; const t = f.key, at = f.at, r = t.rotation; if (t.size === undefined || t.at === undefined || !worldPosition(t, at)) at[0] = NaN; else { at[5] = 2 * Math.max(t.size.x, t.size.y, t.size.z); at[6] = r === undefined ? 0 : 1e4 * Math.round(8 * r.x) + 1e7 * Math.round(8 * r.z); } if (!other) {$run.rule=2;looks(f);;$run.rule=$r;} }finally{$run.rule=$r;$run.thing=$t}};
 const woke = eye.crowd !== undefined;
-$run.rule=2;eye.crowd = on("draw", (now) => {const $r=$run.rule,$t=$run.thing;try{
+$run.rule=2;const crowding = eye.crowd = on("draw", (now) => {const $r=$run.rule,$t=$run.thing;try{
   frame++;
   for (const t of $changedAt($s1, "avatar.drawn", "avatar.home", "avatar.head")) {let $g0=$run.rule=$runs($run.thing=t); const f = of.get(t); if (f !== undefined && !f.still) makes(f); };$run.rule=$r;$run.thing=$t;
   for (const t of $changedAt($s2, "motion/body.first", "avatar/art")) {let $g1=$run.rule=$runs($run.thing=t); const f = of.get(t); if (f !== undefined) embodies(f); };$run.rule=$r;$run.thing=$t;

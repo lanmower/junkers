@@ -15,7 +15,7 @@ export function step(eye) {const $q=$run.rule,$t=$run.thing;let $r=$q;try{
   if (look.tilt > STEEP) look.tilt = STEEP; else if (look.tilt < -STEEP) look.tilt = -STEEP;
   
   const own = e.own, turn = Math.fround(look.turn);
-  if (!own.selfOrbit && !own.walk.hiddenCab && !own.shopActive && own.rotation !== undefined && own.at?.parent === null && own.rotation.y !== turn) own.rotation.y = turn;;$run.rule=$r;
+  if (!own.ridingBike && !own.selfOrbit && !own.walk.hiddenCab && !own.shopActive && own.rotation !== undefined && own.at?.parent === null && own.rotation.y !== turn) own.rotation.y = turn;;$run.rule=$r;
 }finally{$run.rule=$q;$run.thing=$t}};$run.rule=3;
 
 ;$run.rule=2;$module("eye.js",$m,{"step":"each","game":true});

@@ -1,4 +1,4 @@
-import{canvas,pointer}from"../../spawn/device/device.mjs";import{havingAt as $havingAt,module as $module,nearAt as $nearAt,on,spawnAt as $spawnAt,time,worldPosition}from"../../spawn/core/world.mjs";import{me}from"../../spawn/net/players.mjs";import{mainCamera}from"../../spawn/draw/gpu.mjs";import{adds as $adds,run as $run,site as $site}from"../../spawn/core/run.mjs";import{runs as $runs}from"../../spawn/net/authority.mjs";import*as $m from"./follow.js";$run.rule=3;const $z=(v)=>{$run.add=0;return v};const $s0=$site("follow.js",42,0),$s1=$site("follow.js",141,1),$s2=$site("follow.js",146,2),$s3=$site("follow.js",262,3);import {kick} from "./concussion.js"
+import{canvas,pointer}from"../../spawn/device/device.mjs";import{havingAt as $havingAt,module as $module,nearAt as $nearAt,on,spawnAt as $spawnAt,time,worldPosition}from"../../spawn/core/world.mjs";import{me}from"../../spawn/net/players.mjs";import{mainCamera}from"../../spawn/draw/gpu.mjs";import{adds as $adds,run as $run,site as $site}from"../../spawn/core/run.mjs";import{runs as $runs}from"../../spawn/net/authority.mjs";import*as $m from"./follow.js";$run.rule=3;const $z=(v)=>{$run.add=0;return v};const $s0=$site("follow.js",42,0),$s1=$site("follow.js",141,1),$s2=$site("follow.js",146,2),$s3=$site("follow.js",268,3);import {kick} from "./concussion.js"
 import {takes as fitPortrait} from "./avatar/crowd.js"
 import {read as readPortrait} from "./avatar/person.js"
 import {riding} from "./personalRigs.js"
@@ -138,7 +138,7 @@ let inspect=false, angle=0
 
 
 let viewing=false, facing=0, pitch=0, orbit=0, savedTilt=0
-const portrait=$spawnAt($s1, {press:{},text:'V',style:'position:absolute;right:125px;bottom:19px;background:#182434dd;color:#9bffff;padding:10px;border-radius:2px;font:16px/20px "cdn/value.f6487eb0bba4bb55425d96d2c0b81043324c2d35eca6083ec8ff7d7197c3e05b.ttf";&.off{display:none}'})
+const portrait=$spawnAt($s1, {press:{},text:'V',style:'position:absolute;left:calc(env(safe-area-inset-left) + 8px);top:calc(env(safe-area-inset-top) + 105px);@media(max-height:480px){top:calc(env(safe-area-inset-top) + 103px)}background:#182434dd;color:#9bffff;padding:10px;border-radius:2px;font:16px/20px "cdn/value.f6487eb0bba4bb55425d96d2c0b81043324c2d35eca6083ec8ff7d7197c3e05b.ttf";&.off{display:none}'})
 const switcher={press:{pressed:false}}
 
 on('frame',(now,dt)=>{const $r=$run.rule,$t=$run.thing;try{
@@ -149,6 +149,12 @@ on('frame',(now,dt)=>{const $r=$run.rule,$t=$run.thing;try{
  if(!own?.at)continue
  eye.eye.onFoot=false
  const look=eye.eye.look,below=!!own.kit?.below
+ if(own.ridingBike?.bike||own.ridingBike?.trike){
+ const t=own.ridingBike,a=t.at,y=(t.trike||t.bike).angle,d=t.trike?6.2:canvas.width<canvas.height?4.8:5.3
+ $run.rule=2;portrait.class='off';;$run.rule=$g0;eye.eye.subject=null;eye.eye.bridge=false;$run.rule=2;look.locked=false;own.recoveredLens=false
+ const side=t.trike?.guest?1.96:0,x=a.x-d*Math.sin(y)+side*Math.cos(y),z=a.z-d*Math.cos(y)-side*Math.sin(y)
+ eye.at=[1,x,Math.max(a.y+(t.trike?3.13:2.57),height(1,x,z)+.42),z];eye.rotation.y=y+Math.PI-Math.atan2(side,d);;$run.rule=$g0;eye.rotation.x=-.21;eye.rotation.z=0;continue
+ }
  const driving=!!bot&&!below&&(bot.drive.driver===me||own.walk.aboard&&!bot.drive.parked)
  const active=driving&&!bot.drive.parked
  const release=!driving&&(wasRider||climbing||eye.eye.bridge||!!eye.eye.subject||!own.recoveredLens)
@@ -156,7 +162,7 @@ on('frame',(now,dt)=>{const $r=$run.rule,$t=$run.thing;try{
  $run.rule=2;if(release){
   chasing=climbing=inspect=viewing=false;own.selfOrbit=false
   eye.eye.subject=null;eye.eye.mate=null;eye.eye.bridge=false
-  if(!below){look.turn=own.rotation.y;look.tilt=-.12;look.locked=!pointer.touch}
+  if(!below){look.turn=own.parkLook??own.rotation.y;look.tilt=own.parkLook!=null?-.31:-.12;own.parkLook=null;look.locked=!pointer.touch}
  }
  eye.at.space=active?bot.at.space:own.at.space
  if(driving||below){
